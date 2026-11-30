@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "permissions": {
+    "allow": [
+      "Bash(uv run *)",
+      "Bash(uv sync *)",
+      "Bash(make *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push)",
+      "Bash(git push origin main)",
+      "Bash(rg *)",
+      "Bash(jadx *)",
+      "Bash(rea *)",
+      "Bash(adb *)",
+      "Bash(scripts/emulator.sh *)",
+      "Bash(scripts/doctor.sh)",
+      "Bash(shasum *)",
+      "mcp__rea",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "ask": [
+      "Bash(scripts/bootstrap.sh *)",
+      "Bash(brew install *)",
+      "Bash(npm install --global *)"
+    ],
+    "deny": [
+      "Bash(git commit --no-verify *)",
+      "Bash(git commit -n *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git config user.name *)",
+      "Read(~/.notification-rea/**)",
+      "Read(./workspace/**/*.raw.har)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-context.sh", "timeout": 30 }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "auto|manual",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-compact.sh", "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}
