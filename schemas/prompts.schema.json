@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/prompts.schema.json",
+  "title": "Ask catalog",
+  "description": "Every moment Duolingo asks the user for something notification-related: OS permission, pre-permission primers, reminder time, email/web-push opt-in, re-asks.",
+  "type": "object",
+  "required": ["version", "asks"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "asks": { "type": "array", "items": { "$ref": "#/$defs/ask" } }
+  },
+  "$defs": {
+    "ask": {
+      "type": "object",
+      "required": ["id", "platform", "asks_for", "moment", "confidence", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^A-[A-Z0-9-]+$" },
+        "platform": { "enum": ["android", "ios", "web", "cross-platform"] },
+        "asks_for": {
+          "enum": [
+            "os_notification_permission",
+            "pre_permission_primer",
+            "reminder_time",
+            "daily_goal",
+            "web_push_permission",
+            "email_opt_in",
+            "notification_settings_reenable",
+            "exact_alarm_or_battery",
+            "other"
+          ]
+        },
+        "moment": { "type": "string", "description": "Exact point in the user journey (screen, step, after which event)." },
+        "preconditions": { "type": "array", "items": { "type": "string" } },
+        "ui_copy": { "type": "array", "items": { "type": "string" } },
+        "on_accept": { "type": "string" },
+        "on_decline": { "type": "string" },
+        "reask_policy": { "type": "string" },
+        "leads_to": { "type": "array", "items": { "type": "string", "pattern": "^(A|N)-[A-Z0-9-]+$" } },
+        "psych_levers": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } },
+        "open_questions": { "type": "array", "items": { "type": "string", "pattern": "^Q-[0-9]{3}$" } },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

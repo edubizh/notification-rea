@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Commits in this repo are authored by Eli Dubizh only: no co-author trailers, no AI attribution.
+set -euo pipefail
+msg_file="$1"
+body="$(grep -v '^#' "$msg_file" || true)"
+
+if grep -qiE '^[[:space:]]*co-authored-by:' <<<"$body"; then
+  echo "commit-msg: Co-Authored-By trailers are not allowed in this repo." >&2; exit 1
+fi
+if grep -qiE 'generated with|noreply@anthropic\.com|anthropic|🤖|claude-session|\bai-generated\b' <<<"$body"; then
+  echo "commit-msg: AI attribution text is not allowed in this repo." >&2; exit 1
+fi
+# "Claude" is only allowed as part of the file/dir names CLAUDE.md or .claude/
+if sed -E 's/CLAUDE\.md//g; s#\.claude/?##g' <<<"$body" | grep -qiE '\bclaude\b'; then
+  echo "commit-msg: do not mention Claude in commit messages (CLAUDE.md / .claude/ paths are fine)." >&2; exit 1
+fi
+subject="$(head -n1 <<<"$body")"
+if [[ ${#subject} -gt 72 ]]; then
+  echo "commit-msg: subject is ${#subject} chars; keep it <= 72." >&2; exit 1
+fi
+if ! grep -qE '^(feat|fix|docs|chore|refactor|test|ci|build|evidence|findings|research|env)(\([a-z0-9-]+\))?: .+' <<<"$subject"; then
+  echo "commit-msg: use '<type>(<scope>): <summary>' (types: feat fix docs chore refactor test ci build evidence findings research env)." >&2; exit 1
+fi

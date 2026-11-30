@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/evidence.schema.json",
+  "title": "Evidence registry",
+  "description": "Every factual claim in findings/ must cite one or more entries from this registry.",
+  "type": "object",
+  "required": ["version", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["id", "kind", "title", "collected", "source", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^EV-[0-9]{4}$" },
+        "kind": {
+          "enum": [
+            "publication",
+            "apk-static",
+            "apk-resource",
+            "web-static",
+            "web-runtime",
+            "traffic",
+            "device-observation",
+            "screenshot",
+            "notification-log",
+            "email",
+            "manual-diary",
+            "rea-output"
+          ]
+        },
+        "title": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "collected": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "source": {
+          "type": "string",
+          "minLength": 3,
+          "description": "URL, app build (package + versionName/versionCode) + code location, endpoint, or device + app build."
+        },
+        "platform": { "enum": ["android", "ios", "web", "email", "server", "cross-platform"] },
+        "app_version": { "type": "string" },
+        "artifact": {
+          "type": "string",
+          "pattern": "^workspace/",
+          "description": "Path to the raw private artifact. Must live under gitignored workspace/."
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "summary": { "type": "string", "minLength": 10 },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Short, sanitized excerpt (fair-use sized). Never bulk decompiled code."
+        },
+        "collected_by": { "type": "string" }
+      }
+    }
+  }
+}

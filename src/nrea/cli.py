@@ -1,0 +1,146 @@
+"""``nrea`` command line: validate | guard | status | evidence add | sanitize-har | notif-log."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from nrea import evidence, guard, notiflog, sanitize, status, validate
+from nrea.paths import RepoPaths
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    report = validate.validate(paths, check_artifacts=not args.no_artifacts)
+    for w in report.warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    for e in report.errors:
+        print(f"error: {e}", file=sys.stderr)
+    print("validate: OK" if report.ok else f"validate: {len(report.errors)} error(s)")
+    return 0 if report.ok else 1
+
+
+def _cmd_guard(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    if args.files:
+        rels = [Path(f).resolve().relative_to(paths.root).as_posix() for f in args.files]
+    elif args.all:
+        rels = guard.tracked_files(paths.root)
+    else:
+        rels = guard.staged_files(paths.root)
+    violations = guard.check_files(paths.root, rels)
+    for v in violations:
+        print(f"guard: {v}", file=sys.stderr)
+    if violations:
+        print(
+            "guard: BLOCKED - see docs/04-evidence-standard.md#what-may-be-committed",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"guard: OK ({len(rels)} file(s) checked)")
+    return 0
+
+
+def _cmd_status(_: argparse.Namespace) -> int:
+    print(status.summary(RepoPaths.discover()), end="")
+    return 0
+
+
+def _cmd_evidence_add(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    excerpt = Path(args.excerpt_file).read_text(encoding="utf-8") if args.excerpt_file else None
+    new_id = evidence.add(
+        paths,
+        kind=args.kind,
+        title=args.title,
+        source=args.source,
+        summary=args.summary,
+        platform=args.platform,
+        app_version=args.app_version,
+        artifact=args.artifact,
+        excerpt=excerpt,
+        collected_by=args.by,
+    )
+    print(new_id)
+    report = validate.validate(paths, check_artifacts=False)
+    if not report.ok:
+        for e in report.errors:
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _cmd_sanitize(args: argparse.Namespace) -> int:
+    count = sanitize.sanitize_har_file(Path(args.src), Path(args.dst), args.literal or [])
+    print(f"sanitize-har: {count} redaction(s) -> {args.dst}")
+    return 0
+
+
+def _cmd_notiflog(args: argparse.Namespace) -> int:
+    events = notiflog.merge_dumps([Path(p) for p in args.dumps], args.package)
+    out = notiflog.to_jsonl(events)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(out, encoding="utf-8")
+        print(f"notif-log: {len(events)} event(s) -> {args.out}")
+    else:
+        sys.stdout.write(out)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="nrea", description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    v = sub.add_parser("validate", help="schema + cross-reference checks on evidence/findings")
+    v.add_argument("--no-artifacts", action="store_true", help="skip local artifact hash checks")
+    v.set_defaults(func=_cmd_validate)
+
+    g = sub.add_parser("guard", help="block secrets/binaries/bulk code from the public repo")
+    g.add_argument("--all", action="store_true", help="check every tracked file")
+    g.add_argument("files", nargs="*", help="explicit files (default: staged files)")
+    g.set_defaults(func=_cmd_guard)
+
+    s = sub.add_parser("status", help="one-screen progress summary")
+    s.set_defaults(func=_cmd_status)
+
+    e = sub.add_parser("evidence", help="evidence registry operations")
+    esub = e.add_subparsers(dest="evidence_cmd", required=True)
+    ea = esub.add_parser("add", help="append an entry with the next free EV id")
+    ea.add_argument("--kind", required=True)
+    ea.add_argument("--title", required=True)
+    ea.add_argument("--source", required=True)
+    ea.add_argument("--summary", required=True)
+    ea.add_argument("--platform")
+    ea.add_argument("--app-version")
+    ea.add_argument("--artifact", help="path under workspace/ (sha256 recorded if it exists)")
+    ea.add_argument("--excerpt-file", help="file holding a short sanitized excerpt")
+    ea.add_argument("--by", help="who collected it (agent name or 'eli')")
+    ea.set_defaults(func=_cmd_evidence_add)
+
+    h = sub.add_parser("sanitize-har", help="redact secrets/identifiers from a HAR")
+    h.add_argument("src")
+    h.add_argument("dst")
+    h.add_argument(
+        "--literal",
+        action="append",
+        help="exact value to replace everywhere (user id, username); repeatable",
+    )
+    h.set_defaults(func=_cmd_sanitize)
+
+    n = sub.add_parser("notif-log", help="parse dumpsys notification dumps to JSONL")
+    n.add_argument("dumps", nargs="+")
+    n.add_argument("--package", default="com.duolingo")
+    n.add_argument("--out")
+    n.set_defaults(func=_cmd_notiflog)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

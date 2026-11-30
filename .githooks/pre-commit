@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Public-repo guard + identity check. Installed by `make hooks` (core.hooksPath=.githooks).
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+name="$(git config user.name || true)"
+if [[ "$name" != "Eli Dubizh" ]]; then
+  echo "pre-commit: user.name must be 'Eli Dubizh' (is '$name'). Run: git config user.name 'Eli Dubizh'" >&2
+  exit 1
+fi
+if [[ -n "${GIT_AUTHOR_NAME:-}" && "${GIT_AUTHOR_NAME}" != "Eli Dubizh" ]]; then
+  echo "pre-commit: GIT_AUTHOR_NAME override '${GIT_AUTHOR_NAME}' is not allowed" >&2
+  exit 1
+fi
+
+if command -v uv >/dev/null 2>&1; then
+  uv run --quiet nrea guard
+  uv run --quiet nrea validate --no-artifacts >/dev/null
+else
+  echo "pre-commit: uv not found; install it (see docs/03-environment.md)" >&2
+  exit 1
+fi

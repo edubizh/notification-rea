@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/questions.schema.json",
+  "title": "Question registry",
+  "description": "Every investigation starts from a registered question with a budget. No question, no digging.",
+  "type": "object",
+  "required": ["version", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": ["id", "question", "phase", "deliverable", "status", "budget_slices", "spent_slices"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^Q-[0-9]{3}$" },
+        "question": { "type": "string" },
+        "phase": { "enum": ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"] },
+        "deliverable": { "type": "string", "description": "Which findings/ file this answer feeds." },
+        "priority": { "enum": ["must", "should", "could"] },
+        "status": { "enum": ["open", "in_progress", "answered", "parked", "dropped"] },
+        "budget_slices": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "spent_slices": { "type": "integer", "minimum": 0 },
+        "answer": { "type": "string" },
+        "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
+        "evidence": { "type": "array", "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } },
+        "parked_reason": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "answered" } } },
+          "then": { "required": ["answer", "confidence", "evidence"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "parked" } } },
+          "then": { "required": ["parked_reason"] }
+        }
+      ]
+    }
+  }
+}

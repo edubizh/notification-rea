@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/notifications.schema.json",
+  "title": "Notification catalog",
+  "description": "One entry per distinct notification type Duolingo can send, on any surface.",
+  "type": "object",
+  "required": ["version", "notifications"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "notifications": { "type": "array", "items": { "$ref": "#/$defs/notification" } }
+  },
+  "$defs": {
+    "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
+    "surface": {
+      "enum": ["android_push", "ios_push", "web_push", "email", "in_app", "local_android", "local_ios", "sms", "widget", "badge"]
+    },
+    "lever": {
+      "enum": [
+        "loss_aversion",
+        "streak_commitment",
+        "habit_cue_timing",
+        "personalization",
+        "social_proof",
+        "social_competition",
+        "variable_reward",
+        "persona_humor_guilt",
+        "urgency_deadline",
+        "goal_gradient",
+        "reciprocity_gift",
+        "novelty_rotation",
+        "fresh_start",
+        "autonomy_control",
+        "fatigue_management",
+        "other"
+      ]
+    },
+    "notification": {
+      "type": "object",
+      "required": ["id", "name", "surfaces", "delivery", "trigger", "confidence", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^N-[A-Z0-9-]+$" },
+        "name": { "type": "string" },
+        "surfaces": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/surface" } },
+        "delivery": { "enum": ["server_push", "local_scheduled", "in_app_ui", "email", "unknown"] },
+        "lifecycle_stages": {
+          "type": "array",
+          "items": { "enum": ["onboarding", "new_user", "active", "streak_at_risk", "lapsed", "churned", "resurrected", "any"] }
+        },
+        "trigger": { "type": "string", "description": "What causes it to be sent/shown." },
+        "timing": { "type": "string", "description": "When relative to user activity / local time." },
+        "conditions": { "type": "array", "items": { "type": "string" } },
+        "suppression": { "type": "array", "items": { "type": "string" }, "description": "What stops or caps it." },
+        "payload_fields": { "type": "array", "items": { "type": "string" } },
+        "android_channel": { "type": "string" },
+        "copy_examples": { "type": "array", "items": { "type": "string" } },
+        "deep_link": { "type": "string" },
+        "user_controls": { "type": "string" },
+        "experiments": { "type": "array", "items": { "type": "string" } },
+        "psych_levers": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/lever" } },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } },
+        "open_questions": { "type": "array", "items": { "type": "string", "pattern": "^Q-[0-9]{3}$" } },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+# private artifacts (APKs, decompiled trees, captures, bundles, dumps, screenshots)
+/workspace/*
+!/workspace/README.md
+!/workspace/.gitkeep
+
+# never commit these anywhere
+*.apk
+*.apks
+*.xapk
+*.aab
+*.dex
+*.ipa
+*.har
+*.saz
+*.pcap
+*.pcapng
+*.flow
+*.mitm
+*.hprof
+*.keystore
+*.jks
+
+# python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# local agent/editor state
+.claude/settings.local.json
+.DS_Store
+.idea/
+.vscode/
+evidence/.index.lock
