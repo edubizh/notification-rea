@@ -1,0 +1,5 @@
+# Evidence registry. Every claim in findings/ cites ids from here.
+# Add entries with `uv run nrea evidence add ...` (assigns the next id, hashes the artifact).
+# Rules: docs/04-evidence-standard.md. Raw artifacts live in gitignored workspace/ only.
+version: 1
+evidence: []

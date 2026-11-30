@@ -1,0 +1,309 @@
+# Question registry: the work queue and the rabbit-hole guard.
+# No investigation without a registered question. Budgets are in slices (one slice = one focused
+# work unit, about 30-60 minutes or at most 3 agent runs). `make check` fails if an open question
+# overspends its budget: answer with best evidence, park it with a reason, or re-budget with a
+# one-line justification in STATUS.md. Add new questions freely, but give each a budget.
+version: 1
+questions:
+- id: Q-001
+  question: Is rea installed, registered with Claude Code, and ready (rea doctor) for browser observation,
+    HAR captures, APK/JADX, adb and apktool on this Mac?
+  phase: P0
+  deliverable: docs/03-environment.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-002
+  question: Can we obtain the current Duolingo Android app (base + split APKs) legitimately, and record
+    package, versionName and versionCode?
+  phase: P0
+  deliverable: findings/android/README.md
+  priority: must
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-003
+  question: 'Can Duolingo run on an arm64 Android emulator (Google APIs image: rootable and has Play services
+    for FCM), logged in to Eli''s test account, and receive a push?'
+  phase: P0
+  deliverable: docs/03-environment.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-004
+  question: What does `dumpsys notification --noredact` print on our emulator image, and does `nrea notif-log`
+    parse it (fix the parser and fixtures if not)?
+  phase: P0
+  deliverable: src/nrea/notiflog.py
+  priority: must
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-005
+  question: Can we intercept the Android app's HTTPS (system CA on rooted emulator)? Is there certificate
+    pinning, and does the documented fallback work?
+  phase: P0
+  deliverable: findings/traffic/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-010
+  question: What has Duolingo publicly said about its notification strategy (engineering blog, KDD 2020
+    recovering-bandit paper, talks, patents, earnings calls, investor letters)?
+  phase: P1
+  deliverable: findings/prior-art.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-011
+  question: Which notification types, settings and reminder behaviors does Duolingo document for users
+    (help center, settings screens, privacy policy)?
+  phase: P1
+  deliverable: findings/prior-art.md
+  priority: must
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-012
+  question: What credible third-party observations exist (UX teardowns, reporting on Duo's reminders and
+    the 'we'll stop sending these' message)? Each one is a hypothesis to test.
+  phase: P1
+  deliverable: findings/prior-art.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-020
+  question: Does duolingo.com use Web Push (service worker, PushManager subscription, VAPID key, provider)?
+    When and how does it request Notification permission?
+  phase: P2
+  deliverable: findings/web/README.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-021
+  question: Which web API endpoints read and write notification and email preferences, and what fields
+    exist (reminder time, per-type toggles, timezone)?
+  phase: P2
+  deliverable: findings/web/README.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-022
+  question: Which in-app web nudges and modals relate to reminders, streaks or notifications, and what
+    triggers each one?
+  phase: P2
+  deliverable: findings/web/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-023
+  question: Which experiment or feature-flag names in the web bundle touch notifications or reminders?
+  phase: P2
+  deliverable: findings/web/README.md
+  priority: could
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-030
+  question: 'What do the manifest and resources declare: FCM services and receivers, POST_NOTIFICATIONS
+    and alarm permissions, WorkManager, boot receivers, notification-related activities?'
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: must
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-031
+  question: Which notification channels and groups exist (ids, user-visible names, importance), and when
+    are they created?
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: must
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-032
+  question: 'How does an incoming FCM message become a notification: payload keys, type dispatch, copy
+    source, deep links, images, actions, suppression checks?'
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: must
+  status: open
+  budget_slices: 3
+  spent_slices: 0
+- id: Q-033
+  question: Which notifications are scheduled locally on the device (WorkManager or AlarmManager), with
+    what timing logic and inputs?
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-034
+  question: 'What does the code say about the Android permission-ask flow: pre-permission primer, placement
+    in onboarding, re-asks, and the settings deep link?'
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-035
+  question: Which notification copy templates exist in resources or payload handling, grouped by type
+    and tone?
+  phase: P3
+  deliverable: findings/android/copy-templates.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-036
+  question: Which client-side experiment or flag names reference notifications or reminders?
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: could
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-037
+  question: Which client telemetry events fire around notifications (received, shown, opened, dismissed,
+    permission granted or denied)?
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-040
+  question: For a brand-new user on Android 13+, what is the exact sequence and timing of the reminder-time,
+    primer and OS permission asks, and what happens on decline?
+  phase: P4
+  deliverable: findings/catalog/asks.yaml
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-041
+  question: Which API calls register the device for push (token upload endpoint and fields) and change
+    notification settings?
+  phase: P4
+  deliverable: findings/traffic/README.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-042
+  question: Do local scheduled notifications fire when the emulator clock is advanced? Which ones fire,
+    and when?
+  phase: P4
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-043
+  question: 'What does one received push look like end to end: payload (logcat or Frida hook), rendered
+    notification, and tap to deep link?'
+  phase: P4
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-050
+  question: Over about 14 days of scripted behavior (practice, skip, lapse), which notifications arrive,
+    on which surface, at what local time relative to last activity?
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: must
+  status: open
+  budget_slices: 4
+  spent_slices: 0
+- id: Q-051
+  question: When the user stops engaging for several days, how do cadence, copy escalation and the final
+    'we will stop' behavior play out?
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: must
+  status: open
+  budget_slices: 3
+  spent_slices: 0
+- id: Q-052
+  question: Which emails are sent (types, timing, relation to push)?
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-060
+  question: 'What is observable about iOS notifications without a jailbreak: permission prompt timing,
+    provisional authorization, notification types, Live Activities and widgets, App Store metadata?'
+  phase: P6
+  deliverable: findings/ios/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-061
+  question: Do iOS and Android share notification types, copy and timing (one backend)? What differs?
+  phase: P6
+  deliverable: findings/ios/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-070
+  question: What is the end-to-end notification lifecycle model (states by user lifecycle stage, transitions,
+    surfaces) across web, Android and iOS?
+  phase: P7
+  deliverable: findings/flows/lifecycle.md
+  priority: must
+  status: open
+  budget_slices: 3
+  spent_slices: 0
+- id: Q-071
+  question: Which decisions are made on the server and which on the client, and what is the best-evidenced
+    model of server-side selection and timing (template bandit, send-time optimization, fatigue caps)?
+  phase: P7
+  deliverable: findings/flows/decision-logic.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-072
+  question: Which psychological levers does each notification and ask use, and what retention rationale
+    explains the design?
+  phase: P7
+  deliverable: findings/psychology.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-073
+  question: What transferable, evidence-backed principles for designing a notification system follow from
+    all of this?
+  phase: P7
+  deliverable: findings/playbook.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-080
+  question: Has every claim in findings/ survived an adversarial audit, and is every remaining unknown
+    listed explicitly?
+  phase: P8
+  deliverable: findings/REPORT.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0

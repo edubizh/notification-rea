@@ -1,0 +1,5 @@
+# Ask catalog: every moment the product asks the user for something notification-related
+# (OS permission, pre-permission primer, reminder time, web push, email opt-in, re-asks).
+# Schema: schemas/prompts.schema.json. Id style: A-<PLATFORM>-<WHAT>, e.g. A-ANDROID-OS-PERMISSION.
+version: 1
+asks: []

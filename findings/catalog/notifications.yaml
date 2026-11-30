@@ -1,0 +1,5 @@
+# Notification catalog: one entry per distinct notification type, any surface.
+# Schema: schemas/notifications.schema.json. Validate: `make check`.
+# Id style: N-<FAMILY>-<VARIANT>, e.g. N-STREAK-SAVER, N-PRACTICE-REMINDER.
+version: 1
+notifications: []
