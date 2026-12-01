@@ -2,7 +2,11 @@
 
 Questions: Q-020, Q-021, Q-022, Q-023. Version 0, written 2026-11-30.
 
-Everything here comes from one logged-out visit to `https://www.duolingo.com/` on 2026-11-30 (web version 1.343.0): the 21 scripts the home page loads, the service worker, and a 60-second passive capture. Nothing was submitted, and no request of our own was sent to Duolingo. The signed-in parts of the site were not seen.
+Everything here comes from two logged-out passes over `https://www.duolingo.com/` on 2026-11-30 (web version 1.343.0), and no request of our own was sent to Duolingo in either.
+- **Pass 1, the home page:** the 21 scripts it loads, the service worker, and a 60-second passive capture. Nothing was clicked.
+- **Pass 2, the onboarding:** one walk on a fresh browser profile from "Get started" to the screen after the notification primer, at human pace. It chose a course and answered the onboarding questions, which made the site create a trial user. No form was filled in, no lesson was started, and the walk stopped there.
+
+The parts of the site behind an account were not seen.
 
 ## Push channel: Web Push? service worker? provider?
 
@@ -23,9 +27,21 @@ Everything here comes from one logged-out visit to `https://www.duolingo.com/` o
 - **In onboarding, the primer can come before sign-up.** The welcome flow has three step lists. Two of them put a `notificationPrimer` step between the daily-goal step and the account-link step. The third has no primer. What selects the list is not in the loaded code [confirmed: EV-0036].
 - **A home message asks again** (`A-WEB-HOME-TURN-ON-NOTIFICATIONS`). A message named `turningNotificationsOn` is eligible on the home screen when a client state flag of that name is set, push is initialized, and the permission is still `default` [confirmed: EV-0036].
 - **Subscribing.** The client subscribes through `pushManager` with the VAPID key. At app start it does so on its own only if the permission is already granted and a session token is present [confirmed: EV-0035].
-- **Logged out, nothing asks.** During the 60-second capture the permission stayed `default`, and no prompt, modal or banner about notifications or streaks appeared. The landing page does promise "reminders from our friendly mascot, Duo the owl" [observed: EV-0037].
+- **On the home page, logged out, nothing asks.** During the 60-second capture the permission stayed `default`, and no prompt, modal or banner about notifications or streaks appeared. The landing page does promise "reminders from our friendly mascot, Duo the owl" [observed: EV-0037].
 
-Not observed yet: whether the primer step actually renders for a visitor who starts onboarding, which of the three step lists such a visitor gets, and what the primer says (Q-022).
+### The ask in onboarding, as served on 2026-11-30
+
+- **The path to it.** A logged-out first-time visitor who clicks Get started sees, in this order: the course picker, two screens of Duo introducing himself, "How did you hear about Duolingo?", "Why are you learning Spanish?" (`A-WEB-MOTIVATION-QUESTION`), "How much Spanish do you know?", a course overview, "What's your daily learning goal?" (`A-WEB-DAILY-GOAL`), and then the notification primer [observed: EV-0039].
+- **An account is not needed.** Choosing a course creates a trial user on the server before any form appears, and the answers about the acquisition source, the motivation and the daily goal are saved to it [observed: EV-0039]. No account-link step came before or right after the primer, and in this build the step filter always drops that step [observed: EV-0039; confirmed: EV-0041].
+- **The promise comes first.** The course overview, one screen before the daily goal, lists "Develop a learning habit: Smart reminders, fun challenges, and more" [observed: EV-0039].
+- **The primer** (`A-WEB-NOTIF-PRIMER`) is the screen right after the daily goal. Duo says "I'll remind you to practice so it becomes a habit!" Under him the page draws its own imitation of Chrome's permission bubble: "www.duolingo.com wants to", a bell with "Show notifications", the buttons BLOCK and ALLOW, and a close X. A blue arrow points at ALLOW, and the screen's green CONTINUE button sits below [observed: EV-0040].
+- **It is the iOS primer, redrawn for the browser.** The sentence is word for word the one on Duolingo's iOS primer of December 2024, which also shows a mock of the system dialog with an arrow at Allow [observed: EV-0040; published: EV-0022]. Safari gets its own imitation, with Safari's wording [confirmed: EV-0041].
+- **Two of the four controls lead to the real dialog, and one of them is the main button.** ALLOW and CONTINUE both call the permission request and then move on. BLOCK and the X only track the tap and move on [confirmed: EV-0041].
+- **A decline on the primer leaves the browser untouched.** BLOCK was clicked. The site tracked `notification_primer_tap`, showed the next screen within about a second, never requested the browser's dialog, and registered no device. The permission was `default` before and after [observed: EV-0040].
+- **So a "no" here costs Duolingo nothing.** A browser lets a site show its permission dialog only while the permission is `default`. The imitation takes the refusal in its place, and the home message can ask again later [inferred from EV-0040, EV-0036].
+- **Which visitors get the primer.** The step is kept when a value computed once, as the flow mounts, is true. The value comes from the push module [confirmed: EV-0041]. That it stands for "push is initialized and the permission is still default" is inferred from the primer wrapper's own condition [inferred from EV-0041, EV-0036].
+
+Not exercised: ALLOW, CONTINUE and the X; the browser's real dialog and what follows a grant; and whether the home message returns after a BLOCK (Q-022).
 
 ## Settings APIs: endpoints, fields, defaults
 
@@ -37,11 +53,12 @@ Device registration, by name only [confirmed: EV-0035]:
 | POST `/me/unregister_device` | `registration_id` | On logout and when resubscribing |
 | POST `/dismiss_notification` | `message` | Unknown |
 
-The notification preferences themselves are TBD (Q-021). The settings page is a lazily loaded chunk, and it needs a signed-in session.
+The user object that the site fetches for the trial user (`GET /2023-05-23/users/<id>`) has a `practiceReminderSettings` field, and the onboarding answers are written with `PATCH` to the same path [observed: EV-0039]. The fields inside it, their defaults and the settings page are TBD (Q-021).
 
 ## In-app nudges and modals related to reminders and streaks
 
-- Logged out, none appeared [observed: EV-0037].
+- On the logged-out home page, none appeared [observed: EV-0037].
+- In onboarding, reminders are promised before they are asked for: the course overview's "Smart reminders" line, then the primer two screens later [observed: EV-0039, EV-0040].
 - The loaded code holds copy ids for a streak nudge at the end of a session, `se_streak_nudge_title_1` to `_3` with matching bodies [confirmed: EV-0038]. Their text and their trigger are TBD (Q-022).
 
 ## Experiment and flag names
@@ -51,7 +68,9 @@ The notification preferences themselves are TBD (Q-021). The settings page is a 
 
 ## Open questions and limits of what we could see
 
-- Only the logged-out home page was loaded. Lazy chunks, the onboarding flow and the settings page are outside this pass.
-- Which notification types are sent over Web Push, and how often, is unknown. No push was received.
+- Only the logged-out home page and the onboarding up to the primer were loaded. The lesson, the home screen of a user and the settings page are outside these passes.
+- One walk shows one variant. Twenty-one experiments were assigned to the trial user, and only `notif_fix_web_course_redirect_v2` is about notifications by name [observed: EV-0039]. Whether another visitor gets the primer elsewhere, or not at all, is unknown.
+- Which notification types are sent over Web Push, and how often, is unknown. No push was received, and no browser has been subscribed yet.
 - What `/dismiss_notification` does.
-- Whether a declined permission is asked for again. No re-ask logic was found in the loaded code, which is not proof that there is none.
+- Whether a declined permission is asked for again. A declined primer leaves the home message eligible [inferred from EV-0040, EV-0036]. What sets that message's flag has not been found.
+- Why `notification_primer_tap` was sent twice for one click [observed: EV-0040].

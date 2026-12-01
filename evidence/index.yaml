@@ -822,3 +822,256 @@ evidence:
   artifact: workspace/web/flag-candidates-20261130.tsv
   sha256: 8f23b80fffb37d63ebed65239b85a1e261118b090026a8817826862597dc9e56
   collected_by: web-analyst
+- id: EV-0039
+  kind: web-runtime
+  title: 'Web onboarding as served logged out: steps up to the notification primer'
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/ Get started -> /register -> /welcome, 2026-11-30, logged out, fresh
+    Chrome 158 profile over CDP; DOM snapshots and screenshots per step, network logged as method/host/path
+    plus tracked event names only (workspace/web/onboarding-20261130/netlog.jsonl)
+  summary: Logged out on a fresh profile (2026-11-30, app-654eb279.js, web 1.343.0) Get started led to
+    /register coursePicker, then /welcome steps hi, journey intro, acquisitionSurvey, learningReason,
+    proficiency, courseOverview (promises 'Smart reminders'), dailyGoal, notificationPrimer, then a welcome
+    fork 'Now let's find the best place to start!'. No account-link step came between dailyGoal and the
+    primer or right after it. Choosing a course created a trial user (POST /2023-05-23/users) before any
+    form; answers were PATCHed to the user (acquisitionSurveyReason, motivation, xpGoal). The user object
+    has a practiceReminderSettings field. The only notification-related experiment in the user's experiments
+    was notif_fix_web_course_redirect_v2.
+  platform: web
+  app_version: 1.343.0
+  artifact: workspace/web/onboarding-20261130/steps.json
+  sha256: 4cbcb51605d455d80754d54d6ae191feb94e9309aa70a1780427237d74808869
+  excerpt: 'logged out, fresh profile, 2026-11-30, app-654eb279.js (web 1.343.0); tracked event per step
+
+    /register coursePicker "I want to learn..." -> POST /2023-05-23/users (trial user)
+
+    /welcome hi "Hi there! I''m Duo!" -> journey intro "Let''s get this party started!"
+
+    acquisitionSurvey "How did you hear about Duolingo?" (PATCH user acquisitionSurveyReason)
+
+    learningReason "Why are you learning Spanish?" (PATCH user motivation)
+
+    proficiency "How much Spanish do you know?"
+
+    courseOverview "Here''s what you can achieve!" ... "Develop a learning habit / Smart reminders, fun
+    challenges, and more"
+
+    dailyGoal "What''s your daily learning goal?" (PATCH user xpGoal)
+
+    notificationPrimer "I''ll remind you to practice so it becomes a habit!" (notification_primer_show)
+
+    welcome fork "Now let''s find the best place to start!" (welcome_fork_load) -- walk stopped
+
+    '
+  collected_by: web-analyst
+- id: EV-0040
+  kind: web-runtime
+  title: 'Web notification primer: copy, mock Chrome prompt, BLOCK skips the browser dialog'
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/welcome step notificationPrimer, 2026-11-30, logged out, fresh Chrome
+    158 profile over CDP; screenshot workspace/web/onboarding-20261130/09-notification-primer.png, DOM
+    read and tracked event names
+  summary: Logged out on a fresh profile (2026-11-30, web 1.343.0) the primer rendered right after the
+    daily-goal step, with permission 'default'. Duo says 'I'll remind you to practice so it becomes a
+    habit!' above an in-page imitation of Chrome's permission bubble ('www.duolingo.com wants to' / 'Show
+    notifications' / BLOCK / ALLOW, plus an X) with a blue arrow pointing at ALLOW, and a CONTINUE button.
+    notification_primer_show fired on render. Clicking BLOCK tracked notification_primer_tap and advanced
+    to the next step within about a second; the browser's own prompt was not requested (no chrome_notification_dialog_load),
+    permission stayed 'default', and no device was registered.
+  platform: web
+  app_version: 1.343.0
+  artifact: workspace/web/onboarding-20261130/09-notification-primer.png
+  sha256: 7eac05cbc8e0676ff683197a0accf44cc0f014760c3bf717e4d9cf5af3069dda
+  excerpt: 'Duo: "I''ll remind you to practice so it becomes a habit!"
+
+    in-page mock of Chrome''s prompt [data-test=daily-reminder]: "www.duolingo.com wants to" / bell "Show
+    notifications" / BLOCK [block-button] / ALLOW [allow-button]; X close (no data-test); blue arrow points
+    at ALLOW; CONTINUE [funboarding-continue-button]
+
+    Notification.permission before: default
+
+    clicked BLOCK -> track notification_primer_tap (x2) -> welcome_fork_load within ~1 s; no chrome_notification_dialog_load;
+    no browser prompt
+
+    Notification.permission after: default (no /me/register_device)
+
+    '
+  collected_by: web-analyst
+- id: EV-0041
+  kind: web-static
+  title: 'Web primer component: targets allow/block/dismiss, CONTINUE also requests permission'
+  collected: '2026-11-30'
+  source: d35aaqx5ub95lt.cloudfront.net/js/8918-696f506f.js (welcome flow, lazily loaded during onboarding)
+    and js/9819-f5176ffb.js (strings), exported 2026-11-30 by rea export_web_scripts into workspace/web/scripts/onboarding-20261130/
+    (rea ev_b8cef46d...; bundle workspace/rea-bundles/p2-onboarding-20261130.bundle.json)
+  summary: The primer component tracks notification_primer_show on mount and notification_primer_tap {target}
+    on tap; only target 'allow' awaits the permission request (module 88787 export eV, the notification_primer
+    wrapper of EV-0036), then every target advances. Chrome and other browsers get the mock with targets
+    allow, block and dismiss (the X); Safari gets a variant with its own copy and only allow and block.
+    The step's CONTINUE button also awaits the same permission request, so of the four controls only BLOCK
+    and X advance without the browser prompt. The step is included when a value computed once at mount
+    by module 88787 function og is true; the step filter always drops accountLink. Copy ids 38578, 26091-26094,
+    38609, 38610.
+  platform: web
+  app_version: 1.343.0
+  artifact: workspace/web/scripts/onboarding-20261130/manifest.json
+  sha256: 572802e03e4187c4068415f0d2f9f1f276df5cdd21e43c903fee6d1886f05e71
+  excerpt: "da=({onAdvanceStep:e,requestNotificationPermission:a})=>{useEffect(()=>track(\"notification_primer_show\"\
+    ,{}),[]);\n const t=async t=>{track(\"notification_primer_tap\",{target:t}),\"allow\"===t&&await a(),e()};\n\
+    \ ... safari ? <sa onAllowClick=allow onBlockClick=block/> : <ia onAllowClick=allow onBlockClick=block\
+    \ onDismissClick=dismiss/> }\ncase\"notificationPrimer\":return <da onAdvanceStep=... requestNotificationPermission={()=>(0,Fa.eV)(_)}/>\
+    \   // Fa=t(88787), eV:()=>y (notification_primer wrapper)\nCONTINUE handler: case\"notificationPrimer\"\
+    :await(0,Fa.eV)(_),r=!1;break;\nstep filter: case\"accountLink\":return!1; ... case\"notificationPrimer\"\
+    :return Qe;   [Qe]=useState(()=>(0,Fa.og)((0,La.pN)(x)))\nstrings (9819-f5176ffb.js): 38578 \"I'll\
+    \ remind you to practice so it becomes a habit!\"; 26091 \"www.duolingo.com wants to\"; 26092 \"Show\
+    \ notifications\"; 26093 \"BLOCK\"; 26094 \"ALLOW\"\nSafari variant: 38609 \"The website \"duolingo.com\"\
+    \ would like to send you notifications in Notification Center.\"; 38610 \"Notifications can be changed\
+    \ in Safari Website preferences.\"\n"
+  collected_by: web-analyst
+- id: EV-0042
+  kind: publication
+  title: 'Lenny''s Podcast: Behind the product: Duolingo streaks (Jackson Shuttleworth, 2024-12-15)'
+  collected: '2026-11-30'
+  source: Episode page https://www.lennysnewsletter.com/p/behind-the-product-duolingo-streaks and video
+    https://www.youtube.com/watch?v=_CCwoQZH5hI (published 2024-12-15); transcript text read from third-party
+    mirror https://github.com/ChatPRD/lennys-podcast-transcripts/blob/main/episodes/jackson-shuttleworth/transcript.md
+    (says it is sourced from the 'Lenny's Podcast Transcripts Archive'; production method not stated;
+    quotes should be checked against the audio at the timestamps), fetched 2026-11-30
+  summary: 'Jackson Shuttleworth, Group PM leading Duolingo''s retention team, speaking 2024-12. Notifications
+    [00:54:56-00:57:51]: Duolingo sends two notifications tied to the core streak each day: a practice
+    reminder 23.5 hours after the previous day''s practice (practice at noon -> reminder 11:30 AM next
+    day), and a ''streak saver'' at 10:00 PM if the streak is not yet extended (''it''s your last chance'').
+    Duolingo ''used to let users set this practice reminder time'' and moved to the 23.5 h rule because
+    previous-day practice time is the best predictor; more complex timing logic was tried and ''what always
+    wins is 23 and a half hours''. Rationale for the late streak saver: users attach positive emotions
+    to the streak and do not want to lose it, so they perceive the 10 PM push ''by and large as a positive
+    notification''; he calls it highly impactful. Volume [00:54:26]: push volume can be governed by policy,
+    e.g. ''a budget cap for how many notifications we''ll send''; no number given. Loss aversion [00:19:13]:
+    retention jumps with each streak day up to day 7, then flattens; ''once you get to seven days, loss
+    aversion kicks in''; more experiments target the 0-7 day streak. Streak goal: copy ''seven times more
+    likely to finish the course if you have a 30-day streak'' was a ''huge win''; adding an opt-out button
+    to the 30-day goal screen was ''almost just as big a win'' as offering an easier goal; preselecting
+    a harder goal lost; CTA change ''Continue'' -> ''Commit to my goal'' ''a massive win''. Streak freeze
+    [00:47:12-00:51:57]: two free freezes at streak start was a big win; three were no better than two;
+    freezes hurt CURR but raised weekly-active return; Earn Back (free, lessons within a window) beat
+    paid Streak Repair. Over 600 streak experiments in four years; over 9 million users with a 1-year+
+    streak. No effect sizes for notification experiments are given. Not discussed: the widget, the stop
+    notice, the passive-aggressive voice, email, the permission ask.'
+  artifact: workspace/osint/q072/shuttleworth-transcript.md
+  sha256: 050fa8517219b08c495661ed8118e73173b9c9f8a6d57e7b5187fa698ae84e02
+  excerpt: '[00:54:56] So, we send two notifications related to your core streak each day, the first is
+    a practice reminder, we send it, this is actually an interesting insight, 23 and a half hours after
+    you practice the day before.
+
+    [00:55:36] And what we realize is the best indicator of when you should practice was when did you
+    practice the day before.
+
+    [00:56:10] ...the other thing that we''ll do though is we''ll send a, what we call a streak saver,
+    and this is at 10:00 at night, if you have not extended your streak, we''ll send you a message saying,
+    hey, it''s your last chance, this is it, if you don''t extend your streak.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0043
+  kind: publication
+  title: 'First Round Review: The Tenets of A/B Testing from Duolingo''s Master Growth Hacker (Gina Gotthilf,
+    2017)'
+  collected: '2026-11-30'
+  source: https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker/
+    (published 2017-07-17, updated 2024-11-23; read via the site's .md version), fetched 2026-11-30
+  summary: 'Interview article with Gina Gotthilf, then VP of Growth at Duolingo, 2017. App-icon badge:
+    the red dot on the app icon raised DAUs 6% (six lines of code); a V2 of the dot added 1.6% DAUs. Timing:
+    ''a number of tests'' led to the 23.5-hour rule, ''in place ever since'' (article text); Gotthilf''s
+    rationale: the time you used the app today is assumed to be a good time tomorrow; ''We want to help
+    our users create a habit ... like brushing your teeth.'' Goal framing: goals gave a reason to notify;
+    ''Come back to Duolingo'' is ''super spammy and annoying'', whereas ''You have a goal. Reach your
+    goal today.'' or ''Time to do your daily lesson.'' comes ''from a place of helping the user maintain
+    her own goal''. Copy: tested funny vs imperative, example words, Duo cute and personalized, an in-notification
+    quiz; the winner was the most personalized ''Hi, it''s Duo'' message, +5% DAUs. Non-notification results
+    in the same piece: Weekend Amulet D7 retention +2.1% and D14 +4%; badges V1 +2.4% DAUs; in-lesson
+    owl coach D14 +7.2%; delayed sign-up ~+20% DAUs, later +8.2%; launch guideline is a lift of at least
+    1%. Dates of individual tests are not given. The article does not describe a passive-aggressive notification,
+    a stop notice, the streak saver, or a daily notification count.'
+  artifact: workspace/osint/q072/firstround.md
+  sha256: b322d4ab9b603c78a3de4aef31af4e9cd954bad7039c66983fbaba1edeeaec50
+  excerpt: 'They ran a number of tests, and ultimately landed on the metric that’s been in place ever
+    since: 23.5 hours. [article text]
+
+    “We assume that whenever you used our app was a good time for you to use the app that day.” [Gotthilf]
+
+    “You know that little red dot on your app icon that indicates there’s something new, or something
+    unresolved? That led to a six percent increase in our DAUs.” [Gotthilf]
+
+    '
+  collected_by: osint-researcher
+- id: EV-0044
+  kind: publication
+  title: 'Duolingo blog: How we adjust in-app messaging for learners in different languages (2022-01-14)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/copy-testing-experiments/ (og:title 'How we make sure Duo motivates
+    learners across the globe'; author Eva Raimondi; published 2022-01-14), fetched 2026-11-30
+  summary: 'Duolingo localization post by Eva Raimondi, 2022-01-14. Names ''Duo''s playfully passive-aggressive
+    tone'' as the familiar voice, and says push notifications and interface copy are localized (adapted,
+    not only translated) because tone is perceived differently across languages; the team aims to write
+    in ways that ''support and encourage, for any cultural context''. Opt-in ask experiment: German learners
+    opted into push less often; Duolingo rewrote the opt-in message from ''Duolingo needs to send you
+    notifications'' to (English rendering) ''notifications are proven to foster learning success!'', framing
+    notifications as a habit and learning-success tool; result +8% opt-in to notifications for German
+    learners; the same change in Spanish had no significant impact. The post does not name the platform,
+    the screen position of the ask, or the test date. Also: in-session quit prompt ''Don''t give up! Do
+    you really want to end this session?'' reduced quits (no number); copy-test volume more than doubled
+    in the first three months of the ''Expurrimenter'' tool.'
+  artifact: workspace/osint/q072/blog-copy-testing-experiments.txt
+  sha256: 914fd2efa91371c439d0098c265e2389aa91d48b12293d07a12a4c72d122e424
+  excerpt: 'We had noticed that German learners were less likely to opt into push notifications, even
+    though we know they can make learning more manageable by helping build the habit. The original messaging
+    of “Duolingo needs to send you notifications” did not clarify that notifications can be valuable in
+    building learning habits. This change yielded an 8% increase in opt-in to notifications for German
+    learners!
+
+    '
+  collected_by: osint-researcher
+- id: EV-0045
+  kind: publication
+  title: 'Duolingo blog: 3 principles our VP of Product swears by (Cem Kansu, 2024-02-21)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/product-principles/ (author Cem Kansu, VP of Product; published 2024-02-21),
+    section '1) Take the long view', fetched 2026-11-30
+  summary: 'Duolingo''s VP of Product, 2024-02, principle ''Take the long view'': sending a lot of push
+    notifications can give quick DAU wins, but Duolingo instead invests in the daily streak as a long-term
+    habit mechanic, and says it does not ''send tons of push notifications to our users every day''. A
+    stated self-limit on volume with a stated rationale (long-term user benefit over short-run metrics).
+    No number per day is given.'
+  artifact: workspace/osint/q072/blog-product-principles.txt
+  sha256: 0d161abe76a2e66a930587fb23d67cd848918c2b269bfa6d2eb85cc511507a0e
+  excerpt: 'For example, should our user growth team just send a lot of push notifications, which can
+    get quick wins by increasing our daily active users? Or should they instead invest in mechanics like
+    the daily streak, which have the potential to create long-term habits but will take much longer to
+    build? That’s why we invest heavily in the daily streak and don’t send tons of push notifications
+    to our users every day.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0046
+  kind: publication
+  title: 'General psychology literature behind the lever vocabulary: verified bibliography (17 entries)'
+  collected: '2026-11-30'
+  source: DOIs and publisher pages listed in the artifact, checked 2026-11-30
+  summary: 'Bibliographic check for Q-072. These are general psychology and HCI sources: none mentions
+    Duolingo, and none is evidence of Duolingo''s design or intent. Records and claims both verified from
+    the source''s own abstract or publisher description (12): Kahneman & Tversky 1979; Kivetz, Urminsky
+    & Zheng 2006; Nunes & Dreze 2006; Lally et al. 2010; Gollwitzer 1999; Fogg 2009; Freedman & Fraser
+    1966; Deci & Ryan 2000; Dai, Milkman & Riis 2014; Baumeister et al. 1994; Cialdini 1984 and 2021 (the
+    2021 claim from the publisher description, read in paraphrase); Pielot, Church & de Oliveira 2014
+    (63.5 notifications per day, n=15; more notifications associated with more negative emotions). Alternates:
+    Mehrotra et al. 2016, Pielot & Rello 2017, Sahami Shirazi et al. 2014. Record verified, claim taken
+    from a secondary source: Brehm 1966 (via Steindl et al. 2015); Thompson & Spencer 1966 (via Rankin
+    et al. 2009). Record verified, claim not verified: Ferster & Skinner 1957 (no open abstract); Locke
+    & Latham 2002 (the abstract does not state the specific-goals finding); Festinger 1954 (only the drive
+    hypothesis was read). Corrections: subtitles added for Kivetz, Nunes, Deci & Ryan and Locke & Latham;
+    Lally online 2009, issue 2010; Fogg 2009 says ''triggers'', not ''prompts''; Cialdini''s 1984 subtitle
+    is ''How and Why People Agree to Things'', and the 2021 edition adds unity as a seventh principle;
+    Ferster''s first name is Charles B.'
+  artifact: workspace/osint/q072/psych-references-20261130.md
+  sha256: 470a6af672e705f056dd9a8e3af8b11c7e5b275a1e35a2249c0c62ad89ec914b
+  collected_by: osint-researcher

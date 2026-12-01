@@ -164,9 +164,9 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-022
   question: Which in-app web nudges and modals relate to reminders, streaks or notifications, and what
     triggers each one?
@@ -411,18 +411,18 @@ questions:
   phase: P7
   deliverable: findings/psychology.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-073
   question: What transferable, evidence-backed principles for designing a notification system follow from
     all of this?
   phase: P7
   deliverable: findings/playbook.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-080
   question: Has every claim in findings/ survived an adversarial audit, and is every remaining unknown
     listed explicitly?

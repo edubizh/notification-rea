@@ -4,7 +4,8 @@
 #
 # State on 2026-11-30: the iOS entries are `published` or `inferred`, because the only public sources
 # are Duolingo's own iOS screenshots and one third-party capture that is probably iOS. The web entries
-# are `confirmed` as code paths in the site's scripts; none has been seen on screen yet. Android asks
+# are `confirmed` from the site's scripts or `observed` in a logged-out walk through onboarding; the
+# primer was seen on screen, the browser's own dialog and the home message were not. Android asks
 # arrive in P3 and P4. A 2021 reminder opt-in screen whose platform is not stated is described in
 # findings/prior-art.md section 1.6 and has no entry here.
 version: 1
@@ -108,42 +109,98 @@ asks:
     This is a commitment ask, not a permission. It is listed because the streak it starts is what the
     streak notifications later refer to. The 2021 test compared it with "This starts your streak! Keep
     it going tomorrow!" (EV-0014).
+- id: A-WEB-MOTIVATION-QUESTION
+  platform: web
+  asks_for: other
+  moment: >-
+    Welcome flow, the fifth screen after the landing page: after "How did you hear about Duolingo?"
+    and before the proficiency question, the daily goal and the notification primer (logged-out
+    walk, 2026-11-30).
+  ui_copy:
+  - 'Why are you learning Spanish? (seven choices, with the ids brain, school, work, family, travel, fun and other; the one chosen in the walk reads "Spend time productively")'
+  on_accept: The answer is saved to the trial user as its motivation, before any account exists.
+  leads_to: [A-WEB-DAILY-GOAL, N-PRACTICE-REMINDER]
+  psych_levers: [personalization]
+  confidence: observed
+  evidence: [EV-0039, EV-0003]
+  open_questions: [Q-021, Q-051]
+  notes: >-
+    The web twin of A-IOS-MOTIVATION-QUESTION. In 2020 at least one reminder template was eligible
+    only for users whose stated motivation was travel (EV-0003), and travel is still one of the
+    choices. Whether the answer feeds today's notification copy is not known.
+- id: A-WEB-DAILY-GOAL
+  platform: web
+  asks_for: daily_goal
+  moment: Welcome flow, the screen directly before the notification primer (logged-out walk, 2026-11-30).
+  ui_copy:
+  - "What's your daily learning goal? (four choices: 5, 10, 15 or 20 minutes a day, named Casual, Regular, Serious and Intense)"
+  on_accept: >-
+    The choice is saved to the trial user's xpGoal field, before any account exists. The four
+    controls carry the ids daily-goal-10, -20, -30 and -50.
+  leads_to: [A-WEB-NOTIF-PRIMER]
+  psych_levers: [commitment, goal setting, the reminder ask follows a goal the user has just set]
+  confidence: observed
+  evidence: [EV-0039]
+  open_questions: [Q-022]
+  notes: >-
+    The web twin of A-IOS-GOAL-COMMITMENT. One screen earlier the course overview promises "Develop
+    a learning habit: Smart reminders, fun challenges, and more" (EV-0039).
 - id: A-WEB-NOTIF-PRIMER
   platform: web
   asks_for: pre_permission_primer
   moment: >-
-    A step named notificationPrimer in the web welcome flow, between the daily-goal step and the
-    account-link step, in two of the three step lists in the code. So it can come before sign-up.
-    Which list a visitor gets, and whether the step renders for them, is not observed yet.
+    The welcome-flow step notificationPrimer, directly after the daily-goal step and before any
+    sign-up form. A logged-out first-time visitor who clicked Get started reached it as the ninth
+    screen after the landing page (2026-11-30).
   preconditions:
-  - Push is initialized in the page.
-  - The browser's Notification permission is still "default".
-  on_accept: The browser's permission dialog is requested, with the source recorded as notification_primer.
-  on_decline: Not known. The step's own tap is tracked as notification_primer_tap.
+  - A value computed once when the welcome flow mounts is true. It comes from the push module. That it means "push is initialized and the permission is still default" is inferred.
+  ui_copy:
+  - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble)"
+  - "www.duolingo.com wants to / Show notifications / BLOCK / ALLOW (the page's own imitation of Chrome's permission bubble, with a close X and an arrow pointing at ALLOW)"
+  - CONTINUE (the screen's main button)
+  - 'Safari variant of the imitation: The website "duolingo.com" would like to send you notifications in Notification Center. / Notifications can be changed in Safari Website preferences.'
+  on_accept: >-
+    ALLOW and CONTINUE both request the browser's real permission dialog, with the source recorded
+    as notification_primer, and then advance. Read in the code; neither was clicked.
+  on_decline: >-
+    BLOCK and the X track notification_primer_tap with the target block or dismiss, and advance to
+    the next step. The browser's dialog is never requested, so the permission stays "default".
+    BLOCK was clicked and did exactly that.
+  reask_policy: >-
+    Not known. A decline here leaves the browser permission at "default", so the home message
+    A-WEB-HOME-TURN-ON-NOTIFICATIONS stays eligible.
   leads_to: [A-WEB-OS-NOTIF-PERMISSION]
+  psych_levers: [habit framing, the mock dialog shows where to tap before the real dialog appears, the main button is an accept path, a decline on the mock does not use up the browser's dialog]
   confidence: confirmed
-  evidence: [EV-0036]
+  evidence: [EV-0036, EV-0039, EV-0040, EV-0041, EV-0022]
   open_questions: [Q-022]
-  notes: Seen as a code path in the loaded scripts. The primer's copy is in a chunk that was not loaded.
+  notes: >-
+    Seen on screen on 2026-11-30 (EV-0040) and read in the code (EV-0041). The sentence is word for
+    word the one on Duolingo's iOS primer of December 2024 (EV-0022), and so is the layout: a mock
+    of the system dialog with an arrow at the accept button.
 - id: A-WEB-OS-NOTIF-PERMISSION
   platform: web
   asks_for: web_push_permission
   moment: >-
-    The one place where the site calls Notification.requestPermission. It is reached from the primer
-    and takes a "via" value that names where the ask came from.
+    The one place where the site calls Notification.requestPermission. It takes a "via" value that
+    names where the ask came from. In onboarding it is reached from the primer, by ALLOW or by the
+    screen's CONTINUE button. Declining the primer with BLOCK never shows it.
   on_accept: >-
     The client subscribes to push with Duolingo's VAPID key and posts the subscription to
     /me/register_device.
   on_decline: >-
     Tracked as chrome_notification_dialog_tap with the target deny or close. No re-ask logic was found
     in the loaded scripts.
-  reask_policy: Unknown. The home message A-WEB-HOME-TURN-ON-NOTIFICATIONS can lead back here while the permission is still "default".
+  reask_policy: >-
+    Unknown. The home message A-WEB-HOME-TURN-ON-NOTIFICATIONS can lead back here while the permission
+    is still "default", which is the state a declined primer leaves behind.
   leads_to: [N-WEB-PUSH]
   confidence: confirmed
-  evidence: [EV-0036, EV-0035]
+  evidence: [EV-0036, EV-0035, EV-0040, EV-0041]
   open_questions: [Q-022]
   notes: >-
-    The dialog itself is the browser's. The site tracks chrome_notification_dialog_load before it and
+    The dialog itself is the browser's, and it has not been seen yet: the one walk declined at the
+    primer. The site tracks chrome_notification_dialog_load before it and
     chrome_notification_dialog_tap after it (EV-0036).
 - id: A-WEB-HOME-TURN-ON-NOTIFICATIONS
   platform: web
