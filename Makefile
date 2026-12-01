@@ -42,5 +42,5 @@ status: ## one-screen progress summary
 doctor: ## which RE tools are installed (no changes made)
 	@scripts/doctor.sh
 
-bootstrap: ## install the RE toolchain (asks before each brew install)
+bootstrap: ## install the RE toolchain, project-local (no brew, no sudo, Homebrew's node untouched)
 	@scripts/bootstrap.sh

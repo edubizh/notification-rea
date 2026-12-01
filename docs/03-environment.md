@@ -5,20 +5,27 @@ Host: Eli's MacBook (Apple Silicon, macOS 15). Every tool is native arm64.
 ## One-time setup
 
 ```bash
-make doctor            # read-only inventory; shows what is missing
-make bootstrap         # asks before each install (node@24, temurin@21, jadx, apktool, adb, sdk tools,
-                       # mitmproxy, frida-tools, the pinned JADX MCP jar, rea + Claude Code registration)
-source scripts/env.sh  # REA_* timeouts, heap and paths; MCP_TOOL_TIMEOUT
-# restart Claude Code from this shell so rea's MCP server inherits the environment
-scripts/emulator.sh create
+make doctor                      # read-only inventory; shows what is missing
+scripts/bootstrap.sh             # = core android. Project-local: no brew, no sudo, no shell-profile edit
+scripts/bootstrap.sh traffic     # mitmproxy and frida-tools, when P4 needs them
+source scripts/env.sh            # puts the project toolchain on PATH for this shell; REA_* and MCP_TOOL_TIMEOUT
+rea setup --client claude_code --dry-run   # review, then run it again with --yes
+# start Claude Code from this shell, so that rea, adb and jadx are on PATH and the MCP tools load
 ```
 
-Known state on 2026-11-30, when this repo was created:
-- Node was 24.6.0 from Homebrew, which is **too old for rea**. rea needs ≥ 24.22.1.
-- There was no JDK, and none of adb, jadx, apktool, mitmproxy or frida was installed.
-- Chrome, uv, Docker and Homebrew were present.
+**The toolchain is project-local on purpose.** Homebrew's Node (24.6.0 on this Mac) is too old for rea, which needs ≥ 24.22.1, and upgrading it would affect Eli's other projects. So `scripts/bootstrap.sh` leaves Homebrew alone:
 
-Upgrading Node also affects Eli's other projects. That is why bootstrap installs `node@24` and asks before doing it.
+| What | Where | Installed on 2026-11-30 |
+|---|---|---|
+| Node 24 LTS, npm, `rea` | `~/.local/share/rea/node` | Node 24.23.0, rea-agents 7.0.0 |
+| Temurin JDK 21 | `~/.local/share/rea/jdk-21` | 21.0.13 |
+| jadx, apktool | `~/.local/share/rea/bin` | jadx 1.5.7, apktool 3.0.3 |
+| JADX MCP jar (pinned sha256) | `~/.local/share/rea/android` | 0.8.0 |
+| Android command-line tools, platform-tools, emulator, the `duo-root` image | `~/Library/Android/sdk` | API 33 Google APIs arm64 (8.2 GB) |
+
+Every download is checked against a sha256 from its publisher, GitHub or Homebrew's metadata. To remove everything, delete those two directories, `~/.android/avd/duo-root.*`, and the `rea` entry in `~/.claude.json` (a backup from before the change is at `~/.claude.json.rea.backup`).
+
+`rea setup` registers the MCP server with absolute paths to the project-local Node, so the registration does not depend on PATH. The registration is global: the `rea` server and its skill are visible in every Claude Code project on this Mac.
 
 ## Devices
 

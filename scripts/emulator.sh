@@ -4,8 +4,9 @@
 #   duo-root : API 33, Google APIs image  -> rootable + GMS (FCM works), writable system for the CA,
 #              Frida, clock experiments. API 33 = Android 13 (POST_NOTIFICATIONS exists) and the CA
 #              store is still under /system (API 34+ moved it into an APEX).
-# Usage: scripts/emulator.sh create | start <avd> | install-ca | proxy on|off | clock +<hours>|reset
-#        | pull-apk [serial] | serial <avd>
+# Usage: scripts/emulator.sh create [duo-root|duo-play] | start <avd> | install-ca | proxy on|off
+#        | clock +<hours>|reset | pull-apk [serial] | serial <avd>
+# The emulator runs headless. Set EMU_WINDOW=1 to show its window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
@@ -22,16 +23,22 @@ serial_of() { # first running emulator whose avd name matches $1
 }
 
 case "${1:-}" in
-  create)
+  create)  # one AVD per call, because each image and AVD costs several GB. Default: duo-root.
+    avd="${2:-duo-root}"
+    case "$avd" in
+      duo-root) img="$IMG_ROOT";;
+      duo-play) img="$IMG_PLAY";;
+      *) echo "unknown avd: $avd (use duo-root or duo-play)"; exit 1;;
+    esac
     mkdir -p "$ANDROID_HOME"
     yes | sdkm --licenses >/dev/null || true
-    sdkm "platform-tools" "emulator" "$IMG_PLAY" "$IMG_ROOT"
-    avdm list avd | grep -q 'Name: duo-play' || echo no | avdm create avd -n duo-play -k "$IMG_PLAY" -d pixel_7
-    avdm list avd | grep -q 'Name: duo-root' || echo no | avdm create avd -n duo-root -k "$IMG_ROOT" -d pixel_7
-    echo "created. start with: scripts/emulator.sh start duo-play  (and duo-root)";;
+    sdkm "platform-tools" "emulator" "$img"
+    avdm list avd | grep -q "Name: $avd" || echo no | avdm create avd -n "$avd" -k "$img" -d pixel_7
+    echo "created $avd. start with: scripts/emulator.sh start $avd";;
   start)
-    avd="${2:?avd name}"; extra=()
-    [ "$avd" = duo-root ] && extra=(-writable-system)
+    avd="${2:?avd name}"; extra=(-no-audio)
+    [ "${EMU_WINDOW:-0}" = 1 ] || extra+=(-no-window)
+    [ "$avd" = duo-root ] && extra+=(-writable-system)
     nohup emulator -avd "$avd" -no-snapshot-save -no-boot-anim "${extra[@]}" >"workspace/emulator-$avd.log" 2>&1 &
     echo "booting $avd (log: workspace/emulator-$avd.log)"; adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done

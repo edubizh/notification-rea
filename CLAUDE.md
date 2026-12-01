@@ -112,7 +112,7 @@ The full guide is `docs/02-rea-playbook.md`. Read it before the first rea call o
 make status      # progress summary (also printed by the SessionStart hook)
 make check       # lint + typecheck + tests + nrea validate + nrea guard, all of which must be green to commit
 make doctor      # toolchain inventory (read-only)
-make bootstrap   # install the toolchain (asks before each install)
+make bootstrap   # install the toolchain, project-local: no brew, no sudo, Homebrew's node untouched
 source scripts/env.sh                        # before launching claude, for the REA_* env and MCP timeout
 scripts/emulator.sh create|start <avd>|install-ca|proxy on|off|clock +N|reset|pull-apk
 scripts/chrome-cdp.sh                        # Chrome with CDP on 127.0.0.1:9222, dedicated profile
