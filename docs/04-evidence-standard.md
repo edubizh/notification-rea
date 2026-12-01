@@ -16,9 +16,13 @@ In YAML catalogs, use the `confidence` and `evidence` fields. `make check` check
 | Confidence | Needs at least one evidence kind from |
 |---|---|
 | confirmed | apk-static, apk-resource, web-static, web-runtime, traffic, notification-log, rea-output |
-| observed | device-observation, screenshot, notification-log, email, manual-diary, traffic, web-runtime, rea-output |
+| observed | device-observation, screenshot, notification-log, email, traffic, web-runtime, rea-output |
 | published | publication |
 | inferred | any (and the reasoning must be written in the notes or the prose) |
+
+Two rules for the simulation track (ADR 0004):
+- **Simulator output is never evidence.** A transcript event carries the confidence label and the evidence ids of the rule that produced it.
+- **A clock run is evidence, with a caveat.** Observations made under an advanced emulator clock are registered as `notification-log` or `device-observation`. The summary must state the clock offset and that the network was off.
 
 ## Recording evidence
 
@@ -46,7 +50,7 @@ The repository is **public**. Two checks enforce these rules: `nrea guard`, run 
 | Our own analysis, diagrams, catalogs, scripts | APK, DEX, JAR or IPA files, and decompiled source trees |
 | Short excerpts (≤ 40-line code blocks) cited by evidence id | Bulk decompiled code, or whole resource files |
 | Notification copy examples, as data points | HAR, mitm or pcap captures; cookies, JWTs, push tokens, API keys |
-| Endpoint paths and payload **shapes** | Eli's email, username, user id, phone number or name in screenshots |
+| Endpoint paths and payload **shapes** | Eli's email, username, user id, phone number or name in screenshots; any test account's email, password, user id or token |
 | Sanitized, small screenshots, only when they matter (prefer a text description) | Video recordings |
 
 When in doubt, keep it in `workspace/` and describe it in words.
@@ -55,4 +59,4 @@ When in doubt, keep it in `workspace/` and describe it in words.
 
 - For HAR files: `uv run nrea sanitize-har raw.har out.sanitized.har --literal <userId> --literal <username>`.
 - For screenshots, crop or blur the name and avatar before saving one anywhere outside `workspace/`.
-- Notifications may contain Eli's first name. Write `<name>` in place of it in copy examples.
+- Notifications may contain the test account's display name. Write `<name>` in place of it in copy examples.

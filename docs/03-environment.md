@@ -24,26 +24,29 @@ Upgrading Node also affects Eli's other projects. That is why bootstrap installs
 
 | Device | Purpose | How |
 |---|---|---|
-| `duo-play` AVD (API 35, Play image) | Acquire the app from Google Play. Observe realistic unrooted behavior, onboarding and permission prompts. | `scripts/emulator.sh start duo-play`. Eli signs in to Play and installs Duolingo. |
-| `duo-root` AVD (API 33, Google APIs image) | `adb root`, the system CA for mitmproxy, Frida, clock experiments. GMS is present, so FCM push works. | `scripts/emulator.sh start duo-root`. Install the split APKs pulled from `duo-play` with `install_adb_package`, or with `adb install-multiple`. |
-| Eli's own phone | P5 longitudinal (14+ days), and iOS observation if it's an iPhone | Manual diary and screenshots. See `findings/longitudinal/README.md`. |
-| Chrome (CDP profile) | Web investigation | `scripts/chrome-cdp.sh`. The profile is at `~/.notification-rea/chrome-profile`, outside the repo. |
-| Eli's email inbox | Email notifications (P5) | Ingest only with Eli's go-ahead. Copy each email's subject, time and body text into the diary, after redacting it. |
+| `duo-root` AVD (API 33, Google APIs image) | `adb root`, the system CA for mitmproxy, Frida, the clock runs (P5). GMS is present, so FCM push works. | `scripts/emulator.sh start duo-root`. Install the verified split APKs with `install_adb_package`, or with `adb install-multiple`. |
+| `duo-play` AVD (API 35, Play image) | Realistic unrooted behavior with the real clock, online: onboarding, permission prompts, harvesting real sends. Create it only when a question needs it. | `scripts/emulator.sh start duo-play`. Install the same verified APKs with adb. There is no Play sign-in. |
+| Chrome (CDP profile) | Web investigation | `scripts/chrome-cdp.sh`. The profile is at `~/.notification-rea/chrome-profile`, outside the repo. The chief drives it. |
+| Test inbox | Email notifications (Q-052, Q-055) | A dedicated inbox for the project's test account. Its details stay in `workspace/accounts/`. |
 
-## Human steps ("Waiting on Eli")
+There is no phone and no personal inbox in this project (ADR 0004).
 
-The AI must never enter credentials, create accounts or accept terms on Eli's behalf. Instead, it lists these steps in `STATUS.md`:
-1. Approve the bootstrap installs.
-2. Sign in to Google Play on `duo-play` and install Duolingo.
-3. Log in to Duolingo on `duo-play` and in the CDP Chrome profile, using an account Eli owns. For the onboarding flows (P4), Eli creates a **fresh** test account himself.
-4. Start the P5 protocol on his phone and keep the diary.
-5. Decide on ADR 0002 if the app pins certificates.
+## What Eli does
+
+Only one thing: approve the install prompts for the toolchain. Everything else is the chief's.
+
+The chief never handles Eli's credentials or personal accounts. It runs the app and the site logged out where they allow it. Where an account is needed, it creates a dedicated test account and keeps the details in `workspace/accounts/`, which is never committed (ADR 0004).
+
+## Getting the APK
+
+The Play Store needs a Google sign-in, so the APK comes from a public mirror. Use it only if the signing certificate matches a fingerprint that Duolingo publishes in `https://www.duolingo.com/.well-known/assetlinks.json`. Register the version, the hashes and the certificate check as evidence (Q-002). If the check fails, discard the file.
 
 ## Long runs and sleep
 
 The MacBook sleeps when the lid is closed on battery. `caffeinate` cannot prevent that.
-- Before any unattended run (the poller, a workflow, an emulator soak), check that the Mac is plugged in with the lid open. If it isn't, ask.
-- P5 runs on the phone for exactly this reason.
+- Before any unattended run (the poller, a workflow, an emulator soak), check power and lid state yourself: `pmset -g batt`, and `ioreg -r -k AppleClamshellState -d 4 | grep AppleClamshellState`.
+- If the Mac is not plugged in with the lid open, don't start the run. Tell Eli in one line and take another track.
+- Nothing in the plan depends on an unattended multi-day run. Real sends are harvested when the emulators happen to be up (Q-055).
 
 ## Traffic capture
 

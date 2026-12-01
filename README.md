@@ -23,6 +23,7 @@ The end product is an evidence-backed model of how Duolingo designs notification
 | [Notification catalog](findings/catalog/notifications.yaml) | Every notification type: its trigger, timing, conditions, channel, copy, levers and confidence |
 | [Ask catalog](findings/catalog/asks.yaml) | Every permission or preference ask: its moment, copy, and what happens on accept, decline or re-ask |
 | [Lifecycle flows](findings/flows/) | State machines from onboarding to churn and resurrection |
+| [Simulated journey](findings/longitudinal/) | A tested simulator replays the reconstructed rules over a synthetic user's timeline, day by day, with a confidence label and evidence on every event |
 | [Platform notes](findings/) | Android, web, iOS and traffic engineering |
 | [Psychology](findings/psychology.md) and [playbook](findings/playbook.md) | Why it works, and how to apply it |
 | [Report](findings/REPORT.md) | The final write-up |
@@ -33,6 +34,7 @@ Progress is tracked in [STATUS.md](STATUS.md) and [findings/questions.yaml](find
 
 - **Evidence first.** Every claim cites an entry in [`evidence/index.yaml`](evidence/index.yaml) and carries a confidence label: `confirmed`, `observed`, `published` or `inferred`. Machine checks enforce this: JSON Schemas plus `nrea validate`.
 - **A question-driven queue with budgets.** This keeps the investigation from disappearing down rabbit holes ([plan](docs/01-plan.md)).
+- **Simulated over time, not waited for.** What the app does on its own is observed on an emulator with the clock fast-forwarded offline. What the servers would send is reconstructed from code, resources and published sources, and labeled `inferred` ([ADR 0004](docs/adr/0004-simulation-and-test-accounts.md)).
 - **AI-run.** A Fable-class "chief engineer" session plans and synthesizes. Opus specialist agents and workflows gather and audit the evidence ([orchestration](docs/07-orchestration.md), [CLAUDE.md](CLAUDE.md)).
 
 ## Development

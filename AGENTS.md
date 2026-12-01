@@ -10,4 +10,5 @@ This file is for AI agents other than Claude Code (Codex, Cursor, Gemini and so 
 - The repo is public. Never commit binaries, decompiled code dumps, captures, secrets or personal data. `nrea guard` blocks these.
 - Commits are authored by **Eli Dubizh** only, with no co-author or AI attribution. `make hooks` installs the guards.
 - `make check` must pass before every commit.
-- Scope and ethics are in `docs/05-scope-and-ethics.md`: own accounts and devices only, observe only, no bypasses, no outreach.
+- Scope and ethics are in `docs/05-scope-and-ethics.md`: the project's own test accounts and emulators only, observe only, no bypasses, no outreach.
+- Nothing waits on Eli or on calendar time. Behavior over time is simulated (`docs/adr/0004-simulation-and-test-accounts.md`).

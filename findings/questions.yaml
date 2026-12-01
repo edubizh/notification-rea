@@ -11,9 +11,9 @@ questions:
   phase: P0
   deliverable: docs/03-environment.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-002
   question: Can we obtain the current Duolingo Android app (base + split APKs) legitimately, and record
     package, versionName and versionCode?
@@ -25,7 +25,7 @@ questions:
   spent_slices: 0
 - id: Q-003
   question: 'Can Duolingo run on an arm64 Android emulator (Google APIs image: rootable and has Play services
-    for FCM), logged in to Eli''s test account, and receive a push?'
+    for FCM) from a fresh install, logged out or on the project''s own test account, and receive a push?'
   phase: P0
   deliverable: docs/03-environment.md
   priority: must
@@ -56,27 +56,27 @@ questions:
   phase: P1
   deliverable: findings/prior-art.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-011
   question: Which notification types, settings and reminder behaviors does Duolingo document for users
     (help center, settings screens, privacy policy)?
   phase: P1
   deliverable: findings/prior-art.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-012
   question: What credible third-party observations exist (UX teardowns, reporting on Duo's reminders and
     the 'we'll stop sending these' message)? Each one is a hypothesis to test.
   phase: P1
   deliverable: findings/prior-art.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-020
   question: Does duolingo.com use Web Push (service worker, PushManager subscription, VAPID key, provider)?
     When and how does it request Notification permission?
@@ -202,8 +202,9 @@ questions:
   budget_slices: 2
   spent_slices: 0
 - id: Q-042
-  question: Do local scheduled notifications fire when the emulator clock is advanced? Which ones fire,
-    and when?
+  question: 'Clock-run pilot on duo-root, offline and from a snapshot: which mechanism makes each local
+    schedule fire (a clock advance for wall-clock alarms, a forced run for WorkManager jobs), and does the
+    app then post what it would post at the real time?'
   phase: P4
   deliverable: findings/android/README.md
   priority: should
@@ -220,25 +221,56 @@ questions:
   budget_slices: 2
   spent_slices: 0
 - id: Q-050
-  question: Over about 14 days of scripted behavior (practice, skip, lapse), which notifications arrive,
-    on which surface, at what local time relative to last activity?
-  phase: P5
-  deliverable: findings/longitudinal/README.md
-  priority: must
-  status: open
-  budget_slices: 4
-  spent_slices: 0
-- id: Q-051
-  question: When the user stops engaging for several days, how do cadence, copy escalation and the final
-    'we will stop' behavior play out?
+  question: With duo-root offline and its clock fast-forwarded day by day (active days, a skipped day,
+    a multi-day lapse), which notifications, alarms and jobs does the client schedule and fire on its own,
+    and at what local times?
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: must
   status: open
   budget_slices: 3
   spent_slices: 0
+- id: Q-051
+  question: What would Duolingo's servers send over the same timeline (types, cadence, copy escalation,
+    the 'we will stop' rule)? Reconstruct it from the app code, resources, payload types, published sources
+    and web traffic, and label it inferred.
+  phase: P5
+  deliverable: findings/sim/rules.yaml
+  priority: must
+  status: open
+  budget_slices: 3
+  spent_slices: 0
 - id: Q-052
-  question: Which emails are sent (types, timing, relation to push)?
+  question: Which emails are sent (types, timing, relation to push), as far as the email settings, published
+    sources, public email archives and our own test inbox show?
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-053
+  question: Was data released with the KDD 2020 paper? If so, what does it show about template arms,
+    eligibility, send timing and cadence?
+  phase: P5
+  deliverable: findings/flows/decision-logic.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-054
+  question: Does the simulator in src/nrea/sim replay the reconstructed rules over synthetic user timelines
+    (onboarding, active, at risk, lapsed, churned, back), print a day-by-day transcript with a confidence
+    label and evidence ids on every event, and reproduce the clock-run observations?
+  phase: P5
+  deliverable: src/nrea/sim
+  priority: must
+  status: open
+  budget_slices: 4
+  spent_slices: 0
+- id: Q-055
+  question: Which real pushes and emails reach our test installs during the project's own calendar time
+    (real clock, online), and do they agree with the simulator?
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
@@ -246,8 +278,9 @@ questions:
   budget_slices: 2
   spent_slices: 0
 - id: Q-060
-  question: 'What is observable about iOS notifications without a jailbreak: permission prompt timing,
-    provisional authorization, notification types, Live Activities and widgets, App Store metadata?'
+  question: 'What can be established about iOS notifications from public sources alone (App Store metadata
+    and privacy label, published teardowns and recordings): permission prompt timing, provisional authorization,
+    notification types, Live Activities and widgets?'
   phase: P6
   deliverable: findings/ios/README.md
   priority: should

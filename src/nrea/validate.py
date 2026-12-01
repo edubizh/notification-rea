@@ -45,7 +45,6 @@ CONFIDENCE_KINDS: dict[str, frozenset[str]] = {
             "screenshot",
             "notification-log",
             "email",
-            "manual-diary",
             "traffic",
             "web-runtime",
             "rea-output",
@@ -65,7 +64,6 @@ CONFIDENCE_KINDS: dict[str, frozenset[str]] = {
             "screenshot",
             "notification-log",
             "email",
-            "manual-diary",
             "rea-output",
         }
     ),

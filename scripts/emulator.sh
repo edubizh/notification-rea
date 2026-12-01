@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Android emulator helper for the investigation (macOS arm64).
-#   duo-play : API 35, Google Play image  -> install Duolingo from Play, realistic unrooted behavior
+#   duo-play : API 35, Google Play image  -> realistic unrooted behavior, real clock, online (no Play sign-in)
 #   duo-root : API 33, Google APIs image  -> rootable + GMS (FCM works), writable system for the CA,
 #              Frida, clock experiments. API 33 = Android 13 (POST_NOTIFICATIONS exists) and the CA
 #              store is still under /system (API 34+ moved it into an APEX).

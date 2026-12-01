@@ -153,11 +153,11 @@ decode_android_resources {path: base.apk, detail:"summary",
   - `FirebaseMessagingService.onMessageReceived`, to dump `RemoteMessage.getData()`
   - `AlarmManager.set*` and the WorkManager enqueue calls, to see schedules
   - `ActivityResultLauncher.launch`, for permission asks
-- **Policy:** these hooks only *observe* our own app instance. TLS-pinning bypass needs an explicit go-ahead from Eli (ADR 0002).
+- **Policy:** these hooks only *observe* our own app instance. There is no TLS-pinning bypass (the ADR 0002 default stands).
 
 ## 7. Web (Chrome over CDP via rea)
 
-1. Start Chrome with a dedicated profile, using `scripts/chrome-cdp.sh`. Chrome 136+ ignores the debug port on the default profile. Eli logs in to Duolingo by hand in that window.
+1. Start Chrome with a dedicated profile, using `scripts/chrome-cdp.sh`. Chrome 136+ ignores the debug port on the default profile. The chief drives that window: logged out first, then on a project test account (ADR 0004).
 2. The endpoint must be exactly `http://127.0.0.1:9222`.
 
 | Purpose | Tool |

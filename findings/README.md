@@ -1,6 +1,6 @@
 # Findings
 
-Deliverables are D1–D9. They are defined in `docs/00-mission.md`.
+Deliverables are D1–D10. They are defined in `docs/00-mission.md`.
 
 | Path | Deliverable |
 |---|---|
@@ -11,7 +11,8 @@ Deliverables are D1–D9. They are defined in `docs/00-mission.md`.
 | `flows/lifecycle.md` | D3: lifecycle state machines (Mermaid) |
 | `flows/decision-logic.md` | D4: client vs server, selection and timing model |
 | `web/`, `android/`, `ios/`, `traffic/` | D5: platform engineering notes |
-| `longitudinal/` | D6: the 14+ day record and its analysis |
+| `longitudinal/` | D6: the simulated day-by-day record (clock runs, server reconstruction, simulator transcripts) and its analysis |
+| `sim/` | D10 data: the rules and scenarios that the simulator in `src/nrea/sim` replays |
 | `psychology.md` | D7 |
 | `playbook.md` | D8 |
 | `REPORT.md` | D9: the final, self-contained report |

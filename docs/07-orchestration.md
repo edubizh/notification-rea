@@ -43,17 +43,13 @@ An agent knows only what you put in its prompt. Every brief includes:
 
 ## Parallelism
 
-- Independent tracks can run at the same time. Good pairs are P1 and P3, P2 and P3, and P5 ingest alongside anything.
-- The constraints are: one JADX worker per rea instance, one web-bundle job per rea process, and one Eli.
+- Independent tracks can run at the same time. Good pairs are P1 and P3, P2 and P3, and the simulator (Q-054) alongside anything.
+- The constraints are: one JADX worker per rea instance, one web-bundle job per rea process, and one agent per emulator.
 - Don't run two agents that both drive the same emulator or the same browser tab.
 - Background agents are fine. Wait for their completion notifications; don't poll.
 
-## Escalating to Eli
+## What goes to Eli
 
-Write it in `STATUS.md` → **Waiting on Eli**, with:
-- what you need
-- why
-- the exact steps
-- what you are doing in the meantime
+Only install permission prompts (ADR 0004). List the pending installs in `STATUS.md` → **Waiting on Eli**, say in one line what each is for, and keep working on another track.
 
-Then keep working on another track. Ask through the chat only when *every* track is blocked.
+Everything else is the chief's to do or to decide: logins use the project's test accounts, observation over time is simulated, and policy calls inside the hard rules are written down as an ADR. Never ask Eli for a diary, a login, a recording or a decision.

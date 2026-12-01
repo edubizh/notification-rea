@@ -6,6 +6,8 @@ This folder holds raw artifacts:
 - HAR captures (`traffic/`; use only the `.sanitized.har` files with agents)
 - notification dumps (`notif-dumps/`)
 - screenshots
-- the longitudinal diary
+- clock-run dumps (`longitudinal/clock-runs/`)
+- test-account details (`accounts/`)
+- downloaded public datasets (`datasets/`)
 
 Everything here except this README is gitignored. `nrea guard` blocks it even if someone forces it into the index.

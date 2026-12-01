@@ -1,6 +1,7 @@
 # ADR 0002: TLS pinning and protection measures
 
-- Status: **pending Eli's decision.** This applies only if the app turns out to pin certificates (Q-005).
+- Status: **the default below (option A) is in force.** Eli has not chosen option B. Since ADR 0004 (2026-11-30) the chief does not ask for this decision and does not wait on it. Only Eli can change it.
+- This applies only if the app turns out to pin certificates (Q-005).
 
 ## Context
 Seeing the Android app's API traffic helps with Q-041 (push-token registration and the settings API). Duolingo's ToS and rea's disclaimer both caution against circumventing technical protection measures.

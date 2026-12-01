@@ -1,43 +1,80 @@
-# Longitudinal observation protocol (D6)
+# Simulated longitudinal record (D6)
 
-Questions: Q-050, Q-051, Q-052.
+Questions: Q-050 to Q-055. The decision behind this file is `docs/adr/0004-simulation-and-test-accounts.md`.
 
-This requires at least 14 calendar days, on Eli's real phone and email. **Start it in P0.**
+This file answers one question: what does a user receive, day by day, as they go from new to active to lapsed and back? It answers it without a phone diary and without waiting on calendar time. The record has three parts, and each part can earn a different strength of evidence.
 
-## Setup (Eli)
-1. On his phone, use a Duolingo account he owns, with notifications **allowed**. Leave the reminder settings at their defaults, and record what they are.
-2. Turn on email notifications at their defaults.
-3. Record the phone OS, OS version, app version and timezone in the header of the diary.
-
-## Behavior script
-
-| Days | Behavior | What it tests |
+| Part | What it is | Strongest label it can earn |
 |---|---|---|
-| 1–4 | Practice once a day at a **consistent** time (e.g. 08:00) | Baseline reminders; whether reminders move toward the habitual time (H-01) |
-| 5 | Practice at a **different** time (e.g. 21:00) | Sensitivity of send-time |
-| 6 | **Skip** | Streak-at-risk sequence and its timing (H-04) |
-| 7–8 | Practice again at the habitual time | Recovery and streak-repair messaging |
-| 9–14+ | **Stop completely** | Lapse cadence, copy escalation, the stop message (H-03), email (H-07) |
+| 1. Clock runs | `duo-root`, offline, with the clock fast-forwarded day by day. Every notification, alarm and job the client fires is captured. | `observed` and `confirmed`, for client behavior only |
+| 2. Server reconstruction | What the servers would send over the same days, rebuilt from app code, resources, payload types, published sources and web traffic. | `inferred`, or `published` where Duolingo states the rule |
+| 3. Simulator transcripts | `src/nrea/sim` replays the rules from parts 1 and 2 over synthetic user timelines. | Each event carries the label of the rule behind it |
 
-Adjust the script if Eli has a reason to. Record what was actually done.
+A simulated event is never evidence. It cites the evidence behind its rule.
 
-## Diary (`workspace/longitudinal/diary.csv`, private; sanitized copies are committed as evidence)
+## Part 1: clock runs (pilot in Q-042, full run in Q-050)
 
-Columns:
-- `received_at_local` (ISO 8601 with offset)
-- `surface` (push, email, in_app or widget)
-- `title`
-- `body` (replace any personal name with `<name>`)
-- `action_taken`
-- `last_practice_at_local`
-- `streak_len`
-- `notes`
+Setup, on `duo-root`:
+1. Install the verified APK fresh. Run onboarding logged out where the app allows it, and otherwise on a project test account. Allow notifications. Record the default reminder settings.
+2. Do one real lesson with the real clock, online. This is day 0.
+3. Save an emulator snapshot named `day0`.
 
-Add screenshots to `workspace/longitudinal/shots/` with a timestamp in the file name.
+Run:
+1. Turn the network off. An advanced clock never talks to Duolingo's servers.
+2. Take the baseline dumps: `dumpsys alarm`, `dumpsys jobscheduler` and `dumpsys notification --noredact`.
+3. Step the clock through the timeline below. At each step, take all three dumps again and parse the notifications with `nrea notif-log`.
+4. Wall-clock alarms should fire when the clock passes them. Work that waits on elapsed time (WorkManager delays) should not. For that work, read its scheduled time from the job dump, then force it with `cmd jobscheduler run`. The pilot (Q-042) checks both behaviors before the full run relies on them.
+5. Restore the `day0` snapshot before turning the network back on, so that no clock-shifted state syncs.
 
-## Ingest (the AI, every 2–3 days, one slice)
-- Register the new rows as `manual-diary` and `screenshot` evidence.
-- Update the timing analysis.
+Timeline:
 
-## Analysis
-TBD (Q-050, Q-051, Q-052)
+| Sim days | Synthetic behavior | What it tests |
+|---|---|---|
+| 0 | Onboarding and the first lesson (real clock) | The asks, and what gets scheduled at the start |
+| 1–4 | Active: open the app and practice at a consistent hour, if lessons work offline. If they don't, only open the app, and say so in the record. | Baseline reminders, and whether the schedule follows the habitual hour (H-01) |
+| 5 | Practice at a different hour | How sensitive the local schedule is to practice time |
+| 6 | Skip | The streak-at-risk sequence and its timing (H-04) |
+| 7–8 | Practice again | Recovery and streak-repair messaging |
+| 9–30 | No activity at all | Lapse cadence, copy escalation, any local stop rule (H-03) |
+
+Anything that fires offline is scheduled by the client, by definition. That settles "local or server-sent" for each type the run produces (H-06).
+
+Limits to state next to the results:
+- The server's view of the user never advances, so server-driven changes are invisible in a clock run.
+- Offline, the app cannot refresh its remote config or experiments.
+- A forced job shows what the job posts. It does not show that the OS would have run it at that minute.
+
+Raw dumps stay in `workspace/longitudinal/clock-runs/<run>/`. Register them as `notification-log` and `device-observation` evidence. Each summary states the clock offset and that the network was off.
+
+## Part 2: server reconstruction (Q-051, Q-052, Q-053)
+
+Inputs, strongest first:
+1. **Client code and resources (P3).** The payload types the client can render, with their handlers, channels and copy keys, bound what the servers can send.
+2. **Published rules (P1).** The KDD 2020 paper and any data released with it (Q-053), the Duolingo blog and the help center.
+3. **Web traffic and settings (P2).** The preference fields show which sends can be configured, and their defaults.
+4. **Real sends to our test installs (Q-055).** Whatever pushes and emails arrive while the project runs, with the real clock and the network on. Harvest them whenever the emulators are up. Nothing waits for them.
+5. **Third-party timelines (P1, Q-012).** Dated logs of real sequences. These stay hypotheses unless something above supports them.
+
+Output: the rules in `findings/sim/rules.yaml`. Each rule names what it emits (an `N-` or `A-` id), its trigger, its timing, its stop conditions, whether the client or the server decides, a confidence label and evidence ids. A server rule is `inferred` unless Duolingo states it (`published`) or we saw the send (`observed`). The reasoning is written next to the rule.
+
+## Part 3: simulator transcripts (Q-054)
+
+`src/nrea/sim` replays `findings/sim/rules.yaml` over the scenarios in `findings/sim/scenarios/`. It writes its transcripts to `findings/longitudinal/transcripts/`.
+
+Scenarios, at least:
+- `new-user`: onboarding and the first week
+- `active`: a daily practice habit
+- `at-risk`: late-day practice and one missed day
+- `lapsed`: 30 days of silence after an active week
+- `returning`: a lapsed user comes back
+
+Every transcript line has: the sim day and local time, the surface, the `N-` or `A-` id, who decided (client or server), the rule id, the confidence label and the evidence ids.
+
+Checks:
+- Unit tests for the engine.
+- A replay test. For the clock-run timeline, the simulator's client-side events must match what the clock run recorded. A mismatch is either a bug in the rules or a new unknown.
+- `nrea validate` checks every rule's citations and its confidence label.
+
+## Results
+
+TBD (Q-050, Q-051, Q-052, Q-053, Q-054, Q-055)
