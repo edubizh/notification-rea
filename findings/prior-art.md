@@ -136,6 +136,7 @@ Status after P1. "Supported" means a public source says so. It does not mean con
 | H-14 | An equipped streak freeze changes streak-at-risk messaging, and a "streak freeze used" message follows a covered miss. | The settings row exists on iOS [EV-0022]. The behavior is not public. | P3: strings and handlers (Q-032, Q-035). P5: clock run. |
 | H-15 | A widget promotion directly follows the notification ask, and the widget then acts as a standing reminder that escalates toward midnight. | One iOS capture and one blog post [EV-0023, EV-0010]. | P3 and P4 on Android (Q-034, Q-040). |
 | H-16 | The first practice push arrives within hours of onboarding. | One vendor gallery item [EV-0026]. | Q-055: real sends to a fresh install. P5: offline, it shows whether the client schedules it. |
+| H-17 | Practice reminders are kept to the daytime, with 17:00 as the default time, and the late evening is left to the streak saver. | Added after P1 from Duolingo's 2020 data: 16 to 22% of reminders fall in the 17:00 local hour and about a tenth after 18:00 [EV-0033]. The 2024 settings show a reminder time of 5:00 PM [EV-0022]. | P3: default values and scheduling code (Q-033). Q-055: the hour of real sends. |
 
 ## 5. Rules the simulator can start from
 

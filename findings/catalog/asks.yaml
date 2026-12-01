@@ -2,9 +2,10 @@
 # (OS permission, pre-permission primer, reminder time, web push, email opt-in, re-asks).
 # Schema: schemas/prompts.schema.json. Id style: A-<PLATFORM>-<WHAT>, e.g. A-ANDROID-OS-PERMISSION.
 #
-# State after P1 (2026-11-30): every entry below covers iOS and is `published` or `inferred`, because
-# the only public sources are Duolingo's own iOS screenshots and one third-party capture that is
-# probably iOS. Android and web asks arrive in P2 to P4. A 2021 reminder opt-in screen whose platform is not stated is described in
+# State on 2026-11-30: the iOS entries are `published` or `inferred`, because the only public sources
+# are Duolingo's own iOS screenshots and one third-party capture that is probably iOS. The web entries
+# are `confirmed` as code paths in the site's scripts; none has been seen on screen yet. Android asks
+# arrive in P3 and P4. A 2021 reminder opt-in screen whose platform is not stated is described in
 # findings/prior-art.md section 1.6 and has no entry here.
 version: 1
 asks:
@@ -107,3 +108,51 @@ asks:
     This is a commitment ask, not a permission. It is listed because the streak it starts is what the
     streak notifications later refer to. The 2021 test compared it with "This starts your streak! Keep
     it going tomorrow!" (EV-0014).
+- id: A-WEB-NOTIF-PRIMER
+  platform: web
+  asks_for: pre_permission_primer
+  moment: >-
+    A step named notificationPrimer in the web welcome flow, between the daily-goal step and the
+    account-link step, in two of the three step lists in the code. So it can come before sign-up.
+    Which list a visitor gets, and whether the step renders for them, is not observed yet.
+  preconditions:
+  - Push is initialized in the page.
+  - The browser's Notification permission is still "default".
+  on_accept: The browser's permission dialog is requested, with the source recorded as notification_primer.
+  on_decline: Not known. The step's own tap is tracked as notification_primer_tap.
+  leads_to: [A-WEB-OS-NOTIF-PERMISSION]
+  confidence: confirmed
+  evidence: [EV-0036]
+  open_questions: [Q-022]
+  notes: Seen as a code path in the loaded scripts. The primer's copy is in a chunk that was not loaded.
+- id: A-WEB-OS-NOTIF-PERMISSION
+  platform: web
+  asks_for: web_push_permission
+  moment: >-
+    The one place where the site calls Notification.requestPermission. It is reached from the primer
+    and takes a "via" value that names where the ask came from.
+  on_accept: >-
+    The client subscribes to push with Duolingo's VAPID key and posts the subscription to
+    /me/register_device.
+  on_decline: >-
+    Tracked as chrome_notification_dialog_tap with the target deny or close. No re-ask logic was found
+    in the loaded scripts.
+  reask_policy: Unknown. The home message A-WEB-HOME-TURN-ON-NOTIFICATIONS can lead back here while the permission is still "default".
+  leads_to: [N-WEB-PUSH]
+  confidence: confirmed
+  evidence: [EV-0036, EV-0035]
+  open_questions: [Q-022]
+  notes: >-
+    The dialog itself is the browser's. The site tracks chrome_notification_dialog_load before it and
+    chrome_notification_dialog_tap after it (EV-0036).
+- id: A-WEB-HOME-TURN-ON-NOTIFICATIONS
+  platform: web
+  asks_for: pre_permission_primer
+  moment: >-
+    A home-screen message named turningNotificationsOn. It is eligible when a client state flag of
+    that name is set, push is initialized, and the permission is still "default".
+  leads_to: [A-WEB-OS-NOTIF-PERMISSION]
+  confidence: confirmed
+  evidence: [EV-0036]
+  open_questions: [Q-022]
+  notes: What sets the client state flag, and how often the message can return, is not in the loaded scripts.

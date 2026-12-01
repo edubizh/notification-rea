@@ -619,3 +619,206 @@ evidence:
   artifact: workspace/env/rea-doctor-claude-code-20261130.json
   sha256: 2e2104631f5552b435d45b0cd5b264e779a0035037c140af2a1bb1d0a22977b7
   collected_by: chief
+- id: EV-0032
+  kind: device-observation
+  title: 'duo-root emulator (API 33, Google APIs): boot facts and dumpsys notification format check'
+  collected: '2026-11-30'
+  source: AVD duo-root on this Mac, booted 2026-11-30; test notifications posted with cmd notification
+    post; dump under workspace/notif-dumps/
+  summary: 'Cold boot in about 21 s (no snapshot yet), serial emulator-5554. API 33 / Android 13, fingerprint
+    google/sdk_gphone64_arm64/emu64a:13/TE1A.240213.009/12342917:userdebug/dev-keys, ABI arm64-v8a only,
+    1080x2400 at 420 dpi, locale en-US, timezone GMT (the host is on EST). Google Play services 23.18.18
+    (190400-535401451); com.google.android.gsf and a Play Store stub (com.android.vending 1.8) are present;
+    GcmService is running and the network is up. adb root works (uid 0, context su). AVD 887M after first
+    boot, 3.5G after saving snapshot p0-clean. nrea notif-log parsed both test notifications correctly
+    from the real API 33 dump: pkg, id 2020, tag, key, channel shell_cmd, importance 3, title, text, template
+    BigTextStyle, and post_time_ms (taken from when=, which equals mCreationTimeMs to within 1 ms). android.bigText
+    is null in the dump itself, because cmd notification -S bigtext sets no big text, so big_text could
+    not be tested. Flags are not extracted, by design. The parser also emits Android''s auto-group summary
+    (tag ranker_group, flags 0x700) as an event. cmd notification post fails silently under adb root (NameNotFoundException:
+    root), and adb shell drops the single quotes unless the whole command is quoted once more.'
+  platform: android
+  artifact: workspace/notif-dumps/parser-case-api33.txt
+  sha256: 4860e351e41d87d3ea71c4330099496f4c6196225b4456a5aeb208b16fd66664
+  collected_by: device-analyst
+- id: EV-0033
+  kind: publication
+  title: 'Analysis of Duolingo''s public notification-bandit dataset, train part 3: send gaps, daily runs,
+    send hours, eligibility'
+  collected: '2026-11-30'
+  source: doi:10.7910/DVN/23ZWVI, file train-part-3.tar.gz (Dataverse id 3869920), analyzed 2026-11-30
+    with DuckDB; script and results under workspace/datasets/kdd2020/analysis/
+  summary: Train part 3 holds 36,551,483 practice-reminder rows over datetime 0-15 days, 25 UI languages,
+    history reaching 30 days back; 88.3% have history, and among them 77.4% sent within 0.02 day of exactly
+    24h after the previous reminder (same clock time), 1.1% under 0.9 day. Chains of exact-24h sends going
+    back fall off sharply after 5 earlier steps (6.47% of rows at 5, 1.10% at 6) and the streak-like template
+    A drops from 91% eligible at chain 0 to 3-6% at chains 2-5. Per-language local send hours peak sharply
+    at 17:00 local (ja 21.7%, tr 16.2%; European languages one hour earlier under standard offsets) with
+    a cliff after it. Rows have 9 or 10 eligible templates (98.5%) or only template C (1.45%, never co-eligible
+    with any other); template I never appears; no template follows a day-of-week pattern; overall 2-hour
+    reward 9.55%, 5.9% after an exact 24h gap and 23% after an irregular gap.
+  artifact: workspace/datasets/kdd2020/analysis/results.json
+  sha256: 2399f842ef41a70f39bd5f5525e8ad8e1ab08d785fdee11986bdd2f7667e8acf
+  collected_by: data-analyst
+- id: EV-0034
+  kind: web-static
+  title: Web service worker handles push and notificationclick
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/ as served 2026-11-30 (web 1.343.0), logged out; https://www.duolingo.com/gcm-service-worker.js
+    importing /sw/gcm.js and /sw/offline.js, saved via CDP Debugger.getScriptSource
+  summary: 'The site-root SW gcm-service-worker.js imports sw/gcm.js and sw/offline.js. gcm.js has a push
+    listener that shows a notification with title, body and icon from the payload JSON, falling back to
+    ''Duolingo'', a localized practice-reminder line (en: ''Learning a language requires practice every
+    day.'') and the duo_spread_owl icon, with tag ''renotify''. When payload $target is numeric it POSTs
+    a ''notification received'' event to excess.duolingo.com. notificationclick closes the notification
+    and focuses or opens ''/''. There is no pushsubscriptionchange listener, and offline.js has an empty
+    fetch listener.'
+  platform: web
+  artifact: workspace/web/sw/gcm.js
+  sha256: 40a9356e5df2c8e06c3bcc0faf2de1c5a8ccad307b5b706b017c174cb9aff811
+  excerpt: '// gcm-service-worker.js: importScripts("./sw/gcm.js"); importScripts("./sw/offline.js");
+
+    self.addEventListener("push", e => { const promise = e.data ? showNotification(e.data.json()) : showNotification();
+    e.waitUntil(promise); });
+
+    // showNotification: title=data.title||"Duolingo", body=data.body||PRACTICE_REMINDER_STRINGS[lang],
+    icon=data.icon||"/images/notifications/duo_spread_owl.png", renotify:true, tag:"renotify"
+
+    // en fallback: "Learning a language requires practice every day."
+
+    // trackNotificationRecieved: if data.$target is a number -> fetch("https://excess.duolingo.com",{method:"POST",
+    body:{event_type:"notification received", attributes:data.track["notification received"]+{distinct_id,Client:"web"}}})
+
+    self.addEventListener("notificationclick", e => { e.notification.close(); /* focus client at "/" or
+    clients.openWindow("/") */ });
+
+    // offline.js: empty fetch listener (PWA criteria). No pushsubscriptionchange listener.
+
+    '
+  collected_by: web-analyst
+- id: EV-0035
+  kind: web-static
+  title: 'Web Push client: VAPID subscribe, auto-subscribe only when granted and logged in'
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/ as served 2026-11-30 (web 1.343.0), logged out; d35aaqx5ub95lt.cloudfront.net/js/app-654eb279.js
+    module 88787 and API module (registerDevice); rea analyze-web-bundle ev_7e5b2616f8e3fb3f6d4e31a3095f5552da043b39841c50f5ba3d19f5064149ae
+    in workspace/rea-bundles/p2-web-home-20261130.json
+  summary: 'The app registers /gcm-service-worker.js on mount for every visitor that supports service
+    workers, then initializes push when permission is not ''denied'' and PushManager exists. It subscribes
+    (pushManager.subscribe with a hardcoded VAPID applicationServerKey, userVisibleOnly) automatically
+    only when permission is already ''granted'' and a JWT is present, i.e. logged in. The subscription
+    is sent with POST /me/register_device {registration_id, subscription}; logout unsubscribes and POSTs
+    /me/unregister_device {registration_id}. No firebase or getToken messaging SDK is used. Bundle coverage:
+    21 scripts, no source maps declared, one script only partially analyzed (alias-state limit).'
+  platform: web
+  artifact: workspace/rea-bundles/p2-web-home-20261130.json
+  sha256: 9e7c949c7df1b619382af3d3e0730c88a68ddf288442c9ddcce9a412f6c0d708
+  excerpt: '// app-654eb279.js module 88787 (minified, abridged)
+
+    useEffect(()=>{"serviceWorker"in navigator&&(async()=>{await navigator.serviceWorker.register("/gcm-service-worker.js");
+    await U.S1(signal)})()},[])
+
+    S1: if permission!=="denied" && "PushManager"in window -> initialized=true; "granted"===permission
+    && (0,l.Pc)() && await subscribe()
+
+    l.Pc = ()=>{try{return d(),!0}catch{return!1}}  // d(): JWT from storage or throw Error("JWT missing")
+
+    subscribe: e.pushManager.subscribe({applicationServerKey:<VAPID "BOfu40Jf…">,userVisibleOnly:!0});
+    s._s.registerDevice(id, JSON.stringify(sub))
+
+    registerDevice=async(e,t)=>{await Hn.post("/me/register_device",{registration_id:e,subscription:t})}
+
+    unregisterDevice=async e=>{await Hn.post("/me/unregister_device",{registration_id:e})}  // called
+    on logout (r1)
+
+    '
+  collected_by: web-analyst
+- id: EV-0036
+  kind: web-static
+  title: 'Web permission ask: notification_primer, home message, onboarding step'
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/ as served 2026-11-30 (web 1.343.0), logged out; d35aaqx5ub95lt.cloudfront.net/js/app-654eb279.js
+    modules 88787 (push), home-messaging eligibility map, welcome-flow step lists
+  summary: 'Notification.requestPermission is called only from one function that tracks chrome_notification_dialog_load
+    and chrome_notification_dialog_tap {target: close|deny|allow, via} and then subscribes. A wrapper
+    sets TOGGLE_REQUEST_NOTIFICATION_PERMISSION (dim overlay) and calls it with via ''notification_primer''.
+    Home message ''turningNotificationsOn'' is eligible when its client state is set, push is initialized
+    and permission is ''default''. Two of three welcome-flow step lists put a ''notificationPrimer'' step
+    between dailyGoal and accountLink, i.e. before signup, and track notification_primer_tap; a third
+    list skips it. Callers of the primer wrapper are not in the 21 scripts loaded on the logged-out home
+    page. Only notif-related experiment seen: notif_fix_web_course_redirect_v2 via getter Ca.j6, which
+    is unrelated to asking.'
+  platform: web
+  artifact: workspace/rea-bundles/p2-web-home-20261130.json
+  sha256: 9e7c949c7df1b619382af3d3e0730c88a68ddf288442c9ddcce9a412f6c0d708
+  excerpt: 'v=async via=>{track("chrome_notification_dialog_load",{via}); const t=await Notification.requestPermission();
+    track("chrome_notification_dialog_tap",{target:{default:"close",denied:"deny",granted:"allow"}[t],via});
+    subscribe()}
+
+    y=async dispatch=>{dispatch({isVisible:!0,type:"TOGGLE_REQUEST_NOTIFICATION_PERMISSION"}); await v("notification_primer");
+    dispatch({isVisible:!1,...})}
+
+    b=e=>e&&initialized()&&"default"===window.Notification.permission
+
+    homeMessage turningNotificationsOn: homeMessagingClientState.turningNotificationsOn && pushInitialized()
+    && "default"===Notification.permission
+
+    welcome steps m=[...,"dailyGoal","notificationPrimer","accountLink",...]; v=[...,"hdyhau","dailyGoal","notificationPrimer","accountLink",...];
+    h=[...,"dailyGoal","courseOverview","accountCreationRedirect"] (no primer)
+
+    case"notificationPrimer": track("notification_primer_tap",{target})
+
+    experiment getter: "control"===(0,Ca.j6)("notif_fix_web_course_redirect_v2",void 0)  // gated on (0,B.Pc)()
+    logged in
+
+    '
+  collected_by: web-analyst
+- id: EV-0037
+  kind: web-runtime
+  title: 'Logged-out home: SW registered, permission default, no prompt'
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/ as served 2026-11-30 (web 1.343.0), logged out; fresh Chrome profile
+    over CDP; rea inspect-web-page ev_517d3318b829763049a5a8c0532bf4758b20c3b65548e37f0c5f96c1a4b04e8a
+    (60 s) in workspace/rea-bundles/p2-web-home-inspect-20261130.json, plus CDP Runtime.evaluate of navigator.serviceWorker.getRegistrations
+  summary: On a first logged-out visit the page registered the service worker gcm-service-worker.js at
+    scope '/' with no push subscription. Notification.permission stayed 'default' and no native prompt,
+    modal or banner about notifications, reminders or streaks appeared during a 60 s passive capture;
+    no consent banner was shown. Storage key names were lastExternalReferrer, lastExternalReferrerTime,
+    _gcl_ls and duo.state (local) and _tup (session); none is notification-specific. The landing copy
+    mentions 'reminders from our friendly mascot, Duo the owl'.
+  platform: web
+  artifact: workspace/rea-bundles/p2-web-home-inspect-20261130.json
+  sha256: 9db4e855ef1d74cd047aa771fe8d7569d738ff0f0a83eae082f4a2c067510c1b
+  excerpt: 'logged-out fresh profile, https://www.duolingo.com/ (web 1.343.0, versionHash d568dc36)
+
+    navigator.serviceWorker registrations: [{scope:"https://www.duolingo.com/", script:"https://www.duolingo.com/gcm-service-worker.js",
+    pushSubscription:false}]
+
+    Notification.permission: "default" (no native prompt during a 60 s passive capture)
+
+    visible dialogs: none; consent banner (#onetrust-banner-sdk): not shown
+
+    localStorage keys: lastExternalReferrer, lastExternalReferrerTime, _gcl_ls, duo.state; sessionStorage
+    keys: _tup
+
+    landing copy: "...fun challenges, and reminders from our friendly mascot, Duo the owl."
+
+    '
+  collected_by: web-analyst
+- id: EV-0038
+  kind: web-static
+  title: 'Web bundle (logged-out home page): experiment and flag names that touch notifications'
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/ as served 2026-11-30 (web version 1.343.0); the 21 scripts loaded
+    on the logged-out home page, exported under workspace/web/scripts/home-20261130/; candidates listed
+    in workspace/web/flag-candidates-20261130.tsv
+  summary: 'Only one experiment name in the loaded scripts touches notifications: notif_fix_web_course_redirect_v2,
+    read on logged-in course redirects and compared with the value control. The loaded chunks contain
+    only four experiment-getter calls in total. Other matches are tracking events or copy ids, not flags:
+    se_streak_nudge_title_1..3, se_streak_nudge_body_1..3, session_end_streak_*, streak_freeze_available.
+    Coverage is limited to the scripts of the logged-out home page; lazily loaded chunks, such as the
+    settings page, are not covered.'
+  platform: web
+  artifact: workspace/web/flag-candidates-20261130.tsv
+  sha256: 8f23b80fffb37d63ebed65239b85a1e261118b090026a8817826862597dc9e56
+  collected_by: web-analyst

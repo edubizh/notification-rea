@@ -13,8 +13,8 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 
 | Parameter | Value | Label | Evidence | Note |
 |---|---|---|---|---|
-| reminder_delay_hours | 24 | published | EV-0004 | CEO, 2023: the best time to send is 24 hours after the user last used the product. |
-| stop_after_days | 7 | published | EV-0004, EV-0020 | The CEO said 5 days in 2022 and 7 days in 2023. 7 is the later statement. Open in Q-051. |
+| reminder_delay_hours | 24 | published | EV-0004, EV-0033 | CEO, 2023: the best time to send is 24 hours after the last use. In Duolingo's 2020 data, 77% of reminders came one day to the minute after the previous one. |
+| stop_after_days | 7 | published | EV-0004, EV-0020, EV-0033 | The CEO said 5 days in 2022 and 7 days in 2023. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. Open in Q-051. |
 
 ## Timeline
 
@@ -27,7 +27,7 @@ User: install at 08:00 on day 0; lesson at 08:10 on day 0; lesson at 08:00 on da
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 08:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0020, EV-0004, EV-0003 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 08:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0020, EV-0004, EV-0003, EV-0033 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 21:00 | user: lesson | | | | | | |
 
 ### Days 6 to 13: nothing is sent

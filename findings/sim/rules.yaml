@@ -20,13 +20,13 @@ params:
   reminder_delay_hours:
     value: 24
     confidence: published
-    evidence: [EV-0004]
-    note: 'CEO, 2023: the best time to send is 24 hours after the user last used the product.'
+    evidence: [EV-0004, EV-0033]
+    note: 'CEO, 2023: the best time to send is 24 hours after the last use. In Duolingo''s 2020 data, 77% of reminders came one day to the minute after the previous one.'
   stop_after_days:
     value: 7
     confidence: published
-    evidence: [EV-0004, EV-0020]
-    note: 'The CEO said 5 days in 2022 and 7 days in 2023. 7 is the later statement. Open in Q-051.'
+    evidence: [EV-0004, EV-0020, EV-0033]
+    note: 'The CEO said 5 days in 2022 and 7 days in 2023. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. Open in Q-051.'
   streak_saver_time:
     value: '22:00'
     confidence: inferred
@@ -42,14 +42,17 @@ rules:
     push_permission: true
     inactive_days_max: $stop_after_days-1
   confidence: published
-  evidence: [EV-0020, EV-0004, EV-0003]
+  evidence: [EV-0020, EV-0004, EV-0003, EV-0033]
   reasoning: >-
     The CEO says a practice reminder goes out every day until the stop (EV-0020), and that the best
     time to send is 24 hours after the last use (EV-0004). The 2020 paper places the decision in a
     server-side notification service (EV-0003). With this timing a user who practices before the
     reminder is due gets none that day, because the next one moves to 24 hours after that session.
-    Not modeled yet: the fixed reminder time that applies when smart scheduling is off (EV-0022), and
-    which copy template is chosen. All three sources predate the current app.
+    Duolingo's 2020 data agrees on both points: reminders to an inactive user repeat at the same
+    minute each day, and the reminders whose time moved, or that skipped days, are the ones followed
+    by a lesson (EV-0033). Not modeled yet: the fixed reminder time that applies when smart scheduling
+    is off, whose default is probably 17:00 (EV-0022, EV-0033), and which copy template is chosen.
+    All sources predate the current app.
 - id: R-REMINDER-STOP-NOTICE
   emits: N-REMINDER-STOP-NOTICE
   surface: push

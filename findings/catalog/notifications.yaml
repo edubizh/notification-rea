@@ -2,8 +2,9 @@
 # Schema: schemas/notifications.schema.json. Validate: `make check`.
 # Id style: N-<FAMILY>-<VARIANT>, e.g. N-STREAK-SAVER, N-PRACTICE-REMINDER.
 #
-# State after P1 (2026-11-30): every entry below is `published`. It rests on what Duolingo or a third
-# party has said, with the date in brackets. Nothing here is checked against the current app yet.
+# State on 2026-11-30: the mobile and email entries are `published`. They rest on what Duolingo or
+# a third party has said, with the date in brackets, and are not checked against the current app.
+# N-WEB-PUSH is `confirmed` from the web client's code.
 # Types that public sources name without a surface (leaderboard, new follower, friend milestone,
 # Friend Streak nudges) are listed in findings/prior-art.md section 1.9 and get entries in P2/P3.
 version: 1
@@ -165,3 +166,25 @@ notifications:
   notes: >-
     The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). How often the
     widget refreshes is not published.
+- id: N-WEB-PUSH
+  name: Web push notification
+  surfaces: [web_push]
+  delivery: server_push
+  trigger: >-
+    Decided by the server. The service worker shows whatever title, body and icon the push payload
+    carries. Which notification types are sent this way is not known yet.
+  conditions:
+  - The browser has granted the Notification permission.
+  - The client has subscribed, which it does on its own only with a session token present.
+  payload_fields: [title, body, icon, $target, track]
+  copy_examples:
+  - 'Learning a language requires practice every day. (the fallback body when the payload has none; the fallback title is "Duolingo")'
+  deep_link: A click focuses the open tab at / or opens /. There is no link per notification.
+  user_controls: The browser's permission. The site's own settings are not analyzed yet (Q-021).
+  confidence: confirmed
+  evidence: [EV-0034, EV-0035]
+  open_questions: [Q-021, Q-022]
+  notes: >-
+    Every notification uses one tag with renotify on, so a new push replaces the previous one and
+    alerts again. Delivery is reported back as a "notification received" event when the payload names
+    a numeric target (EV-0034). Seen in the service worker's code; no push has been received yet.

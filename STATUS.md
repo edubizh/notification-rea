@@ -4,15 +4,15 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 has passed its gate. P0 has its toolchain and needs the device work. P5 has a working simulator (version 0, public statements only).
+- **Phase:** P1 has passed its gate. P0 has its toolchain and a working emulator, and waits for the APK. P2 has a first web pass (Web Push: yes). P5 has a simulator, a generated lifecycle model and the public dataset's results. D1 to D6 and D10 exist as version 0, except the Android notes (D5), which need the APK.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
-- **In flight (2026-11-30):** three Opus agents. One boots `duo-root` and checks the notification parser on a real dump (Q-003, Q-004). One mines part of the public KDD dataset (Q-053). One analyzes duolingo.com logged out (Q-020, Q-023).
 - **Next slices:**
   1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
   2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
-  3. **P5.** Mine one part of the public KDD dataset for the gaps between reminders (Q-053). Mind the disk.
-  4. **P5.** Next simulator steps (Q-054): generate D3's Mermaid diagrams from the rules; add the replay test once the clock run exists; replace the published rules with what P3 finds in the code.
-- **Restart point.** rea is registered, but its MCP tools and the project PATH (`rea`, `adb`, `jadx`) only load when Claude Code starts from a shell that ran `source scripts/env.sh`. Until then the chief calls the tools as `source scripts/env.sh && <tool> …`. Slice 1 needs none of this.
+  3. **P2, second pass.** Click through the web onboarding logged out, without submitting a form, to see whether the notification primer renders and what it says (Q-022). Then the signed-in settings page for the preference fields (Q-021), on a project test account.
+  4. **P5.** Simulator (Q-054, 2 of 4 slices spent): add the fixed reminder time with its 17:00 default, and the replay test once the clock run exists. Clock run itself (Q-042, Q-050) needs the APK.
+  5. **P7 groundwork.** `findings/psychology.md` and `findings/playbook.md` have no version 0 yet. They can start from the catalogs and `findings/flows/decision-logic.md`.
+- **Restart point.** rea's MCP tools and the project PATH load when Claude Code starts from a shell that ran `source scripts/env.sh`. Until then tools are called as `source scripts/env.sh && <tool> …`, which works for the chief and for agents. The `apk-topic-sweep` workflow is written for the MCP tools, so restart before P3.
 
 ## Waiting on Eli
 
@@ -20,49 +20,47 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 - [ ] **How do we get the Duolingo APK? (Q-002)** The chief's plan was a public mirror plus a certificate check. The harness refused that download as unauthorized access, and the chief does not work around such a refusal. P3, P4 and the clock runs all need the APK. Pick one:
   1. **You put the file there.** Download the current Duolingo APK or XAPK yourself, from wherever you consider acceptable, and drop it in `workspace/android/download/`. The chief then checks its signing certificate against `https://www.duolingo.com/.well-known/assetlinks.json`, and refuses the file if it does not match. About 2 minutes. Recommended.
-  2. **Google Play on an emulator.** The chief creates the `duo-play` AVD (about 8 GB of the 17 GiB left) and opens it with a window. You sign in to Play with any Google account and install Duolingo. The chief pulls the APK set. About 10 minutes, and the cleanest provenance.
+  2. **Google Play on an emulator.** The chief creates the `duo-play` AVD and opens it with a window. You sign in to Play with any Google account and install Duolingo. The chief pulls the APK set. About 10 minutes, and the cleanest provenance. It needs about 8 GB, and only 12 GiB are free, so the chief would first delete the dataset and a snapshot.
   3. **Your own Android phone,** if Duolingo is on it: enable USB debugging and plug it in. The chief pulls the APK set with adb.
   4. **Say explicitly that the chief may download it from a mirror.** The harness may still refuse.
 - (no install prompt pending) `scripts/bootstrap.sh traffic` (mitmproxy, frida-tools) will raise one when P4 starts.
 
 ## Blockers
 
-- **Q-002, the APK.** Blocked on the decision above since 2026-11-30. Everything that does not need the app continues: the web track, the public dataset, the simulator, iOS from public sources.
+- **Q-002, the APK.** Blocked on the decision above since 2026-11-30. Everything that does not need the app continues.
 
 ## Constraints to watch
 
-- **Disk:** 18 GiB free on 2026-11-30, after the Android SDK and the `duo-root` image (9.6 GB). Still to fit: the AVD's data, the jadx tree, the APK set, and at most one or two parts of the 9.35 GB KDD dataset. Do not create `duo-play` unless a question needs it.
-- **Power:** the Mac was on battery during the first session. The chief checks power and lid state before any long unattended run.
+- **Disk:** 12 GiB free on 2026-11-30. In use: the Android SDK and image (9.6 GB), the `duo-root` AVD with one snapshot (3.9 GB), the dataset file (1.3 GB), web scripts and a throwaway Chrome profile (185 MB, deletable: `workspace/web/chrome-profile-loggedout-20261130`). Still to fit: the APK set and the jadx tree.
+- **Power:** the Mac was on battery for the whole first session (56% at the last check). The chief checks power and lid state before any long unattended run.
 
 ## Phase gates
 
 | Phase | Gate |
 |---|---|
-| P0 | open (toolchain done; device, APK and parser checks remain) |
+| P0 | open (toolchain, emulator and parser done; the APK and a first Duolingo notification remain) |
 | P1 | PASSED-WITH-GAPS (2026-11-30). Audit: 65 claims, 41 upheld, 24 flagged, 9 real fixes applied. Gaps: the shareholder letters are unread (seed 5); EV-0004 has no saved transcript artifact; every iOS ask rests on Duolingo's own screenshots plus one third-party capture. |
-| P2 | open |
-| P3 | open |
-| P4 | open |
-| P5 | open (simulator v0 built; clock run, server reconstruction and dataset still to do) |
-| P6 | open |
-| P7 | open |
+| P2 | open (Q-020 and Q-023 answered from a logged-out pass; Q-021 and Q-022 remain) |
+| P3 | open (needs the APK) |
+| P4 | open (needs the APK) |
+| P5 | open (simulator v0, lifecycle model and dataset done; clock run and server reconstruction remain) |
+| P6 | open (version 0 written from public sources; Q-061 needs Android) |
+| P7 | open (D3 and D4 exist as version 0) |
 | P8 | open |
 
 ## Handoff
 
-Written 2026-11-30, end of the first session's second slice.
+Written 2026-11-30, at the end of the first session.
 
-- **Read first:** `docs/adr/0004-simulation-and-test-accounts.md`, then `findings/prior-art.md` sections 4 and 5.
-- **Toolchain:** everything is project-local (`docs/03-environment.md`). `make doctor` is green except the optional traffic tools. Q-001 stays `in_progress` until one real call per surface has worked: an APK through `rea inspect-android-package`, a device through adb, and a tab through the CDP Chrome. EV-0031 holds the readiness reports.
-- **Getting the APK (Q-002):** not started. The plan is a public mirror plus a certificate check against `https://www.duolingo.com/.well-known/assetlinks.json`. `apksigner` comes with the Android build-tools, which are not installed yet (`sdkmanager "build-tools;35.0.0"`), or use `rea inspect-apk-signature`.
-- **Open threads from P1:**
-  - The stop rule is 5 days (2022) or 7 days (2023). Treat it as a parameter until the APK strings or a real send settles it.
-  - The KDD dataset exists (EV-0005). Its `history` column gives the gaps between a user's reminders. One part is enough for Q-053.
-  - A paywalled day-by-day email log (uxdesign.cc) would bear on Q-052. It was not read.
-  - The shareholder letters were not read (seed 5). Low value; pick them up only if P7 needs a number.
-- **Simulator (Q-054, 1 of 4 slices spent):** version 0 works. `findings/sim/README.md` explains the rule language and lists what is not modeled. To change behavior: edit `findings/sim/rules.yaml`, run `uv run nrea sim run --all --write`, then `make check`. A rule is `published` when a source says the product does this; a value the source leaves open becomes a `$parameter` with its own label. Still to build: Mermaid diagrams for D3 from the same rules, the replay test against the clock run, a profile-driven fixed reminder time, email, streak freezes, and Android asks.
+- **Read first:** `docs/adr/0004-simulation-and-test-accounts.md`, then `findings/flows/decision-logic.md`, then `findings/sim/README.md`.
+- **The APK is the critical path.** Nothing in P3, P4 or the clock runs can start without it, and how it is obtained is Eli's call (Waiting on Eli). When the file arrives: `rea inspect-apk-signature <apk> --json` for the certificate digest, compare with `assetlinks.json`, then `adb install-multiple` on `duo-root`. The emulator snapshot `p0-clean` is the state before any app.
+- **Toolchain:** project-local (`docs/03-environment.md`). Q-001 stays `in_progress` until one real call per surface has worked. The browser surface worked through the rea CLI in the web pass. An APK through `rea inspect-android-package` is still missing. EV-0031 holds the readiness reports.
+- **What the 2020 dataset added (EV-0033, `findings/flows/decision-logic.md`):** reminders repeat to the minute while a user is inactive; a run ends after six; the response falls from 17% to 3% within a run; 17:00 local is the dominant hour and the evening is nearly empty (H-17). The file is at `workspace/datasets/kdd2020/raw/`, with the analysis scripts next to it. The other five files were not read.
+- **Web (EV-0034 to EV-0038, `findings/web/README.md`):** Web Push is real and payload-driven. The primer and its copy are in chunks that the logged-out home page does not load. The scripts are exported under `workspace/web/scripts/home-20261130/`. A rea CLI quirk: repeat `--allowed-origins` once per origin; a comma-separated or JSON list fails.
+- **Simulator:** to change behavior, edit `findings/sim/rules.yaml`, run `uv run nrea sim run --all --write` and `uv run nrea sim lifecycle --write`, then `make check`. A rule is `published` when a source says the product does this; a value the source leaves open becomes a `$parameter` with its own label.
+- **Emulator:** `scripts/emulator.sh clock +<n>[h|d]` now sets the clock by Unix time and was verified. `cmd notification post` needs the whole device command quoted and fails silently while adb is root (`docs/02-rea-playbook.md` section 5).
+- **Open threads from P1:** the stop rule is a parameter (7, with 5 as the alternative); a paywalled day-by-day email log (uxdesign.cc) would bear on Q-052; the shareholder letters are unread.
 - **Workflow size:** `claim-audit` on three files ran 12 skeptics, over the limit of 10. Pass at most two files per run.
-- **Housekeeping:** agents that browse with Playwright write into `.playwright-mcp/`, which is now gitignored. Raw sweep output is in `workspace/p1/`. Never `tail` a log that has progress bars without `tr '\r' '\n'` first.
 
 ## Session log
 
@@ -73,4 +71,8 @@ Written 2026-11-30, end of the first session's second slice.
 | 2026-11-30 | P0 toolchain | Q-001 | Project-local toolchain installed without touching Homebrew's Node: Node 24.23.0, rea 7.0.0, JDK 21, jadx, apktool, Android SDK, `duo-root` AVD. rea registered with Claude Code. | 6465587 |
 | 2026-11-30 | P1 prior art | Q-010, Q-011, Q-012 | Sweep of 4 lanes with verification: 30 sources registered, `findings/prior-art.md` written, 16 hypotheses, 9 notification types and 6 asks entered as `published`. | 588ef67 |
 | 2026-11-30 | P1 gate | Q-010 | Audit of 65 claims: 41 upheld, 9 real fixes applied. Gate passed with gaps. | 5599c37 |
-| 2026-11-30 | Simulator v0 | Q-054 | `src/nrea/sim` built test-first (93 tests in the suite): engine, lifecycle states, transcript renderer, `nrea sim`. Rules v0 from public statements, six scenarios, six generated transcripts, and `nrea validate` now checks the rules. | feat(sim): simulator v0 |
+| 2026-11-30 | Simulator v0 | Q-054 | `src/nrea/sim` built test-first: engine, lifecycle states, transcript renderer, `nrea sim`. Rules v0 from public statements, six scenarios, six generated transcripts, and `nrea validate` now checks the rules. | 9fb7421 |
+| 2026-11-30 | iOS v0, APK blocker | Q-060, Q-002 | `findings/ios/README.md` from public sources. The mirror download of the APK was refused by the harness; the decision went back to Eli. | ee68a19 |
+| 2026-11-30 | Lifecycle model | Q-054 | `nrea sim lifecycle` generates `findings/flows/lifecycle.md` (D3 v0) from the rules and scenarios. | cb56fc0 |
+| 2026-11-30 | Emulator and parser | Q-003, Q-004 | `duo-root` boots and has Play services. The parser reads its real dump and gained three refinements. The clock helper's timezone bug and the poller were fixed and verified. | cd1c69d |
+| 2026-11-30 | Dataset and web | Q-053, Q-020, Q-023 | The 2020 dataset mined (EV-0033) into `findings/flows/decision-logic.md` (D4 v0). Web Push confirmed, with `findings/web/README.md` v0, one web notification type and three web asks. | findings: dataset and web |

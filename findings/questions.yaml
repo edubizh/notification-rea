@@ -141,9 +141,23 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 1
+  answer: 'Yes. The site uses standard Web Push with its own VAPID key and no Firebase SDK. A service
+    worker (/gcm-service-worker.js) is registered for every visitor, logged out included. It shows
+    the title, body and icon from the push payload, reports delivery back, and on a click opens the
+    home page. The permission is requested from a single call site, reached from a primer step that
+    two of the three onboarding step lists place between the daily goal and the account step, and from
+    a home message that is eligible while the permission is still default. The client subscribes on
+    its own only when the permission is granted and a session token is present. Logged out, nothing
+    asks. Not yet seen on screen: the primer itself and its copy.'
+  confidence: confirmed
+  evidence:
+  - EV-0034
+  - EV-0035
+  - EV-0036
+  - EV-0037
 - id: Q-021
   question: Which web API endpoints read and write notification and email preferences, and what fields
     exist (reminder time, per-type toggles, timezone)?
@@ -167,9 +181,16 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: could
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: 'In the 21 scripts of the logged-out home page, one: notif_fix_web_course_redirect_v2, read
+    on course redirects for signed-in users. Those scripts hold only four experiment lookups in total,
+    so the answer covers little of the site. Lazily loaded chunks, such as onboarding and settings,
+    were not loaded. Budget spent; a wider list would need a signed-in pass.'
+  confidence: confirmed
+  evidence:
+  - EV-0038
 - id: Q-030
   question: 'What do the manifest and resources declare: FCM services and receivers, POST_NOTIFICATIONS
     and alarm permissions, WorkManager, boot receivers, notification-related activities?'
@@ -313,9 +334,22 @@ questions:
   phase: P5
   deliverable: findings/flows/decision-logic.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 1
+  answer: 'Yes: about 200 million logged practice reminders, of which one file (36.5 million rows, all
+    15 training days) was analyzed. It shows: 77% of reminders come one day to the minute after the
+    previous one; reminders whose time moved or that skipped days are the ones followed by a lesson
+    (22 to 38% against 5.9%); a run of daily reminders ends after six; the response falls from 17%
+    on the first reminder of a run to about 3% on the fourth; 16 to 22% of reminders fall in the 17:00
+    local hour and few after 18:00; nine of twelve templates are always eligible, one tracks recent
+    activity, and one is a separate notification. The readings about users are inferred, because the
+    data has no user id. Details in findings/flows/decision-logic.md section 2.'
+  confidence: published
+  evidence:
+  - EV-0033
+  - EV-0005
+  - EV-0003
 - id: Q-054
   question: Does the simulator in src/nrea/sim replay the reconstructed rules over synthetic user timelines
     (onboarding, active, at risk, lapsed, churned, back), print a day-by-day transcript with a confidence

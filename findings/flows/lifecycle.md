@@ -72,8 +72,8 @@ stateDiagram-v2
 | new | A-IOS-OS-NOTIF-PERMISSION | on the first day | inferred | EV-0022, EV-0023 | R-IOS-OS-NOTIF-PERMISSION | new-user-ios |
 | new | A-IOS-WIDGET-PROMO | on the first day | published | EV-0023, EV-0010 | R-IOS-WIDGET-PROMO | new-user-ios |
 | new | A-IOS-STREAK-GOAL | on the first day | published | EV-0014, EV-0023 | R-IOS-STREAK-GOAL | new-user-ios |
-| current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | published | EV-0020, EV-0004, EV-0003 | R-PRACTICE-REMINDER | active, at-risk, clock-run, new-user-ios, returning |
-| at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | published | EV-0020, EV-0004, EV-0003 | R-PRACTICE-REMINDER | at-risk, clock-run, lapsed, new-user-ios, returning |
+| current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | published | EV-0020, EV-0004, EV-0003, EV-0033 | R-PRACTICE-REMINDER | active, at-risk, clock-run, new-user-ios, returning |
+| at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | published | EV-0020, EV-0004, EV-0003, EV-0033 | R-PRACTICE-REMINDER | at-risk, clock-run, lapsed, new-user-ios, returning |
 | at_risk_wau | N-STREAK-SAVER Streak saver | on inactive day 1 | published | EV-0013 | R-STREAK-SAVER | at-risk, clock-run, lapsed, new-user-ios, returning |
 | at_risk_wau | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | on inactive day 7 | published | EV-0004, EV-0020 | R-REMINDER-STOP-NOTICE | clock-run, lapsed, returning |
 | at_risk_mau | nothing fires | | | | | |
