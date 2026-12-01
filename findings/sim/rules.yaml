@@ -32,6 +32,11 @@ params:
     confidence: inferred
     evidence: [EV-0013]
     note: 'Published only as "late-night". 22:00 is a placeholder until the code or a clock run gives the hour (Q-033, Q-050).'
+  reminder_time:
+    value: '17:00'
+    confidence: inferred
+    evidence: [EV-0022, EV-0033]
+    note: 'The reminder time of a user who never changed it. Duolingo''s 2024 settings screenshot shows "Reminder time 5:00 PM", and in its 2020 data the 17:00 local hour holds 16 to 22% of reminders. That 17:00 is the default is our reading, to be checked in the settings and the code (Q-021, Q-033).'
 rules:
 - id: R-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
@@ -41,8 +46,9 @@ rules:
   when:
     push_permission: true
     inactive_days_max: $stop_after_days-1
+    profile: {smart_scheduling: true}
   confidence: published
-  evidence: [EV-0020, EV-0004, EV-0003, EV-0033]
+  evidence: [EV-0020, EV-0004, EV-0003, EV-0033, EV-0022]
   reasoning: >-
     The CEO says a practice reminder goes out every day until the stop (EV-0020), and that the best
     time to send is 24 hours after the last use (EV-0004). The 2020 paper places the decision in a
@@ -50,9 +56,34 @@ rules:
     reminder is due gets none that day, because the next one moves to 24 hours after that session.
     Duolingo's 2020 data agrees on both points: reminders to an inactive user repeat at the same
     minute each day, and the reminders whose time moved, or that skipped days, are the ones followed
-    by a lesson (EV-0033). Not modeled yet: the fixed reminder time that applies when smart scheduling
-    is off, whose default is probably 17:00 (EV-0022, EV-0033), and which copy template is chosen.
-    All sources predate the current app.
+    by a lesson (EV-0033). The rule applies while smart scheduling is on, the switch that overrides
+    the reminder time the user set (EV-0022). That this switch is the 24-hour timing is our reading:
+    no source says what the switch does. With it off, R-PRACTICE-REMINDER-FIXED applies. Not modeled
+    yet: which copy template is chosen. All sources predate the current app.
+- id: R-PRACTICE-REMINDER-FIXED
+  emits: N-PRACTICE-REMINDER
+  surface: push
+  decided_by: server
+  at: {daily_at: $reminder_time}
+  when:
+    push_permission: true
+    lesson_today: false
+    inactive_days_max: $stop_after_days-1
+    profile: {smart_scheduling: false}
+  confidence: inferred
+  evidence: [EV-0001, EV-0022, EV-0033, EV-0020, EV-0003]
+  reasoning: >-
+    The help center says a user can turn practice reminders on and set their time (EV-0001), and the
+    settings screen shows a reminder time that the smart-scheduling switch overrides (EV-0022). So
+    with that switch off the reminder is taken to come at the set time every day, here the default.
+    The rule is inferred because two of its parts are our reading. First, that a lesson earlier in
+    the day prevents the reminder: no source says so, but in Duolingo's 2020 data the reminders that
+    come after a gap of several days are the ones most often followed by a lesson, which fits days
+    skipped because the user had practiced (EV-0033). Second, that the stop after several days
+    without practice applies here too: the CEO states it for reminders in general (EV-0020). The
+    decision is put on the server because the 2020 reminders at the 17:00 peak are in the log of
+    the server-side service (EV-0033, EV-0003). A fixed daily time is also something a device could
+    schedule by itself, which the code and the clock run will show (H-06, Q-033, Q-050).
 - id: R-REMINDER-STOP-NOTICE
   emits: N-REMINDER-STOP-NOTICE
   surface: push
@@ -62,13 +93,31 @@ rules:
     push_permission: true
     inactive_days_min: $stop_after_days
     inactive_days_max: $stop_after_days
+    profile: {smart_scheduling: true}
   confidence: published
   evidence: [EV-0004, EV-0020]
   reasoning: >-
     The CEO describes a last message which says that the reminders will stop for now, after 5 days
     (2022) or 7 days (2023) without practice. It is modeled as the send of the stop day itself, at
     the usual reminder time, and as the last practice reminder. Whether it comes on that day or on
-    the next is not stated. This rule says nothing about email or about other kinds of push.
+    the next is not stated. This rule says nothing about email or about other kinds of push. It is
+    the rule for a user with smart scheduling on.
+- id: R-REMINDER-STOP-NOTICE-FIXED
+  emits: N-REMINDER-STOP-NOTICE
+  surface: push
+  decided_by: unknown
+  at: {daily_at: $reminder_time}
+  when:
+    push_permission: true
+    inactive_days_min: $stop_after_days
+    inactive_days_max: $stop_after_days
+    profile: {smart_scheduling: false}
+  confidence: published
+  evidence: [EV-0004, EV-0020]
+  reasoning: >-
+    The same notice as R-REMINDER-STOP-NOTICE, for a user with smart scheduling off. The CEO describes
+    the stop and its last message for reminders in general (EV-0004, EV-0020), so the notice is taken
+    to end the fixed-time reminders as well, at the time those reminders come.
 - id: R-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: push

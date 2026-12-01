@@ -79,7 +79,7 @@ Checks:
 
 ### Transcripts, version 0 (2026-11-30)
 
-Six transcripts are in `transcripts/`. They replay version 0 of the rules, which holds only public statements from 2020 to 2026 (`findings/sim/README.md`). So this table shows what those statements imply for each synthetic user. It is not yet a record of what the app does.
+Seven transcripts are in `transcripts/`. They replay version 0 of the rules, which holds only public statements from 2020 to 2026 and readings of Duolingo's public 2020 dataset (`findings/sim/README.md`). So this table shows what those statements imply for each synthetic user. It is not yet a record of what the app does.
 
 | Scenario | What the published rules imply | Rests on |
 |---|---|---|
@@ -89,6 +89,7 @@ Six transcripts are in `transcripts/`. They replay version 0 of the rules, which
 | `returning`, 30 days | Reminders start again the day after the user comes back, and run to a second stop notice. | inferred from EV-0004, EV-0020 |
 | `new-user-ios`, 9 days | Six asks on the first evening, five of them before the first lesson. | published in EV-0022 and EV-0023; the system dialog is inferred |
 | `clock-run`, 31 days | The expected sends for the clock-run timeline. The clock run will be compared with it (Q-050). | inferred from the same sources |
+| `fixed-time`, 16 days | With smart scheduling off, every reminder comes at the default time, 17:00. A lesson in the morning prevents it and a lesson in the evening does not, so an evening learner is reminded every day. The lapse ends the same way, with the stop notice at 17:00. | inferred from EV-0022, EV-0033 |
 
 Three things stand out, and each is a question for the phases to come:
 - **The lapsed user's silence.** After the stop notice the published rules send nothing at all, from day 14 to day 39. If Duolingo re-engages lapsed users, it is by email or by pushes that no public source describes (Q-051, Q-052).

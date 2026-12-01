@@ -16,8 +16,11 @@
     "install_at": { "$ref": "#/$defs/clock" },
     "profile": {
       "type": "object",
-      "required": ["push_permission"],
-      "properties": { "push_permission": { "type": "boolean" } }
+      "required": ["push_permission", "smart_scheduling"],
+      "properties": {
+        "push_permission": { "type": "boolean" },
+        "smart_scheduling": { "type": "boolean", "description": "The smart-scheduling switch. On: the practice reminder follows the last session. Off: it comes at the fixed reminder time." }
+      }
     },
     "lessons": {
       "type": "array",

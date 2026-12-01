@@ -59,6 +59,23 @@ def test_the_header_names_the_scenario_and_says_it_is_simulated() -> None:
     assert "simulated event, not an observation" in text
 
 
+def test_the_header_states_the_users_settings() -> None:
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "Two lessons, then silence",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 2,
+            "install_at": "09:00",
+            "profile": {"push_permission": True, "smart_scheduling": False},
+            "lessons": [],
+        }
+    )
+    text = render(scenario, RULES, simulate(scenario, RULES))
+    assert "Settings: push permission on, smart scheduling off." in text
+
+
 def test_a_sent_event_row_shows_label_evidence_assumptions_and_rule() -> None:
     row = (
         "| 22:00 | N-STREAK-SAVER Streak saver | push | unknown | published "

@@ -1,0 +1,20 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: fixed-time
+title: Smart scheduling off, reminders at the default time
+description: >-
+  The user has switched smart scheduling off and left the reminder time at its default. They practice
+  in the morning, then in the evening, skip day 5, practice once more and stop. It tests the fixed
+  reminder time (H-17): the reminder no longer follows the last session, and a lesson before the
+  reminder time is the only thing that prevents it.
+platform: android
+start: '2026-01-05'
+days: 16
+install_at: '09:00'
+profile:
+  push_permission: true
+  smart_scheduling: false
+lessons:
+- {day: 0, at: '09:10'}
+- {days: [1, 2], at: '08:00'}
+- {days: [3, 4], at: '20:00'}
+- {day: 6, at: '12:00'}

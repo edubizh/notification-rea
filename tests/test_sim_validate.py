@@ -80,7 +80,7 @@ def scenario(repo: RepoPaths, **overrides: Any) -> None:
         "start": "2026-01-05",
         "days": 3,
         "install_at": "09:00",
-        "profile": {"push_permission": True},
+        "profile": {"push_permission": True, "smart_scheduling": True},
         "lessons": [{"day": 0, "at": "09:10"}],
     }
     doc.update(overrides)
@@ -141,6 +141,14 @@ def test_a_scenario_that_breaks_its_schema_fails(repo: RepoPaths) -> None:
     write_rules(repo, [rule()], {"streak_saver_time": param()})
     scenario(repo, platform="blackberry")
     assert any(e.startswith("sim scenario demo.yaml:") for e in validate(repo).errors)
+
+
+def test_a_scenario_must_say_whether_smart_scheduling_is_on(repo: RepoPaths) -> None:
+    # Without it neither reminder rule would match, and the transcript would silently lose them.
+    write_rules(repo, [rule()], {"streak_saver_time": param()})
+    scenario(repo, profile={"push_permission": True})
+    errors = validate(repo).errors
+    assert any(e.startswith("sim scenario demo.yaml:") and "smart_scheduling" in e for e in errors)
 
 
 def test_a_scenario_id_must_match_its_file_name(repo: RepoPaths) -> None:

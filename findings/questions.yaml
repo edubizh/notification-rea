@@ -173,9 +173,9 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-023
   question: Which experiment or feature-flag names in the web bundle touch notifications or reminders?
   phase: P2
@@ -359,7 +359,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 4
-  spent_slices: 2
+  spent_slices: 3
 - id: Q-055
   question: Which real pushes and emails reach our test installs during the project's own calendar time
     (real clock, online), and do they agree with the simulator?

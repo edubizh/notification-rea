@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nrea.paths import RepoPaths
 from nrea.sim import files
@@ -132,9 +132,21 @@ def mermaid(found: Sequence[Firing]) -> str:
         if not here:
             continue
         lines.append(f"    note right of {state}")
-        lines += [f"        {f.emits} {f.when}" for f in here]
+        lines += [f"        {f.emits} {f.when}" for f in _one_per_id(here)]
         lines.append("    end note")
     return "\n".join(lines) + "\n"
+
+
+def _one_per_id(here: Sequence[Firing]) -> list[Firing]:
+    """Rules that emit the same id in one state share a note line, over the days of all of them."""
+    merged: dict[str, Firing] = {}
+    for firing in here:
+        seen = merged.get(firing.emits)
+        if seen is not None:
+            days = tuple(sorted({*seen.inactive_days, *firing.inactive_days}))
+            firing = replace(seen, inactive_days=days)
+        merged[firing.emits] = firing
+    return list(merged.values())
 
 
 def render_lifecycle(paths: RepoPaths) -> str:

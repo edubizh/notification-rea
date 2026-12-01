@@ -10,6 +10,7 @@ days: 9
 install_at: '19:30'
 profile:
   push_permission: true
+  smart_scheduling: true
 lessons:
 - {day: 0, at: '19:40'}
 - {day: 1, at: '20:15'}

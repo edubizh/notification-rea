@@ -10,7 +10,7 @@ This is the live board. The chief engineer updates it at the end of every slice 
   1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
   2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
   3. **P2, second pass.** Click through the web onboarding logged out, without submitting a form, to see whether the notification primer renders and what it says (Q-022). Then the signed-in settings page for the preference fields (Q-021), on a project test account.
-  4. **P5.** Simulator (Q-054, 2 of 4 slices spent): add the fixed reminder time with its 17:00 default, and the replay test once the clock run exists. Clock run itself (Q-042, Q-050) needs the APK.
+  4. **P5.** Simulator (Q-054, 3 of 4 slices spent): the fixed reminder time is in. What remains is the replay test, once the clock run exists. Clock run itself (Q-042, Q-050) needs the APK.
   5. **P7 groundwork.** `findings/psychology.md` and `findings/playbook.md` have no version 0 yet. They can start from the catalogs and `findings/flows/decision-logic.md`.
 - **Restart point.** rea's MCP tools and the project PATH load when Claude Code starts from a shell that ran `source scripts/env.sh`. Until then tools are called as `source scripts/env.sh && <tool> …`, which works for the chief and for agents. The `apk-topic-sweep` workflow is written for the MCP tools, so restart before P3.
 
@@ -75,4 +75,5 @@ Written 2026-11-30, at the end of the first session.
 | 2026-11-30 | iOS v0, APK blocker | Q-060, Q-002 | `findings/ios/README.md` from public sources. The mirror download of the APK was refused by the harness; the decision went back to Eli. | ee68a19 |
 | 2026-11-30 | Lifecycle model | Q-054 | `nrea sim lifecycle` generates `findings/flows/lifecycle.md` (D3 v0) from the rules and scenarios. | cb56fc0 |
 | 2026-11-30 | Emulator and parser | Q-003, Q-004 | `duo-root` boots and has Play services. The parser reads its real dump and gained three refinements. The clock helper's timezone bug and the poller were fixed and verified. | cd1c69d |
-| 2026-11-30 | Dataset and web | Q-053, Q-020, Q-023 | The 2020 dataset mined (EV-0033) into `findings/flows/decision-logic.md` (D4 v0). Web Push confirmed, with `findings/web/README.md` v0, one web notification type and three web asks. | findings: dataset and web |
+| 2026-11-30 | Dataset and web | Q-053, Q-020, Q-023 | The 2020 dataset mined (EV-0033) into `findings/flows/decision-logic.md` (D4 v0). Web Push confirmed, with `findings/web/README.md` v0, one web notification type and three web asks. | 1c6a9d7 |
+| 2026-11-30 | Fixed reminder time | Q-054 | The simulator has two reminder paths, chosen by a `smart_scheduling` switch in every scenario's profile: 24 hours after the last session, or the default time, 17:00 (inferred). New scenario `fixed-time`, seven transcripts and the lifecycle file regenerated. The web agent's instructions now follow ADR 0004. | (this commit) |

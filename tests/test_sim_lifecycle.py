@@ -15,24 +15,17 @@ from .conftest import REPO
 
 PATHS = RepoPaths(REPO)
 
-RULES = RuleSet.from_dict(
-    {
-        "version": 1,
-        "params": {},
-        "rules": [
-            {
-                "id": "R-REMINDER",
-                "emits": "N-PRACTICE-REMINDER",
-                "surface": "push",
-                "decided_by": "server",
-                "at": {"after_last_session_hours": 24},
-                "when": {"inactive_days_max": 3},
-                "confidence": "published",
-                "evidence": ["EV-0004"],
-            }
-        ],
-    }
-)
+REMINDER: dict[str, Any] = {
+    "id": "R-REMINDER",
+    "emits": "N-PRACTICE-REMINDER",
+    "surface": "push",
+    "decided_by": "server",
+    "at": {"after_last_session_hours": 24},
+    "when": {"inactive_days_max": 3},
+    "confidence": "published",
+    "evidence": ["EV-0004"],
+}
+RULES = RuleSet.from_dict({"version": 1, "params": {}, "rules": [REMINDER]})
 
 
 def run(lessons: list[dict[str, Any]], days: int, scenario_id: str = "demo") -> Any:
@@ -88,6 +81,21 @@ def test_a_state_note_lists_what_fires_there_and_when() -> None:
     diagram = mermaid(firings([run([{"day": 0, "at": "09:10"}], days=6)]))
     assert "note right of at_risk_wau" in diagram
     assert "N-PRACTICE-REMINDER on inactive days 1-3" in diagram
+
+
+def test_a_state_note_lists_an_id_once_when_two_rules_emit_it() -> None:
+    # Two rules for the same notification, as with the smart and the fixed reminder time.
+    fixed = {
+        **REMINDER,
+        "id": "R-REMINDER-FIXED",
+        "at": {"daily_at": "17:00"},
+        "when": {"inactive_days_min": 4, "inactive_days_max": 5},
+    }
+    both = RuleSet.from_dict({"version": 1, "params": {}, "rules": [REMINDER, fixed]})
+    scenario, _ = run([{"day": 0, "at": "09:10"}], days=8)
+    diagram = mermaid(firings([(scenario, simulate(scenario, both))]))
+    assert diagram.count("N-PRACTICE-REMINDER on inactive days") == 1
+    assert "N-PRACTICE-REMINDER on inactive days 1-5" in diagram
 
 
 def test_a_state_in_which_nothing_fires_has_no_note() -> None:

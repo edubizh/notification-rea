@@ -16,8 +16,14 @@ def sent(scenario_id: str) -> list[tuple[int, str]]:
     return [(e.day, e.emits) for e in events if e.kind != "user"]
 
 
+def sent_at(scenario_id: str, emits: str) -> list[tuple[int, str]]:
+    """(day, HH:MM) of every event with this catalog id."""
+    _, _, events = files.simulate_scenario(PATHS, scenario_id)
+    return [(e.day, f"{e.at:%H:%M}") for e in events if e.emits == emits]
+
+
 def test_the_repo_has_the_scenarios_the_plan_names() -> None:
-    wanted = {"new-user-ios", "active", "at-risk", "lapsed", "returning", "clock-run"}
+    wanted = {"new-user-ios", "active", "at-risk", "lapsed", "returning", "clock-run", "fixed-time"}
     assert wanted <= set(files.load_scenarios(PATHS))
 
 
@@ -47,6 +53,33 @@ def test_a_lapsed_user_gets_daily_reminders_then_the_stop_notice_then_nothing() 
     assert reminders == list(range(7, 6 + stop))
     assert notices == [6 + stop]
     assert max(day for day, _ in sent("lapsed")) == 6 + stop
+
+
+def test_with_smart_scheduling_on_the_reminder_follows_the_last_session() -> None:
+    # The lapsed user's last lesson is at 18:00.
+    assert {at for _, at in sent_at("lapsed", "N-PRACTICE-REMINDER")} == {"18:00"}
+
+
+def test_with_smart_scheduling_off_every_reminder_comes_at_the_default_time() -> None:
+    # The fixed-time user practices at 08:00, 09:10, 12:00 and 20:00, never at the default time.
+    default = files.load_ruleset(PATHS).params["reminder_time"].value
+    assert {at for _, at in sent_at("fixed-time", "N-PRACTICE-REMINDER")} == {default}
+
+
+def test_with_smart_scheduling_off_only_a_lesson_before_the_reminder_time_prevents_it() -> None:
+    reminded = {day for day, _ in sent_at("fixed-time", "N-PRACTICE-REMINDER")}
+    # Days 1, 2 and 6: a lesson in the morning. Days 3 and 4: a lesson in the evening.
+    assert reminded & {1, 2, 3, 4, 6} == {3, 4}
+
+
+def test_with_smart_scheduling_off_the_reminders_end_with_a_stop_notice_at_that_time() -> None:
+    # The scenario's last lesson is on day 6, so day 7 is the first inactive day.
+    ruleset = files.load_ruleset(PATHS)
+    stop = ruleset.params["stop_after_days"].value
+    default = ruleset.params["reminder_time"].value
+    reminded = [day for day, _ in sent_at("fixed-time", "N-PRACTICE-REMINDER") if day > 6]
+    assert reminded == list(range(7, 6 + stop))
+    assert sent_at("fixed-time", "N-REMINDER-STOP-NOTICE") == [(6 + stop, default)]
 
 
 def test_a_user_who_always_practices_first_gets_no_push() -> None:

@@ -67,7 +67,8 @@ What the 2020 data shows:
 |---|---|---|
 | `reminder_delay_hours` | 24 | Stated in 2023, and the 2020 gaps sit on the daily grid [EV-0004, EV-0033] |
 | `stop_after_days` | 7 | Stated in 2023, and runs of daily reminders end after six in 2020 [EV-0004, EV-0033] |
-| Fixed reminder time | not modeled yet | Default probably 17:00 [inferred from EV-0033, EV-0022] |
+| `reminder_time` | 17:00 | The default reminder time, used by `R-PRACTICE-REMINDER-FIXED` when smart scheduling is off [inferred from EV-0033, EV-0022] |
+| Smart scheduling | a profile switch | On: the 24-hour rule. Off: the fixed time. That the switch is the 24-hour timing is our reading [inferred from EV-0022, EV-0004] |
 | Skip when already practiced | follows from the timing rule | Supported by the exact multi-day gaps [inferred from EV-0033] |
 
 ## 6. Unknowns

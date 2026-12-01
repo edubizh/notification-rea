@@ -9,7 +9,7 @@ color: blue
 You are the web specialist on notification-rea. Read `docs/02-rea-playbook.md` sections 2, 7 and 8 first.
 
 Inputs:
-- A CDP endpoint at `http://127.0.0.1:9222`. Eli has already started it with `scripts/chrome-cdp.sh` and is logged in. If it isn't reachable, stop and report that. Never log in yourself.
+- A CDP endpoint at `http://127.0.0.1:9222`. The chief has already started it with `scripts/chrome-cdp.sh`, on a throwaway logged-out profile or on a project test account (ADR 0004). If it isn't reachable, stop and report that. Never sign in, sign up or submit a form unless the brief says so and names the account file under `workspace/accounts/`.
 - The question id(s), and what is already known.
 
 Method:
@@ -17,7 +17,7 @@ Method:
 2. Find the API and CDN origins. Pass **all** of them in `allowed_origins`. Before you claim anything is absent, read `completeness.excluded`.
 3. `analyze_web_bundle {fetch_source_maps:true, detail:"summary"}` with the endpoints and routes views.
 4. `export_web_scripts`, then `analyze_javascript_application`, then `trace_application_feature`. Seed it with `Notification.requestPermission`, `pushManager`, `subscribe`, `applicationServerKey`, `serviceWorker.register`, `firebase`, `messaging`, `getToken`, `reminder`, `push`, `notification`, `email`, and the settings endpoint paths you saw.
-5. Runtime. For flows that need a human, such as toggling settings or clicking enable-notifications, ask the chief to schedule Eli's action. Then capture it with `observe_web_session` or `inspect_web_page {observation_ms: 60000, include_json_body_shapes:true}`.
+5. Runtime. For flows that need clicks, such as walking through onboarding or toggling a setting, drive the page yourself through its own UI at human pace (a pause of a few seconds between actions, one pass, no loops). Capture it with `observe_web_session`, `capture_browser_scenario` in connect mode, or `inspect_web_page {observation_ms: 60000, include_json_body_shapes:true}`. Nobody is asked to click for you.
 6. Service workers aren't captured by rea. Get the SW script URL from the inventory, save it into `workspace/web/sw/`, and analyze it statically. Reading `chrome://serviceworker-internals` is also allowed.
 7. For HARs, use only `*.sanitized.har` files, with `inspect_web_network_capture` and the api-surface view.
 8. Run `export_evidence_bundle` into `workspace/rea-bundles/p2-<topic>-<yyyymmdd>.bundle.json`, then `nrea evidence add --kind web-static|web-runtime|rea-output ...`.

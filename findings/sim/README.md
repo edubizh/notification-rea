@@ -43,18 +43,21 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 | `inactive_days_min`, `inactive_days_max` | The number of calendar days since the last active day is inside the range. |
 | `profile: {key: value}` | The scenario's profile has these settings. |
 
+Every scenario's profile states two settings. `push_permission` says whether pushes can arrive at all. `smart_scheduling` is the switch that overrides the reminder time the user set [published: EV-0022], and it selects which of the two reminder rules applies. Which position is the default is not published. The one published screenshot shows the switch on [published: EV-0022], so the scenarios have it on, except `fixed-time`, which tests the other path.
+
 A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column.
 
 The user's state uses Duolingo's own seven growth-model states [published: EV-0019]: new, current, reactivated, resurrected, at-risk WAU, at-risk MAU and dormant.
 
 ## What version 0 models
 
-Version 0 holds only what public sources say (`findings/prior-art.md` section 5). Nothing in it has been checked against the current app.
+Version 0 holds only what public sources say (`findings/prior-art.md` section 5) and what Duolingo's public 2020 dataset shows (`findings/flows/decision-logic.md` section 2). Nothing in it has been checked against the current app.
 
 | Rule | Label | Open parameters |
 |---|---|---|
-| Daily practice reminder, 24 hours after the last session | published [EV-0020, EV-0004, EV-0003] | `reminder_delay_hours`, `stop_after_days` |
-| Stop notice on the stop day, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023) |
+| Daily practice reminder, 24 hours after the last session, while smart scheduling is on | published [EV-0020, EV-0004, EV-0003, EV-0022] | `reminder_delay_hours`, `stop_after_days` |
+| Daily practice reminder at the fixed reminder time, while smart scheduling is off, unless a lesson came earlier that day | inferred [EV-0001, EV-0022, EV-0033] | `reminder_time` (17:00, inferred), `stop_after_days` |
+| Stop notice on the stop day, at the time the reminders come, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023); `reminder_time` on the fixed path |
 | Streak saver late at night for a user with a live streak | published [EV-0013] | `streak_saver_time` (inferred) |
 | Six onboarding asks, iOS only, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
 
@@ -64,7 +67,8 @@ Each item names the question that will supply it.
 
 - **Android asks.** No public source covers them (Q-034, Q-040). The Android transcripts therefore show no asks.
 - **A declined permission and any re-ask** (Q-034, Q-040).
-- **The fixed reminder time** used when smart scheduling is off (Q-021, Q-033).
+- **A reminder time other than the default.** The fixed-time rule gives every user the default, 17:00, which is itself inferred (Q-021, Q-033).
+- **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).
 - **Which copy is sent.** The bandit of the 2020 paper needs the template pool (Q-035, Q-053).
 - **Streak freezes**, which change when a streak is at risk (Q-032, Q-035).
 - **Email**: the weekly progress email, and any re-engagement emails after the push reminders stop (Q-052).
