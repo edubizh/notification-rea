@@ -30,7 +30,9 @@ notifications:
   copy_examples:
   - "You're on fire / Continue your 109 day Spanish streak on Duolingo. (2020)"
   - Ready for your trip? Take 5 minutes to practice Italian now (2020)
-  - Hi <name>! Got 5 minutes? Time for a tiny French lesson. (third-party gallery, 2025)
+  - Hi <name>! Got 5 minutes? Time for a tiny French lesson. (third-party gallery, 2025; also an email subject one hour after onboarding, 2026)
+  - "🙏 Help me help you. / 👀 Hmm. Interesting. / 💔 Don't go breaking my heart / Your English skills are getting moldy 🤢 / You know what I want (email subjects on five days of one new signup's first week, third-party archive, 2026)"
+  - "<name>, you're 12 days closer to learning Spanish. Keep it up! (email subject, with the preview Practice now to reach a 13 day streak., 2023)"
   user_controls: >-
     iOS Reminders settings (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
     Reminder time. The help center says the user can turn practice reminders on and set a time. The
@@ -42,7 +44,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: published
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055]
   open_questions: [Q-032, Q-033, Q-050, Q-051, Q-053]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -55,26 +57,32 @@ notifications:
     the user has practiced that day. The clock run tests it (Q-050).
 - id: N-REMINDER-STOP-NOTICE
   name: The "we'll stop sending these" notice
-  surfaces: [android_push, ios_push]
+  surfaces: [android_push, ios_push, email]
   delivery: unknown
   lifecycle_stages: [lapsed]
   trigger: The user has gone several days in a row without practicing.
   timing: >-
-    After 5 days without practice (CEO, 2022) or 7 days (CEO, 2023). Neither source says which day
-    carries the notice.
+    Push: after 5 days without practice (CEO, 2022) or 7 days (CEO, 2023; retention lead, 2025).
+    No source says which day carries the notice. Email: a "last reminder" on day 7 or 8 after signup,
+    in two logs of new signups who did no lessons (2024, 2026).
   suppression:
-  - It is described as the last reminder "for now". What restarts the reminders is not stated.
+  - It is described as the last reminder "for now". What restarts the push reminders is not stated.
+  - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
   copy_examples:
   - "Hey, these reminders don't seem to be working. We'll stop sending them for now. (as spoken by the CEO, 2023)"
   - "Hey, these notifications don't seem to be working, and we're going to stop sending them for now. (as spoken by the CEO, 2022)"
+  - "🔇 These reminders don't seem to be working (email subject, third-party log, 2024)"
+  - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: published
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053]
   open_questions: [Q-035, Q-050, Q-051]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
-    they feel bad" (EV-0020). Both quotes are spoken, so the live string may differ. Whether the stop
-    covers only practice reminders, and whether email continues, is unknown.
+    they feel bad" (EV-0020). Both of his quotes are spoken, so the live push string may differ. The
+    retention lead says what stops is the practice reminder (EV-0050), and email goes on: the weekly
+    progress email, and by one log the reminder emails themselves (EV-0053). The email logs come from
+    new signups, so they show the notice counted from signup, not from a last lesson.
 - id: N-STREAK-SAVER
   name: Streak saver
   surfaces: [android_push, ios_push]
@@ -139,19 +147,26 @@ notifications:
   surfaces: [email]
   delivery: email
   trigger: >-
-    Not published. The type is known from a settings row named "Weekly progress" that has an email
-    switch only.
+    Weekly. Duolingo's retention lead describes a "progress report type email" that compares this
+    week with the last, and that keeps going in the first few weeks after a user is lost (2025). The
+    day of the week is not stated.
+  copy_examples:
+  - 'Hey, have you taken a break? Come back and jump in. (a tested variant, as spoken by the retention lead, 2025)'
+  - "Hey, man, it seems like a slow week. How much are you going to learn this week? (a tested variant, as spoken, 2025)"
   user_controls: >-
     iOS Reminders settings (Dec 2024): a Weekly progress row with an email switch only. Web settings
     page: a "Weekly progress" email switch. Fields named emailWeeklyProgressReport and emailWeeklyReport
     are true for a new user (2026-11-30).
+  psych_levers: [persona_humor_guilt, goal_gradient]
   confidence: confirmed
-  evidence: [EV-0022, EV-0002, EV-0047, EV-0049]
+  evidence: [EV-0022, EV-0002, EV-0047, EV-0049, EV-0050]
   open_questions: [Q-021, Q-052]
   notes: >-
     The privacy policy lists "progress reports" among the messages sent to "the email address or phone
-    number you provide" (EV-0002). That those reports are this weekly email is inferred. The day of
-    the week and the conditions are unknown.
+    number you provide" (EV-0002). The retention lead gives the reason for the channel: an email has
+    room for a report, and it reaches a user who may have uninstalled the app (EV-0050). He says the
+    copy is tested in passive-aggressive, hopeful and challenging variants. No such email has been
+    seen by us, and no archive we found holds one.
 - id: N-PRODUCT-ANNOUNCEMENT-EMAIL
   name: Product announcement email
   surfaces: [email]
@@ -268,6 +283,53 @@ notifications:
     The help center says a followed user "will be notified that they have a new follower" and does
     not name the channel (EV-0001). The email surface rests on the settings switch (EV-0049). Whether
     there is also a push is open until the app is read.
+- id: N-FRIEND-WINBACK-PROMPT
+  name: Prompt to bring a lapsed friend back
+  surfaces: [in_app]
+  delivery: unknown
+  lifecycle_stages: [churned]
+  trigger: >-
+    A friend of the user has been gone for months. The prompt goes to the active user, not to the
+    lapsed one.
+  timing: >-
+    Not published. One user reports such notifications "every few weeks", about a friend who had been
+    inactive for about two and a half years (2026).
+  psych_levers: [social_proof, reciprocity_gift]
+  confidence: published
+  evidence: [EV-0050, EV-0060]
+  open_questions: [Q-032, Q-051]
+  notes: >-
+    Duolingo's retention lead calls it "one of our best-performing resurrection campaigns, or win-back
+    campaigns, just because it feels more personal" (EV-0050). He does not name the channel. The one
+    user report speaks of notifications on the home screen, which suggests a push; the surface listed
+    here is a placeholder until the app is read. What the lapsed friend then receives is not stated.
+- id: N-YEAR-IN-REVIEW
+  name: Year in Review
+  surfaces: [in_app, email]
+  delivery: unknown
+  lifecycle_stages: [any]
+  trigger: The end of the calendar year.
+  timing: December. It began as an email in December 2019 and is now an in-app experience with an email and a push version.
+  psych_levers: [fresh_start, social_proof]
+  confidence: published
+  evidence: [EV-0058, EV-0050]
+  open_questions: [Q-051, Q-052]
+  notes: >-
+    The retention lead names it as a way to reach people who used the app "for a few days in April"
+    (EV-0050). Which platforms carry the push version is not stated.
+- id: N-WELCOME-EMAIL
+  name: Welcome email
+  surfaces: [email]
+  delivery: email
+  lifecycle_stages: [onboarding]
+  trigger: Signing up with an email address. A verification email comes with it.
+  copy_examples:
+  - Welcome to Duolingo! Here are 2 important tips. (subject, third-party archive, Sep 2026)
+  - Verify your email (subject of the verification email, Sep 2026)
+  confidence: published
+  evidence: [EV-0052]
+  open_questions: [Q-052]
+  notes: One archived signup. The verification email is transactional and is not counted as a type of its own.
 - id: N-FRIEND-ACTIVITY-EMAIL
   name: Friend activity email
   surfaces: [email]

@@ -103,7 +103,7 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 - **What Duolingo does.** Reminders stop after five to seven days without practice, and the last one says that they will stop [published: EV-0020, EV-0004]. In Duolingo's 2020 data the share of reminders followed by a lesson falls from 17% for the first of a run to 3 to 4% from the fourth on [published: EV-0033].
 - **Why it works.** Sections 2.7 and 2.5.
 - **How to apply it.** Track the response by position in a run of ignored messages. Stop where it flattens. Tell the user that you are stopping, and start again when they return.
-- **Limits.** What Duolingo sends after the stop is unknown (Q-051).
+- **Limits.** The stop covers the push reminder only. After it Duolingo changes channel and sender: a weekly email, campaigns at set times of the year, and prompts to the user's friends [published: EV-0050]. In one email log the reminder emails came back three days after their own stop [published: EV-0053]. None of this has been seen first-hand.
 
 ### 13. Let the system forgive
 
@@ -170,4 +170,4 @@ These work by the user not noticing. Each is a choice with a cost in trust, and 
 - It describes one company's system from the outside. The reasons are Duolingo's own where marked `published`, and ours elsewhere.
 - Nothing here has been observed as a delivered notification (Q-055), and the Android app has not been read (P3).
 - The principles about timing and stopping rest partly on data from 2020 [published: EV-0033].
-- The part of the system that follows the stop, and all of email, is missing (Q-051, Q-052).
+- The part of the system that follows the stop, and all of email, is known from public sources only, and is not yet turned into principles here (Q-051, Q-052).

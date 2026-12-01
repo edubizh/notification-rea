@@ -360,9 +360,29 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 1
+  answer: 'From public sources and the web settings, with no email of our own. (1) A practice-reminder
+    email: on by default with the reminder time at 17:00; two third-party inbox records of new signups
+    who did no lessons show one on most days of the first week, in the owl''s voice, and a "last
+    reminder" email on day 7 or 8. In the one record that runs 20 days the reminders came back after
+    three days, and after a second stop after one. (2) A weekly progress email that Duolingo''s retention
+    lead says keeps going in the first few weeks after a user is lost. (3) A welcome and a verification
+    email at signup, and a reminder one hour after onboarding in one gallery. (4) Seasonal campaigns
+    and a Year in Review. (5) Switches for product updates, new followers, friend activity, promotions
+    and research, with no example found. Not shown by any source: the hour in the recipient''s time,
+    the relation to the pushes of the same days, an active user''s emails, anything after day 20.
+    A test inbox would settle these and is not set up (Q-055).'
+  confidence: published
+  evidence:
+  - EV-0052
+  - EV-0053
+  - EV-0050
+  - EV-0047
+  - EV-0049
+  - EV-0055
+  - EV-0058
 - id: Q-053
   question: Was data released with the KDD 2020 paper? If so, what does it show about template arms,
     eligibility, send timing and cadence?

@@ -25,8 +25,8 @@ params:
   stop_after_days:
     value: 7
     confidence: published
-    evidence: [EV-0004, EV-0020, EV-0033]
-    note: 'The CEO said 5 days in 2022 and 7 days in 2023. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. Open in Q-051.'
+    evidence: [EV-0004, EV-0050, EV-0020, EV-0033]
+    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7.'
   streak_saver_time:
     value: '22:00'
     confidence: published

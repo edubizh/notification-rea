@@ -25,14 +25,15 @@ So the timing and stop rules below are what Duolingo says it does. The ask flow 
 
 1. **An engaged user gets at most two streak pushes a day.** A practice reminder, and a streak saver at 22:00 if the day still has no lesson [published: EV-0042].
 2. **The reminder follows the user's behavior, not the user's plan.** It goes out 23.5 hours after the last practice. Duolingo moved to this from a time picked by the user, and says nothing more complex has beaten it [published: EV-0042, EV-0043]. A new user starts in this mode, with 17:00 as the time used otherwise [confirmed: EV-0047].
-3. **The reminders stop.** After five days without practice (2022) or seven (2023), a last message says they will stop for now [published: EV-0020, EV-0004]. In Duolingo's 2020 data a run of daily reminders ends after six, and the share followed by a lesson falls from 17% for the first to 3 to 4% from the fourth on [published: EV-0033].
+3. **The push reminders stop.** After five days without practice (2022) or seven (2023, 2025), a last message says they will stop for now [published: EV-0020, EV-0004, EV-0050]. In Duolingo's 2020 data a run of daily reminders ends after six, and the share followed by a lesson falls from 17% for the first to 3 to 4% from the fourth on [published: EV-0033].
 4. **The words are chosen by a learning system, the slot is not.** In 2020 a bandit picked each reminder's template from those eligible for the user and avoided recent repeats [published: EV-0003].
 5. **Volume is capped by governance.** Raising the number of notifications needs the CEO's approval [published: EV-0013].
 6. **The permission is asked on Duolingo's own screen first, with one sentence about habit.** The sentence on the web today is the one Duolingo showed for iOS in 2024 [observed: EV-0040; published: EV-0022]. On the web that screen followed the daily-goal question and came before any sign-up, in the one walk we made [observed: EV-0039].
 7. **On the web a refusal does not spend the browser's dialog.** BLOCK on the primer never touches the browser's permission, the screen's main button accepts, and a home message is a candidate to ask again [observed: EV-0040; confirmed: EV-0041, EV-0049].
 8. **Everything else starts switched on.** The one new web user we created had the push reminder, the email reminder and 18 email switches on, and could not open the notification settings without an account [confirmed: EV-0047, EV-0048].
 9. **The design in one line:** build something the user owns in the first week, then remind them at their own hour not to lose it, in the voice of a character who can be disappointed, and stop before the channel is worn out [inferred; `psychology.md` section 1].
-10. **The largest gaps:** the Android app, any delivered message, and what a user receives after the reminders stop.
+10. **After the stop the channel and the sender change:** a weekly progress email, campaigns at set times of the year, and prompts that ask the user's friends to bring them back [published: EV-0050]. Two third-party inbox records show reminder emails with a stop of their own, which in one record did not hold [published: EV-0052, EV-0053].
+11. **The largest gaps:** the Android app, and any delivered message on any channel.
 
 ## 2. The daily loop
 
@@ -65,7 +66,7 @@ What the transcripts show:
 
 ## 3. What is sent
 
-The catalog (`catalog/notifications.yaml`) has 17 types. None has been received by us.
+The catalog (`catalog/notifications.yaml`) has 20 types. None has been received by us. What follows the stop is laid out by days in `flows/decision-logic.md` section 3.1.
 
 | Type | Surface | What is known | Label |
 |---|---|---|---|
@@ -77,7 +78,8 @@ The catalog (`catalog/notifications.yaml`) has 17 types. None has been received 
 | App-icon badge | badge | A red dot; +6% daily active users when added | published: EV-0043 |
 | Web push | browser | Whatever title and body the payload carries, and a fixed practice line without one; all share one tag | confirmed: EV-0034 |
 | Streak nudge on the web | in the page | Three titles and three tips about tomorrow; when it is shown is inferred | confirmed: EV-0049 for the copy |
-| Weekly progress, product updates, new follower, friend activity, promotions, research, schools | email | Known as settings switches, all on for a new user | confirmed: EV-0049, EV-0047 |
+| Weekly progress, product updates, new follower, friend activity, promotions, research, schools | email | Known as settings switches, all on for the one new user we created. The weekly progress email keeps going in the first weeks after a lapse | confirmed: EV-0049, EV-0047; published: EV-0050 |
+| Welcome email, Year in Review, prompt to bring a lapsed friend back | email, in the app | Known from an inbox archive and from Duolingo's own statements | published: EV-0052, EV-0058, EV-0050 |
 
 Types that public sources name without a surface, such as leaderboard standings, friends' milestones and Friend Streak nudges, are not in the catalog yet [published: EV-0001, EV-0012].
 
@@ -137,7 +139,7 @@ The less advertised side: defaults that are all on, a main button that accepts, 
 
 ## 8. The evidence, and how far it goes
 
-- **Sources.** 36 publications, 11 pieces of web evidence of our own, one readiness report and one emulator check, in `evidence/index.yaml` on 2026-11-30.
+- **Sources.** 48 publications, 11 pieces of web evidence of our own, one readiness report and one emulator check, in `evidence/index.yaml` on 2026-11-30.
 - **Checked twice.** The first 30 publications went through an adversarial verification pass (`prior-art.md`). The four added for the psychology analysis were checked by the chief against the saved texts only.
 - **Audited so far.** The web notes and the ask catalog went through the P2 audit on 2026-11-30, with three skeptics per claim. At least two of them flagged 21 of 47 claims, mostly for scope: one walk written as a rule, "the site" where only the loaded scripts were read, and one miscount. The corrections are applied. The psychology file, the playbook and this report have not been audited.
 - **One weak link.** The 23.5 hours has two independent sources. The 22:00 has one, a podcast read in a third-party transcript and not checked against the audio [published: EV-0042].
@@ -151,8 +153,8 @@ The less advertised side: defaults that are all on, a main button that accepts, 
 | 1 | Everything in the Android app: channels, payloads, local scheduling, the permission flow, the copy pool | Q-030 to Q-037 | The APK (Q-002), then the static sweep |
 | 2 | The Android asks as shown, the push-token registration, one push end to end | Q-040 to Q-043 | The APK, then the emulator |
 | 3 | What the client fires by itself, offline, over a month | Q-050 | The clock run, which needs the APK |
-| 4 | What a user receives after the reminders stop, and what restarts them | Q-051 | First-hand logs, the app's payload types, real sends |
-| 5 | What the emails say and when they come | Q-052 | Email archives, a test inbox |
+| 4 | The timing of what follows the stop beyond "weekly" and "every few weeks", and what restarts the push reminders | Q-051 | The app's payload types, real sends |
+| 5 | Emails to a user who practices, the hour they arrive, and anything after day 20 | Q-055 | A test inbox |
 | 6 | The real count, hours and copy of delivered pushes | Q-055 | A subscribed browser or a test install, online |
 | 7 | Whether the stop comes after 5 days or 7 | Q-051 | The app, or real sends |
 | 8 | What smart scheduling does in detail | Q-033, Q-035 | The app's code and strings |
@@ -166,7 +168,7 @@ The less advertised side: defaults that are all on, a main button that accepts, 
 
 | # | Deliverable | State on 2026-11-30 |
 |---|---|---|
-| D1 | Notification catalog | 17 types: 8 confirmed from the web, 9 published. No Android entry is first-hand. |
+| D1 | Notification catalog | 20 types: 8 confirmed from the web, 12 published. No Android entry is first-hand. |
 | D2 | Ask catalog | 11 asks: web first-hand, iOS published, Android missing |
 | D3 | Lifecycle flow model | Generated from the rules; four states still fire nothing |
 | D4 | Decision logic | Version 0 |

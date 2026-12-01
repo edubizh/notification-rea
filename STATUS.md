@@ -4,16 +4,17 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 has passed its gate. P2 has all four questions answered and is ready for its gate. P0 has its toolchain and a working emulator, and waits for the APK. P5 has a simulator with sourced timing, a generated lifecycle model and the public dataset's results. D1 to D10 all exist as version 0, except the Android and traffic notes of D5 and the clock-run part of D6, which need the APK.
+- **Phase:** P1 and P2 have passed their gates, both with gaps. P0 has its toolchain and a working emulator, and waits for the APK. P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. D1 to D10 all exist as version 0, except the Android and traffic notes of D5 and the clock-run part of D6, which need the APK. Everything that does not need the APK has had at least one pass.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Next slices:**
   1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
   2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
-  3. **P7.** `findings/psychology.md` and `findings/playbook.md` exist as version 0 (Q-072 and Q-073, each 1 of 2 slices spent). Version 1 waits for the app (P3, P4), for what follows the stop (Q-051, Q-052), and for an audit of both files. EV-0046 is the checked bibliography behind the mechanism lines (`workspace/osint/q072/psych-references-20261130.md`).
-  4. **P2 gate.** Q-020 to Q-023 are answered. Run `/phase-gate P2`, with `claim-audit` on `findings/web/README.md` and `findings/catalog/asks.yaml`.
-  5. **P5.** Email (Q-052): public email archives and the settings fields, then an inferred email rule. Server reconstruction (Q-051, 1 of 3 spent): what follows the stop notice. Simulator (Q-054, 3 of 4 spent): only the replay test remains, and it needs the clock run (Q-042, Q-050), which needs the APK.
-  6. **P6** (Q-060, 1 of 2 spent): the web primer is the iOS primer redrawn (EV-0040, EV-0022), which bears on Q-061.
-  7. **P7, report.** `findings/REPORT.md` exists as version 0 (Q-074, 1 of 2 slices spent). Its counts and its unknowns table need a refresh whenever the catalogs or the evidence change.
+  3. **Without the APK, in this order:**
+     - **Rules for what follows the stop** (Q-051, 2 of 3 slices spent; this is the last). The facts are in `findings/flows/decision-logic.md` section 3.1. Add to the simulator, test first: an `email` setting in every scenario's profile, a `weekday` condition, a weekly progress email (weekday and hour are placeholders, labeled inferred), and the reminder email with its stop. Then the lifecycle file stops saying "nothing fires" for the lapsed states.
+     - **Audit the synthesis.** `claim-audit` on `findings/psychology.md` and `findings/playbook.md`, then on `findings/REPORT.md` and `findings/flows/decision-logic.md`. Two files per run. Check that every claim got three votes.
+     - **iOS, second slice** (Q-060, 1 of 2 spent): fold in the web and iOS primer match (EV-0040, EV-0022) and the open reading of the capture's screen 26 (`A-IOS-OS-NOTIF-PERMISSION`), then answer Q-060.
+     - **Real sends** (Q-055, not started): on the trial user's profile, a second walk that allows the permission would subscribe the browser and show the real dialog and the home message. A test inbox would need a project test account with an email address, which is a decision of its own (ADR 0004 allows the account).
+  4. **P7.** `findings/psychology.md`, `findings/playbook.md` and `findings/REPORT.md` are version 0 (Q-072, Q-073 and Q-074, each 1 of 2 slices spent). Version 1 waits for the app and for the audit above. The report's counts and its unknowns table need a refresh whenever the catalogs or the evidence change.
 - **Restart point.** rea's MCP tools are loaded when Claude Code starts from a shell that ran `source scripts/env.sh`, as in the second session. Chrome with CDP on the profile that holds the web trial user: `NREA_CHROME_PROFILE="$PWD/workspace/web/chrome-profile-onb1-20261130" scripts/chrome-cdp.sh`.
 
 ## Waiting on Eli
@@ -34,7 +35,7 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 ## Constraints to watch
 
 - **Disk:** 12 GiB free on 2026-11-30. In use: the Android SDK and image (9.6 GB), the `duo-root` AVD with one snapshot (3.9 GB), the dataset file (1.3 GB), web scripts and a throwaway Chrome profile (185 MB, deletable: `workspace/web/chrome-profile-loggedout-20261130`). Still to fit: the APK set and the jadx tree.
-- **Power:** the Mac was on battery for the whole first session (56% at the last check). The chief checks power and lid state before any long unattended run.
+- **Power:** the Mac was on battery for both sessions (37% near the end of the second). The chief checks power and lid state before any long unattended run.
 
 ## Phase gates
 
@@ -52,9 +53,13 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
-Written 2026-11-30, during the second session.
+Written 2026-11-30, at the end of the second session. Nothing is running: no agent, no workflow. Chrome with the trial user's profile may still be open and can be closed.
 
-- **Read first:** `docs/adr/0004-simulation-and-test-accounts.md`, then `findings/flows/decision-logic.md`, `findings/sim/README.md` and `findings/web/README.md`.
+- **Read first:** `findings/REPORT.md` for the whole picture in one file, then `docs/adr/0004-simulation-and-test-accounts.md`, `findings/flows/decision-logic.md` (section 3.1 is new) and `findings/sim/README.md`.
+- **The second session in one paragraph.** Eleven commits, from `5a271da` to this one. All of it without the APK: the web was read first-hand in three passes, sixteen more public sources were registered, the simulator's timing became sourced, D7, D8 and D9 were written, P2 passed its gate, and what follows the stop is no longer empty. The catalog went from 10 to 20 notification types and from 9 to 11 asks.
+- **After the stop** (EV-0050, EV-0052, EV-0053): the push reminder ends on day 7, and the outreach moves to a weekly progress email, to campaigns at set times of the year, and to prompts that ask the user's friends. Reminder emails have their own stop after about a week, and in one log they came back. None of this is in the simulator yet. That is the next slice.
+- **Leads about the Android app** from a third-party reading of its code (EV-0051): an icon that changes with the streak, a reminder posted again after an hour, a second streak saver at 23:50, repeated asks to turn notifications back on. They are hypotheses H-19 to H-23 in `findings/prior-art.md`, and the first things to check when the APK is here.
+- **Trust the audit only with its votes.** See `tasks/lessons.md`. The fixed `claim-audit` numbers its claims and reports `NO-VOTES`.
 - **What changed the model in the second session:**
   - The reminder delay is 23.5 hours, not 24 (EV-0042, EV-0043). With it an active user is reminded every day, half an hour before the usual time. The transcripts changed accordingly.
   - The streak saver's hour, 22:00, is published (EV-0042). That source is a podcast read in a third-party transcript; the quotes were checked against the saved text, not against the audio.
@@ -93,4 +98,5 @@ Written 2026-11-30, during the second session.
 | 2026-11-30 | Psychology and playbook v0 | Q-072, Q-073 | `findings/psychology.md`: the design in ten sentences, thirteen levers each with mechanism, use, Duolingo's stated reason, our reading and the known effect, a lifecycle table, and where the design holds back and where it presses. `findings/playbook.md`: seventeen principles with their limits, and four practices not to copy without a decision. Reasons are `published` only where Duolingo states them (EV-0042 to EV-0045); mechanism lines cite the checked bibliography (EV-0046). | ec42d3b |
 | 2026-11-30 | Report v0 | Q-074 | `findings/REPORT.md`: what version 0 covers and does not, a ten-point summary, the daily loop as a diagram, what is sent, the asks, who decides, the reasons, thirteen unknowns each with its question, and the state of D1 to D10. Q-074 registered for the report. The P2 audit and two research agents (Q-051, Q-052) were started. | cf6ff09 |
 | 2026-11-30 | Tooling fix; web asks in the simulator | Q-051, Q-070 | `nrea evidence add` now refuses an entry that breaks the schema (an agent's 176-character title had made every citation look unknown). The three web onboarding asks and the browser dialog are rules, with a `new-user-web` scenario: eight transcripts. Twelve sources registered for Q-051 and Q-052 (EV-0050 to EV-0061). | 1879b0e, 9d91eb4 |
-| 2026-11-30 | P2 gate | Q-020 to Q-023 | `claim-audit` on the web notes and the ask catalog. Its own summary said every claim was upheld, with empty vote lists: the extractors had reused ids, so no verdict matched a claim. Read from the run's journal, the verdicts flagged 21 of 47 claims. All fixed, in the two files and wherever the same statement was repeated (psychology, playbook, report, questions, EV-0047's summary). The workflow now numbers the claims and reports an unjudged claim as such. Gate: PASSED-WITH-GAPS. | (this commit) |
+| 2026-11-30 | P2 gate | Q-020 to Q-023 | `claim-audit` on the web notes and the ask catalog. Its own summary said every claim was upheld, with empty vote lists: the extractors had reused ids, so no verdict matched a claim. Read from the run's journal, the verdicts flagged 21 of 47 claims. All fixed, in the two files and wherever the same statement was repeated (psychology, playbook, report, questions, EV-0047's summary). The workflow now numbers the claims and reports an unjudged claim as such. Gate: PASSED-WITH-GAPS. | 7c62b77 |
+| 2026-11-30 | After the stop, and email | Q-051, Q-052 | What public sources say a lapsed user receives, by days since the last lesson (`findings/flows/decision-logic.md` section 3.1): the stop covers the push reminder only (seven days, restated in 2025), then a weekly progress email, seasonal campaigns and prompts to the user's friends. Reminder emails with their own stop, from two inbox records. Three notification types added (20 in all), hypotheses H-19 to H-25, Q-052 answered. Psychology, playbook and report brought in line. Not yet rules in the simulator. | (this commit) |

@@ -23,7 +23,7 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 7. **A character sends the messages, and that makes guilt available.** All notifications come from the owl, whose tone Duolingo itself calls "playfully passive-aggressive" [published: EV-0004, EV-0044].
 8. **The channel is treated as something that wears out.** Volume is governed, copy is rotated, and the reminders stop after five to seven ignored days, with a notice [published: EV-0013, EV-0045, EV-0003, EV-0020, EV-0004].
 9. **Defaults do the rest.** The one new web user we created had the reminder, its email twin and all 18 email switches on, before any account existed and without having been asked about email [confirmed: EV-0047; observed: EV-0039].
-10. **What a lapsed user receives after the stop is not known.** The rules reconstructed so far go silent there (Q-051, Q-052).
+10. **After the stop the sender changes.** The push reminder ends, and the outreach moves to a weekly email, then to the calendar, then to the user's friends [published: EV-0050]. None of it has been seen first-hand, and the simulator's rules do not hold it yet (Q-051).
 
 ## 2. The levers
 
@@ -97,7 +97,7 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 
 - **Mechanism.** People have a drive to evaluate their own abilities [literature: EV-0046, entry 9, read in part].
 - **Where.** Friend Streak nudges, which one user sends to another; notifications about leaderboard standings, new followers and friends' milestones [published: EV-0012, EV-0018, EV-0001]. On the web settings page, email switches for "New follower" and "Friend activity" [confirmed: EV-0049].
-- **Stated reason.** "Notifications and nudges" are named as the motivation mechanisms of Friend Streak [published: EV-0018].
+- **Stated reason.** "Notifications and nudges" are named as the motivation mechanisms of Friend Streak [published: EV-0018]. For a user gone for months, Duolingo prompts an active friend to bring them back, and its retention lead says why that works: "It's not Duolingo saying, 'Hey, David, come back.' It's Jackson saying, 'Hey, come back and learn with me.'" He calls it one of the best-performing win-back campaigns [published: EV-0050].
 - **Our reading.** A nudge from a friend carries an obligation to a person, which a nudge from an app does not [inferred from EV-0012].
 - **Effect.** Learners with a Friend Streak are 22% more likely to finish the daily lesson, which is a correlation [published: EV-0018].
 
@@ -120,7 +120,8 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 
 - **Mechanism.** Aspirational behavior rises after a temporal landmark, such as a new year or a new week [literature: EV-0046, entry 13].
 - **Where.** Three New Year pushes were tested in January 2020 [published: EV-0014]. On the day in 2017 that a newsletter announced a new course, resurrected users rose from 5% to 8% of daily active users, with the course launch itself as a confound [published: EV-0017].
-- **Our reading.** Too thin for one. What Duolingo sends to a user who has been gone for weeks is the largest gap in this analysis (Q-051, Q-052).
+- **Stated reason.** Campaigns are timed to back-to-school and New Year because "we try to build our campaigns around the mental model that users have around using our product" [published: EV-0050].
+- **Our reading.** For a user who has been gone for weeks, Duolingo waits for a date that already means a new start to that user, and sends then [inferred from EV-0050]. What such a user receives has not been seen first-hand (Q-051, Q-055).
 
 ### 2.13 Levers with no evidence yet
 
@@ -139,7 +140,7 @@ The states are those of `flows/lifecycle.md`. The sends are the simulator's, so 
 | A day without a lesson (at-risk WAU, day 1) | The reminder, then the streak saver at 22:00, and the widget all evening [published: EV-0042, EV-0010] | Loss and deadline (2.2), forgiveness if a freeze is equipped (2.8) |
 | Silence, days 2 to 6 | The reminder at the same time each day, with rotated copy and a falling response [published: EV-0020, EV-0003, EV-0033] | Novelty (2.6), the character (2.5) |
 | The stop, day 5 or 7 | The stop notice, then no practice reminders [published: EV-0020, EV-0004] | Guilt (2.5), restraint (2.7) |
-| Lapsed (at-risk MAU, dormant) | Not known. Email is the likely channel [inferred from EV-0017, EV-0047] | Unknown (Q-051, Q-052) |
+| Lapsed (at-risk MAU, dormant) | A weekly progress email in the first weeks, campaigns at set times of the year, and prompts to the user's friends. By one log, reminder emails that resume after their own stop [published: EV-0050, EV-0053]. None seen first-hand | Another sender (2.9), a new start (2.12) |
 | Back (reactivated, resurrected) | Reminders start again the day after, by the timing rule [inferred from EV-0042] | The cue again; a new start (2.12) |
 
 ## 4. Where the design holds back, and where it presses

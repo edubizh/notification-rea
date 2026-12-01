@@ -35,6 +35,7 @@ What the 2020 data shows:
 ### 2.2 When to stop
 
 - The CEO said 5 days without practice in 2022 and 7 days in 2023 [published: EV-0020, EV-0004].
+- **In 2025 the retention lead said seven.** "We send a series of seven notifications for each day that you don't use the app", and "at seven days, we turn off our practice reminder notifications", because the value of reaching out again is "significantly lower" by then, and "even by day seven, the efficacy has dropped significantly" [published: EV-0050]. That makes two statements for seven days against one for five. What is turned off is the practice reminder, which he calls "our most powerful notification". He does not say that everything stops [published: EV-0050].
 - **In the 2020 data a run of daily reminders ends after six.** Count, for each reminder, how many earlier reminders precede it in an unbroken chain of exact one-day steps. Reminders with 5 earlier ones are 6.5% of the file. Reminders with 6 earlier ones are 1.1%, a drop of 83% [published: EV-0033]. Before that the count falls by 13 to 20% per step, except for one step, from 3 to 4 earlier reminders, where it halves [published: EV-0033].
 - Six reminders followed by a stop notice on the seventh day would agree with "seven days", if the notice is not one of the bandit's templates and so is not in the file [inferred from EV-0033, EV-0004]. The simulator uses 7. The halving after the fourth reminder may be a group of users with a shorter limit. That is untested.
 - **The response decays while a run lasts.** A lesson followed within two hours for 17.4% of the first reminders of a run, 9.4% of the second, 5.2% of the third, and 3.0 to 3.7% of the fourth to sixth [published: EV-0033]. By the fourth day of silence a reminder does a fifth of what the first did. That is the case for stopping [inferred from EV-0033].
@@ -58,6 +59,33 @@ What the 2020 data shows:
 | Streak saver | Sent at 10 at night to users whose streak has not been extended that day. Where the decision is made is unknown. | published: EV-0042, EV-0013 |
 | Stop notice | The last reminder before the stop (section 2.2). | published: EV-0004, EV-0020 |
 | Web push | Payload-driven (section 1). Which types are sent over it is unknown. | confirmed: EV-0034 |
+| Weekly progress email | A weekly comparison of this week with the last. It keeps going in the first few weeks after a user is lost, with copy written for a slow week. A learning system picks the copy, for email as for push. | published: EV-0050 |
+| Practice-reminder email | Sent to a new signup who did no lessons on most days of the first week, in the owl's voice, then a "last reminder" email on day 7 or 8. | published: EV-0052, EV-0053 |
+| Seasonal and year-end outreach | Campaigns at back-to-school time and at New Year, and a Year in Review that also reaches people who used the app for a few days. | published: EV-0050, EV-0058 |
+| Friend win-back | An active user is prompted to bring back a friend who has been gone for months. Duolingo calls it one of its best-performing win-back campaigns. | published: EV-0050 |
+
+### 3.1 After the practice reminders stop
+
+Version 0 of this file had nothing here. Two research passes on 2026-11-30 changed that. None of it has been seen first-hand.
+
+| Days since the last lesson | Channel | What | Label |
+|---|---|---|---|
+| 1 to 6 | push | One practice reminder a day | published: EV-0050, EV-0020 |
+| 7 | push | The practice reminders are turned off, with a notice | published: EV-0050, EV-0004 |
+| 1 to 7 or 8 | email | A reminder email on most days, then a "last reminder" email. Two logs of new signups who did no lessons, from 2024 and 2026 | published: EV-0052, EV-0053 |
+| 9 to 20 | email | In the 2024 log the reminder emails came back three days after the stop email. A second stop email came on day 18, and the reminders came back after one day | published: EV-0053, one log |
+| "the first few weeks" | email | The weekly progress email | published: EV-0050 |
+| weeks to months | a prompt to the user's friends | "Get them to come back." One user reports such notifications every few weeks, about a friend who had been inactive for two and a half years | published: EV-0050; EV-0060 is one anecdote |
+| set times of the year | not stated | Back to school, New Year, the Year in Review | published: EV-0050, EV-0058 |
+| once, June 2026 | in the app; how users were told is not stated | Streak Revival: a lost long streak could be earned back with three lessons, and more than 15 million learners did | published: EV-0059 |
+
+What this adds up to:
+- **The stop is a stop of one type on one channel.** The push reminder ends on day 7. Email continues, and by one log even the reminder emails resume [inferred from EV-0050, EV-0053].
+- **After the stop the sender changes.** First the owl by email, then the calendar, then the user's friends. The retention lead gives the reason for the last: "It's not Duolingo saying, 'Hey, David, come back.' It's Jackson saying, 'Hey, come back and learn with me.'" [published: EV-0050].
+- **The channel changes for a stated reason.** An email has room for a progress report, and it reaches a user who may have uninstalled the app, which a push cannot [published: EV-0050].
+- **Email has its own stop, and it is softer.** Both logs show a "last reminder" email after about a week. In the one log that runs longer, the reminders return after three days, and after a second stop after one [published: EV-0053]. Whether push reminders ever return without a lesson is not stated anywhere.
+
+A third-party reading of the Android app's code, published on 2026-11-28, claims more: an app icon that changes after 1, 3 and 7 inactive days, a reminder that is posted again after an hour if it was not opened, and a second streak saver at 23:50 in an experiment [published: EV-0051]. The author tested nothing on a device and names no classes. These are leads for the static sweep (H-19 to H-23 in `prior-art.md`), and nothing in this file relies on them.
 
 ## 4. Volume
 
@@ -71,7 +99,8 @@ What the 2020 data shows:
 | Parameter or rule | Value | Why |
 |---|---|---|
 | `reminder_delay_hours` | 23.5 | Stated in 2017 and 2024; the CEO's 24 hours is a rounding [published: EV-0042, EV-0043, EV-0004] |
-| `stop_after_days` | 7 | Stated in 2023, and runs of daily reminders end after six in 2020 [EV-0004, EV-0033] |
+| `stop_after_days` | 7 | Stated in 2023 and 2025, and runs of daily reminders end after six in 2020 [EV-0004, EV-0050, EV-0033] |
+| After the stop | not modeled yet | The weekly progress email, the reminder emails and the friend prompt of section 3.1 are not rules yet (Q-051, Q-052) |
 | `streak_saver_time` | 22:00 | Stated in 2024 [published: EV-0042] |
 | `reminder_time` | 17:00 | The default reminder time, used by `R-PRACTICE-REMINDER-FIXED` when smart scheduling is off [confirmed: EV-0047] |
 | Smart scheduling | a profile switch, on for a new user [confirmed: EV-0047] | On: the 23.5-hour rule. Off: the fixed time. That the switch is the 23.5-hour timing is our reading [inferred from EV-0022, EV-0042, EV-0047] |
@@ -81,7 +110,8 @@ What the 2020 data shows:
 
 - Everything about the Android client: which types it schedules itself, and what the payloads look like (Q-032, Q-033).
 - Whether any of the 2020 behavior holds in 2026. The data is six years old.
-- What restarts reminders after the stop, and what is sent to at-risk MAU and dormant users (Q-051, Q-052).
+- What restarts the push reminders after the stop, other than a lesson. Section 3.1 lists what public sources say is sent to a lapsed user; none of it has been received by us (Q-051, Q-052, Q-055).
+- The cadence of everything in section 3.1 beyond "weekly" and "every few weeks".
 - Why the evening was nearly empty in 2020 (H-17).
 - What template C is.
 - The other five files of the dataset were not read. One file covers all 15 training days, so they should not change the picture.

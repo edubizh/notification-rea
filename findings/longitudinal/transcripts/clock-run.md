@@ -14,7 +14,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Parameter | Value | Label | Evidence | Note |
 |---|---|---|---|---|
 | reminder_delay_hours | 23.5 | published | EV-0042, EV-0043, EV-0004, EV-0033 | Duolingo's retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO rounds it to 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user's previous one, which is the daily repeat and not this first gap. |
-| stop_after_days | 7 | published | EV-0004, EV-0020, EV-0033 | The CEO said 5 days in 2022 and 7 days in 2023. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. Open in Q-051. |
+| stop_after_days | 7 | published | EV-0004, EV-0050, EV-0020, EV-0033 | The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. |
 | streak_saver_time | 22:00 | published | EV-0042, EV-0013 | Duolingo's retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device's local time is assumed (Q-033, Q-050). |
 
 ## Timeline

@@ -95,9 +95,23 @@ Eight transcripts are in `transcripts/`. They replay version 0 of the rules, whi
 Four things stand out, and each is a question for the phases to come:
 - **An active user is reminded every day.** The delay is 23.5 hours and not 24 [published: EV-0042, EV-0043], so the reminder lands half an hour before the time of yesterday's lesson. A learner with a steady hour therefore gets one push a day, just before they would have practiced anyway [inferred from EV-0042]. Version 0 of these transcripts used 24 hours, and showed such a user almost no pushes. The half hour changes the whole picture.
 - **At most two pushes a day come from the streak.** The reminder, and at 22:00 the streak saver if the day has no lesson yet. Duolingo's retention PM describes exactly these two [published: EV-0042]. For an evening learner they arrive an hour apart.
-- **The lapsed user's silence.** After the stop notice the rules send nothing at all, from day 14 to day 39. If Duolingo re-engages lapsed users, it is by email or by pushes that no public source describes (Q-051, Q-052).
+- **The lapsed user's silence is a gap in the rules, not in the product.** After the stop notice the rules send nothing at all, from day 14 to day 39. Public sources now say what Duolingo does send: a weekly progress email in the first few weeks, reminder emails that by one log resume after their own stop, seasonal and year-end campaigns, and prompts that ask the user's friends to bring them back [published: EV-0050, EV-0052, EV-0053]. The table is in `flows/decision-logic.md` section 3.1. These are not rules yet, because their timing is known only as "weekly" and "every few weeks" (Q-051, Q-052).
 - **The stop day is a parameter.** The transcripts use 7 days. With 5, the stop notice in `lapsed` moves from day 13 to day 11 (Q-051).
+
+### Email, as far as public sources show (Q-052)
+
+No email has reached an inbox of ours. Two third-party records of real inboxes exist, both of new signups who did no lessons.
+
+- **A 2026 archive of one signup** holds eight emails in eight days: a verification and a welcome on day 0, a reminder on days 1, 2, 3, 5 and 6, each with a subject in the owl's voice, and on day 7 "Your last reminder from me", with the preview "At least for now" [published: EV-0052].
+- **A 2024 log of 20 days** counts 24 emails, never more than two a day, 12 of them in the first six days. The stop email, "🔇 These reminders don't seem to be working", came on day 8. The reminders came back after three days. A second stop email came on day 18, and the reminders came back after one day [published: EV-0053].
+- **A reminder email one hour after onboarding** is shown in a vendor's gallery from 2026, with the subject "Hi Alex! Got 5 minutes? Time for a tiny French lesson." [published: EV-0055]. The same words appear as a push in the same vendor's gallery [published: EV-0026].
+- **The settings agree with a daily reminder email.** A new web user has the email reminder on, at 17:00, and the web settings page puts the reminder time under the email reminder [confirmed: EV-0047, EV-0049].
+- **What the records cannot show:** the hour in the recipient's time zone, the pushes received in parallel, any user who was practicing, and anything after day 20.
+
+So the reminder exists on two channels, and the email one has its own stop, which did not hold in the one log that ran long enough to tell [inferred from EV-0052, EV-0053].
 
 ### Still open
 
-TBD (Q-050, Q-051, Q-052, Q-053, Q-055)
+- The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). It needs the APK.
+- Real sends to a browser or an install of ours (Q-055).
+- Rules for what follows the stop (Q-051).

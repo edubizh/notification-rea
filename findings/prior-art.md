@@ -4,6 +4,8 @@ Questions: Q-010, Q-011, Q-012. Sources: EV-0001 to EV-0030, all of kind `public
 
 Four more sources were added later the same day, for Q-072: EV-0042 to EV-0045. One researcher read them, and the chief checked the quotes used here against the saved texts. They have not been through the adversarial pass. EV-0042, a podcast, was read in a third-party transcript and not checked against the audio. The statements that rest on these four are the ones that cite them.
 
+Twelve more followed for Q-051 and Q-052 (EV-0050 to EV-0061): a second interview with the retention lead, two third-party inbox records, a third-party reading of the Android app's code, an earnings call, and several smaller items. Each was read by one researcher. The quotes from EV-0050 that the findings use were checked by the chief against the saved transcript. Section 1.8 and hypotheses H-19 to H-25 are where they land.
+
 How to read this file:
 - Everything here is `published` at best. It means someone said it. Nothing here is `confirmed` for the current app.
 - Each source has a date. The app ships about once a week [published: EV-0009], so an old statement is a hypothesis about today's build.
@@ -41,7 +43,8 @@ How to read this file:
 
 - **2022.** The CEO said "we send you a notification every day", and "if you don't practice for five days, we stop sending you notifications". He quoted the last message as "Hey, these notifications don't seem to be working, and we're going to stop sending them for now." He said it was added to be nice, and that "this notification gets people to come back a lot because they feel bad" [published: EV-0020].
 - **2023.** The CEO said "we actually stop sending notifications after seven days of inactivity", and quoted the notice as "Hey, these reminders don't seem to be working. We'll stop sending them for now." He added "They come back" [published: EV-0004].
-- The two statements disagree on the day count: 5 or 7. Neither says whether the stop covers only practice reminders, whether email continues, or what restarts the reminders after "for now". Both quotes are spoken, so the live string may differ [inferred from EV-0004 and EV-0020; open in Q-051].
+- **2025.** The retention lead said "we send a series of seven notifications for each day that you don't use the app", and "at seven days, we turn off our practice reminder notifications", because by then the value of another one is "significantly lower" [published: EV-0050]. So the count leans to seven, and what stops is the practice reminder.
+- The two CEO statements disagree on the day count: 5 or 7. Neither says whether the stop covers only practice reminders, whether email continues, or what restarts the reminders after "for now". Both quotes are spoken, so the live string may differ [inferred from EV-0004 and EV-0020; open in Q-051].
 - Press coverage confirms that users were receiving the notice in 2022 and 2023 [published: EV-0028, EV-0029].
 
 ### 1.4 The streak saver, the widget and the other named types
@@ -88,6 +91,10 @@ The former CPO gives the same states with boundaries that differ by one day in p
 
 - In 2017 Duolingo wrote that "new emails and notifications help us bring users back", about users who return after 30 or more days. On the day a newsletter announced the Japanese course, resurrected users rose from 5% to 8% of DAU [published: EV-0017]. The course launch itself is a confound, so this does not show what the email did.
 - The privacy policy (revised 2026-05-26) lists what Duolingo sends to an email address or phone number: learning tips, reminders to practice and progress reports; friend requests and friends' activity; messages and nudges from friends; and announcements of changes, new products, offers and research. Non-essential messages can be turned off in the app's settings [published: EV-0002].
+- In 2017 Duolingo wrote that it reminds learners to keep their streak "by sending personalized email reminders" [published: EV-0057].
+- **After a lapse, 2025.** The retention lead describes three time scales. In the first few weeks, a weekly "progress report type email" that compares this week with the last, chosen as a channel because an email has room and reaches a user who may have uninstalled the app. Later, campaigns at back-to-school time and New Year, and the Year in Review. And for users gone for months, a prompt to their active friends, "one of our best-performing resurrection campaigns" [published: EV-0050]. The Year in Review began as an email in December 2019 [published: EV-0058].
+- **Two inbox records of new signups who did no lessons.** A 2026 archive shows a reminder email on five of the first six days and "Your last reminder from me" on day 7 [published: EV-0052]. A 2024 log of 20 days counts 24 emails, at most two a day, with a stop email on day 8, reminders again after three days, a second stop email on day 18 and reminders again after one day [published: EV-0053].
+- **June 2026.** A one-time campaign, Streak Revival, let learners who had lost a long streak earn it back with three lessons, and more than 15 million did [published: EV-0059].
 
 ### 1.9 Social notifications
 
@@ -138,11 +145,11 @@ Status after P1. "Supported" means a public source says so. It does not mean con
 |---|---|---|---|
 | H-01 | Practice reminders follow the user's usual practice time. A user-picked time is only the fallback. | Supported for 2017 to 2024: 23.5 hours after the last practice, and smart scheduling overrides the set time [EV-0042, EV-0043, EV-0004, EV-0022]. A new web user starts with smart scheduling on and the time at 17:00 [EV-0047]. | P3: the settings fields and any local scheduling code (Q-033). P5: gaps between sends in the public data (Q-053, done). |
 | H-02 | A bandit selects the reminder copy and penalizes recently used templates. | Supported for 2020, in detail [EV-0003, EV-0006]. | P3: is the title and body in the push payload, or picked on the device (Q-032)? P3: the template pool in resources (Q-035). |
-| H-03 | After N ignored days the reminders stop, with a final "we'll stop sending these" notice. | Supported. N is 5 (2022) or 7 (2023) [EV-0020, EV-0004]. Scope and restart are unknown. | P3: the notice string in resources (Q-035). P5: the clock run shows whether the client enforces it (Q-050). Q-055: real sends. |
+| H-03 | After N ignored days the reminders stop, with a final "we'll stop sending these" notice. | Supported. N is 5 (2022) or 7 (2023, 2025) [EV-0020, EV-0004, EV-0050]. What stops is the practice reminder [EV-0050]. What restarts it is unknown. | P3: the notice string in resources (Q-035). P5: the clock run shows whether the client enforces it (Q-050). Q-055: real sends. |
 | H-04 | Streak-at-risk messages ramp up late in the local day. | Supported: the streak saver goes out at 10 at night [EV-0042, EV-0013], and the widget grows more desperate toward midnight [EV-0010]. | P3: scheduling code (Q-033). P4 and P5: clock runs (Q-042, Q-050). |
 | H-05 | A custom primer comes before the OS permission dialog, placed after the first lesson. | Split. A primer is supported on iOS [EV-0022, EV-0023]. On placement, one capture (probably iOS, trial-purchase path) shows it before the first lesson, and Duolingo's own post presents it there in editorial order. A second, later ask is not ruled out [EV-0014]. Android is open. | P3 and P4 on Android (Q-034, Q-040). |
 | H-06 | Most pushes come from the server. Some may be scheduled on the device as a backup. | Open. The 2020 paper describes a server-side notification service [EV-0003]. Nothing public covers local scheduling. | P3 (Q-032, Q-033). P5: whatever fires offline is local (Q-050). |
-| H-07 | Email is a separate re-engagement channel, more important for lapsed users. | Weakly supported [EV-0017, EV-0002, EV-0022]. No cadence is public. | P2: email preference fields (Q-021). P5 (Q-052, Q-055). |
+| H-07 | Email is a separate re-engagement channel, more important for lapsed users. | Supported: a weekly progress email keeps going after the lapse [EV-0050], and reminder emails run through a new signup's first week [EV-0052, EV-0053]. Earlier hints: [EV-0017, EV-0002, EV-0022]. | P2: email preference fields (Q-021). P5 (Q-052, Q-055). |
 | H-08 | Social notifications are event-driven, unlike the time-driven reminders. | Consistent with the help center and the Friend Streak posts [EV-0001, EV-0012]. | P3: payload types (Q-032). |
 | H-09 | The practice reminder is a three-stage pipeline: decide to send, build the eligible template set, then pick a template. | Inferred from the paper's architecture [EV-0003]. | P3 (Q-032). P7 (Q-071). |
 | H-10 | Notification volume is governed. Raising it needs sign-off, so the count per user per day is small and stable. | The governance rule is published [EV-0013], and so is a stated self-limit [EV-0045]. The streak sends two a day [EV-0042]. A total per day is not public. | Q-055: count real sends. P3: any client-side cap. |
@@ -154,6 +161,13 @@ Status after P1. "Supported" means a public source says so. It does not mean con
 | H-16 | The first practice push arrives within hours of onboarding. | One vendor gallery item [EV-0026]. | Q-055: real sends to a fresh install. P5: offline, it shows whether the client schedules it. |
 | H-17 | Practice reminders are kept to the daytime, with 17:00 as the default time, and the late evening is left to the streak saver. | Added after P1 from Duolingo's 2020 data: 16 to 22% of reminders fall in the 17:00 local hour and about a tenth after 18:00 [EV-0033]. The 2024 settings show a reminder time of 5:00 PM [EV-0022]. The default is confirmed: a new web user's reminder time is 17:00 [EV-0047]. Whether reminders are kept to the daytime is still open. | P3: scheduling code (Q-033). Q-055: the hour of real sends. |
 | H-18 | The red dot on the app icon is a retention lever of its own, outside the stream of pushes. | Supported for 2017: adding it raised daily active users by 6% [EV-0043]. Whether and how it is used today is unknown. | P3: badge and channel code (Q-031, Q-032). |
+| H-19 | The Android app changes its icon and label with the streak: at 12:00, 18:00, 21:00 and midnight on a day without a lesson, and after 1, 3 and 7 inactive days. | One third-party reading of the code of version 6.106.5, not tested on a device and without class names [EV-0051]. | P3: activity aliases and the code that switches them (Q-030, Q-033). |
+| H-20 | A reminder that sits unopened for an hour is posted again if the user has still not practiced. | The same source, with a quoted log string [EV-0051]. | P3 (Q-032, Q-033). The clock run (Q-050). |
+| H-21 | In an experiment, a second streak saver goes out at 23:50 when the first came before 23:00. | The same source [EV-0051]. | P3 (Q-033, Q-036). |
+| H-22 | After notifications are turned off, the app asks to turn them back on up to 8 or 12 times, every 2 days, then every 7, then every 14, with four loss-framed reasons in turn. | The same source [EV-0051]. | P3 (Q-034). P4: the decline run (Q-040). |
+| H-23 | The client keeps a predicted probability that the user returns, and the user's 2-hour response rate to notifications. | The same source [EV-0051]. | P3 (Q-036, Q-037). |
+| H-24 | Reminder emails stop with their own notice after about a week, and come back after a pause that gets shorter each time. | Two third-party inbox records agree on the stop. The return is in one of them [EV-0052, EV-0053]. | A test inbox (Q-055). |
+| H-25 | After the push reminders stop, the outreach moves to a weekly email, then to the calendar, then to the user's friends. | Stated by the retention lead in 2025 [EV-0050]. One anecdote of the friend prompt [EV-0060]. | P3: payload types (Q-032). Real sends (Q-055). |
 
 ## 5. Rules the simulator can start from
 
@@ -197,5 +211,8 @@ These could not be opened, or were seen only in search results. None of them is 
 - The shareholder letters of 2021 to 2026.
 - A third-party claim that re-engagement emails follow a day 1, 3, 7, 14 schedule. It comes from search snippets only.
 - The Duolingo Handbook, and the blog post "Improving Duolingo, one experiment at a time".
+- A Medium post whose search snippet speaks of 127 push notifications logged with timestamps. The page refused the fetch, and it was not read.
+- Two day-by-day email logs on uxdesign.cc, both paywalled. EV-0053 summarizes the 2022 one at second hand.
+- The shareholder letter for the second quarter of 2026, and an SEC filing said to mention emails and pushes with progress reports. Both refused the fetch.
 - The Mashable original behind EV-0029, and several Medium posts that returned errors.
 - A full-text patent search by inventor name.
