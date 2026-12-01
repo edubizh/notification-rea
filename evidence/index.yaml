@@ -1075,3 +1075,106 @@ evidence:
   artifact: workspace/osint/q072/psych-references-20261130.md
   sha256: 470a6af672e705f056dd9a8e3af8b11c7e5b275a1e35a2249c0c62ad89ec914b
   collected_by: osint-researcher
+- id: EV-0047
+  kind: web-runtime
+  title: 'Web trial user: default notification and email fields in the user object'
+  collected: '2026-11-30'
+  source: GET https://www.duolingo.com/2023-05-23/users/<id>?fields=<100 names>, the page's own request
+    on navigation to /settings/notifications, 2026-11-30; body read passively via CDP Network.getResponseBody
+    (workspace/web/tools/capture-settings.mjs), filtered to notification keys
+  summary: 'Trial user created by logged-out onboarding (no account, no email, primer declined, permission
+    default), 2026-11-30, web 1.343.0. practiceReminderSettings has one entry per learning language (es):
+    timeInMinutes 1020 (17:00), useSmartReminderTime true, emailEnabled true, pushEnabled true. All 19
+    email* opt-in booleans are true; emailVerified false. timezone and timezoneOffset are set (from the
+    browser). persistentNotifications lists four web onboarding callouts. The client requests webNotificationIds,
+    but the response omitted it.'
+  platform: web
+  app_version: 1.343.0
+  artifact: workspace/web/settings-20261130/user-notification-fields.json
+  sha256: e0d1041aa9e3b3d5920bcdfc7199d6240b6ae8230e0518be28240d6a49777c59
+  excerpt: 'GET /2023-05-23/users/<id>?fields=<100 names> (page''s own request), trial user, 2026-11-30,
+    web 1.343.0
+
+    practiceReminderSettings: {"es": {"timeInMinutes": 1020, "useSmartReminderTime": true, "emailEnabled":
+    true, "pushEnabled": true}}   # 1020 min = 17:00
+
+    emailAnnouncement, emailFollow, emailPass, emailWeeklyProgressReport, emailWeeklyReport, emailPromotion,
+    emailResearch,
+
+    emailEventsDigest, emailStreamPost, emailEditSuggested, emailAssignment, emailAssignmentComplete,
+    emailClassroomJoin,
+
+    emailClassroomLeave, emailSchoolsAnnouncement/Newsletter/ProductUpdate/Promotion: all true
+
+    emailVerified: false; streak: 0; streakData.currentStreak: null
+
+    timezone: <IANA zone, browser''s>; timezoneOffset: <"+-HHMM">
+
+    persistentNotifications: ["WEB_TO_APP_CONVERSION","WEB_LEADERBOARDS_INTRODUCTION","WEB_PROGRESS_QUIZ_INTRODUCTION","WEB_PLUS_TREE"]
+
+    requested but absent from the response: webNotificationIds
+
+    '
+  collected_by: web-analyst
+- id: EV-0048
+  kind: web-runtime
+  title: Web /settings/notifications is hidden for a user without a username (trial user)
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/settings/notifications navigated once over CDP, 2026-11-30; DOM snapshot
+    and screenshot workspace/web/settings-20261130/01-settings-notifications.png; route table in d35aaqx5ub95lt.cloudfront.net/js/settingsPage-7a760a40.js
+  summary: Trial user created by logged-out onboarding (no account), 2026-11-30, web 1.343.0. /settings/notifications
+    redirected on the client to /settings/account, which renders Preferences (Sound effects, Animations,
+    Motivational messages, Listening exercises, Dark mode); the sidebar has no Notifications entry. The
+    settings route table shows the Notifications page only when !pN(user), with pN = !user.username. No
+    sign-up wall was shown, and no notification setting was reachable, so no write was made.
+  platform: web
+  app_version: 1.343.0
+  artifact: workspace/web/settings-20261130/01-settings-notifications.png
+  sha256: 877b037c617615c3f9fdb8f37eb5e9059a53d36c70b2901477953acf50e83167
+  excerpt: "navigate https://www.duolingo.com/settings/notifications (trial user, no username) -> client\
+    \ redirect to /settings/account\nsidebar: Account / Preferences / Privacy settings / Support / Help\
+    \ Center   (no Notifications, no Profile)\npage: \"Preferences\" > \"Lesson experience\": Sound effects,\
+    \ Animations, Motivational messages, Listening exercises; \"Appearance\": Dark mode\nsettingsPage-7a760a40.js\
+    \ route table:\n  e=>({component:Me,name:_i(19505)/*\"Notifications\"*/,show:!(0,Pe.pN)((0,D.np)(e)),trackingName:\"\
+    notifications\",url:\"notifications\"})\n  module 20028: pN = h = e => !e.username\n"
+  collected_by: web-analyst
+- id: EV-0049
+  kind: web-static
+  title: 'Web notification settings page: fields, hourly reminder time, PATCH /users; home-message flag
+    default; streak nudge copy'
+  collected: '2026-11-30'
+  source: d35aaqx5ub95lt.cloudfront.net/js/settingsPage-7a760a40.js (Notifications component), js/app-654eb279.js
+    (module 86518 DZ, userUpdate, ui reducer, home-message eligibility, streak-nudge module), js/9819-f5176ffb.js
+    (en strings); exported 2026-11-30 by rea export_web_scripts ev_8c2b8c48... into workspace/web/scripts/settings-20261130/
+    (bundle workspace/rea-bundles/p2-settings-20261130.bundle.json)
+  summary: Static, web 1.343.0, 2026-11-30, scripts loaded for a trial user (no account). The Notifications
+    settings page has General email toggles (Product updates + learning tips, New follower, Friend activity,
+    Weekly progress, Special promotions, Research participation opportunities), Daily reminders with Practice
+    reminder (email) and Reminder time (24 whole-hour options, disabled when the email reminder is off),
+    and Schools toggles. It writes emailEnabled and timeInMinutes into every practiceReminderSettings
+    entry, and single email* booleans, through PATCH /users/<id>?fields=<keys>. The page exposes neither
+    pushEnabled nor useSmartReminderTime. turningNotificationsOn is true in the ui initial state and cleared
+    by DISMISS/DISABLE_HOME_MESSAGE. The message's component is a lazy chunk (6398) that was not loaded.
+    Streak-nudge titles 49798-49800 are 'Can you make it to a {num} day streak?', 'Day {num} of your streak
+    starts tomorrow!', 'Come back tomorrow for streak day {num}!'. Bodies 43653-43655 are tips that the
+    streak resets if you skip tomorrow. The eligibility predicate allows streak 1..3.
+  platform: web
+  app_version: 1.343.0
+  artifact: workspace/web/scripts/settings-20261130/manifest.json
+  sha256: d8b66cdb56346ac9f43932d0074485e6135bf859c7305299e30845f302b0ef4b
+  excerpt: "settingsPage-7a760a40.js, Notifications page (Me):\n r = times(24, e => ({timeInMinutes: 60*e,\
+    \ timeString: yL(e)}))            // 24 whole-hour options\n C = De(\"practice_reminder\", t => DZ({practiceReminderSettings:\
+    \ mapObject(prs, e => ({...e, emailEnabled: t}))}),\n        {channel:\"email\", notification_name:\"\
+    practice_reminder\", setting_type:\"practice_reminder\"})\n L = De(\"practice_time\", t => DZ({practiceReminderSettings:\
+    \ mapObject(prs, e => ({...e, timeInMinutes: parseInt(t,10)}))}))\n Ze(field,name) = De(`notificationsPage_${field}`,\
+    \ t => DZ({[field]: t}), {channel:\"email\", notification_name:name, ...})\n sections: \"General\"\
+    \ (email toggles), \"Daily reminders\" > \"Practice reminder\" (email) + \"Reminder time\" (select,\n\
+    \   disabled when emailEnabled is false), \"Schools\" (shown by Pe.d1)\napp-654eb279.js: DZ -> userUpdate:\
+    \ nr.patch(`/users/${id}`, body, {params:{fields: sorted(keys(body)+trackingProperties)}})\n ui initial\
+    \ state: homeMessagingClientState:{dogfoodingPreview:!0, maintenanceBreak:!0, turningNotificationsOn:!0}\n\
+    \ DISMISS_HOME_MESSAGE|DISABLE_HOME_MESSAGE: tP(e,[\"homeMessagingClientState\",t.name],void 0)\n\
+    \ turningNotificationsOn: e => e.homeMessagingClientState.turningNotificationsOn && Hd() && \"default\"\
+    ===Notification.permission\n component Qt = lazy(chunks 4252+6398, module 17709)   // not loaded in\
+    \ any of our captures\n streak nudge: H(e) -> sample of 49798..49800 with {num:e+1}; NE = (e,t,a,s,n)\
+    \ => !e && t>=1 && t<=3 && ((a??0)<3 || s!==n)\n"
+  collected_by: web-analyst

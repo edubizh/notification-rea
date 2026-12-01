@@ -316,9 +316,9 @@ questions:
   phase: P5
   deliverable: findings/sim/rules.yaml
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 3
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-052
   question: Which emails are sent (types, timing, relation to push), as far as the email settings, published
     sources, public email archives and our own test inbox show?

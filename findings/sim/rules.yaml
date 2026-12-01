@@ -18,10 +18,10 @@
 version: 1
 params:
   reminder_delay_hours:
-    value: 24
+    value: 23.5
     confidence: published
-    evidence: [EV-0004, EV-0033]
-    note: 'CEO, 2023: the best time to send is 24 hours after the last use. In Duolingo''s 2020 data, 77% of reminders came one day to the minute after the previous one.'
+    evidence: [EV-0042, EV-0043, EV-0004, EV-0033]
+    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO rounds it to 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap.'
   stop_after_days:
     value: 7
     confidence: published
@@ -29,14 +29,14 @@ params:
     note: 'The CEO said 5 days in 2022 and 7 days in 2023. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. Open in Q-051.'
   streak_saver_time:
     value: '22:00'
-    confidence: inferred
-    evidence: [EV-0013]
-    note: 'Published only as "late-night". 22:00 is a placeholder until the code or a clock run gives the hour (Q-033, Q-050).'
+    confidence: published
+    evidence: [EV-0042, EV-0013]
+    note: 'Duolingo''s retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device''s local time is assumed (Q-033, Q-050).'
   reminder_time:
     value: '17:00'
-    confidence: inferred
-    evidence: [EV-0022, EV-0033]
-    note: 'The reminder time of a user who never changed it. Duolingo''s 2024 settings screenshot shows "Reminder time 5:00 PM", and in its 2020 data the 17:00 local hour holds 16 to 22% of reminders. That 17:00 is the default is our reading, to be checked in the settings and the code (Q-021, Q-033).'
+    confidence: confirmed
+    evidence: [EV-0047, EV-0022, EV-0033]
+    note: 'The reminder time of a user who never changed it. The server gives a new web user a practice reminder at minute 1020 of the day, which is 17:00. The 2024 settings screenshot shows 5:00 PM, and in the 2020 data the 17:00 local hour holds 16 to 22% of reminders.'
 rules:
 - id: R-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
@@ -48,18 +48,22 @@ rules:
     inactive_days_max: $stop_after_days-1
     profile: {smart_scheduling: true}
   confidence: published
-  evidence: [EV-0020, EV-0004, EV-0003, EV-0033, EV-0022]
+  evidence: [EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047]
   reasoning: >-
-    The CEO says a practice reminder goes out every day until the stop (EV-0020), and that the best
-    time to send is 24 hours after the last use (EV-0004). The 2020 paper places the decision in a
-    server-side notification service (EV-0003). With this timing a user who practices before the
-    reminder is due gets none that day, because the next one moves to 24 hours after that session.
-    Duolingo's 2020 data agrees on both points: reminders to an inactive user repeat at the same
-    minute each day, and the reminders whose time moved, or that skipped days, are the ones followed
-    by a lesson (EV-0033). The rule applies while smart scheduling is on, the switch that overrides
-    the reminder time the user set (EV-0022). That this switch is the 24-hour timing is our reading:
-    no source says what the switch does. With it off, R-PRACTICE-REMINDER-FIXED applies. Not modeled
-    yet: which copy template is chosen. All sources predate the current app.
+    Duolingo's retention PM says the practice reminder is sent 23.5 hours after the user practiced
+    the day before (EV-0042). Its VP of Growth gave the same figure in 2017 (EV-0043), and the CEO
+    rounds it to 24 hours (EV-0004). The CEO also says a reminder goes out every day until the stop
+    (EV-0020), and the 2020 paper places the decision in a server-side notification service
+    (EV-0003). With this timing the reminder lands half an hour before the time of yesterday's
+    lesson. A user who practices earlier than that gets none that day, because the next one moves
+    to 23.5 hours after that session. Duolingo's 2020 data fits: reminders to an inactive user
+    repeat at the same time each day, and the reminders whose time moved, or that skipped days, are
+    the ones followed by a lesson (EV-0033). The rule applies while smart scheduling is on. That is
+    the state a new user starts in (EV-0047), and the switch overrides the reminder time the user
+    set (EV-0022). That the switch is this timing is our reading: the PM says Duolingo moved from a
+    time set by the user to the 23.5-hour rule (EV-0042), and the field behind the switch is named
+    useSmartReminderTime (EV-0047), but no source says what the switch does. With it off,
+    R-PRACTICE-REMINDER-FIXED applies. Not modeled yet: which copy template is chosen.
 - id: R-PRACTICE-REMINDER-FIXED
   emits: N-PRACTICE-REMINDER
   surface: push
@@ -71,11 +75,13 @@ rules:
     inactive_days_max: $stop_after_days-1
     profile: {smart_scheduling: false}
   confidence: inferred
-  evidence: [EV-0001, EV-0022, EV-0033, EV-0020, EV-0003]
+  evidence: [EV-0001, EV-0022, EV-0047, EV-0049, EV-0033, EV-0020, EV-0003]
   reasoning: >-
     The help center says a user can turn practice reminders on and set their time (EV-0001), and the
     settings screen shows a reminder time that the smart-scheduling switch overrides (EV-0022). So
-    with that switch off the reminder is taken to come at the set time every day, here the default.
+    with that switch off the reminder is taken to come at the set time every day, here the default
+    that the server gives a new user (EV-0047). On the web settings page that time sits under the
+    email practice reminder (EV-0049), so it may govern the email, the push or both.
     The rule is inferred because two of its parts are our reading. First, that a lesson earlier in
     the day prevents the reminder: no source says so, but in Duolingo's 2020 data the reminders that
     come after a gap of several days are the ones most often followed by a lesson, which fits days
@@ -128,12 +134,13 @@ rules:
     lesson_today: false
     streak_min: 1
   confidence: published
-  evidence: [EV-0013]
+  evidence: [EV-0042, EV-0013]
   reasoning: >-
     Duolingo's former CPO describes a late-night notification to users who have a streak and are about
-    to lose it (EV-0013). "About to lose it" is modeled as: a streak is alive and there is no lesson
-    yet today. The hour is a parameter. Streak freezes are not modeled, so a user with a freeze equipped
-    is treated like any other.
+    to lose it (EV-0013). Its retention PM gives the hour and the condition: 10 at night, if the
+    streak has not been extended that day (EV-0042). That is modeled as: a streak is alive and there
+    is no lesson yet today. The hour is taken to be the device's local time. Streak freezes are not
+    modeled, so a user with a freeze equipped is treated like any other.
 - id: R-IOS-MOTIVATION-QUESTION
   emits: A-IOS-MOTIVATION-QUESTION
   surface: in_app

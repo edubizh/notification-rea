@@ -48,16 +48,17 @@ def test_transcripts_use_the_catalog_names() -> None:
 def test_a_lapsed_user_gets_daily_reminders_then_the_stop_notice_then_nothing() -> None:
     # The scenario's last lesson is on day 6, so day 7 is the first inactive day.
     stop = files.load_ruleset(PATHS).params["stop_after_days"].value
-    reminders = [day for day, emits in sent("lapsed") if emits == "N-PRACTICE-REMINDER"]
+    reminders = [day for day, _ in sent_at("lapsed", "N-PRACTICE-REMINDER") if day > 6]
     notices = [day for day, emits in sent("lapsed") if emits == "N-REMINDER-STOP-NOTICE"]
     assert reminders == list(range(7, 6 + stop))
     assert notices == [6 + stop]
     assert max(day for day, _ in sent("lapsed")) == 6 + stop
 
 
-def test_with_smart_scheduling_on_the_reminder_follows_the_last_session() -> None:
-    # The lapsed user's last lesson is at 18:00.
-    assert {at for _, at in sent_at("lapsed", "N-PRACTICE-REMINDER")} == {"18:00"}
+def test_with_smart_scheduling_on_the_reminder_comes_half_an_hour_before_the_last_lesson() -> None:
+    # The lapsed user's last lesson is on day 6 at 18:00, and the published delay is 23.5 hours.
+    during_the_lapse = {at for day, at in sent_at("lapsed", "N-PRACTICE-REMINDER") if day > 6}
+    assert during_the_lapse == {"17:30"}
 
 
 def test_with_smart_scheduling_off_every_reminder_comes_at_the_default_time() -> None:
@@ -82,10 +83,23 @@ def test_with_smart_scheduling_off_the_reminders_end_with_a_stop_notice_at_that_
     assert sent_at("fixed-time", "N-REMINDER-STOP-NOTICE") == [(6 + stop, default)]
 
 
-def test_a_user_who_always_practices_first_gets_no_push() -> None:
-    days_with_pushes = {day for day, emits in sent("active") if emits.startswith("N-")}
-    # Only the one day on which the user practiced late gets a reminder.
-    assert len(days_with_pushes) == 1
+def test_a_user_with_a_steady_hour_is_reminded_half_an_hour_before_it() -> None:
+    # The active user practices at 08:00 from day 1 on, with one late day. Day 1's reminder still
+    # follows the first lesson, which was at 08:10.
+    reminders = sent_at("active", "N-PRACTICE-REMINDER")
+    assert {at for day, at in reminders if day > 1} == {"07:30"}
+    assert len(reminders) == 12
+
+
+def test_a_lesson_earlier_than_the_moved_reminder_prevents_it() -> None:
+    # Day 5's lesson is at 21:00, so day 6's reminder would be due at 20:30. The lesson is at 08:00.
+    assert 6 not in {day for day, _ in sent_at("active", "N-PRACTICE-REMINDER")}
+
+
+def test_the_streak_saver_comes_at_the_published_hour() -> None:
+    saver = files.load_ruleset(PATHS).params["streak_saver_time"]
+    assert (saver.value, saver.confidence) == ("22:00", "published")
+    assert {at for _, at in sent_at("lapsed", "N-STREAK-SAVER")} == {"22:00"}
 
 
 def test_the_ios_new_user_is_asked_in_the_published_order() -> None:

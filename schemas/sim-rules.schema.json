@@ -20,6 +20,7 @@
     "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } },
     "param_ref": { "type": "string", "pattern": "^\\$[a-z_][a-z0-9_]*([+-][0-9]+)?$" },
     "number": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }] },
+    "hours": { "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }], "description": "May be fractional: 23.5." },
     "clock": { "anyOf": [{ "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }, { "$ref": "#/$defs/param_ref" }] },
     "param": {
       "type": "object",
@@ -27,7 +28,7 @@
       "required": ["value", "confidence", "evidence", "note"],
       "additionalProperties": false,
       "properties": {
-        "value": { "type": ["integer", "string", "boolean"] },
+        "value": { "type": ["number", "string", "boolean"] },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "note": { "type": "string", "minLength": 10 }
@@ -51,7 +52,7 @@
           "additionalProperties": false,
           "properties": {
             "daily_at": { "$ref": "#/$defs/clock" },
-            "after_last_session_hours": { "$ref": "#/$defs/number" },
+            "after_last_session_hours": { "$ref": "#/$defs/hours" },
             "after_install_minutes": { "$ref": "#/$defs/number" },
             "after_first_lesson_minutes": { "$ref": "#/$defs/number" }
           }

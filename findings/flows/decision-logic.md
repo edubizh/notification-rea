@@ -2,7 +2,7 @@
 
 Questions: Q-071, Q-053. Version 0, written 2026-11-30.
 
-This file models who decides what is sent, and how: whether to send, when, which copy, and when to stop. Version 0 rests on public statements (P1), on Duolingo's own public dataset (Q-053) and on the web client's code (P2). The Android code (P3) has not been read yet, so the client side of mobile is still open.
+This file models who decides what is sent, and how: whether to send, when, which copy, and when to stop. Version 0 rests on public statements (P1, extended on 2026-11-30 by four more sources), on Duolingo's own public dataset (Q-053), on the web client's code (P2) and on the default settings of a new web user (Q-021). The Android code (P3) has not been read yet, so the client side of mobile is still open.
 
 The dataset is the log behind Duolingo's 2020 bandit paper [published: EV-0005]. The numbers below come from one of its six files: 36.5 million practice reminders sent over 15 days in 2019 or 2020, about 42% of the training rows [published: EV-0033]. A number marked `published` is a count in that file. A reading marked `inferred` is ours. The file has no user id, no activity log and no timezone, so every reading about users is indirect.
 
@@ -21,14 +21,16 @@ The reminder is modeled as three stages: decide whether and when to send, build 
 ### 2.1 Whether and when to send
 
 What Duolingo has said:
-- A reminder goes out every day [published: EV-0020]. The best time is 24 hours after the user last used the product [published: EV-0004]. A "smart scheduling" setting overrides the reminder time the user set [published: EV-0022].
+- A reminder goes out every day [published: EV-0020]. It is sent 23.5 hours after the user practiced the day before. Duolingo's retention PM said so in 2024, and its VP of Growth gave the same number in 2017 [published: EV-0042, EV-0043]. The CEO rounds it to 24 hours [published: EV-0004].
+- The stated reason: the time of yesterday's practice is the best predictor of when the user can practice today. More complex timing logic was tried, and "what always wins is 23 and a half hours" [published: EV-0042].
+- Duolingo used to let users set the reminder time, and moved to this rule [published: EV-0042]. The settings still hold a reminder time, and a "smart scheduling" switch overrides it [published: EV-0022]. A new user starts with that switch on and the time at 17:00 [confirmed: EV-0047].
 
 What the 2020 data shows:
 - **Reminders repeat at the same clock time.** 77.4% of reminders came within half an hour of exactly one day after the same user's previous reminder, and the middle of the distribution lies within 1.5 minutes of it [published: EV-0033].
-- **The time moves for users who are active.** 16% of reminders came at a gap that is off the daily grid by more than that. Those reminders were followed by a lesson within two hours 22 to 23% of the time. For reminders exactly one day after the previous one, the rate was 5.9% [published: EV-0033]. So a fixed send time goes with a user who is ignoring reminders, and a moved send time goes with a user who is practicing. That is what "24 hours after the last use" predicts [inferred from EV-0033, EV-0004].
+- **The time moves for users who are active.** 16% of reminders came at a gap that is off the daily grid by more than that. Those reminders were followed by a lesson within two hours 22 to 23% of the time. For reminders exactly one day after the previous one, the rate was 5.9% [published: EV-0033]. So a fixed send time goes with a user who is ignoring reminders, and a moved send time goes with a user who is practicing. That is what a delay counted from the last practice predicts [inferred from EV-0033, EV-0042].
 - **Days are skipped for users who practice.** 1.8% of reminders came exactly 2 to 6 days after the previous one, and 33 to 38% of those were followed by a lesson [published: EV-0033]. The likeliest reading is that no reminder was sent on the days in between, because the user had already practiced [inferred from EV-0033]. No source states that rule.
-- **One hour of the day dominates.** For UI languages whose speakers sit mostly in one timezone without daylight saving, the 17:00 local hour holds 21.7% of reminders (Japanese) and 16.2% (Turkish). The hours from 18:00 to midnight together hold 8.1% and 10.5% [published: EV-0033]. This assumes that the dataset's day 0 starts at midnight UTC. The 2024 settings screenshot shows a reminder time of 5:00 PM [published: EV-0022]. So 17:00 was probably the default reminder time, and in 2020 many users were on it [inferred from EV-0033, EV-0022].
-- **The evening was nearly empty.** Practice reminders after 18:00 local were rare in 2020 [published: EV-0033]. Either few users had a late send time, or reminders were confined to the day. The second reading would leave the late evening to the streak saver [inferred; H-17, to test in Q-033 and Q-055].
+- **One hour of the day dominates.** For UI languages whose speakers sit mostly in one timezone without daylight saving, the 17:00 local hour holds 21.7% of reminders (Japanese) and 16.2% (Turkish). The hours from 18:00 to midnight together hold 8.1% and 10.5% [published: EV-0033]. This assumes that the dataset's day 0 starts at midnight UTC. The 2024 settings screenshot shows a reminder time of 5:00 PM [published: EV-0022], and today the server gives a new user a reminder time of minute 1020 of the day, which is 17:00 [confirmed: EV-0047]. So the 2020 peak is most simply read as the users who were on the default time [inferred from EV-0033, EV-0047].
+- **The evening was nearly empty.** Practice reminders after 18:00 local were rare in 2020 [published: EV-0033]. Either few users had a late send time, or reminders were confined to the day. The second reading would leave the late evening to the streak saver, which goes out at 22:00 [published: EV-0042; inferred; H-17, to test in Q-033 and Q-055].
 
 ### 2.2 When to stop
 
@@ -53,22 +55,26 @@ What the 2020 data shows:
 
 | Type | What is known about the decision | Label |
 |---|---|---|
-| Streak saver | Sent late at night to users with a streak who have not practiced. Where the decision is made is unknown. | published: EV-0013 |
+| Streak saver | Sent at 10 at night to users whose streak has not been extended that day. Where the decision is made is unknown. | published: EV-0042, EV-0013 |
 | Stop notice | The last reminder before the stop (section 2.2). | published: EV-0004, EV-0020 |
 | Web push | Payload-driven (section 1). Which types are sent over it is unknown. | confirmed: EV-0034 |
 
 ## 4. Volume
 
-- Raising the number of notifications needs strong justification and the CEO's approval [published: EV-0013]. No number per day is public.
+- Raising the number of notifications needs strong justification and the CEO's approval [published: EV-0013].
+- The streak sends two notifications a day at most: the practice reminder and the streak saver [published: EV-0042].
+- Duolingo's VP of Product says the company does not "send tons of push notifications to our users every day", and invests in the streak instead [published: EV-0045].
+- No overall number per day is public.
 
 ## 5. What this changes in the simulator
 
 | Parameter or rule | Value | Why |
 |---|---|---|
-| `reminder_delay_hours` | 24 | Stated in 2023, and the 2020 gaps sit on the daily grid [EV-0004, EV-0033] |
+| `reminder_delay_hours` | 23.5 | Stated in 2017 and 2024; the CEO's 24 hours is a rounding [published: EV-0042, EV-0043, EV-0004] |
 | `stop_after_days` | 7 | Stated in 2023, and runs of daily reminders end after six in 2020 [EV-0004, EV-0033] |
-| `reminder_time` | 17:00 | The default reminder time, used by `R-PRACTICE-REMINDER-FIXED` when smart scheduling is off [inferred from EV-0033, EV-0022] |
-| Smart scheduling | a profile switch | On: the 24-hour rule. Off: the fixed time. That the switch is the 24-hour timing is our reading [inferred from EV-0022, EV-0004] |
+| `streak_saver_time` | 22:00 | Stated in 2024 [published: EV-0042] |
+| `reminder_time` | 17:00 | The default reminder time, used by `R-PRACTICE-REMINDER-FIXED` when smart scheduling is off [confirmed: EV-0047] |
+| Smart scheduling | a profile switch, on for a new user [confirmed: EV-0047] | On: the 23.5-hour rule. Off: the fixed time. That the switch is the 23.5-hour timing is our reading [inferred from EV-0022, EV-0042, EV-0047] |
 | Skip when already practiced | follows from the timing rule | Supported by the exact multi-day gaps [inferred from EV-0033] |
 
 ## 6. Unknowns

@@ -30,7 +30,7 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 
 | Timing kind (`at`) | Fires |
 |---|---|
-| `after_last_session_hours: N` | N hours after the user's last session, then every 24 hours until the next session. The install counts as a session. |
+| `after_last_session_hours: N` | N hours after the user's last session, then every 24 hours until the next session. The install counts as a session. N may be fractional. |
 | `daily_at: 'HH:MM'` | Every day at that local time. |
 | `after_install_minutes: N` | Once, N minutes after install. For onboarding asks the minute only encodes the order. |
 | `after_first_lesson_minutes: N` | Once, N minutes after the first lesson. |
@@ -43,7 +43,7 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 | `inactive_days_min`, `inactive_days_max` | The number of calendar days since the last active day is inside the range. |
 | `profile: {key: value}` | The scenario's profile has these settings. |
 
-Every scenario's profile states two settings. `push_permission` says whether pushes can arrive at all. `smart_scheduling` is the switch that overrides the reminder time the user set [published: EV-0022], and it selects which of the two reminder rules applies. Which position is the default is not published. The one published screenshot shows the switch on [published: EV-0022], so the scenarios have it on, except `fixed-time`, which tests the other path.
+Every scenario's profile states two settings. `push_permission` says whether pushes can arrive at all. `smart_scheduling` is the switch that overrides the reminder time the user set [published: EV-0022], and it selects which of the two reminder rules applies. A new user starts with the switch on [confirmed: EV-0047], and so do the scenarios, except `fixed-time`, which tests the other path.
 
 A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column.
 
@@ -51,14 +51,14 @@ The user's state uses Duolingo's own seven growth-model states [published: EV-00
 
 ## What version 0 models
 
-Version 0 holds only what public sources say (`findings/prior-art.md` section 5) and what Duolingo's public 2020 dataset shows (`findings/flows/decision-logic.md` section 2). Nothing in it has been checked against the current app.
+Version 0 holds what public sources say (`findings/prior-art.md` section 5), what Duolingo's public 2020 dataset shows (`findings/flows/decision-logic.md` section 2), and two defaults read from the live site on 2026-11-30: the reminder time and the smart-scheduling switch [confirmed: EV-0047]. No send has been observed yet, so no rule's behavior has been checked against the current product.
 
 | Rule | Label | Open parameters |
 |---|---|---|
-| Daily practice reminder, 24 hours after the last session, while smart scheduling is on | published [EV-0020, EV-0004, EV-0003, EV-0022] | `reminder_delay_hours`, `stop_after_days` |
-| Daily practice reminder at the fixed reminder time, while smart scheduling is off, unless a lesson came earlier that day | inferred [EV-0001, EV-0022, EV-0033] | `reminder_time` (17:00, inferred), `stop_after_days` |
+| Daily practice reminder, 23.5 hours after the last session, while smart scheduling is on | published [EV-0042, EV-0043, EV-0020, EV-0003] | `reminder_delay_hours` (23.5; the CEO says 24), `stop_after_days` |
+| Daily practice reminder at the fixed reminder time, while smart scheduling is off, unless a lesson came earlier that day | inferred [EV-0001, EV-0022, EV-0047, EV-0033] | `reminder_time` (17:00, confirmed as the default), `stop_after_days` |
 | Stop notice on the stop day, at the time the reminders come, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023); `reminder_time` on the fixed path |
-| Streak saver late at night for a user with a live streak | published [EV-0013] | `streak_saver_time` (inferred) |
+| Streak saver at 22:00 for a user with a live streak and no lesson yet that day | published [EV-0042, EV-0013] | `streak_saver_time` (22:00, from a third-party transcript of the source) |
 | Six onboarding asks, iOS only, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
 
 ## What it does not model yet

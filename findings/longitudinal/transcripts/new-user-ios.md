@@ -13,9 +13,9 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 
 | Parameter | Value | Label | Evidence | Note |
 |---|---|---|---|---|
-| reminder_delay_hours | 24 | published | EV-0004, EV-0033 | CEO, 2023: the best time to send is 24 hours after the last use. In Duolingo's 2020 data, 77% of reminders came one day to the minute after the previous one. |
+| reminder_delay_hours | 23.5 | published | EV-0042, EV-0043, EV-0004, EV-0033 | Duolingo's retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO rounds it to 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user's previous one, which is the daily repeat and not this first gap. |
 | stop_after_days | 7 | published | EV-0004, EV-0020, EV-0033 | The CEO said 5 days in 2022 and 7 days in 2023. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. Open in Q-051. |
-| streak_saver_time | 22:00 | inferred | EV-0013 | Published only as "late-night". 22:00 is a placeholder until the code or a clock run gives the hour (Q-033, Q-050). |
+| streak_saver_time | 22:00 | published | EV-0042, EV-0013 | Duolingo's retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device's local time is assumed (Q-033, Q-050). |
 
 ## Timeline
 
@@ -36,7 +36,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 19:40 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0020, EV-0004, EV-0003, EV-0033, EV-0022 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 19:10 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 20:15 | user: lesson | | | | | | |
 
 ### Day 2: nothing is sent
@@ -48,8 +48,8 @@ User: lesson at 19:20 on day 2.
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 19:20 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0020, EV-0004, EV-0003, EV-0033, EV-0022 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 22:00 | N-STREAK-SAVER Streak saver | push | unknown | published | EV-0013 | streak_saver_time (inferred) | R-STREAK-SAVER |
+| 18:50 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | unknown | published | EV-0042, EV-0013 | streak_saver_time (published) | R-STREAK-SAVER |
 
 ### Day 4: nothing is sent
 
@@ -60,20 +60,29 @@ User: lesson at 07:45 on day 4.
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 07:45 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0020, EV-0004, EV-0003, EV-0033, EV-0022 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:15 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 20:00 | user: lesson | | | | | | |
 
-### Days 6 to 7: nothing is sent
+### Day 6 (Sun 2026-01-11): current, streak 3
 
-State: current from day 6.
-User: lesson at 20:00 on days 6-7.
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 20:00 | user: lesson | | | | | | |
+
+### Day 7 (Mon 2026-01-12): current, streak 4
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 20:00 | user: lesson | | | | | | |
 
 ### Day 8 (Tue 2026-01-13): at_risk_wau, inactive 1 day, streak 4
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 20:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0020, EV-0004, EV-0003, EV-0033, EV-0022 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 22:00 | N-STREAK-SAVER Streak saver | push | unknown | published | EV-0013 | streak_saver_time (inferred) | R-STREAK-SAVER |
+| 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | unknown | published | EV-0042, EV-0013 | streak_saver_time (published) | R-STREAK-SAVER |
 
 ## Totals
 
@@ -85,5 +94,5 @@ User: lesson at 20:00 on days 6-7.
 | A-IOS-OS-NOTIF-PERMISSION | 1 | 0 |
 | A-IOS-WIDGET-PROMO | 1 | 0 |
 | A-IOS-STREAK-GOAL | 1 | 0 |
-| N-PRACTICE-REMINDER Daily practice reminder | 4 | 1, 3, 5, 8 |
+| N-PRACTICE-REMINDER Daily practice reminder | 6 | 1, 3, 5-8 |
 | N-STREAK-SAVER Streak saver | 2 | 3, 8 |

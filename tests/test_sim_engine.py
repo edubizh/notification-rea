@@ -93,6 +93,15 @@ def test_reminder_comes_24_hours_after_the_last_session_and_repeats_daily() -> N
     ]
 
 
+def test_a_delay_of_23_5_hours_puts_the_reminder_half_an_hour_before_the_usual_time() -> None:
+    early = {**REMINDER, "at": {"after_last_session_hours": 23.5}}
+    events = simulate(scenario([{"days": [0, 2], "at": "15:00"}], days=3), rules(early))
+    assert sent(events) == [
+        (1, "14:30", "N-PRACTICE-REMINDER"),
+        (2, "14:30", "N-PRACTICE-REMINDER"),
+    ]
+
+
 def test_practicing_before_the_reminder_is_due_suppresses_it_and_moves_it() -> None:
     lessons = [{"day": 0, "at": "15:00"}, {"day": 1, "at": "08:00"}]
     events = simulate(scenario(lessons, days=3), rules(REMINDER))

@@ -137,6 +137,26 @@ def test_an_unquoted_time_that_yaml_reads_as_a_number_fails(repo: RepoPaths) -> 
     assert any(e.startswith("sim rules:") for e in validate(repo).errors)
 
 
+def test_a_parameter_may_hold_a_fractional_number(repo: RepoPaths) -> None:
+    # Duolingo's published reminder delay is 23.5 hours.
+    reminder = rule(at={"after_last_session_hours": "$delay"})
+    write_rules(repo, [reminder], {"delay": param(value=23.5)})
+    report = validate(repo)
+    assert report.ok, report.errors
+
+
+def test_a_delay_in_hours_may_be_fractional(repo: RepoPaths) -> None:
+    write_rules(repo, [rule(at={"after_last_session_hours": 23.5})], {})
+    report = validate(repo)
+    assert report.ok, report.errors
+
+
+def test_a_count_of_days_must_be_whole(repo: RepoPaths) -> None:
+    half_a_day = rule(when={"inactive_days_max": 2.5})
+    write_rules(repo, [half_a_day], {"streak_saver_time": param()})
+    assert any(e.startswith("sim rules:") for e in validate(repo).errors)
+
+
 def test_a_scenario_that_breaks_its_schema_fails(repo: RepoPaths) -> None:
     write_rules(repo, [rule()], {"streak_saver_time": param()})
     scenario(repo, platform="blackberry")
