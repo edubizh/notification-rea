@@ -5,7 +5,8 @@
 #              Frida, clock experiments. API 33 = Android 13 (POST_NOTIFICATIONS exists) and the CA
 #              store is still under /system (API 34+ moved it into an APEX).
 # Usage: scripts/emulator.sh create [duo-root|duo-play] | start <avd> | install-ca | proxy on|off
-#        | clock +<hours>|reset | pull-apk [serial] | serial <avd>
+#        | clock +<n>[h|d]|reset | pull-apk [serial] | serial <avd>
+# The device runs in the Mac's timezone unless EMU_TZ names another one (e.g. EMU_TZ=Europe/Paris).
 # The emulator runs headless. Set EMU_WINDOW=1 to show its window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -42,7 +43,10 @@ case "${1:-}" in
     nohup emulator -avd "$avd" -no-snapshot-save -no-boot-anim "${extra[@]}" >"workspace/emulator-$avd.log" 2>&1 &
     echo "booting $avd (log: workspace/emulator-$avd.log)"; adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
-    echo "booted";;
+    # The emulator's own -timezone flag had no effect on this image, so set the zone after boot.
+    tz="${EMU_TZ:-$(readlink /etc/localtime | sed 's#.*/zoneinfo/##')}"
+    [ -n "$tz" ] && adb shell cmd alarm set-timezone "$tz" >/dev/null 2>&1 || true
+    echo "booted (device timezone: $(adb shell getprop persist.sys.timezone | tr -d '\r'))";;
   serial) serial_of "${2:?avd}";;
   install-ca)
     s="$(serial_of duo-root)"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"
@@ -61,13 +65,25 @@ case "${1:-}" in
     if [ "${2:-}" = on ]; then adb -s "$s" shell settings put global http_proxy 10.0.2.2:8080
     else adb -s "$s" shell settings put global http_proxy :0; fi
     adb -s "$s" shell settings get global http_proxy;;
-  clock)
+  clock)  # clock +<n>[h|d] | clock reset
+    # The device clock is set by Unix time, so the Mac's and the device's timezones cannot skew it.
+    # Setting the clock needs adb root. adb stays root until `clock reset`, and while it is root
+    # `cmd notification post` from the shell fails silently.
     s="$(serial_of duo-root)"; adb -s "$s" root >/dev/null; sleep 1
-    if [ "${2:-}" = reset ]; then adb -s "$s" shell settings put global auto_time 1; echo "auto time restored"; exit 0; fi
-    hours="${2#+}"; adb -s "$s" shell settings put global auto_time 0
-    now="$(adb -s "$s" shell date +%s | tr -d '\r')"; target=$((now + hours*3600))
-    stamp="$(date -r "$target" +%m%d%H%M%Y.%S)"
-    adb -s "$s" shell date "$stamp" && echo "device clock -> $(adb -s "$s" shell date | tr -d '\r') (verify alarms with dumpsys alarm)";;
+    if [ "${2:-}" = reset ]; then
+      adb -s "$s" shell "date @$(date +%s)" >/dev/null
+      adb -s "$s" shell settings put global auto_time 1
+      adb -s "$s" unroot >/dev/null 2>&1 || true
+      adb -s "$s" wait-for-device
+      echo "automatic time restored: $(adb -s "$s" shell date | tr -d '\r')"; exit 0
+    fi
+    amount="${2:?+<n>[h|d] or reset}"; amount="${amount#+}"; unit=3600
+    case "$amount" in *d) unit=86400; amount="${amount%d}";; *h) amount="${amount%h}";; esac
+    [[ "$amount" =~ ^[0-9]+$ ]] || { echo "usage: clock +<n>[h|d] | clock reset"; exit 1; }
+    adb -s "$s" shell settings put global auto_time 0
+    now="$(adb -s "$s" shell date +%s | tr -d '\r')"
+    adb -s "$s" shell "date @$((now + amount * unit))" >/dev/null
+    echo "device clock moved $((amount * unit / 3600)) h forward: $(adb -s "$s" shell date | tr -d '\r')";;
   pull-apk)  # fallback; prefer rea pull_adb_package (digests every split)
     s="${2:-$(serial_of duo-play)}"
     ver="$(adb -s "$s" shell dumpsys package $PKG | awk -F= '/versionName/{print $2; exit}' | tr -d '\r')"

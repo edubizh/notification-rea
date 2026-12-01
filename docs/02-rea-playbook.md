@@ -134,8 +134,13 @@ decode_android_resources {path: base.apk, detail:"summary",
 - `dumpsys alarm`, `dumpsys jobscheduler`, `cmd notification`
 - `pm grant|revoke com.duolingo android.permission.POST_NOTIFICATIONS`
 - `appops`
-- `date` and `settings put global auto_time 0`, for the clock experiments
+- `date` and `settings put global auto_time 0`, for the clock experiments (use `scripts/emulator.sh clock +<n>[h|d]`, which sets the clock by Unix time)
 - `input`
+
+Three traps found on the `duo-root` image (API 33) on 2026-11-30:
+- `adb shell` re-joins its arguments, so quote the whole device command once more: `adb shell "cmd notification post -t 'a title' a_tag 'a body'"`.
+- While adb runs as root, `cmd notification post` fails silently. Run `adb unroot` first, or `scripts/emulator.sh clock reset`, which does it.
+- `cmd notification cancel` does not exist on API 33.
 
 ## 6. Frida via rea (optional, rooted emulator only)
 

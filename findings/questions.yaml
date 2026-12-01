@@ -38,9 +38,18 @@ questions:
   phase: P0
   deliverable: src/nrea/notiflog.py
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: 'On the duo-root image (API 33) each notification is a NotificationRecord block, and nrea notif-log
+    reads every field it extracts correctly: package, key, id, tag, channel, importance, title, text
+    and template. The real dump led to three refinements, each with a test on a fixture cut from it:
+    the post time now comes from the system''s mCreationTimeMs and not from the app-set when; the notification''s
+    own flags line is read; and the summary that Android adds by itself (tag ranker_group) is left out.
+    Big text is still untested, because the shell''s test notification carries none.'
+  confidence: observed
+  evidence:
+  - EV-0032
 - id: Q-005
   question: Can we intercept the Android app's HTTPS (system CA on rooted emulator)? Is there certificate
     pinning, and does the documented fallback work?

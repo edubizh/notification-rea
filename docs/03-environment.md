@@ -38,6 +38,8 @@ Every download is checked against a sha256 from its publisher, GitHub or Homebre
 
 There is no phone and no personal inbox in this project (ADR 0004).
 
+`duo-root` as first booted on 2026-11-30 [observed: EV-0032]: Android 13 (API 33), a userdebug build, arm64 only, 1080x2400 at 420 dpi, Google Play services 23.18.18 present, `adb root` works, cold boot in about 21 seconds. Nothing seen would stop Firebase Cloud Messaging, but no app has received a push on it yet. `scripts/emulator.sh start` sets the device to the Mac's timezone after boot (or to `EMU_TZ`), because the image otherwise runs on GMT. A snapshot named `p0-clean` holds the state before any app was installed.
+
 ## What Eli does
 
 Only one thing: approve the install prompts for the toolchain. Everything else is the chief's.
