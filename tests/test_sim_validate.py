@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+from typing import Any
+
+import yaml
+
+from nrea.paths import RepoPaths
+from nrea.validate import validate
+
+
+def _ev(id_: str, kind: str) -> dict[str, str]:
+    return {
+        "id": id_,
+        "kind": kind,
+        "title": f"title {id_}",
+        "collected": "2026-12-01",
+        "source": "https://example.com",
+        "summary": "a summary of the thing",
+    }
+
+
+def rule(**overrides: Any) -> dict[str, Any]:
+    rule: dict[str, Any] = {
+        "id": "R-SAVER",
+        "emits": "N-STREAK-SAVER",
+        "surface": "push",
+        "decided_by": "unknown",
+        "at": {"daily_at": "$streak_saver_time"},
+        "when": {"lesson_today": False, "streak_min": 1},
+        "confidence": "published",
+        "evidence": ["EV-0001"],
+        "reasoning": "A source says a late-night push goes to users about to lose a streak.",
+    }
+    rule.update(overrides)
+    return rule
+
+
+def param(**overrides: Any) -> dict[str, Any]:
+    param: dict[str, Any] = {
+        "value": "22:00",
+        "confidence": "inferred",
+        "evidence": ["EV-0001"],
+        "note": "The hour is not published.",
+    }
+    param.update(overrides)
+    return param
+
+
+def write_rules(repo: RepoPaths, rules: list[dict[str, Any]], params: dict[str, Any]) -> None:
+    repo.evidence_index.write_text(
+        yaml.safe_dump({"version": 1, "evidence": [_ev("EV-0001", "publication")]})
+    )
+    repo.notifications.write_text(
+        yaml.safe_dump(
+            {
+                "version": 1,
+                "notifications": [
+                    {
+                        "id": "N-STREAK-SAVER",
+                        "name": "Streak saver",
+                        "surfaces": ["android_push"],
+                        "delivery": "unknown",
+                        "trigger": "t",
+                        "confidence": "published",
+                        "evidence": ["EV-0001"],
+                    }
+                ],
+            }
+        )
+    )
+    repo.sim_rules.parent.mkdir(parents=True)
+    repo.sim_rules.write_text(yaml.safe_dump({"version": 1, "params": params, "rules": rules}))
+
+
+def scenario(repo: RepoPaths, **overrides: Any) -> None:
+    doc: dict[str, Any] = {
+        "id": "demo",
+        "title": "A demo",
+        "platform": "android",
+        "start": "2026-01-05",
+        "days": 3,
+        "install_at": "09:00",
+        "profile": {"push_permission": True},
+        "lessons": [{"day": 0, "at": "09:10"}],
+    }
+    doc.update(overrides)
+    repo.sim_scenarios.mkdir(parents=True, exist_ok=True)
+    (repo.sim_scenarios / "demo.yaml").write_text(yaml.safe_dump(doc))
+
+
+def test_a_repo_without_simulator_files_is_still_valid(repo: RepoPaths) -> None:
+    assert validate(repo).ok
+
+
+def test_well_formed_rules_and_scenarios_pass(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {"streak_saver_time": param()})
+    scenario(repo)
+    report = validate(repo)
+    assert report.ok, report.errors
+
+
+def test_a_rule_citing_unknown_evidence_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule(evidence=["EV-0099"])], {"streak_saver_time": param()})
+    assert any("R-SAVER cites unknown evidence EV-0099" in e for e in validate(repo).errors)
+
+
+def test_a_parameter_citing_unknown_evidence_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {"streak_saver_time": param(evidence=["EV-0099"])})
+    errors = validate(repo).errors
+    assert any("streak_saver_time cites unknown evidence EV-0099" in e for e in errors)
+
+
+def test_a_rule_that_emits_an_id_missing_from_the_catalogs_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule(emits="N-NOT-IN-CATALOG")], {"streak_saver_time": param()})
+    errors = validate(repo).errors
+    assert any("R-SAVER emits unknown id N-NOT-IN-CATALOG" in e for e in errors)
+
+
+def test_a_rule_label_needs_evidence_of_a_kind_that_supports_it(repo: RepoPaths) -> None:
+    write_rules(repo, [rule(confidence="confirmed")], {"streak_saver_time": param()})
+    errors = validate(repo).errors
+    assert any("R-SAVER is 'confirmed'" in e for e in errors)
+
+
+def test_a_reference_to_an_undefined_parameter_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {})
+    assert any("unknown parameter $streak_saver_time" in e for e in validate(repo).errors)
+
+
+def test_duplicate_rule_ids_fail(repo: RepoPaths) -> None:
+    write_rules(repo, [rule(), rule()], {"streak_saver_time": param()})
+    assert any("duplicate id R-SAVER" in e for e in validate(repo).errors)
+
+
+def test_an_unquoted_time_that_yaml_reads_as_a_number_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule(at={"daily_at": 1320})], {"streak_saver_time": param()})
+    assert any(e.startswith("sim rules:") for e in validate(repo).errors)
+
+
+def test_a_scenario_that_breaks_its_schema_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {"streak_saver_time": param()})
+    scenario(repo, platform="blackberry")
+    assert any(e.startswith("sim scenario demo.yaml:") for e in validate(repo).errors)
+
+
+def test_a_scenario_id_must_match_its_file_name(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {"streak_saver_time": param()})
+    scenario(repo, id="other")
+    assert any("id 'other' does not match the file name" in e for e in validate(repo).errors)

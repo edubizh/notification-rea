@@ -1,0 +1,80 @@
+# The notification simulator (D10)
+
+Question: Q-054. Decision: `docs/adr/0004-simulation-and-test-accounts.md`.
+
+The simulator replays the reconstructed notification rules over a synthetic user's timeline. It prints a day-by-day transcript of everything the product would send or ask. Every event carries the confidence label and the evidence ids of the rule that produced it.
+
+**A simulated event is never evidence.** The transcript shows what the rules imply. Whether the rules are right is a matter for the evidence they cite.
+
+## Files
+
+| Path | What |
+|---|---|
+| `rules.yaml` | The rules and their open parameters. Schema: `schemas/sim-rules.schema.json`. |
+| `scenarios/<id>.yaml` | Synthetic users. Schema: `schemas/sim-scenario.schema.json`. |
+| `../longitudinal/transcripts/<id>.md` | Generated transcripts, one per scenario. Do not edit them. |
+| `src/nrea/sim/` | The engine (`engine.py`), the user state (`state.py`), the renderer (`transcript.py`). |
+
+```bash
+uv run nrea sim list                 # the scenarios
+uv run nrea sim run lapsed           # print one transcript
+uv run nrea sim run --all --write    # regenerate every transcript after changing a rule or a scenario
+```
+
+`make check` fails when a committed transcript no longer matches the rules, when a rule cites unknown evidence, when its label is not supported by the kind of evidence it cites, or when it emits an id that is not in the catalogs.
+
+## How a rule works
+
+A rule says what it emits, when it can fire, and what must be true of the user at that moment.
+
+| Timing kind (`at`) | Fires |
+|---|---|
+| `after_last_session_hours: N` | N hours after the user's last session, then every 24 hours until the next session. The install counts as a session. |
+| `daily_at: 'HH:MM'` | Every day at that local time. |
+| `after_install_minutes: N` | Once, N minutes after install. For onboarding asks the minute only encodes the order. |
+| `after_first_lesson_minutes: N` | Once, N minutes after the first lesson. |
+
+| Condition (`when`) | True when |
+|---|---|
+| `push_permission: true` | The scenario's profile has granted the notification permission. |
+| `lesson_today: false` | There is no lesson yet on that calendar day. |
+| `streak_min: N` | The streak is at least N. A streak stays alive through the day after the last lesson. |
+| `inactive_days_min`, `inactive_days_max` | The number of calendar days since the last active day is inside the range. |
+| `profile: {key: value}` | The scenario's profile has these settings. |
+
+A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column.
+
+The user's state uses Duolingo's own seven growth-model states [published: EV-0019]: new, current, reactivated, resurrected, at-risk WAU, at-risk MAU and dormant.
+
+## What version 0 models
+
+Version 0 holds only what public sources say (`findings/prior-art.md` section 5). Nothing in it has been checked against the current app.
+
+| Rule | Label | Open parameters |
+|---|---|---|
+| Daily practice reminder, 24 hours after the last session | published [EV-0020, EV-0004, EV-0003] | `reminder_delay_hours`, `stop_after_days` |
+| Stop notice on the stop day, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023) |
+| Streak saver late at night for a user with a live streak | published [EV-0013] | `streak_saver_time` (inferred) |
+| Six onboarding asks, iOS only, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
+
+## What it does not model yet
+
+Each item names the question that will supply it.
+
+- **Android asks.** No public source covers them (Q-034, Q-040). The Android transcripts therefore show no asks.
+- **A declined permission and any re-ask** (Q-034, Q-040).
+- **The fixed reminder time** used when smart scheduling is off (Q-021, Q-033).
+- **Which copy is sent.** The bandit of the 2020 paper needs the template pool (Q-035, Q-053).
+- **Streak freezes**, which change when a streak is at risk (Q-032, Q-035).
+- **Email**: the weekly progress email, and any re-engagement emails after the push reminders stop (Q-052).
+- **Social and league notifications** (Q-032).
+- **The widget**, which is a surface with a state and not an event (Q-033).
+- **A daily cap** across types (Q-055).
+- **Client versus server.** `decided_by` is `unknown` for most rules until the code and the clock runs settle it (Q-032, Q-033, Q-050).
+
+## How the rules get better
+
+1. P3 reads the code and resources: types, channels, local schedules, copy. Rules become `confirmed` where the client decides.
+2. The clock run (Q-050) replays the `clock-run` scenario on the emulator, offline. A replay test then compares its client-side events with the simulator's.
+3. Real sends to the test installs (Q-055) calibrate the server-side rules, which otherwise stay `inferred` or `published`.
+4. D3's lifecycle diagrams will be generated from these rules, so that the diagrams and the transcripts cannot disagree.

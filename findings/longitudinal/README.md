@@ -77,4 +77,24 @@ Checks:
 
 ## Results
 
-TBD (Q-050, Q-051, Q-052, Q-053, Q-054, Q-055)
+### Transcripts, version 0 (2026-11-30)
+
+Six transcripts are in `transcripts/`. They replay version 0 of the rules, which holds only public statements from 2020 to 2026 (`findings/sim/README.md`). So this table shows what those statements imply for each synthetic user. It is not yet a record of what the app does.
+
+| Scenario | What the published rules imply | Rests on |
+|---|---|---|
+| `active`, 14 days | One push in two weeks. A user who practices before the reminder is due never sees one. The single reminder comes on the day the user is late. | inferred from EV-0004 |
+| `at-risk`, 12 days | A missed day brings two pushes: the reminder at the usual hour and the streak saver at night. The reminder hour moves with the time of the last lesson. | inferred from EV-0004, EV-0013 |
+| `lapsed`, 40 days | Eight pushes in the first seven days of silence: six reminders, one streak saver and the stop notice. From then on the published rules send nothing. | inferred from EV-0020, EV-0004, EV-0013 |
+| `returning`, 30 days | Reminders start again the day after the user comes back, and run to a second stop notice. | inferred from EV-0004, EV-0020 |
+| `new-user-ios`, 9 days | Six asks on the first evening, five of them before the first lesson. | published in EV-0022 and EV-0023; the system dialog is inferred |
+| `clock-run`, 31 days | The expected sends for the clock-run timeline. The clock run will be compared with it (Q-050). | inferred from the same sources |
+
+Three things stand out, and each is a question for the phases to come:
+- **The lapsed user's silence.** After the stop notice the published rules send nothing at all, from day 14 to day 39. If Duolingo re-engages lapsed users, it is by email or by pushes that no public source describes (Q-051, Q-052).
+- **Everything hangs on the last session.** With the 24-hour rule, the reminder time is set by the user's own behavior. The client code will show whether the device or the server keeps that clock (Q-033).
+- **The stop day is a parameter.** The transcripts use 7 days. With 5, the stop notice in `lapsed` moves from day 13 to day 11 (Q-051).
+
+### Still open
+
+TBD (Q-050, Q-051, Q-052, Q-053, Q-055)

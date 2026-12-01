@@ -52,6 +52,7 @@ The Python tooling lives in `src/nrea`:
 - the evidence registry CLI
 - the HAR sanitizer
 - the parser for `dumpsys notification` output
+- the notification simulator (`uv run nrea sim run lapsed`), described in [findings/sim](findings/sim/README.md)
 
 ## License
 

@@ -1,0 +1,17 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: active
+title: A daily habit at a steady hour, with one late day
+description: >-
+  The user practices at 08:00 every day and at 21:00 on day 5. It tests how little an active user
+  receives, and whether the reminder time follows the time of practice (H-01).
+platform: android
+start: '2026-01-05'
+days: 14
+install_at: '08:00'
+profile:
+  push_permission: true
+lessons:
+- {day: 0, at: '08:10'}
+- {days: [1, 4], at: '08:00'}
+- {day: 5, at: '21:00'}
+- {days: [6, 13], at: '08:00'}

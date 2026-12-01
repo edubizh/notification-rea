@@ -4,13 +4,13 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 is answered and waits for its gate. P0 has its toolchain and needs the device work. P5 (simulation) can start on the simulator.
+- **Phase:** P1 has passed its gate. P0 has its toolchain and needs the device work. P5 has a working simulator (version 0, public statements only).
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Next slices:**
-  1. **P5.** Build the simulator skeleton in `src/nrea/sim` with tests, and load it with the starter rules from `findings/prior-art.md` section 5 (Q-054). It needs no tools, so it can start in any session.
-  2. **P0.** Boot `duo-root`. Get the APK from a public mirror, verify its signing certificate against `assetlinks.json`, install it, and register the version and hashes (Q-002, Q-003). Then check the notification parser on a real dump (Q-004).
-  3. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
-  4. **P5.** Mine one part of the public KDD dataset for the gaps between reminders (Q-053). Mind the disk.
+  1. **P0.** Boot `duo-root`. Get the APK from a public mirror, verify its signing certificate against `assetlinks.json`, install it, and register the version and hashes (Q-002, Q-003). Then check the notification parser on a real dump (Q-004).
+  2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
+  3. **P5.** Mine one part of the public KDD dataset for the gaps between reminders (Q-053). Mind the disk.
+  4. **P5.** Next simulator steps (Q-054): generate D3's Mermaid diagrams from the rules; add the replay test once the clock run exists; replace the published rules with what P3 finds in the code.
 - **Restart point.** rea is registered, but its MCP tools and the project PATH (`rea`, `adb`, `jadx`) only load when Claude Code starts from a shell that ran `source scripts/env.sh`. Until then the chief calls the tools as `source scripts/env.sh && <tool> …`. Slice 1 needs none of this.
 
 ## Waiting on Eli
@@ -37,7 +37,7 @@ Only install prompts can appear here (ADR 0004).
 | P2 | open |
 | P3 | open |
 | P4 | open |
-| P5 | open (simulation track, not started) |
+| P5 | open (simulator v0 built; clock run, server reconstruction and dataset still to do) |
 | P6 | open |
 | P7 | open |
 | P8 | open |
@@ -54,7 +54,7 @@ Written 2026-11-30, end of the first session's second slice.
   - The KDD dataset exists (EV-0005). Its `history` column gives the gaps between a user's reminders. One part is enough for Q-053.
   - A paywalled day-by-day email log (uxdesign.cc) would bear on Q-052. It was not read.
   - The shareholder letters were not read (seed 5). Low value; pick them up only if P7 needs a number.
-- **Simulator design intent (Q-054):** rules live in `findings/sim/rules.yaml` and are checked by `nrea validate` like the catalogs. The user state uses Duolingo's own seven growth-model states (prior-art section 1.7). Every open value (stop day, streak-saver hour, daily cap) is a named parameter with a default and a source. The Mermaid diagrams for D3 are generated from the same rules.
+- **Simulator (Q-054, 1 of 4 slices spent):** version 0 works. `findings/sim/README.md` explains the rule language and lists what is not modeled. To change behavior: edit `findings/sim/rules.yaml`, run `uv run nrea sim run --all --write`, then `make check`. A rule is `published` when a source says the product does this; a value the source leaves open becomes a `$parameter` with its own label. Still to build: Mermaid diagrams for D3 from the same rules, the replay test against the clock run, a profile-driven fixed reminder time, email, streak freezes, and Android asks.
 - **Workflow size:** `claim-audit` on three files ran 12 skeptics, over the limit of 10. Pass at most two files per run.
 - **Housekeeping:** agents that browse with Playwright write into `.playwright-mcp/`, which is now gitignored. Raw sweep output is in `workspace/p1/`. Never `tail` a log that has progress bars without `tr '\r' '\n'` first.
 
@@ -64,5 +64,7 @@ Written 2026-11-30, end of the first session's second slice.
 |---|---|---|---|---|
 | 2026-11-30 | Repo setup | — | Engineering scaffold, docs, agents, workflows, tooling, CI | (initial) |
 | 2026-11-30 | Plan change | Q-042, Q-050…Q-055 | ADR 0004: simulation replaces the phone diary and the chief completes everything. Mission, plan, P5 questions, protocol and scope rewritten. | 9b51375 |
-| 2026-11-30 | P0 toolchain | Q-001 | Project-local toolchain installed without touching Homebrew's Node: Node 24.23.0, rea 7.0.0, JDK 21, jadx, apktool, Android SDK, `duo-root` AVD. rea registered with Claude Code. | env: project-local toolchain |
-| 2026-11-30 | P1 prior art | Q-010, Q-011, Q-012 | Sweep of 4 lanes with verification: 30 sources registered, `findings/prior-art.md` written, 16 hypotheses, 9 notification types and 6 asks entered as `published`. | findings(prior-art): P1 synthesis |
+| 2026-11-30 | P0 toolchain | Q-001 | Project-local toolchain installed without touching Homebrew's Node: Node 24.23.0, rea 7.0.0, JDK 21, jadx, apktool, Android SDK, `duo-root` AVD. rea registered with Claude Code. | 6465587 |
+| 2026-11-30 | P1 prior art | Q-010, Q-011, Q-012 | Sweep of 4 lanes with verification: 30 sources registered, `findings/prior-art.md` written, 16 hypotheses, 9 notification types and 6 asks entered as `published`. | 588ef67 |
+| 2026-11-30 | P1 gate | Q-010 | Audit of 65 claims: 41 upheld, 9 real fixes applied. Gate passed with gaps. | 5599c37 |
+| 2026-11-30 | Simulator v0 | Q-054 | `src/nrea/sim` built test-first (93 tests in the suite): engine, lifecycle states, transcript renderer, `nrea sim`. Rules v0 from public statements, six scenarios, six generated transcripts, and `nrea validate` now checks the rules. | feat(sim): simulator v0 |

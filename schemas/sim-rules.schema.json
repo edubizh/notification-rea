@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/sim-rules.schema.json",
+  "title": "Simulator rules",
+  "description": "The reconstructed notification logic in a form the simulator can replay. A value is a literal or a reference to a named parameter: $name or $name-1.",
+  "type": "object",
+  "required": ["version", "params", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "params": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z_][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/param" }
+    },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } },
+    "param_ref": { "type": "string", "pattern": "^\\$[a-z_][a-z0-9_]*([+-][0-9]+)?$" },
+    "number": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }] },
+    "clock": { "anyOf": [{ "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }, { "$ref": "#/$defs/param_ref" }] },
+    "param": {
+      "type": "object",
+      "description": "A value the evidence leaves open. It carries its own label, so an event can say which open values it depends on.",
+      "required": ["value", "confidence", "evidence", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["integer", "string", "boolean"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "note": { "type": "string", "minLength": 10 }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "emits", "surface", "decided_by", "at", "when", "confidence", "evidence", "reasoning"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^R-[A-Z0-9-]+$" },
+        "emits": { "type": "string", "pattern": "^(N|A)-[A-Z0-9-]+$", "description": "Catalog id of what this rule sends or asks." },
+        "surface": { "enum": ["push", "email", "in_app", "os_dialog", "widget"] },
+        "decided_by": { "enum": ["client", "server", "unknown"], "description": "Where the decision to send is made." },
+        "platforms": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["android", "ios", "web"] } },
+        "at": {
+          "type": "object",
+          "description": "Exactly one timing kind.",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "daily_at": { "$ref": "#/$defs/clock" },
+            "after_last_session_hours": { "$ref": "#/$defs/number" },
+            "after_install_minutes": { "$ref": "#/$defs/number" },
+            "after_first_lesson_minutes": { "$ref": "#/$defs/number" }
+          }
+        },
+        "when": {
+          "type": "object",
+          "description": "Conditions on the user's state at the moment of firing. All must hold.",
+          "additionalProperties": false,
+          "properties": {
+            "push_permission": { "type": "boolean" },
+            "lesson_today": { "type": "boolean" },
+            "streak_min": { "$ref": "#/$defs/number" },
+            "inactive_days_min": { "$ref": "#/$defs/number" },
+            "inactive_days_max": { "$ref": "#/$defs/number" },
+            "profile": { "type": "object" }
+          }
+        },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "reasoning": { "type": "string", "minLength": 20, "description": "Why the rule has this form, and what it leaves open." }
+      }
+    }
+  }
+}

@@ -121,6 +121,9 @@ scripts/mitm.sh <name>                       # mitmproxy → HAR → auto-saniti
 uv run nrea evidence add --kind … --title … --source … --summary … [--artifact workspace/…]
 uv run nrea sanitize-har raw.har out.sanitized.har --literal <userId>
 uv run nrea notif-log workspace/notif-dumps/<serial>/*.txt --out workspace/notif-events.jsonl
+uv run nrea sim list                         # the simulator's scenarios
+uv run nrea sim run <scenario>               # print a day-by-day transcript
+uv run nrea sim run --all --write            # regenerate findings/longitudinal/transcripts/ after a rule change
 ```
 
 ## Map of the repo
@@ -140,7 +143,8 @@ uv run nrea notif-log workspace/notif-dumps/<serial>/*.txt --out workspace/notif
 | `findings/` | Deliverables, the question registry, the catalogs |
 | `evidence/index.yaml` | The evidence registry |
 | `schemas/` | JSON Schemas for the registries |
-| `src/nrea/`, `tests/` | Tooling: validate, guard, status, evidence, sanitize-har, notif-log |
+| `findings/sim/` | The simulator's rules and scenarios (D10). Read its README before changing a rule. |
+| `src/nrea/`, `tests/` | Tooling: validate, guard, status, evidence, sanitize-har, notif-log, and the simulator (`src/nrea/sim/`) |
 | `scripts/` | Environment and device helpers, and Frida observe hooks |
 | `workspace/` | Private raw artifacts (gitignored) |
 | `tasks/todo.md`, `tasks/lessons.md` | The current slice checklist, and lessons learned from corrections |

@@ -4,4 +4,4 @@ Replace this file's contents at the start of each slice. The long-lived plan is 
 
 - [ ] (no slice in progress)
 
-Last finished: P1 prior art (Q-010, Q-011, Q-012) and the P0 toolchain (Q-001, still `in_progress`). Next up is in `STATUS.md` → Now / Next.
+Last finished: simulator version 0 (Q-054, still `in_progress`, 1 of 4 slices spent) and the P1 gate. Next up is in `STATUS.md` → Now / Next.

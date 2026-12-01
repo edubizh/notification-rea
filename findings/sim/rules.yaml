@@ -1,0 +1,160 @@
+# Simulator rules (deliverable D10): the reconstructed notification logic, in a form that
+# `nrea sim run` can replay. Schema: schemas/sim-rules.schema.json. Checked by `nrea validate`.
+#
+# How to read a rule:
+#   emits       the catalog id of what is sent or asked (findings/catalog/)
+#   decided_by  where the decision to send is made: client, server or unknown
+#   at          when the rule can fire (exactly one timing kind)
+#   when        what must be true of the user at that moment (all of it)
+#   confidence  `published` when a public source says the product does this under these conditions;
+#               `confirmed` or `observed` once the code or a device shows it; `inferred` when we
+#               reasoned our way to it. The reasoning is written next to every rule.
+# A value that the evidence leaves open is a named parameter (`$name`) with its own label. Every
+# simulated event lists the parameters it depends on.
+#
+# State after P1 (2026-11-30): every rule rests on public statements made between 2020 and 2026.
+# None has been checked against the current app. P3 (the code) and the clock runs (Q-050) will
+# confirm, correct or replace them. findings/sim/README.md lists what is not modeled yet.
+version: 1
+params:
+  reminder_delay_hours:
+    value: 24
+    confidence: published
+    evidence: [EV-0004]
+    note: 'CEO, 2023: the best time to send is 24 hours after the user last used the product.'
+  stop_after_days:
+    value: 7
+    confidence: published
+    evidence: [EV-0004, EV-0020]
+    note: 'The CEO said 5 days in 2022 and 7 days in 2023. 7 is the later statement. Open in Q-051.'
+  streak_saver_time:
+    value: '22:00'
+    confidence: inferred
+    evidence: [EV-0013]
+    note: 'Published only as "late-night". 22:00 is a placeholder until the code or a clock run gives the hour (Q-033, Q-050).'
+rules:
+- id: R-PRACTICE-REMINDER
+  emits: N-PRACTICE-REMINDER
+  surface: push
+  decided_by: server
+  at: {after_last_session_hours: $reminder_delay_hours}
+  when:
+    push_permission: true
+    inactive_days_max: $stop_after_days-1
+  confidence: published
+  evidence: [EV-0020, EV-0004, EV-0003]
+  reasoning: >-
+    The CEO says a practice reminder goes out every day until the stop (EV-0020), and that the best
+    time to send is 24 hours after the last use (EV-0004). The 2020 paper places the decision in a
+    server-side notification service (EV-0003). With this timing a user who practices before the
+    reminder is due gets none that day, because the next one moves to 24 hours after that session.
+    Not modeled yet: the fixed reminder time that applies when smart scheduling is off (EV-0022), and
+    which copy template is chosen. All three sources predate the current app.
+- id: R-REMINDER-STOP-NOTICE
+  emits: N-REMINDER-STOP-NOTICE
+  surface: push
+  decided_by: unknown
+  at: {after_last_session_hours: $reminder_delay_hours}
+  when:
+    push_permission: true
+    inactive_days_min: $stop_after_days
+    inactive_days_max: $stop_after_days
+  confidence: published
+  evidence: [EV-0004, EV-0020]
+  reasoning: >-
+    The CEO describes a last message which says that the reminders will stop for now, after 5 days
+    (2022) or 7 days (2023) without practice. It is modeled as the send of the stop day itself, at
+    the usual reminder time, and as the last practice reminder. Whether it comes on that day or on
+    the next is not stated. This rule says nothing about email or about other kinds of push.
+- id: R-STREAK-SAVER
+  emits: N-STREAK-SAVER
+  surface: push
+  decided_by: unknown
+  at: {daily_at: $streak_saver_time}
+  when:
+    push_permission: true
+    lesson_today: false
+    streak_min: 1
+  confidence: published
+  evidence: [EV-0013]
+  reasoning: >-
+    Duolingo's former CPO describes a late-night notification to users who have a streak and are about
+    to lose it (EV-0013). "About to lose it" is modeled as: a streak is alive and there is no lesson
+    yet today. The hour is a parameter. Streak freezes are not modeled, so a user with a freeze equipped
+    is treated like any other.
+- id: R-IOS-MOTIVATION-QUESTION
+  emits: A-IOS-MOTIVATION-QUESTION
+  surface: in_app
+  decided_by: client
+  platforms: [ios]
+  at: {after_install_minutes: 1}
+  when: {}
+  confidence: published
+  evidence: [EV-0022, EV-0023]
+  reasoning: >-
+    Duolingo's own walkthrough and one third-party capture both show a motivation question early in
+    onboarding, before the notification primer. The minute only encodes that order.
+- id: R-IOS-GOAL-COMMITMENT
+  emits: A-IOS-GOAL-COMMITMENT
+  surface: in_app
+  decided_by: client
+  platforms: [ios]
+  at: {after_install_minutes: 2}
+  when: {}
+  confidence: published
+  evidence: [EV-0023]
+  reasoning: >-
+    One third-party capture shows a goal-commitment screen with the goal questions, before the paywall
+    screens and the notification primer. The minute only encodes that order.
+- id: R-IOS-NOTIF-PRIMER
+  emits: A-IOS-NOTIF-PRIMER
+  surface: in_app
+  decided_by: client
+  platforms: [ios]
+  at: {after_install_minutes: 3}
+  when: {}
+  confidence: published
+  evidence: [EV-0022, EV-0023]
+  reasoning: >-
+    Duolingo's own walkthrough shows the primer screen, and both sources place it before the first
+    lesson. In the walkthrough that order is editorial. The capture took the trial-purchase path, so
+    the position for a user who declines the paywall is unknown.
+- id: R-IOS-OS-NOTIF-PERMISSION
+  emits: A-IOS-OS-NOTIF-PERMISSION
+  surface: os_dialog
+  decided_by: client
+  platforms: [ios]
+  at: {after_install_minutes: 4}
+  when: {}
+  confidence: inferred
+  evidence: [EV-0022, EV-0023]
+  reasoning: >-
+    No source shows the real system dialog as a step of its own. It is inferred to follow the primer,
+    because the primer mocks this dialog and points at Allow (EV-0022), and because an iOS app cannot
+    get permission to show alerts without it.
+- id: R-IOS-WIDGET-PROMO
+  emits: A-IOS-WIDGET-PROMO
+  surface: in_app
+  decided_by: client
+  platforms: [ios]
+  at: {after_install_minutes: 5}
+  when: {}
+  confidence: published
+  evidence: [EV-0023, EV-0010]
+  reasoning: >-
+    One third-party capture shows a widget promotion right after the notification warm-up (EV-0023).
+    Duolingo says it keeps changing where and how often it promotes the widget (EV-0010), so this
+    position is one observed variant. Whether it appears after a declined permission is unknown.
+- id: R-IOS-STREAK-GOAL
+  emits: A-IOS-STREAK-GOAL
+  surface: in_app
+  decided_by: client
+  platforms: [ios]
+  at: {after_first_lesson_minutes: 1}
+  when: {}
+  confidence: published
+  evidence: [EV-0014, EV-0023]
+  reasoning: >-
+    Duolingo tested the screen that follows the first lesson in 2021, and the 7-day streak goal won
+    (EV-0014). One third-party capture from about Nov 2026 shows a streak goal after the first lesson
+    and the first streak screen (EV-0023).

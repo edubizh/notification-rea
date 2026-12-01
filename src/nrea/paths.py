@@ -40,6 +40,18 @@ class RepoPaths:
         return self.root / "findings" / "questions.yaml"
 
     @property
+    def sim_rules(self) -> Path:
+        return self.root / "findings" / "sim" / "rules.yaml"
+
+    @property
+    def sim_scenarios(self) -> Path:
+        return self.root / "findings" / "sim" / "scenarios"
+
+    @property
+    def transcripts(self) -> Path:
+        return self.root / "findings" / "longitudinal" / "transcripts"
+
+    @property
     def workspace(self) -> Path:
         return self.root / "workspace"
 

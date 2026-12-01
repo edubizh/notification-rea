@@ -1,0 +1,17 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: at-risk
+title: An evening learner who misses a day and then drifts
+description: >-
+  The user practices around 21:30, misses day 6, restarts the next morning, and stops again after
+  day 9. It tests the streak-at-risk sequence late in the day (H-04).
+platform: android
+start: '2026-01-05'
+days: 12
+install_at: '21:00'
+profile:
+  push_permission: true
+lessons:
+- {day: 0, at: '21:15'}
+- {days: [1, 5], at: '21:30'}
+- {day: 7, at: '07:10'}
+- {days: [8, 9], at: '21:30'}

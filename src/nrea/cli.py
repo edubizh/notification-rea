@@ -1,4 +1,7 @@
-"""``nrea`` command line: validate | guard | status | evidence add | sanitize-har | notif-log."""
+"""``nrea`` command line.
+
+validate | guard | status | evidence add | sanitize-har | notif-log | sim list | sim run
+"""
 
 from __future__ import annotations
 
@@ -8,6 +11,7 @@ from pathlib import Path
 
 from nrea import evidence, guard, notiflog, sanitize, status, validate
 from nrea.paths import RepoPaths
+from nrea.sim import files as sim_files
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
@@ -89,6 +93,38 @@ def _cmd_notiflog(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sim_list(_: argparse.Namespace) -> int:
+    for scenario_id, scenario in sim_files.load_scenarios(RepoPaths.discover()).items():
+        print(f"{scenario_id}\t{scenario.platform}\t{scenario.days} days\t{scenario.title}")
+    return 0
+
+
+def _cmd_sim_run(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    known = sim_files.load_scenarios(paths)
+    if args.all == bool(args.scenario):
+        print("sim run: give one scenario id, or --all", file=sys.stderr)
+        return 1
+    if not args.all and args.scenario not in known:
+        print(f"sim run: unknown scenario {args.scenario!r}", file=sys.stderr)
+        print(f"sim run: known scenarios: {', '.join(known)}", file=sys.stderr)
+        return 1
+    if args.all and args.write:
+        for path in sim_files.write_transcripts(paths):
+            print(f"sim: wrote {path.relative_to(paths.root).as_posix()}")
+        return 0
+    for scenario_id in known if args.all else [args.scenario]:
+        text = sim_files.render_scenario(paths, scenario_id)
+        if args.write:
+            path = paths.transcripts / f"{scenario_id}.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            print(f"sim: wrote {path.relative_to(paths.root).as_posix()}")
+        else:
+            sys.stdout.write(text)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="nrea", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -134,6 +170,20 @@ def build_parser() -> argparse.ArgumentParser:
     n.add_argument("--package", default="com.duolingo")
     n.add_argument("--out")
     n.set_defaults(func=_cmd_notiflog)
+
+    m = sub.add_parser("sim", help="replay the reconstructed rules over a synthetic user")
+    msub = m.add_subparsers(dest="sim_cmd", required=True)
+    ml = msub.add_parser("list", help="list the scenarios in findings/sim/scenarios")
+    ml.set_defaults(func=_cmd_sim_list)
+    mr = msub.add_parser("run", help="print the day-by-day transcript of a scenario")
+    mr.add_argument("scenario", nargs="?", help="scenario id (see `nrea sim list`)")
+    mr.add_argument("--all", action="store_true", help="every scenario")
+    mr.add_argument(
+        "--write",
+        action="store_true",
+        help="write to findings/longitudinal/transcripts/ instead of printing",
+    )
+    mr.set_defaults(func=_cmd_sim_run)
     return p
 
 

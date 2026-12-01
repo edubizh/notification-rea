@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/sim-scenario.schema.json",
+  "title": "Simulator scenario",
+  "description": "A synthetic user: who they are and what they do, in their own local time. Times must be quoted strings, because YAML reads an unquoted 22:00 as a number.",
+  "type": "object",
+  "required": ["id", "title", "platform", "start", "days", "install_at", "profile", "lessons"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Must equal the file name without .yaml." },
+    "title": { "type": "string", "minLength": 5 },
+    "description": { "type": "string" },
+    "platform": { "enum": ["android", "ios", "web"] },
+    "start": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "days": { "type": "integer", "minimum": 1, "maximum": 400 },
+    "install_at": { "$ref": "#/$defs/clock" },
+    "profile": {
+      "type": "object",
+      "required": ["push_permission"],
+      "properties": { "push_permission": { "type": "boolean" } }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at"],
+        "additionalProperties": false,
+        "properties": {
+          "day": { "type": "integer", "minimum": 0 },
+          "days": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 }, "description": "Inclusive range: [first, last]." },
+          "at": { "$ref": "#/$defs/clock" }
+        },
+        "oneOf": [{ "required": ["day"] }, { "required": ["days"] }]
+      }
+    }
+  },
+  "$defs": {
+    "clock": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+  }
+}

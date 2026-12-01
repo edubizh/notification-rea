@@ -1,0 +1,18 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: clock-run
+title: The timeline of the emulator clock run
+description: >-
+  The same behavior as the clock run in findings/longitudinal/README.md, part 1: steady practice,
+  one late day, one skipped day, two more days, then silence. Once the clock run exists (Q-050), a
+  replay test compares its client-side events with this transcript.
+platform: android
+start: '2026-01-05'
+days: 31
+install_at: '08:00'
+profile:
+  push_permission: true
+lessons:
+- {day: 0, at: '08:10'}
+- {days: [1, 4], at: '08:00'}
+- {day: 5, at: '21:00'}
+- {days: [7, 8], at: '08:00'}

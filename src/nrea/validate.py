@@ -9,6 +9,9 @@ Rules enforced beyond JSON Schema:
   * Rabbit-hole guard: an open/in_progress question may not exceed its slice budget.
   * Evidence artifacts must live under workspace/ (schema) and, when present locally,
     match the recorded sha256.
+  * Simulator rules and their parameters are cited and labeled like catalog entries, every rule
+    emits an id that exists in a catalog, and every ``$parameter`` it refers to is defined.
+  * Each simulator scenario matches its schema and is named after its id.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from nrea import yamlio
 from nrea.paths import RepoPaths
+from nrea.sim.model import RuleSet
 
 # Which evidence kinds can justify each confidence label.
 CONFIDENCE_KINDS: dict[str, frozenset[str]] = {
@@ -151,6 +155,48 @@ def _check_citations(
             )
 
 
+def _ids(doc: Any, key: str) -> set[str]:
+    items = doc.get(key) if isinstance(doc, dict) else None
+    if not isinstance(items, list):
+        return set()
+    return {item["id"] for item in items if isinstance(item, dict) and "id" in item}
+
+
+def _validate_sim(
+    report: Report,
+    paths: RepoPaths,
+    evidence_kinds: dict[str, str],
+    question_ids: set[str],
+    catalog_ids: set[str],
+) -> None:
+    """Simulator rules and scenarios. A repo without them is valid."""
+    if paths.sim_rules.exists():
+        label = "sim rules"
+        doc = _load(report, paths.sim_rules, label)
+        if doc is not None and _check_schema(report, label, _schema(paths, "sim-rules"), doc):
+            _dupes(report, label, (rule["id"] for rule in doc["rules"]))
+            for name, param in doc["params"].items():
+                _check_citations(report, label, {"id": name, **param}, evidence_kinds, question_ids)
+            for rule in doc["rules"]:
+                _check_citations(report, label, rule, evidence_kinds, question_ids)
+                if rule["emits"] not in catalog_ids:
+                    report.error(f"{label}: {rule['id']} emits unknown id {rule['emits']}")
+            try:
+                RuleSet.from_dict(doc)
+            except ValueError as exc:
+                report.error(f"{label}: {exc}")
+
+    if paths.sim_scenarios.is_dir():
+        validator = _schema(paths, "sim-scenario")
+        for path in sorted(paths.sim_scenarios.glob("*.yaml")):
+            label = f"sim scenario {path.name}"
+            doc = _load(report, path, label)
+            if doc is None or not _check_schema(report, label, validator, doc):
+                continue
+            if doc["id"] != path.stem:
+                report.error(f"{label}: id {doc['id']!r} does not match the file name")
+
+
 def validate(paths: RepoPaths, *, check_artifacts: bool = True) -> Report:
     report = Report()
 
@@ -214,4 +260,6 @@ def validate(paths: RepoPaths, *, check_artifacts: bool = True) -> Report:
                 if target not in known:
                     report.error(f"asks: {a['id']} leads_to unknown id {target}")
 
+    catalog_ids = _ids(notif_doc, "notifications") | _ids(asks_doc, "asks")
+    _validate_sim(report, paths, evidence_kinds, question_ids, catalog_ids)
     return report

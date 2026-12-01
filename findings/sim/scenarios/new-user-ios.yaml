@@ -1,0 +1,18 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: new-user-ios
+title: A new iOS user's onboarding and first week, with one missed day
+description: >-
+  It shows the published order of the onboarding asks, which is known for iOS only, and then what
+  the first week sends. The user practices in the evening, misses day 3 and comes back the next morning.
+platform: ios
+start: '2026-01-05'
+days: 9
+install_at: '19:30'
+profile:
+  push_permission: true
+lessons:
+- {day: 0, at: '19:40'}
+- {day: 1, at: '20:15'}
+- {day: 2, at: '19:20'}
+- {day: 4, at: '07:45'}
+- {days: [5, 7], at: '20:00'}
