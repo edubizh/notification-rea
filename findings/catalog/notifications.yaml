@@ -13,7 +13,7 @@ notifications:
   surfaces: [android_push, ios_push, email]
   delivery: server_push
   lifecycle_stages: [new_user, active, streak_at_risk, lapsed]
-  trigger: The user has not practiced yet today. Duolingo says it sends one every day (2022).
+  trigger: The CEO says a practice reminder is sent every day (2022).
   timing: >-
     With smart scheduling on, about 24 hours after the user's last session (CEO, 2023). With it off,
     at the reminder time the user set (iOS settings, Dec 2024). A third-party gallery shows a first
@@ -36,12 +36,15 @@ notifications:
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: published
   evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026]
-  open_questions: [Q-032, Q-033, Q-051, Q-053]
+  open_questions: [Q-032, Q-033, Q-050, Q-051, Q-053]
   notes: >-
-    The copy is chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates the
-    notification service marks eligible. Delivery is server_push because the 2020 paper describes a
+    In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
+    the notification service marks eligible. Delivery is server_push because that paper describes a
     server-side notification service. A local fallback is not ruled out (H-06, Q-033). The email
-    surface rests on the email switch in EV-0022 and on "reminders to practice" in the privacy policy.
+    surface rests on the email switch in EV-0022. Inferred, not published: that the reminder is skipped
+    once the user has practiced that day. No source says so. It is what a reminder is for, and the
+    24-hours-after-last-use timing would move the next send to the following day. The clock run tests
+    it (Q-050).
 - id: N-REMINDER-STOP-NOTICE
   name: The "we'll stop sending these" notice
   surfaces: [android_push, ios_push]
@@ -87,18 +90,15 @@ notifications:
   name: Streak freeze used
   surfaces: [ios_push]
   delivery: unknown
-  lifecycle_stages: [streak_at_risk]
-  trigger: >-
-    Known only as a settings row named "Streak Freeze Used". The name suggests it is sent after a
-    missed day has consumed a streak freeze.
+  trigger: Not published. The type is known only as a settings row named "Streak Freeze Used".
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Freeze Used row.'
-  psych_levers: [loss_aversion]
   confidence: published
   evidence: [EV-0022, EV-0015]
   open_questions: [Q-032, Q-035]
   notes: >-
-    Only the existence of the type is published. The trigger is read from the row's name and from how
-    a streak freeze works (EV-0015). The source covers iOS only.
+    Only the existence of the type is published, and only for iOS. Inferred from the row's name and
+    from how a streak freeze works (EV-0015): it is probably sent after a missed day has consumed a
+    freeze. Whether that is at midnight, the next morning or on the next app open is unknown.
 - id: N-EARLY-BIRD-REWARD
   name: Early Bird reward
   surfaces: [ios_push]
@@ -123,28 +123,32 @@ notifications:
   name: Weekly progress email
   surfaces: [email]
   delivery: email
-  trigger: A weekly report on the user's progress. The day and the conditions are not published.
+  trigger: >-
+    Not published. The type is known from a settings row named "Weekly progress" that has an email
+    switch only.
   user_controls: 'iOS Reminders settings (Dec 2024): a Weekly progress row with an email switch only.'
   confidence: published
   evidence: [EV-0022, EV-0002]
   open_questions: [Q-021, Q-052]
-  notes: The privacy policy lists "progress reports" among the messages sent by email (EV-0002).
+  notes: >-
+    The privacy policy lists "progress reports" among the messages sent to "the email address or phone
+    number you provide" (EV-0002). That those reports are this weekly email is inferred. The day of
+    the week and the conditions are unknown.
 - id: N-PRODUCT-ANNOUNCEMENT-EMAIL
   name: Product announcement email
   surfaces: [email]
   delivery: email
-  lifecycle_stages: [lapsed, churned]
   trigger: Product news, such as a new course.
-  copy_examples: []
   user_controls: The privacy policy says non-essential messages can be turned off in the app's settings.
-  psych_levers: [novelty_rotation, fresh_start]
   confidence: published
   evidence: [EV-0002, EV-0017]
   open_questions: [Q-052]
   notes: >-
-    In 2017 one newsletter email about a course launch raised resurrected users from 5% to 8% of that
-    day's DAU (EV-0017). The privacy policy still lists announcements of new products and offers (EV-0002).
-    The lifecycle stages are where Duolingo reported the effect, not a targeting rule.
+    On the day in 2017 that a newsletter announced the Japanese course, resurrected users rose from
+    5% to 8% of DAU (EV-0017). The launch itself is a confound, so this does not show what the email
+    did. The privacy policy lists announcements of new products and offers among the messages sent
+    to the email address or phone number the user provides (EV-0002). Who receives these emails is
+    not published.
 - id: N-WIDGET-STREAK
   name: Home-screen streak widget
   surfaces: [widget]

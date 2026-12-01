@@ -9,9 +9,8 @@ This is the live board. The chief engineer updates it at the end of every slice 
 - **Next slices:**
   1. **P5.** Build the simulator skeleton in `src/nrea/sim` with tests, and load it with the starter rules from `findings/prior-art.md` section 5 (Q-054). It needs no tools, so it can start in any session.
   2. **P0.** Boot `duo-root`. Get the APK from a public mirror, verify its signing certificate against `assetlinks.json`, install it, and register the version and hashes (Q-002, Q-003). Then check the notification parser on a real dump (Q-004).
-  3. **P1 gate.** Run `/phase-gate P1` over `findings/prior-art.md` and the two catalogs.
-  4. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
-  5. **P5.** Mine one part of the public KDD dataset for the gaps between reminders (Q-053). Mind the disk.
+  3. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
+  4. **P5.** Mine one part of the public KDD dataset for the gaps between reminders (Q-053). Mind the disk.
 - **Restart point.** rea is registered, but its MCP tools and the project PATH (`rea`, `adb`, `jadx`) only load when Claude Code starts from a shell that ran `source scripts/env.sh`. Until then the chief calls the tools as `source scripts/env.sh && <tool> …`. Slice 1 needs none of this.
 
 ## Waiting on Eli
@@ -34,7 +33,7 @@ Only install prompts can appear here (ADR 0004).
 | Phase | Gate |
 |---|---|
 | P0 | open (toolchain done; device, APK and parser checks remain) |
-| P1 | answered, gate not yet run |
+| P1 | PASSED-WITH-GAPS (2026-11-30). Audit: 65 claims, 41 upheld, 24 flagged, 9 real fixes applied. Gaps: the shareholder letters are unread (seed 5); EV-0004 has no saved transcript artifact; every iOS ask rests on Duolingo's own screenshots plus one third-party capture. |
 | P2 | open |
 | P3 | open |
 | P4 | open |
@@ -56,6 +55,7 @@ Written 2026-11-30, end of the first session's second slice.
   - A paywalled day-by-day email log (uxdesign.cc) would bear on Q-052. It was not read.
   - The shareholder letters were not read (seed 5). Low value; pick them up only if P7 needs a number.
 - **Simulator design intent (Q-054):** rules live in `findings/sim/rules.yaml` and are checked by `nrea validate` like the catalogs. The user state uses Duolingo's own seven growth-model states (prior-art section 1.7). Every open value (stop day, streak-saver hour, daily cap) is a named parameter with a default and a source. The Mermaid diagrams for D3 are generated from the same rules.
+- **Workflow size:** `claim-audit` on three files ran 12 skeptics, over the limit of 10. Pass at most two files per run.
 - **Housekeeping:** agents that browse with Playwright write into `.playwright-mcp/`, which is now gitignored. Raw sweep output is in `workspace/p1/`. Never `tail` a log that has progress bars without `tr '\r' '\n'` first.
 
 ## Session log

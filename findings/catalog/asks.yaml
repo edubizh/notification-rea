@@ -2,9 +2,9 @@
 # (OS permission, pre-permission primer, reminder time, web push, email opt-in, re-asks).
 # Schema: schemas/prompts.schema.json. Id style: A-<PLATFORM>-<WHAT>, e.g. A-ANDROID-OS-PERMISSION.
 #
-# State after P1 (2026-11-30): every entry below is `published` and covers iOS, because the only public
-# sources are Duolingo's own iOS screenshots and one third-party iOS capture. Android and web asks
-# arrive in P2 to P4. A 2021 reminder opt-in screen whose platform is not stated is described in
+# State after P1 (2026-11-30): every entry below covers iOS and is `published` or `inferred`, because
+# the only public sources are Duolingo's own iOS screenshots and one third-party capture that is
+# probably iOS. Android and web asks arrive in P2 to P4. A 2021 reminder opt-in screen whose platform is not stated is described in
 # findings/prior-art.md section 1.6 and has no entry here.
 version: 1
 asks:
@@ -25,18 +25,22 @@ asks:
   notes: >-
     This is the "why are you learning" question. It is listed because its answer feeds notification
     copy (EV-0003). The exact wording of the question is not in the sources.
-- id: A-IOS-DAILY-GOAL
+- id: A-IOS-GOAL-COMMITMENT
   platform: ios
-  asks_for: daily_goal
+  asks_for: other
   moment: >-
     Onboarding, with the goal questions, before the paywall screens and the notification primer
-    (third-party capture, about Nov 2026).
+    (one third-party capture, probably iOS, about Nov 2026).
+  ui_copy:
+  - "I'M COMMITTED (button, as described by the capture site)"
   leads_to: [A-IOS-NOTIF-PRIMER]
   psych_levers: [commitment]
   confidence: published
-  evidence: [EV-0023, EV-0022]
+  evidence: [EV-0023]
   open_questions: [Q-040, Q-060]
-  notes: The copy and the options are not in the sources. One capture only.
+  notes: >-
+    The capture site describes a screen asking for a weekly learning goal, with four time options.
+    Whether the goal is weekly or daily in the app's own wording is unverified. One capture only.
 - id: A-IOS-NOTIF-PRIMER
   platform: ios
   asks_for: pre_permission_primer
@@ -63,13 +67,18 @@ asks:
   asks_for: os_notification_permission
   moment: Directly after the primer, during onboarding and before the first lesson.
   ui_copy:
-  - '"Duolingo" Would Like to Send You Notifications (system dialog with Don''t Allow and Allow)'
+  - '"Duolingo" Would Like to Send You Notifications, with Don''t Allow and Allow (the dialog as mocked on the primer screen, Dec 2024)'
   on_accept: Not published.
   on_decline: Not published. Whether and when the app asks again is unknown.
   leads_to: [A-IOS-WIDGET-PROMO, N-PRACTICE-REMINDER]
-  confidence: published
+  confidence: inferred
   evidence: [EV-0022, EV-0023]
   open_questions: [Q-060]
+  notes: >-
+    No public source shows the real system dialog as a step of its own. It is inferred: the primer
+    mocks this dialog and points at Allow (EV-0022), and on iOS an app cannot get permission to show
+    alerts without the system dialog. The capture site lists a notification warm-up and then moves
+    on to the widget promotion (EV-0023).
 - id: A-IOS-WIDGET-PROMO
   platform: ios
   asks_for: other
