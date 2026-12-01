@@ -47,12 +47,13 @@ asks:
   platform: ios
   asks_for: pre_permission_primer
   moment: >-
-    Onboarding, before the first lesson and directly before the system dialog. Duolingo's own walkthrough
-    (Dec 2024) presents it after the motivation and goal questions. A third-party capture (about Nov
-    2026, on the trial-purchase path) shows it after the paywall screens.
+    Onboarding. Duolingo's own walkthrough (Dec 2024) presents it after the motivation and goal
+    questions, in the post's editorial order. A third-party capture (about Nov 2026, on the
+    trial-purchase path) lists a notification warm-up after the paywall screens and before the first
+    lesson. That the system dialog follows directly is inferred (A-IOS-OS-NOTIF-PERMISSION).
   ui_copy:
   - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble, above a greyed-out mock of the iOS dialog with an arrow pointing at Allow; button CONTINUE; Dec 2024)"
-  - Remind Me to Practice (a button label reported by the third-party capture, about Nov 2026)
+  - 'Remind Me to Practice (words that the capture site''s generated description attaches to its notification screens, about Nov 2026; which control carries them is not known)'
   on_accept: The iOS system notification dialog appears.
   on_decline: Not known. No public source shows a decline path, or whether the primer can be skipped.
   leads_to: [A-IOS-OS-NOTIF-PERMISSION]
@@ -61,9 +62,10 @@ asks:
   evidence: [EV-0022, EV-0023]
   open_questions: [Q-034, Q-040, Q-060]
   notes: >-
-    In 2021 an earlier reminder opt-in screen was tested, and the copy "Build a long-term habit with
-    reminders" got 5% more opt-ins than streak-danger copy (EV-0014, platform not stated). The present
-    primer keeps the habit framing.
+    A post of January 2021 reports a test of an earlier reminder opt-in screen: copy about building
+    a long-term habit got 5% more opt-ins than copy about getting reminders to keep the streak
+    (EV-0014). The post gives neither the platform nor the date of the test, and the exact strings
+    are only in its image. The 2024 primer keeps the habit framing.
 - id: A-IOS-OS-NOTIF-PERMISSION
   platform: ios
   asks_for: os_notification_permission
@@ -77,10 +79,11 @@ asks:
   evidence: [EV-0022, EV-0023]
   open_questions: [Q-060]
   notes: >-
-    No public source shows the real system dialog as a step of its own. It is inferred: the primer
-    mocks this dialog and points at Allow (EV-0022), and on iOS an app cannot get permission to show
-    alerts without the system dialog. The capture site lists a notification warm-up and then moves
-    on to the widget promotion (EV-0023).
+    The capture site lists a notification warm-up as its screen 25 and a "system notification prompt"
+    as screen 26, before the widget promotion (EV-0023). Whether screen 26 is the real system dialog
+    or the primer with its mock was read differently by two audits of this project, and the public
+    thumbnail is small. So the step stays inferred: the primer mocks this dialog and points at Allow
+    (EV-0022), and on iOS an app cannot get permission to show alerts without the system dialog.
 - id: A-IOS-WIDGET-PROMO
   platform: ios
   asks_for: other
@@ -99,7 +102,7 @@ asks:
   asks_for: other
   moment: After the first lesson and the first streak screen (third-party capture, about Nov 2026).
   ui_copy:
-  - Reach a 7 day streak to start building a daily habit (the winner of a 2021 copy test; platform not stated)
+  - 'A 7-day streak goal with a Commit to My Goal button (as the capture site describes the screen, about Nov 2026)'
   leads_to: [N-STREAK-SAVER]
   psych_levers: [commitment, goal setting]
   confidence: published
@@ -107,8 +110,10 @@ asks:
   open_questions: [Q-040]
   notes: >-
     This is a commitment ask, not a permission. It is listed because the streak it starts is what the
-    streak notifications later refer to. The 2021 test compared it with "This starts your streak! Keep
-    it going tomorrow!" (EV-0014).
+    streak notifications later refer to. An earlier and different screen is its ancestor: a post of
+    January 2021 reports that the message "Reach a 7 day streak to start building a daily habit",
+    shown after the first lesson, brought more learners back than "This starts your streak! Keep it
+    going tomorrow!" (EV-0014). That message had no choice to make, and the post gives no platform.
 - id: A-WEB-MOTIVATION-QUESTION
   platform: web
   asks_for: other
@@ -153,7 +158,10 @@ asks:
     sign-up form. A logged-out first-time visitor who clicked Get started reached it as the ninth
     screen after the landing page (2026-11-30).
   preconditions:
-  - A value computed once when the welcome flow mounts is true. It comes from the push module. That it means "push is initialized and the permission is still default" is inferred.
+  - The user has no username, which is the state of a trial user before sign-up. A registered user never gets this step.
+  - Push is initialized in the page.
+  - The browser's Notification permission is still "default".
+  - All three are read once, as the welcome flow mounts, and not again during the flow.
   ui_copy:
   - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble)"
   - "www.duolingo.com wants to / Show notifications / BLOCK / ALLOW (the page's own imitation of Chrome's permission bubble, with a close X and an arrow pointing at ALLOW)"
@@ -168,32 +176,41 @@ asks:
     BLOCK was clicked and did exactly that.
   reask_policy: >-
     Not known. A decline here leaves the browser permission at "default", so the home message
-    A-WEB-HOME-TURN-ON-NOTIFICATIONS stays eligible.
+    A-WEB-HOME-TURN-ON-NOTIFICATIONS stays a candidate. The tap on BLOCK is reported to the server,
+    which could use it.
   leads_to: [A-WEB-OS-NOTIF-PERMISSION]
   psych_levers: [habit framing, the mock dialog shows where to tap before the real dialog appears, the main button is an accept path, a decline on the mock does not use up the browser's dialog]
   confidence: confirmed
-  evidence: [EV-0036, EV-0039, EV-0040, EV-0041, EV-0022]
+  evidence: [EV-0036, EV-0039, EV-0040, EV-0041, EV-0048, EV-0022]
   open_questions: [Q-022]
   notes: >-
-    Seen on screen on 2026-11-30 (EV-0040) and read in the code (EV-0041). The sentence is word for
-    word the one on Duolingo's iOS primer of December 2024 (EV-0022), and so is the layout: a mock
-    of the system dialog with an arrow at the accept button.
+    Seen on screen once, on 2026-11-30, in a walk on Chrome with a Spanish course (EV-0040), and read
+    in the code (EV-0041). The sentence is word for word the one in Duolingo's December 2024 walkthrough
+    of its iOS app, whose screenshot shows the same layout: a mock of the system dialog with an arrow
+    at the accept button (EV-0022, a publication). That compares a 2024 iOS screen with a 2026 web
+    build. A third-party iOS capture from about Nov 2026 shows other words on its notification screens
+    (EV-0023), so today's iOS primer may differ.
 - id: A-WEB-OS-NOTIF-PERMISSION
   platform: web
   asks_for: web_push_permission
   moment: >-
-    The one place where the site calls Notification.requestPermission. It takes a "via" value that
-    names where the ask came from. In onboarding it is reached from the primer, by ALLOW or by the
-    screen's CONTINUE button. Declining the primer with BLOCK never shows it.
+    The one function that calls Notification.requestPermission in the scripts loaded so far. It takes
+    a "via" value that names where the ask came from. In onboarding it is reached from the primer,
+    by ALLOW or by the screen's CONTINUE button. Declining the primer with BLOCK never shows it.
+    Chunks that were not loaded, such as the home message's, may call the same function.
   on_accept: >-
-    The client subscribes to push with Duolingo's VAPID key and posts the subscription to
-    /me/register_device.
+    The client subscribes to push with the application server key written into the page, and posts
+    the subscription to /api/1/me/register_device. The function tries to subscribe after any answer,
+    which can only succeed after a grant.
   on_decline: >-
-    Tracked as chrome_notification_dialog_tap with the target deny or close. No re-ask logic was found
-    in the loaded scripts.
+    Tracked as chrome_notification_dialog_tap with the target deny when the permission came back
+    "denied", and close when it is still "default". After a close the home message stays a candidate.
+    After a deny the browser will not show the dialog again, which is how browsers treat a blocked
+    permission and was not tested here.
   reask_policy: >-
-    Unknown. The home message A-WEB-HOME-TURN-ON-NOTIFICATIONS can lead back here while the permission
-    is still "default", which is the state a declined primer leaves behind.
+    Unknown in practice. The home message A-WEB-HOME-TURN-ON-NOTIFICATIONS can lead back here while
+    the permission is still "default", which is the state that a declined primer or a closed dialog
+    leaves behind.
   leads_to: [N-WEB-PUSH]
   confidence: confirmed
   evidence: [EV-0036, EV-0035, EV-0040, EV-0041]
@@ -207,12 +224,14 @@ asks:
   asks_for: pre_permission_primer
   moment: >-
     A home-screen message named turningNotificationsOn. Its client flag is true in the app's initial
-    state, so it is eligible from the first load of the app, while push is initialized and the
-    permission is still "default".
+    state, so it is a candidate from the first load of the app, while push is initialized and the
+    permission is still "default". A candidate is not yet a shown message: the client posts its
+    candidates to the server (/2017-06-30/messaging/get-messages/), and other messages compete.
   on_decline: Dismissing or disabling the message clears the flag for that load of the app.
   reask_policy: >-
-    The flag is not persisted, so the message can probably return on a later load while the permission
-    is still "default". Inferred from the code.
+    The flag is not persisted in the client, so the message can probably become a candidate again on
+    a later load while the permission is still "default". The server sees each showing and could hold
+    it back. Inferred from the code.
   leads_to: [A-WEB-OS-NOTIF-PERMISSION]
   confidence: confirmed
   evidence: [EV-0036, EV-0049]

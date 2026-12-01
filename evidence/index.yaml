@@ -1084,8 +1084,9 @@ evidence:
     (workspace/web/tools/capture-settings.mjs), filtered to notification keys
   summary: 'Trial user created by logged-out onboarding (no account, no email, primer declined, permission
     default), 2026-11-30, web 1.343.0. practiceReminderSettings has one entry per learning language (es):
-    timeInMinutes 1020 (17:00), useSmartReminderTime true, emailEnabled true, pushEnabled true. All 19
-    email* opt-in booleans are true; emailVerified false. timezone and timezoneOffset are set (from the
+    timeInMinutes 1020 (17:00), useSmartReminderTime true, emailEnabled true, pushEnabled true. The object
+    has 19 email* keys: the 18 opt-in booleans are true and emailVerified is false (corrected by the P2
+    audit; this summary first said all 19 were true). timezone and timezoneOffset are set (from the
     browser). persistentNotifications lists four web onboarding callouts. The client requests webNotificationIds,
     but the response omitted it.'
   platform: web

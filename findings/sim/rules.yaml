@@ -36,7 +36,7 @@ params:
     value: '17:00'
     confidence: confirmed
     evidence: [EV-0047, EV-0022, EV-0033]
-    note: 'The reminder time of a user who never changed it. The server gives a new web user a practice reminder at minute 1020 of the day, which is 17:00. The 2024 settings screenshot shows 5:00 PM, and in the 2020 data the 17:00 local hour holds 16 to 22% of reminders.'
+    note: 'The reminder time of a user who never changed it. The server gave the one new web user we created a practice reminder at minute 1020 of the day, which is 17:00. The 2024 settings screenshot shows 5:00 PM, and in the 2020 data the 17:00 local hour holds 16 to 22% of reminders.'
 rules:
 - id: R-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
@@ -59,8 +59,8 @@ rules:
     to 23.5 hours after that session. Duolingo's 2020 data fits: reminders to an inactive user
     repeat at the same time each day, and the reminders whose time moved, or that skipped days, are
     the ones followed by a lesson (EV-0033). The rule applies while smart scheduling is on. That is
-    the state a new user starts in (EV-0047), and the switch overrides the reminder time the user
-    set (EV-0022). That the switch is this timing is our reading: the PM says Duolingo moved from a
+    the state the one new web user we created started in (EV-0047), and the switch overrides the
+    reminder time the user set (EV-0022). That the switch is this timing is our reading: the PM says Duolingo moved from a
     time set by the user to the 23.5-hour rule (EV-0042), and the field behind the switch is named
     useSmartReminderTime (EV-0047), but no source says what the switch does. With it off,
     R-PRACTICE-REMINDER-FIXED applies. Not modeled yet: which copy template is chosen.
@@ -79,8 +79,8 @@ rules:
   reasoning: >-
     The help center says a user can turn practice reminders on and set their time (EV-0001), and the
     settings screen shows a reminder time that the smart-scheduling switch overrides (EV-0022). So
-    with that switch off the reminder is taken to come at the set time every day, here the default
-    that the server gives a new user (EV-0047). On the web settings page that time sits under the
+    with that switch off the reminder is taken to come at the set time every day, here the value
+    that the server gave the one new user we created (EV-0047). On the web settings page that time sits under the
     email practice reminder (EV-0049), so it may govern the email, the push or both.
     The rule is inferred because two of its parts are our reading. First, that a lesson earlier in
     the day prevents the reminder: no source says so, but in Duolingo's 2020 data the reminders that

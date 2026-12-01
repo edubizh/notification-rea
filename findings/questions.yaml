@@ -144,14 +144,15 @@ questions:
   status: answered
   budget_slices: 2
   spent_slices: 1
-  answer: 'Yes. The site uses standard Web Push with its own VAPID key and no Firebase SDK. A service
-    worker (/gcm-service-worker.js) is registered for every visitor, logged out included. It shows
-    the title, body and icon from the push payload, reports delivery back, and on a click opens the
-    home page. The permission is requested from a single call site, reached from a primer step that
-    two of the three onboarding step lists place between the daily goal and the account step, and from
-    a home message that is eligible while the permission is still default. The client subscribes on
-    its own only when the permission is granted and a session token is present. Logged out, nothing
-    asks. Not yet seen on screen: the primer itself and its copy.'
+  answer: 'Yes. The site uses standard Web Push, subscribing with an application server key written
+    into the page, and no Firebase SDK. A service worker (/gcm-service-worker.js) is registered in
+    every browser that supports one, logged out included. It shows the title, body and icon from the
+    push payload, reports delivery back, and on a click opens the home page in a new window. In the
+    scripts loaded so far the permission is requested from one function, reached from a primer step
+    in onboarding; a home message is a second candidate while the permission is still default. The
+    client subscribes on its own only when the permission is granted and a session token is present.
+    On the logged-out home page nothing asks. The primer was later seen on screen (Q-022). No push
+    has been received.'
   confidence: confirmed
   evidence:
   - EV-0034
@@ -168,13 +169,15 @@ questions:
   budget_slices: 2
   spent_slices: 1
   answer: 'The preferences are fields of the user object, read with GET /2023-05-23/users/<id>?fields=...
-    and written with PATCH /users/<id>. Per course there is practiceReminderSettings with timeInMinutes,
-    useSmartReminderTime, pushEnabled and emailEnabled; a new user gets 1020 (17:00), true, true and
-    true. Nineteen email* switches are all true for a new user, and timezone and timezoneOffset are
-    set from the browser. The web settings page offers six email switches, the email practice reminder
-    and a reminder time in whole hours; it has no push switch and no smart-scheduling switch. A user
-    without an account has no notification settings page at all. Read in code only: the page as an
-    account sees it, and the write. Seeing those needs a project test account.'
+    and written with PATCH /users/<id>. Keyed by learning language there is practiceReminderSettings
+    with timeInMinutes, useSmartReminderTime, pushEnabled and emailEnabled; the one new user we read
+    had 1020 (17:00), true, true and true. Its eighteen email opt-in switches were all true, and timezone
+    and timezoneOffset were set, apparently from the browser. That these are every new user''s defaults
+    is inferred from that one user. The web settings page offers six email switches, the email practice
+    reminder and a reminder time in whole hours; it draws no push switch and no smart-scheduling
+    switch. A user without a username has no notification settings page at all. Read in code only:
+    the page as an account sees it, and the write. Seeing those needs a project test account. The P2
+    audit corrected the count of switches (18, not 19) and the scope of several statements.'
   confidence: confirmed
   evidence:
   - EV-0047
@@ -193,10 +196,12 @@ questions:
   answer: 'Three, plus a promise. (1) The onboarding primer: the screen after the daily goal, before
     any sign-up, with the iOS primer''s sentence over an imitation of the browser''s dialog. ALLOW
     and the main CONTINUE button request the real dialog; BLOCK and the X move on and leave the
-    permission at default. Seen on screen, and BLOCK was exercised. (2) A home message, turningNotificationsOn,
-    eligible from the first load of the app while the permission is still default; read in code, its
-    text unseen. (3) A streak nudge at the end of a session, apparently for streaks of 1 to 3 days,
-    with three titles and three tips that name the reset after a skipped day; read in code. The promise:
+    permission at default. Seen on screen in one walk, and BLOCK was exercised. The step needs a user
+    without a username. (2) A home message, turningNotificationsOn, a candidate from the first load
+    of the app while the permission is still default; the server takes part in choosing which message
+    is shown; read in code, its text unseen. (3) A streak nudge with three titles and three tips that
+    name the reset after a skipped day; the copy is read in code, and that it comes at the end of a
+    session for streaks of 1 to 3 days is inferred. The promise:
     the course overview lists "Smart reminders" two screens before the primer. Budget spent. Not exercised:
     ALLOW, the browser''s real dialog, and the home message and the nudge on screen.'
   confidence: confirmed

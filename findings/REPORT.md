@@ -28,9 +28,9 @@ So the timing and stop rules below are what Duolingo says it does. The ask flow 
 3. **The reminders stop.** After five days without practice (2022) or seven (2023), a last message says they will stop for now [published: EV-0020, EV-0004]. In Duolingo's 2020 data a run of daily reminders ends after six, and the share followed by a lesson falls from 17% for the first to 3 to 4% from the fourth on [published: EV-0033].
 4. **The words are chosen by a learning system, the slot is not.** In 2020 a bandit picked each reminder's template from those eligible for the user and avoided recent repeats [published: EV-0003].
 5. **Volume is capped by governance.** Raising the number of notifications needs the CEO's approval [published: EV-0013].
-6. **The permission is asked on Duolingo's own screen first, with one sentence about habit,** and the sentence is the same on iOS and on the web [published: EV-0022; observed: EV-0040]. On the web that screen follows the daily-goal question and comes before any sign-up [observed: EV-0039].
-7. **On the web a refusal costs Duolingo nothing.** BLOCK on the primer never touches the browser's permission, the screen's main button accepts, and a home message can ask again [observed: EV-0040; confirmed: EV-0041, EV-0049].
-8. **Everything else starts switched on.** A new web user has the push reminder, the email reminder and 19 email switches on, and cannot open the notification settings without an account [confirmed: EV-0047, EV-0048].
+6. **The permission is asked on Duolingo's own screen first, with one sentence about habit.** The sentence on the web today is the one Duolingo showed for iOS in 2024 [observed: EV-0040; published: EV-0022]. On the web that screen followed the daily-goal question and came before any sign-up, in the one walk we made [observed: EV-0039].
+7. **On the web a refusal does not spend the browser's dialog.** BLOCK on the primer never touches the browser's permission, the screen's main button accepts, and a home message is a candidate to ask again [observed: EV-0040; confirmed: EV-0041, EV-0049].
+8. **Everything else starts switched on.** The one new web user we created had the push reminder, the email reminder and 18 email switches on, and could not open the notification settings without an account [confirmed: EV-0047, EV-0048].
 9. **The design in one line:** build something the user owns in the first week, then remind them at their own hour not to lose it, in the voice of a character who can be disappointed, and stop before the channel is worn out [inferred; `psychology.md` section 1].
 10. **The largest gaps:** the Android app, any delivered message, and what a user receives after the reminders stop.
 
@@ -75,8 +75,8 @@ The catalog (`catalog/notifications.yaml`) has 17 types. None has been received 
 | Streak Freeze Used, Early Bird Reward, Night Owl Reward | push (iOS settings rows) | The names only | published: EV-0022 |
 | Streak widget | home screen | Shows the streak, more urgent toward midnight | published: EV-0010 |
 | App-icon badge | badge | A red dot; +6% daily active users when added | published: EV-0043 |
-| Web push | browser | Whatever title and body the server sends; one visible at a time | confirmed: EV-0034 |
-| Streak nudge after a web session | in the page | Three titles and three tips about tomorrow | confirmed: EV-0049 |
+| Web push | browser | Whatever title and body the payload carries, and a fixed practice line without one; all share one tag | confirmed: EV-0034 |
+| Streak nudge on the web | in the page | Three titles and three tips about tomorrow; when it is shown is inferred | confirmed: EV-0049 for the copy |
 | Weekly progress, product updates, new follower, friend activity, promotions, research, schools | email | Known as settings switches, all on for a new user | confirmed: EV-0049, EV-0047 |
 
 Types that public sources name without a surface, such as leaderboard standings, friends' milestones and Friend Streak nudges, are not in the catalog yet [published: EV-0001, EV-0012].
@@ -113,7 +113,8 @@ Email is not asked for in the part of onboarding we walked. The switches are on 
 | Which reminder template, 2020 | A server-side service | published: EV-0003 |
 | What a web push says | The server; the service worker shows the payload | confirmed: EV-0034 |
 | The default reminder time and mode | The server sets them on the new user | confirmed: EV-0047 |
-| Whether the web asks for permission | The client: one call site, reached from the primer and a home message | confirmed: EV-0036, EV-0049 |
+| Whether the web asks for permission | The client: one call site in the loaded scripts, reached from the primer | confirmed: EV-0036, EV-0041 |
+| Which home message a web user sees | The client proposes candidates, and the server takes part in the choice | confirmed: EV-0036 |
 | Anything on Android | Unknown until the app is read (Q-032, Q-033) | open |
 
 The fuller model is `flows/decision-logic.md`.
@@ -128,7 +129,7 @@ The fuller model is `flows/decision-logic.md`.
 - **A character who can be let down.** Stated: the stop notice "gets people to come back a lot because they feel bad" [published: EV-0020].
 - **Restraint.** Stated: "protect the channel" [published: EV-0013].
 
-The less advertised side: defaults that are all on, a main button that accepts, and a second ask that is eligible from the first load [confirmed: EV-0047, EV-0041, EV-0049].
+The less advertised side: defaults that are all on, a main button that accepts, and a second ask that is a candidate from the first load [confirmed: EV-0047, EV-0041, EV-0049].
 
 ## 7. What transfers
 
@@ -138,6 +139,7 @@ The less advertised side: defaults that are all on, a main button that accepts, 
 
 - **Sources.** 36 publications, 11 pieces of web evidence of our own, one readiness report and one emulator check, in `evidence/index.yaml` on 2026-11-30.
 - **Checked twice.** The first 30 publications went through an adversarial verification pass (`prior-art.md`). The four added for the psychology analysis were checked by the chief against the saved texts only.
+- **Audited so far.** The web notes and the ask catalog went through the P2 audit on 2026-11-30, with three skeptics per claim. At least two of them flagged 21 of 47 claims, mostly for scope: one walk written as a rule, "the site" where only the loaded scripts were read, and one miscount. The corrections are applied. The psychology file, the playbook and this report have not been audited.
 - **One weak link.** The 23.5 hours has two independent sources. The 22:00 has one, a podcast read in a third-party transcript and not checked against the audio [published: EV-0042].
 - **Age.** The bandit and the dataset are from 2020. The app ships about weekly [published: EV-0009].
 - **One walk, one variant.** The web onboarding was walked once. Twenty-one experiments were assigned to that visitor [observed: EV-0039].

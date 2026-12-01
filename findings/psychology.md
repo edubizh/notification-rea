@@ -18,11 +18,11 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 2. **The reminder is a cue placed on the user's own rhythm.** It goes out 23.5 hours after yesterday's practice, because that time proved the best predictor of when the user can practice today [published: EV-0042, EV-0043].
 3. **Before day 7 the product builds an asset. After day 7 the asset does the work.** Duolingo's retention PM says retention rises with each streak day up to the seventh, and that then "loss aversion kicks in" [published: EV-0042]. The goals, the nudges and a more than average share of the streak experiments sit in that first week [published: EV-0042, EV-0014; confirmed: EV-0049].
 4. **The loss is padded, so that it stays a motivator.** A streak freeze forgives a missed day, and a lost streak can be earned back [published: EV-0015, EV-0042].
-5. **The permission is asked for as a service to the user's own goal, right after the user has set one.** The primer follows the daily-goal screen, and its one sentence is about habit, on iOS and on the web alike [observed: EV-0039, EV-0040; published: EV-0022, EV-0014].
-6. **A refusal is taken by a screen that costs nothing.** On the web, a "no" on the primer leaves the browser's permission untouched, and a home message can ask again [observed: EV-0040; confirmed: EV-0049].
+5. **The permission is asked for as a service to the user's own goal, right after the user has set one.** On the web the primer follows the daily-goal screen, and its one sentence is about habit. It is the sentence of the iOS primer that Duolingo showed in 2024 [observed: EV-0039, EV-0040; published: EV-0022, EV-0014].
+6. **A refusal is taken by a screen that does not spend the real dialog.** On the web, a "no" on the primer leaves the browser's permission untouched, and a home message is a candidate to ask again [observed: EV-0040; confirmed: EV-0049].
 7. **A character sends the messages, and that makes guilt available.** All notifications come from the owl, whose tone Duolingo itself calls "playfully passive-aggressive" [published: EV-0004, EV-0044].
 8. **The channel is treated as something that wears out.** Volume is governed, copy is rotated, and the reminders stop after five to seven ignored days, with a notice [published: EV-0013, EV-0045, EV-0003, EV-0020, EV-0004].
-9. **Defaults do the rest.** A new web user starts with the reminder, its email twin and all 19 email switches on, before any account exists and without having been asked about email [confirmed: EV-0047; observed: EV-0039].
+9. **Defaults do the rest.** The one new web user we created had the reminder, its email twin and all 18 email switches on, before any account existed and without having been asked about email [confirmed: EV-0047; observed: EV-0039].
 10. **What a lapsed user receives after the stop is not known.** The rules reconstructed so far go silent there (Q-051, Q-052).
 
 ## 2. The levers
@@ -48,7 +48,7 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 ### 2.3 Building the asset in the first week (`goal_gradient`, commitment)
 
 - **Mechanism.** Effort rises as a goal gets closer, and a head start toward a goal raises the chance of finishing [literature: EV-0046, entries 2 and 3]. Agreeing to a small request makes agreeing to a larger one more likely [literature: EV-0046, entry 8].
-- **Where.** `A-IOS-STREAK-GOAL` after the first lesson: "Reach a 7 day streak to start building a daily habit" [published: EV-0014, EV-0023]. `A-IOS-GOAL-COMMITMENT` and `A-WEB-DAILY-GOAL` in onboarding [published: EV-0023; observed: EV-0039]. `N-WEB-STREAK-NUDGE` at the end of a session, apparently on streak days 1 to 3: "Day {num} of your streak starts tomorrow!" [confirmed: EV-0049; the days are inferred].
+- **Where.** A streak goal after the first lesson: the message "Reach a 7 day streak to start building a daily habit" in a post of January 2021, and a 7-day goal with a "Commit to My Goal" button in an iOS capture of about November 2026 (`A-IOS-STREAK-GOAL`) [published: EV-0014, EV-0023]. `A-IOS-GOAL-COMMITMENT` and `A-WEB-DAILY-GOAL` in onboarding [published: EV-0023; observed: EV-0039]. `N-WEB-STREAK-NUDGE`: "Day {num} of your streak starts tomorrow!" [confirmed: EV-0049 for the copy; that it comes at the end of a session, on streak days 1 to 3, is inferred].
 - **Stated reason.** Duolingo runs "more than average number of experiments" on taking a user from a streak of zero to seven days, because that is where retention climbs [published: EV-0042]. Renaming the goal screen's button from "Continue" to "Commit to my goal" was "a massive win". Adding a button to decline the 30-day goal was "almost just as big a win" as offering an easier goal, and choosing a harder goal for the user in advance lost. The PM puts this down to the user's own act of choosing [published: EV-0042].
 - **Our reading.** Until day 7 there is little to lose, so the product works with goals and small promises: a daily goal, a streak goal, a named next day. After day 7 it can defend the streak (2.2) [inferred from EV-0042, EV-0014, EV-0049]. The same results say that a commitment has to be chosen. A goal the product picks, or one that cannot be declined, commits nobody [inferred from EV-0042].
 - **Effect.** Milestone animations raised the day-7 retention of new learners by 1.7% [published: EV-0015]. The 7-day goal screen brought more learners back than a plain streak screen; no number is given [published: EV-0014].
@@ -58,7 +58,7 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 - **Mechanism.** The small yes before the larger one, as in 2.3 [literature: EV-0046, entry 8]. People tend to act in line with what they have committed to [literature: EV-0046, entry 7, read in paraphrase].
 - **Where.** `A-IOS-NOTIF-PRIMER` and `A-WEB-NOTIF-PRIMER`: "I'll remind you to practice so it becomes a habit!" above a mock of the system dialog, with an arrow at the accept button [published: EV-0022; observed: EV-0040]. On the web it is the screen after the daily goal, and one screen before that the course overview has promised "Smart reminders" [observed: EV-0039].
 - **Stated reason.** Copy about building a habit got 5% more opt-ins than copy about the danger of losing a streak [published: EV-0014]. For German learners, replacing "Duolingo needs to send you notifications" with a line about learning success raised opt-in by 8%, and the same change did nothing in Spanish [published: EV-0044]. "Duo reminds you to practice—but only if you ask him to" [published: EV-0014].
-- **Our reading.** The ask is placed where a "no" would contradict what the user said one screen earlier, and it is worded as a service to that goal [inferred from EV-0039, EV-0040]. Three details of the web primer add pressure without words. The arrow shows where to tap. The screen's main button, CONTINUE, requests the real dialog just as ALLOW does [confirmed: EV-0041]. And a refusal on the mock costs Duolingo nothing: the browser's own dialog was never shown, so it can still be shown later, and a home message is there to do it [observed: EV-0040; confirmed: EV-0049; the reading is inferred].
+- **Our reading.** The ask is placed where a "no" would contradict what the user said one screen earlier, and it is worded as a service to that goal [inferred from EV-0039, EV-0040]. Three details of the web primer add pressure without words. The arrow shows where to tap. The screen's main button, CONTINUE, requests the real dialog just as ALLOW does [confirmed: EV-0041]. And a refusal on the mock does not spend the real dialog: the browser's own dialog was never shown, so it can still be shown later, and a home message is a candidate to do it [observed: EV-0040; confirmed: EV-0049; the reading is inferred].
 - **Effect.** The two opt-in numbers above. No number exists for a primer against no primer.
 
 ### 2.5 A character, humor and guilt (`persona_humor_guilt`)
@@ -103,7 +103,7 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 
 ### 2.10 Cues that are not pushes
 
-- **Where.** The home-screen widget (`N-WIDGET-STREAK`) [published: EV-0010]. The red dot on the app icon (`N-APP-ICON-BADGE`) [published: EV-0043]. On the web, the nudge at the end of a session (`N-WEB-STREAK-NUDGE`) and the home message that asks for the permission again [confirmed: EV-0049].
+- **Where.** The home-screen widget (`N-WIDGET-STREAK`) [published: EV-0010]. The red dot on the app icon (`N-APP-ICON-BADGE`) [published: EV-0043]. On the web, a streak nudge whose strings place it at the end of a session (`N-WEB-STREAK-NUDGE`), and a home message that is a candidate to ask for the permission again [confirmed: EV-0049 for the copy and the candidate condition; neither was seen on screen].
 - **Stated reason.** Duolingo calls the widget "just as effective" as its push notifications [published: EV-0010].
 - **Our reading.** These surfaces repeat the cue or the deadline without spending the push budget of 2.7. The widget in particular shows the deadline all evening, where a push shows it once [inferred from EV-0010, EV-0013].
 - **Effect.** Adding the red dot raised daily active users by 6%, in 2017 or earlier [published: EV-0043].
@@ -111,7 +111,7 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 ### 2.11 Defaults
 
 - **Mechanism.** The bibliography has no entry on default effects. The reading below is ours.
-- **Where.** A new web user's settings: the practice reminder on for push and for email, smart scheduling on, and all 19 email switches on [confirmed: EV-0047]. A user without an account cannot open the notification settings on the web [confirmed: EV-0048]. The web settings page has no switch for the push reminder and none for smart scheduling [confirmed: EV-0049].
+- **Where.** The settings of the one new web user we created: the practice reminder on for push and for email, smart scheduling on, and all 18 email switches on [confirmed: EV-0047]. That these are every new user's defaults is inferred from that one user. A user without an account cannot open the notification settings on the web [confirmed: EV-0048]. The web settings page has no switch for the push reminder and none for smart scheduling [confirmed: EV-0049].
 - **Stated reason.** None found. The published emphasis is the opposite one: reminders come "only if you ask him to" [published: EV-0014].
 - **Our reading.** The one explicit ask is the system permission, which the platform forces on every app. Everything else is on until the user finds the switch [inferred from EV-0047, EV-0048, EV-0049]. This is where the design presses hardest and says least.
 - **Effect.** Unknown.
@@ -134,7 +134,7 @@ The states are those of `flows/lifecycle.md`. The sends are the simulator's, so 
 | Stage | What reaches the user | Lever at work |
 |---|---|---|
 | Onboarding (new) | Questions about motivation and a daily goal, then the primer. On iOS a widget promotion, and a streak goal after the first lesson [observed: EV-0039, EV-0040; published: EV-0023, EV-0014] | Commitment, habit framing (2.3, 2.4) |
-| Streak days 1 to 7 (new, current) | One reminder a day at yesterday's time. On the web a nudge at the end of a session that names tomorrow [published: EV-0042; confirmed: EV-0049] | Building the asset (2.3), the cue (2.1) |
+| Streak days 1 to 7 (new, current) | One reminder a day at yesterday's time. On the web a streak nudge that names tomorrow, probably at the end of a session [published: EV-0042; confirmed: EV-0049 for the copy] | Building the asset (2.3), the cue (2.1) |
 | A steady habit (current) | One reminder a day, half an hour before the usual time [inferred from EV-0042] | The cue (2.1) |
 | A day without a lesson (at-risk WAU, day 1) | The reminder, then the streak saver at 22:00, and the widget all evening [published: EV-0042, EV-0010] | Loss and deadline (2.2), forgiveness if a freeze is equipped (2.8) |
 | Silence, days 2 to 6 | The reminder at the same time each day, with rotated copy and a falling response [published: EV-0020, EV-0003, EV-0033] | Novelty (2.6), the character (2.5) |
@@ -154,9 +154,9 @@ Both lists are facts from above. The weighing is ours.
 - Switches per notification type on iOS [published: EV-0022].
 
 **It presses:**
-- Every switch starts on, and no part of the onboarding we walked asks about email [confirmed: EV-0047; observed: EV-0039].
+- Every switch was on for the one new web user we created, and no part of the onboarding we walked asks about email [confirmed: EV-0047; observed: EV-0039].
 - On the web primer the main button accepts, an arrow points at ALLOW, and a refusal leaves the real dialog available for another try [confirmed: EV-0041; observed: EV-0040].
-- A home message is eligible to ask again from the first load of the app [confirmed: EV-0049].
+- A home message is a candidate to ask again from the first load of the app. It has not been seen on screen, and the server takes part in choosing which message is shown [confirmed: EV-0049, EV-0036].
 - The last message of a run is built on feeling bad, by the CEO's own account [published: EV-0020].
 - A push at 22:00. Duolingo says users welcome it [published: EV-0042]. Press coverage in 2022 described anxiety about the notifications [published: EV-0029].
 

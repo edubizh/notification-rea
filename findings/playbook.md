@@ -22,7 +22,7 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 
 ### 2. Build the asset before you defend it
 
-- **What Duolingo does.** Retention rises with each streak day up to the seventh, and Duolingo aims a more than average share of its streak experiments at those days [published: EV-0042]. In them it uses goals and next steps: a daily goal, a 7-day streak goal after the first lesson, a nudge at the end of a session that names tomorrow [observed: EV-0039; published: EV-0014; confirmed: EV-0049]. The loss message comes once there is a streak to lose [published: EV-0042].
+- **What Duolingo does.** Retention rises with each streak day up to the seventh, and Duolingo aims a more than average share of its streak experiments at those days [published: EV-0042]. In them it uses goals and next steps: a daily goal, a 7-day streak goal after the first lesson, a streak nudge on the web that names tomorrow [observed: EV-0039; published: EV-0014; confirmed: EV-0049 for the nudge's copy]. The loss message comes once there is a streak to lose [published: EV-0042].
 - **Why it works.** Sections 2.3 and 2.2.
 - **How to apply it.** In the first week, set a near goal and show the next step. Keep loss language for users who have something to lose.
 - **Limits.** That the web nudge is limited to the first three days is inferred from its condition [inferred from EV-0049].
@@ -31,17 +31,17 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 
 ### 3. Ask on your own screen, after a commitment, with one reason
 
-- **What Duolingo does.** A primer comes before the system dialog on iOS and on the web, with the same sentence: "I'll remind you to practice so it becomes a habit!" [published: EV-0022; observed: EV-0040]. On the web it is the screen after the daily goal [observed: EV-0039]. Copy about habit got 5% more opt-ins than copy about losing a streak, and a line about learning success got 8% more among German learners than "Duolingo needs to send you notifications" [published: EV-0014, EV-0044].
+- **What Duolingo does.** A primer comes before the system dialog, on the web today and on iOS in Duolingo's walkthrough of 2024, with the same sentence: "I'll remind you to practice so it becomes a habit!" [observed: EV-0040; published: EV-0022]. On the web it is the screen after the daily goal [observed: EV-0039]. Copy about habit got 5% more opt-ins than copy about losing a streak, and a line about learning success got 8% more among German learners than "Duolingo needs to send you notifications" [published: EV-0014, EV-0044].
 - **Why it works.** Section 2.4.
 - **How to apply it.** Put the ask directly after the user has stated a goal. Give one sentence that ties the notification to that goal. Say what the user gets, never what the product needs. Test the wording in each language: the German change did nothing in Spanish [published: EV-0044].
 - **Limits.** No published number compares a primer with no primer.
 
 ### 4. Keep a "no" cheap, for both sides
 
-- **What Duolingo does.** On the web primer, BLOCK moves on without the browser's dialog ever being requested, so the permission stays open, and a home message can ask again later [observed: EV-0040; confirmed: EV-0049].
+- **What Duolingo does.** On the web primer, BLOCK moves on without the browser's dialog ever being requested, so the permission stays open, and a home message is a candidate to ask again later [observed: EV-0040; confirmed: EV-0049]. That message has not been seen on screen.
 - **Why it works.** Section 2.4. The system dialog can be shown only while the permission is undecided, so a refusal there is expensive and a refusal on the product's own screen is not.
 - **How to apply it.** Let the user decline on your screen. Do not call the system dialog after a decline. Ask again at a moment when the user has just got value, and not on every visit.
-- **Limits.** Duolingo's own practice goes further than this advice: the home message is eligible from the first load, and the primer's main button accepts (section H).
+- **Limits.** Duolingo's own practice goes further than this advice: the home message is a candidate from the first load, and the primer's main button accepts (section H).
 
 ### 5. Ask only the questions whose answers you will use
 
@@ -116,7 +116,7 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 
 ### 14. Build cues that do not spend the budget
 
-- **What Duolingo does.** A home-screen widget shows the streak and grows more urgent toward midnight, and Duolingo calls it as effective as its pushes [published: EV-0010]. The red dot on the app icon raised daily active users by 6% [published: EV-0043]. The web client has a nudge at the end of a session [confirmed: EV-0049].
+- **What Duolingo does.** A home-screen widget shows the streak and grows more urgent toward midnight, and Duolingo calls it as effective as its pushes [published: EV-0010]. The red dot on the app icon raised daily active users by 6% [published: EV-0043]. The web client holds a streak nudge whose strings place it at the end of a session [confirmed: EV-0049 for the copy; the placement is inferred].
 - **Why it works.** Section 2.10.
 - **How to apply it.** Offer the widget right after the permission, as Duolingo's iOS onboarding does [published: EV-0023]. Use the end of a session to set up tomorrow.
 - **Limits.** The badge number is from 2017 or earlier.
@@ -148,9 +148,9 @@ What version 0 rests on: public statements, Duolingo's public 2020 dataset, the 
 
 These work by the user not noticing. Each is a choice with a cost in trust, and Duolingo's public statements do not discuss them.
 
-- **Everything on by default.** A new user's reminder, its email twin and 19 email switches start on, and a user without an account cannot open the settings on the web [confirmed: EV-0047, EV-0048].
+- **Everything on by default.** The one new web user we created had the reminder, its email twin and 18 email switches on, and a user without an account cannot open the settings on the web [confirmed: EV-0047, EV-0048].
 - **A main button that accepts.** On the web primer, CONTINUE requests the real permission dialog [confirmed: EV-0041].
-- **Asking again from the first load.** The home message is eligible as soon as the app loads, while the permission is undecided [confirmed: EV-0049].
+- **A second ask that is ready from the first load.** The home message is a candidate as soon as the app loads, while the permission is undecided [confirmed: EV-0049]. Whether and how often it is shown is not known.
 - **Guilt as the last word.** The stop notice works, by the CEO's account, because people feel bad [published: EV-0020].
 
 ## I. A build order

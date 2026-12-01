@@ -69,22 +69,34 @@ const results = await pipeline(
   ),
   (ex, f) => {
     if (!ex || !ex.claims.length) return { file: f, claims: [], votes: [] }
+    // Extractors reuse a catalog id or a section anchor for several claims. A verdict can only be
+    // matched to its claim if every claim has an id of its own, so number them here.
+    const claims = ex.claims.map((c, i) => ({ ...c, ref: c.id, id: `c${String(i + 1).padStart(2, '0')}` }))
     return parallel(LENSES.map((lens, i) => () => agent(
       `Audit these claims from ${f} through ONE lens: ${lens}\nTry to refute each one. Default to "downgrade" or ` +
-      `"needs-evidence" when the evidence doesn't clearly carry the claim.\n\n` + JSON.stringify(ex.claims, null, 1),
+      `"needs-evidence" when the evidence doesn't clearly carry the claim.\nReturn exactly one verdict per claim, ` +
+      `in the same order, and copy each claim's "id" (c01, c02, ...) unchanged into the verdict's "id".\n\n` +
+      JSON.stringify(claims, null, 1),
       { label: `audit:${f}:${i}`, phase: 'Audit', agentType: 'claim-auditor', model: 'opus', schema: VERDICTS },
-    ))).then(votes => ({ file: f, claims: ex.claims, votes: votes.filter(Boolean).map(v => v.verdicts) }))
+    ))).then(votes => ({ file: f, claims, votes: votes.filter(Boolean).map(v => v.verdicts) }))
   },
 )
 
+// A skeptic's verdict for one claim: by id, or by position when it answered every claim in order.
+const verdictFor = (verdicts, claims, index) =>
+  verdicts.find(x => x.id === claims[index].id) || (verdicts.length === claims.length ? verdicts[index] : undefined)
+
 const report = []
 for (const r of results.filter(Boolean)) {
-  for (const c of r.claims) {
-    const vs = r.votes.map(v => (v.find(x => x.id === c.id) || {}).verdict).filter(Boolean)
+  r.claims.forEach((c, index) => {
+    const found = r.votes.map(v => verdictFor(v, r.claims, index)).filter(Boolean)
+    const vs = found.map(x => x.verdict)
     const bad = vs.filter(v => v !== 'upheld').length
-    const reasons = r.votes.map(v => (v.find(x => x.id === c.id) || {}).reason).filter(Boolean)
-    report.push({ file: r.file, id: c.id, claim: c.claim, votes: vs, action: bad >= 2 ? 'FIX' : bad === 1 ? 'REVIEW' : 'OK', reasons })
-  }
+    // No vote is not an acquittal: a claim nobody judged must not be reported as upheld.
+    const action = vs.length < 2 ? 'NO-VOTES' : bad >= 2 ? 'FIX' : bad === 1 ? 'REVIEW' : 'OK'
+    report.push({ file: r.file, id: c.id, ref: c.ref, claim: c.claim, votes: vs, action, reasons: found.map(x => x.reason) })
+  })
 }
-log(`${report.filter(x => x.action === 'FIX').length} to fix, ${report.filter(x => x.action === 'REVIEW').length} to review, ${report.filter(x => x.action === 'OK').length} upheld`)
+const count = action => report.filter(x => x.action === action).length
+log(`${count('FIX')} to fix, ${count('REVIEW')} to review, ${count('OK')} upheld, ${count('NO-VOTES')} not judged`)
 return { report }

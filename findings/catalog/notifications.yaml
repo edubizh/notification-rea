@@ -191,31 +191,36 @@ notifications:
   surfaces: [web_push]
   delivery: server_push
   trigger: >-
-    Decided by the server. The service worker shows whatever title, body and icon the push payload
-    carries. Which notification types are sent this way is not known yet.
+    A push from the server. The service worker shows whatever title, body and icon the payload
+    carries, and a fixed practice line when the push has no payload. No push has been received, so
+    what the server puts in the payload, and which notification types are sent this way, is not known.
   conditions:
   - The browser has granted the Notification permission.
   - The client has subscribed, which it does on its own only with a session token present.
   payload_fields: [title, body, icon, $target, track]
   copy_examples:
   - 'Learning a language requires practice every day. (the fallback body when the payload has none; the fallback title is "Duolingo")'
-  deep_link: A click focuses the open tab at / or opens /. There is no link per notification.
+  deep_link: >-
+    A click opens / in a new window. The code's attempt to focus an open tab compares the tab's
+    absolute URL with "/", which cannot match. There is no link per notification.
   user_controls: The browser's permission. The site's own settings are not analyzed yet (Q-021).
   confidence: confirmed
   evidence: [EV-0034, EV-0035]
   open_questions: [Q-021, Q-022]
   notes: >-
-    Every notification uses one tag with renotify on, so a new push replaces the previous one and
-    alerts again. Delivery is reported back as a "notification received" event when the payload names
-    a numeric target (EV-0034). Seen in the service worker's code; no push has been received yet.
+    Every notification is created with one tag and with renotify on. In a browser that implements
+    both, a new push replaces the previous one and alerts again; that consequence is inferred, and
+    browsers differ. Delivery is reported back as a "notification received" event when the payload
+    names a numeric target (EV-0034). Seen in the service worker's code; no push has been received yet.
 - id: N-WEB-STREAK-NUDGE
-  name: Streak nudge at the end of a web session
+  name: Streak nudge on the web
   surfaces: [in_app]
   delivery: in_app_ui
   lifecycle_stages: [new_user]
   trigger: >-
-    Shown at the end of a session on the web. Its condition appears to limit it to streaks of 1 to
-    3 days. What the condition's other inputs mean was not established.
+    Not established. The string ids begin with se_, which suggests the end of a session, and a
+    condition with the bounds 1 and 3 suggests streaks of 1 to 3 days. The condition's caller is not
+    in the loaded scripts, so both readings are inferred.
   copy_examples:
   - Can you make it to a {num} day streak?
   - Day {num} of your streak starts tomorrow!
@@ -228,10 +233,9 @@ notifications:
   evidence: [EV-0049, EV-0038]
   open_questions: [Q-022]
   notes: >-
-    Read in the code and the strings. Not seen on screen, because no lesson was played. One of the
-    three titles is picked, with {num} set to the next streak day, and each comes with a tip that
-    names the reset after a skipped day. That it is limited to days 1 to 3 is inferred from the
-    bounds in its condition.
+    The copy is confirmed in the strings. Not seen on screen, because no lesson was played. One of
+    the three titles is picked, with {num} set to the next streak day, and independently one of three
+    tips that name the reset after a skipped day. When it is shown is inferred (see trigger).
 - id: N-APP-ICON-BADGE
   name: Red dot on the app icon
   surfaces: [badge]

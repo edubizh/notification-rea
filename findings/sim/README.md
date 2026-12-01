@@ -43,7 +43,7 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 | `inactive_days_min`, `inactive_days_max` | The number of calendar days since the last active day is inside the range. |
 | `profile: {key: value}` | The scenario's profile has these settings. |
 
-Every scenario's profile states two settings. `push_permission` says whether pushes can arrive at all. `smart_scheduling` is the switch that overrides the reminder time the user set [published: EV-0022], and it selects which of the two reminder rules applies. A new user starts with the switch on [confirmed: EV-0047], and so do the scenarios, except `fixed-time`, which tests the other path.
+Every scenario's profile states two settings. `push_permission` says whether pushes can arrive at all. `smart_scheduling` is the switch that overrides the reminder time the user set [published: EV-0022], and it selects which of the two reminder rules applies. The one new web user we created had the switch on [confirmed: EV-0047], and so do the scenarios, except `fixed-time`, which tests the other path.
 
 A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column.
 
