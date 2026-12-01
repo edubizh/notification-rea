@@ -423,9 +423,9 @@ questions:
   phase: P7
   deliverable: findings/flows/lifecycle.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 3
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-071
   question: Which decisions are made on the server and which on the client, and what is the best-evidenced
     model of server-side selection and timing (template bandit, send-time optimization, fatigue caps)?

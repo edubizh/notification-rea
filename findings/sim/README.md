@@ -59,13 +59,15 @@ Version 0 holds what public sources say (`findings/prior-art.md` section 5), wha
 | Daily practice reminder at the fixed reminder time, while smart scheduling is off, unless a lesson came earlier that day | inferred [EV-0001, EV-0022, EV-0047, EV-0033] | `reminder_time` (17:00, confirmed as the default), `stop_after_days` |
 | Stop notice on the stop day, at the time the reminders come, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023); `reminder_time` on the fixed path |
 | Streak saver at 22:00 for a user with a live streak and no lesson yet that day | published [EV-0042, EV-0013] | `streak_saver_time` (22:00, from a third-party transcript of the source) |
-| Six onboarding asks, iOS only, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
+| Six onboarding asks on iOS, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
+| Three onboarding asks on the web, in the order seen on screen, and the browser's dialog if the primer is accepted | observed [EV-0039, EV-0040]; the dialog is confirmed in code and was not seen [EV-0041] | none; the scenario's `primer_answer` setting picks the path |
 
 ## What it does not model yet
 
 Each item names the question that will supply it.
 
 - **Android asks.** No public source covers them (Q-034, Q-040). The Android transcripts therefore show no asks.
+- **Pushes to a web user.** The reminder rules have no platform condition, so a web scenario with the permission granted would receive them. Which types Duolingo sends as web push is unknown (Q-055), so the one web scenario declines the permission, as the walk did.
 - **A declined permission and any re-ask** (Q-034, Q-040).
 - **A reminder time other than the default.** The fixed-time rule gives every user the default, 17:00, which is itself inferred (Q-021, Q-033).
 - **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).

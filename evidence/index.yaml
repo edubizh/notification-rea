@@ -1178,3 +1178,294 @@ evidence:
     \ any of our captures\n streak nudge: H(e) -> sample of 49798..49800 with {num:e+1}; NE = (e,t,a,s,n)\
     \ => !e && t>=1 && t<=3 && ((a??0)<3 || s!==n)\n"
   collected_by: web-analyst
+- id: EV-0050
+  kind: publication
+  title: 'Sub Club Podcast: ''How to Time Reactivation Campaigns for Maximum Impact'', Jackson Shuttleworth
+    (Duolingo retention lead, 2025-03-06), transcript'
+  collected: '2026-11-30'
+  source: https://subclub.com/episode/how-to-time-reactivation-campaigns-for-maximum-impact-jackson-shuttleworth-duolingo,
+    fetched 2026-11-30 (datePublished 2025-03-06 in page metadata; transcript on page; text saved to workspace/osint/q051/subclub.txt)
+  summary: 'First-hand statement by Duolingo''s retention PM, 2025, all platforms, no per-platform detail.
+    (1) Lapse sequence: one practice-reminder push per day not practiced (''you take a day off, we send
+    you a notification. Second day off, we send you a notification''), ''a series of seven notifications'';
+    ''At seven days, we turn off our practice reminder notifications''; efficacy ''dropped significantly''
+    by day 7; re-engagement must happen by day 3-4. Supports the 7-day stop (EV-0004) over 5 days (EV-0020);
+    scope is practice reminders only, not all notifications. (2) Weeks 1 to ~4 after lapse (''the first
+    few weeks after we''ve lost you''): a weekly ''progress report type email'' comparing this week with
+    last week; copy variants quoted: ''Hey, have you taken a break? Come back and jump in.'' and ''Hey,
+    man, it seems like a slow week. How much are you going to learn this week?''; tone variants passive-aggressive,
+    hopeful or challenge. (3) 7-30 days and beyond: seasonal outreach (back to school, New Year) and the
+    end-of-year Year in Review reaching users who used the app ''for a few days in April''. (4) Social
+    win-back: active users are prompted to bring back a friend ''who''s been gone for months and months'';
+    called ''one of our best-performing resurrection campaigns, or win-back campaigns''; win-back messages
+    from leaderboard strangers also outperform. (5) ML system picks copy for email and push; 23.5 h reminder
+    scheduling (same as EV-0042/EV-0043); 55-60% of users have a friend. Cannot show: exact copy shown
+    to users, channel of the friend prompt (push or in-app), the day the stop notice is sent, any day-by-day
+    timing after day 7, or whether pushes of other types continue.'
+  excerpt: '"So, you take a day off, we send you a notification. Second day off, we send you a notification.
+    At seven days, we turn off our practice reminder notifications, which are our most powerful notification
+    because the additional value we get of continuing to reach out to you after seven days is significantly
+    lower."
+
+    "I''ll say the first one is the first few weeks after we''ve lost you. So, we have a progress report
+    type email that goes out to users."
+
+    "So, if you have a friend who''s been gone for months and months, prompting the user to, "Hey," get
+    them to come back. This is one of our best-performing resurrection campaigns, or win-back campaigns,
+    just because it feels more personal."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0051
+  kind: publication
+  title: 'Substack ''Decompile with Anika'': ''I decompiled Duolingo. It knew I''d come back.'' (Anika
+    Beri, 2026-11-28), third-party static read of Android 6.106.5'
+  collected: '2026-11-30'
+  source: https://berispills.substack.com/p/i-decompiled-duolingo-it-knew-id, fetched 2026-11-30 (text
+    saved to workspace/osint/q051/berispills.txt)
+  summary: 'Third-party static teardown of the Android app 6.106.5 (Play build); the author says nothing
+    was tested on a device and many items are A/B experiments; most claims carry a [Code] tag but give
+    no class names. Lapse-relevant claims (all unverified here, leads for P3): (1) app icon / label changes
+    when the streak is not extended at 12:00, 18:00, 21:00 and midnight; a separate ''lost streak'' update
+    at 9 pm; then steps at 1, 3 and 7 days of inactivity (icon channel, not push); 216 icons, 212 off
+    by default; home-screen label variants such as ''Duolingo'' plus an emoji. (2) a second streak saver
+    at 23:50 if the first arrives before 23:00 [Code, experiment]. (3) an unopened reminder is re-posted
+    after one hour if the user has not practised, log string ''Re-pinging user with follow-up notification.'';
+    a server push type removes and re-sends an unopened notification. (4) after notifications are turned
+    off, a re-enable prompt cycles four loss-framed reasons (friend''s streak, streak freeze, streak,
+    leaderboard spot) and is shown up to 8 or 12 times, every 2 days, then every 7, then every 14. (5)
+    a ''churn'' store with today''s and yesterday''s predicted return probability; per-user notification_response_rate_2h;
+    ''You found a free Streak Freeze! Use it wisely.'' gated on a model of 7-day retention lift, with
+    streak_freeze_random_award on about 1 in 100 days. Cannot show: any server-side schedule after the
+    stop notice, emails, or observed behavior; no identifiers to locate code except the quoted strings
+    and flag names.'
+  platform: android
+  app_version: 6.106.5
+  excerpt: '"If you haven''t extended your streak, the code books icon updates at 12:00, 18:00, 21:00
+    and midnight. A separate "lost streak" update fires at 9 pm. After that, it steps up at 1, 3 and 7
+    days of inactivity."
+
+    "It will ask you to turn notifications back on up to 8 or 12 times: every 2 days at first, then every
+    7, then every 14."
+
+    "If a reminder is still sitting unopened in your notification shade after an hour, and you still haven''t
+    practised, the app re-posts it. The code literally logs: "Re-pinging user with follow-up notification.""
+
+    '
+  collected_by: osint-researcher
+- id: EV-0052
+  kind: publication
+  title: 'Sequenzy archive: 8 Duolingo emails received after a signup, 2026-09-29 to 2026-10-06'
+  collected: '2026-11-30'
+  source: https://www.sequenzy.com/email-examples/brands/duolingo and .../sequences/onboarding and .../sequences/re-engagement,
+    fetched 2026-11-30
+  summary: 'Third-party email archive (Sequenzy) that signed up and logged what arrived. 8 emails, 2026-09-29..10-06:
+    ''Verify your email'' and ''Welcome to Duolingo! Here are 2 important tips.'' (Sep 29); then one practice
+    nudge per day on Sep 30, Oct 1, Oct 2, Oct 4, Oct 5 (none Oct 3), subjects ''🙏 Help me help you.'',
+    ''👀 Hmm. Interesting.'', ''💔 Don’t go breaking my heart'', ''Your English skills are getting moldy
+    🤢'', ''You know what I want''; then on Oct 6 (day 7 after signup) ''Your last reminder from me'' /
+    preview ''At least for now'', which per Sequenzy''s description says Duolingo will stop sending practice
+    reminders for now. Nudges show the current streak and a weekly activity calendar; Sequenzy says the
+    reminder is sent to subscribers of Duolingo practice reminders. Typical arrival around 9 PM UTC; sender
+    platform Amazon SES (from headers). Learner language English. Sequenzy''s split into ''onboarding''
+    and ''re-engagement'' sequences is its own labeling. Cannot show: the account''s activity (presumably
+    no lessons), anything after Oct 6, push received in parallel, or the reminder-time setting.'
+  excerpt: 'Every subject line and preview text, in the order they arrived. [subject / preview / type
+    / date]
+
+    Verify your email / Account verification / Sep 29, 2026 | Welcome to Duolingo! Here are 2 important
+    tips. / Welcome / Sep 29, 2026 | 🙏 Help me help you. / This lesson won’t do itself. / Re-engagement
+    / Sep 30, 2026 | 👀 Hmm. Interesting. / No lesson? / Activation nudge / Oct 1, 2026 | 💔 Don’t go breaking
+    my heart / We have something special / Activation nudge / Oct 2, 2026 | Your English skills are getting
+    moldy 🤢 / Keep ’em fresh with a lesson. / Activation nudge / Oct 4, 2026 | You know what I want /
+    I’m nothing if not consistent / Activation nudge / Oct 5, 2026 | Your last reminder from me / At least
+    for now / Re-engagement / Oct 6, 2026
+
+    Duolingo says it will stop sending practice reminders for now and invites the recipient to return
+    to learning.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0053
+  kind: publication
+  title: 'Growth Dives: 20 days of emotional blackmail from Duolingo (Rosie Hoggmascall, 2024-09-20)'
+  collected: '2026-11-30'
+  source: https://growth-dives.kit.com/posts/20-days-of-blackmail (publishedAt 2024-09-20 in page data),
+    fetched 2026-11-30
+  summary: 'First-hand log of Duolingo emails to a lapsed new signup over 20 days (2024). 24 emails in
+    20 days; never more than 2 per day; 12 emails in the first 6 days; included 3 ''mouldy'' emails, 2
+    ''this isn''t working'' emails and 2 marketing emails (Duocon, music launch). A stop email ''🔇 These
+    reminders don''t seem to be working'' arrived on day 8, after which reminders paused 3 days and then
+    resumed; a second, different 🔇 email on day 18 was followed by a 1-day pause. Quoted subject/header
+    themes: ''Are you over this?'', ''Did Duo come on too strong?'', ''Are we done here'', ''Do you still
+    want to learn?'', ''Your skills are getting mouldy'', ''Keep ''em fresh'', ''Got 3 mins?'', ''Time
+    for a tiny lesson''. 3 of the first 4 emails lead with streaks. One template: CTA ''learn a lesson''
+    under the logo, animated Duo, and four swappable parts (subject, header, 1-2 line subhead, streak
+    counter). Also cites a 2022 uxdesign.cc log (Ben Davies-Romano) with ''keep Duo happy'' copy, which
+    the author says is gone. Cannot show: exact send times, push in parallel, which subject went on which
+    day (screenshots not in text).'
+  excerpt: 'In the course of my 20 days, I received a total of 24 emails, including: 3 mouldy emails,
+    2 ''this isn''t working'' emails, 2 marketing emails (Duocon & music launch). What''s interesting
+    is that I received no more than 2 emails per day. ... Duo takes this one step further by sending 12
+    emails in the first 6 days. We get a breather after their famous email: 🔇 These reminders don''t seem
+    to be working. However, this only lasts 3 days before the reminders start again. ... Curiously, after
+    the 1st 🔇 email on day 8, I get a second 🔇 email on day 18. But different. The reminders stopped for
+    3 days in the first case, and only 1 day in the second case.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0054
+  kind: publication
+  title: 'Litmus favorite emails, August 2023: Duolingo streak reminder subject line'
+  collected: '2026-11-30'
+  source: https://www.litmus.com/blog/favorite-emails-august-2023 (article:published_time 2023-08-28),
+    fetched 2026-11-30
+  summary: 'A Litmus email manager quotes a Duolingo email received in or before Aug 2023: subject ''Tracie,
+    you’re 12 days closer to learning Spanish. Keep it up!'', preview ''Practice now to reach a 13 day
+    streak.'' Personalized with first name, streak length and course language; CTA button above an animated
+    GIF of Duo reaching for it. Shows that the practice email for an active streak user carries the streak
+    count and the next-day target. Cannot show send time or trigger.'
+  excerpt: 'Duolingo
+
+    Subject line: Tracie, you’re 12 days closer to learning Spanish. Keep it up!
+
+    Preview text: Practice now to reach a 13 day streak.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0055
+  kind: publication
+  title: 'Reteno gallery: Duolingo email flow, first email +1h after onboarding'
+  collected: '2026-11-30'
+  source: https://gallery.reteno.com/flows/emails-duolingo (gallery entry published 27.02.2026), fetched
+    2026-11-30; 9 of 10 emails behind a sign-up wall, not opened
+  summary: 'Third-party messaging gallery (Reteno) lists a 10-email Duolingo flow; only the first is public:
+    at +1h since onboarding, subject ''Hi Alex! Got 5 minutes? Time for a tiny French lesson.'' (first
+    name and course language personalized; ''Alex'' is the gallery''s test name). Shows a practice nudge
+    email within about an hour of onboarding for a user who had not done a lesson since. The other 9 emails
+    require signing up and were not viewed. Cannot show timing beyond the first email.'
+  excerpt: '+1h since onboarding | 1 of 10 | Published: 27.02.2026 | Flow types: Emails
+
+    Hi Alex! Got 5 minutes? Time for a tiny French lesson. (Subject, +1h)
+
+    '
+  collected_by: osint-researcher
+- id: EV-0056
+  kind: publication
+  title: 'Really Good Emails, 2014: Duolingo ''Daily Spanish reminder email'''
+  collected: '2026-11-30'
+  source: https://reallygoodemails.com/emails/daily-reminder-email-design-from-duolingo (live page now
+    'Email Not Found'); Wayback snapshot 20260617103359, publishedAt 2014-05-08 in page data; fetched
+    2026-11-30
+  summary: 'Archive entry (published 2014-05-08) of a Duolingo daily reminder email: subject ''Daily Spanish
+    reminder email''; body with a progress bar to the next level and a call to action; commentary by Dennis
+    Ideler criticizes the plain subject. Historical baseline: in 2014 the daily practice reminder email
+    had a fixed, descriptive subject, unlike the persona-voiced variable subjects seen 2023-2026 (EV-0052..EV-0055).
+    Cannot show send time or trigger.'
+  excerpt: 'From: Duolingo. Subject: Daily Spanish reminder email. (publishedAt 2014-05-08)
+
+    The email is focused: continue learning a language via Duolingo. To motivate you, a progress bar with
+    a description indicates how far you are to the next level.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0057
+  kind: publication
+  title: 'Duolingo blog (2017-05-10): How Streaks keep learners committed - personalized streak email
+    reminders'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/how-streaks-keep-duolingo-learners-committed-to-their-language-goals/
+    (article:published_time 2017-05-10), fetched 2026-11-30
+  summary: 'Duolingo states it sends personalized reminder messages about the learner''s streak, and a
+    figure caption says: ''We remind learners to keep their streak by sending personalized email reminders.''
+    First-party confirmation that the email reminder is a streak-framed practice reminder (2017). No timing,
+    cadence or stop rule given.'
+  excerpt: 'In addition, we encourage them to keep going by sending personalized reminder messages about
+    their streak.
+
+    Right: We remind learners to keep their streak by sending personalized email reminders.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0058
+  kind: publication
+  title: 'Duolingo blog (2022-12-08): Year-in-Review started as an end-of-year email in December 2019'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/year-in-review-behind-the-scenes/ (article:published_time 2022-12-08),
+    fetched 2026-11-30
+  summary: 'Duolingo states Year-in-Review began as an end-of-year email: in December 2019 it sent users
+    a newsletter with their active days, time spent learning, words learned and lessons completed, its
+    first email personalized at that scale; it has since become an in-app experience, and localization
+    covers ''every screen, share card, email, and push notification'' of it. Supports a seasonal Year-in-Review
+    email type delivered alongside push. No send date or targeting rule given.'
+  excerpt: 'What started as an end-of-year email has evolved into an essential in-app experience that
+    provides learners with a personalized learning style and a look-back at their learning stats.
+
+    In December 2019, we sent the newsletter to our users highlighting their active days, time spent learning,
+    number of words learned, and number of lessons completed.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0059
+  kind: publication
+  title: Duolingo Q2 2026 earnings call (2026-08-05), CEO prepared remarks on Streak Revival, Motley Fool
+    transcript
+  collected: '2026-11-30'
+  source: https://www.fool.com/earnings/call-transcripts/2026/08/12/duolingo-duol-q2-2026-earnings-call-transcript/,
+    fetched 2026-11-30 (call held 2026-08-05; text saved to workspace/osint/q051/fool-q2-2026.txt)
+  summary: 'Duolingo CEO, 2026, all platforms: Streak Revival was ''A onetime campaign we ran in June''
+    giving ''learners who lost their longer streak, a chance to earn it back by completing 3 lessons'';
+    ''More than 15 million learners revived their streaks''; these users show ''better retention than
+    a typical reengaged cohort'' (not quantified). The transcript''s summary line says ''long-term usage
+    streaks''. An analyst refers to strength in ''resurrected users'' in the quarter. Supports: Duolingo
+    runs dated win-back campaigns aimed at lapsed users, built on the lost streak. Cannot show: the minimum
+    streak length or exact dates (press reports 30+ days and June 1-30; not checked against a Duolingo
+    page), and how lapsed users were told (push, email or in-app) - the call does not say. The shareholder
+    letter PDF returned 403 and was not read.'
+  excerpt: '"Another highlight of the quarter was Streak Revival. A onetime campaign we ran in June. The
+    idea was simple: give learners who lost their longer streak, a chance to earn it back by completing
+    3 lessons. More than 15 million learners revived their streaks."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0060
+  kind: publication
+  title: Mumsnet thread 'Anyone know how to talk to a real person at Duolingo' (2026-07-29), one user's
+    report of friend win-back notifications about a dormant account
+  collected: '2026-11-30'
+  source: https://www.mumsnet.com/talk/_chat/5560209-anyone-know-how-to-talk-to-a-real-person-at-duolingo,
+    fetched 2026-11-30 (text saved to workspace/osint/q051/mumsnet.txt)
+  summary: 'One user''s report, 2026, platform not stated (shown on the home screen, so push or system
+    notification; the poster calls them ''in-app notifications''). The poster is an ACTIVE learner. Her
+    friend on Duolingo (her late husband) has had no activity for about 2.5 years. ''Every few weeks''
+    she receives a notification that he has come back to learning, or one asking whether she has seen
+    him lately and urging her to encourage him. Repeated reports to Duolingo did not stop them. Supports,
+    as a single anecdote: the social win-back prompt described by Duolingo''s retention lead (EV-0050)
+    is sent to the active friend, keeps recurring for years after the friend lapses, and has a cadence
+    of weeks. Cannot show: exact copy, the cadence in days, the channel id, whether the dormant account
+    itself received anything; no screenshot.'
+  excerpt: '"Every few weeks I get a notification from Duolingo that he''s come back to learning Spanish
+    (unlikely) or asking me if I''ve seen him lately and exhorting me to encourage him to keep learning."
+
+    Follow-up by the same poster: "they''re in-app notifications (they were popping up on my home screen
+    but I''ve turned that off."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0061
+  kind: publication
+  title: 'Scratch forum thread, posts of 2022-05-05: two users on Duolingo emails after they stopped practicing'
+  collected: '2026-11-30'
+  source: https://scratch.mit.edu/discuss/post/6267586, fetched 2026-11-30 (text saved to workspace/osint/q051/scratch.txt)
+  summary: 'Two anecdotes, 2022, platform not stated, probably young users, no screenshots. User A, quoted
+    next to a post about a break of ''1-2 months'': ''Eventually the Duolingo Bird gave up on me and stopped
+    sending emails'' (no day count). User B: streak lost, and Duolingo ''is still sending me emails from
+    time to time''. Supports only weakly: email continues after a lapse at a low, irregular cadence for
+    some users, and may stop for others. Cannot show: dates, days since the last lesson, subjects, or
+    whether the emails were reminders, weekly progress or marketing. The two reports conflict.'
+  excerpt: '"Eventually the Duolingo Bird gave up on me and stopped sending emails."
+
+    Reply: "My streak is DEAD and Duolingo is still sending me emails from time to time."
+
+    '
+  collected_by: osint-researcher

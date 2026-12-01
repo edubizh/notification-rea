@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from nrea.paths import RepoPaths
 from nrea.sim import files
+from nrea.sim.engine import simulate
 
 from .conftest import REPO
 
@@ -24,7 +27,30 @@ def sent_at(scenario_id: str, emits: str) -> list[tuple[int, str]]:
 
 def test_the_repo_has_the_scenarios_the_plan_names() -> None:
     wanted = {"new-user-ios", "active", "at-risk", "lapsed", "returning", "clock-run", "fixed-time"}
-    assert wanted <= set(files.load_scenarios(PATHS))
+    assert wanted | {"new-user-web"} <= set(files.load_scenarios(PATHS))
+
+
+def asks_of(profile_change: dict[str, object]) -> list[str]:
+    """The asks the web new user gets, with some profile settings changed."""
+    scenario = files.load_scenarios(PATHS)["new-user-web"]
+    variant = replace(scenario, profile={**scenario.profile, **profile_change})
+    return [e.emits for e in simulate(variant, files.load_ruleset(PATHS)) if e.kind == "ask"]
+
+
+def test_the_web_new_user_is_asked_in_the_observed_order() -> None:
+    # The walk of 2026-11-30 declined at the primer (EV-0040), and so does the scenario.
+    assert asks_of({}) == ["A-WEB-MOTIVATION-QUESTION", "A-WEB-DAILY-GOAL", "A-WEB-NOTIF-PRIMER"]
+
+
+def test_accepting_the_web_primer_leads_to_the_browser_dialog() -> None:
+    assert asks_of({"primer_answer": "accept"})[-2:] == [
+        "A-WEB-NOTIF-PRIMER",
+        "A-WEB-OS-NOTIF-PERMISSION",
+    ]
+
+
+def test_a_web_user_who_declined_gets_no_push() -> None:
+    assert [emits for _, emits in sent("new-user-web") if emits.startswith("N-")] == []
 
 
 def test_committed_transcripts_match_the_rules_and_scenarios() -> None:

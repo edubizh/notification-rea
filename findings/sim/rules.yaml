@@ -217,3 +217,57 @@ rules:
     Duolingo tested the screen that follows the first lesson in 2021, and the 7-day streak goal won
     (EV-0014). One third-party capture from about Nov 2026 shows a streak goal after the first lesson
     and the first streak screen (EV-0023).
+- id: R-WEB-MOTIVATION-QUESTION
+  emits: A-WEB-MOTIVATION-QUESTION
+  surface: in_app
+  decided_by: client
+  platforms: [web]
+  at: {after_install_minutes: 1}
+  when: {}
+  confidence: observed
+  evidence: [EV-0039]
+  reasoning: >-
+    Seen in a logged-out walk through the web onboarding on 2026-11-30: the question comes after the
+    course choice and the acquisition survey, and before the daily goal. One walk shows one variant.
+    The minute only encodes the order.
+- id: R-WEB-DAILY-GOAL
+  emits: A-WEB-DAILY-GOAL
+  surface: in_app
+  decided_by: client
+  platforms: [web]
+  at: {after_install_minutes: 2}
+  when: {}
+  confidence: observed
+  evidence: [EV-0039]
+  reasoning: >-
+    Seen in the same walk, as the screen directly before the notification primer. The minute only
+    encodes the order.
+- id: R-WEB-NOTIF-PRIMER
+  emits: A-WEB-NOTIF-PRIMER
+  surface: in_app
+  decided_by: client
+  platforms: [web]
+  at: {after_install_minutes: 3}
+  when: {}
+  confidence: observed
+  evidence: [EV-0040, EV-0041, EV-0039]
+  reasoning: >-
+    Seen on screen in the same walk, directly after the daily goal and before any sign-up form
+    (EV-0040). The code keeps the step when a value from the push module is true as the flow mounts
+    (EV-0041). That value is taken to hold for every new visitor whose browser supports push and has
+    not decided the permission, which is inferred. The minute only encodes the order.
+- id: R-WEB-OS-NOTIF-PERMISSION
+  emits: A-WEB-OS-NOTIF-PERMISSION
+  surface: os_dialog
+  decided_by: client
+  platforms: [web]
+  at: {after_install_minutes: 4}
+  when:
+    profile: {primer_answer: accept}
+  confidence: confirmed
+  evidence: [EV-0041, EV-0036]
+  reasoning: >-
+    In the code, the primer's ALLOW button and the screen's CONTINUE button both request the browser's
+    permission dialog (EV-0041, EV-0036). The walk declined with BLOCK, which never requests it
+    (EV-0040), so the dialog itself has not been seen. The scenario's primer_answer setting says which
+    way the synthetic visitor went.

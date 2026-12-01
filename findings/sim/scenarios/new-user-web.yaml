@@ -1,0 +1,19 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: new-user-web
+title: A new visitor on the web who declines the notification primer
+description: >-
+  The path of the logged-out walk of 2026-11-30: the onboarding questions, the daily goal, and the
+  notification primer, which the visitor declines. "Install" stands for the first visit. The visitor
+  then practices for four evenings and stops. It shows the asks that were seen on screen, and that
+  a web user without the permission is sent no push at all.
+platform: web
+start: '2026-01-05'
+days: 9
+install_at: '20:30'
+profile:
+  push_permission: false
+  smart_scheduling: true
+  primer_answer: decline
+lessons:
+- {day: 0, at: '20:40'}
+- {days: [1, 3], at: '20:30'}

@@ -56,7 +56,7 @@ flowchart TD
     N --> Z["Unknown: what follows (Q-051, Q-052)"]
 ```
 
-The user's whole lifecycle, with what fires in each of Duolingo's own growth states, is generated from the same rules in `flows/lifecycle.md`. Seven day-by-day transcripts are in `longitudinal/transcripts/`. A transcript line is a simulated event and never evidence: it carries the label of the rule behind it.
+The user's whole lifecycle, with what fires in each of Duolingo's own growth states, is generated from the same rules in `flows/lifecycle.md`. Eight day-by-day transcripts are in `longitudinal/transcripts/`. A transcript line is a simulated event and never evidence: it carries the label of the rule behind it.
 
 What the transcripts show:
 - A learner with a steady hour is reminded every day, half an hour before that hour [inferred from EV-0042].
@@ -169,7 +169,7 @@ The less advertised side: defaults that are all on, a main button that accepts, 
 | D3 | Lifecycle flow model | Generated from the rules; four states still fire nothing |
 | D4 | Decision logic | Version 0 |
 | D5 | Platform notes | Web and iOS written; Android and traffic are stubs |
-| D6 | Simulated record | Seven transcripts; no clock run yet |
+| D6 | Simulated record | Eight transcripts; no clock run yet |
 | D7 | Psychology | Version 0 |
 | D8 | Playbook | Version 0 |
 | D9 | This report | Version 0 |

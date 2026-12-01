@@ -51,6 +51,9 @@ stateDiagram-v2
         A-IOS-OS-NOTIF-PERMISSION on the first day
         A-IOS-WIDGET-PROMO on the first day
         A-IOS-STREAK-GOAL on the first day
+        A-WEB-MOTIVATION-QUESTION on the first day
+        A-WEB-DAILY-GOAL on the first day
+        A-WEB-NOTIF-PRIMER on the first day
     end note
     note right of current
         N-PRACTICE-REMINDER on a day the user practices
@@ -72,6 +75,9 @@ stateDiagram-v2
 | new | A-IOS-OS-NOTIF-PERMISSION | on the first day | inferred | EV-0022, EV-0023 | R-IOS-OS-NOTIF-PERMISSION | new-user-ios |
 | new | A-IOS-WIDGET-PROMO | on the first day | published | EV-0023, EV-0010 | R-IOS-WIDGET-PROMO | new-user-ios |
 | new | A-IOS-STREAK-GOAL | on the first day | published | EV-0014, EV-0023 | R-IOS-STREAK-GOAL | new-user-ios |
+| new | A-WEB-MOTIVATION-QUESTION | on the first day | observed | EV-0039 | R-WEB-MOTIVATION-QUESTION | new-user-web |
+| new | A-WEB-DAILY-GOAL | on the first day | observed | EV-0039 | R-WEB-DAILY-GOAL | new-user-web |
+| new | A-WEB-NOTIF-PRIMER | on the first day | observed | EV-0040, EV-0041, EV-0039 | R-WEB-NOTIF-PRIMER | new-user-web |
 | current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | R-PRACTICE-REMINDER | active, at-risk, clock-run, lapsed, new-user-ios, returning |
 | current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | inferred | EV-0001, EV-0022, EV-0047, EV-0049, EV-0033, EV-0020, EV-0003 | R-PRACTICE-REMINDER-FIXED | fixed-time |
 | at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | inferred | EV-0001, EV-0022, EV-0047, EV-0049, EV-0033, EV-0020, EV-0003 | R-PRACTICE-REMINDER-FIXED | fixed-time |
