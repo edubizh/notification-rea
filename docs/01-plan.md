@@ -28,7 +28,7 @@ The question registry `findings/questions.yaml` is the work queue. Every phase b
 3. Create the AVDs with `scripts/emulator.sh create`:
    - `duo-root`: Google APIs image. Rootable, has GMS, and is used for the CA install, Frida and the clock runs.
    - `duo-play`: Google Play image. Unrooted, real clock, online. Used for realistic onboarding and for harvesting real sends. Create it only when a question needs it, because disk is tight.
-4. Get the app without a Google sign-in (ADR 0004). Download the current release from a public APK mirror, check its signing certificate against the fingerprint Duolingo publishes, install it, and record the version and hashes as evidence (Q-002).
+4. Get the app. How the APK is obtained is Eli's decision (ADR 0004), and the chief does not download it from a mirror. Whatever the source, check its signing certificate against the fingerprint Duolingo publishes in `assetlinks.json`, install it, and record the version and hashes as evidence (Q-002). This was done on 2026-12-01 for 6.106.7 (EV-0062).
 5. Run the app logged out first. Create a project test account only where the app requires one. Its details stay in `workspace/accounts/`.
 6. Verify the notification poller and parser against a real dump (Q-004).
 7. Try the HTTPS interception setup (Q-005). If there is pinning, the ADR 0002 default applies. Don't fight it.

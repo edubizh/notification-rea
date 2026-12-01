@@ -7,7 +7,7 @@ This report can be read on its own. It says what Duolingo sends and asks, when a
 **Read this first: what version 0 covers.**
 - **Covered first-hand:** the website. Three passes on 2026-11-30 without an account: the scripts, the service worker, a walk through onboarding, and a new user's default settings.
 - **Covered from public sources:** what Duolingo's own people have said and published between 2017 and 2026, and the data Duolingo released with its 2020 paper.
-- **Not covered:** the Android app. Obtaining it is blocked on a decision (Q-002), so nothing about Android is in this version. iOS is known from public sources only.
+- **Not covered:** the Android app. It was obtained and verified on 2026-12-01, after this version was written, and its code has not been read yet [confirmed: EV-0062]. iOS is known from public sources only.
 - **Not observed at all:** a delivered notification or email, on any surface.
 
 So the timing and stop rules below are what Duolingo says it does. The ask flow on the web is what we saw. Nothing here is yet a record of messages received.
@@ -150,9 +150,9 @@ The less advertised side: defaults that are all on, a main button that accepts, 
 
 | # | Unknown | Question | What would resolve it |
 |---|---|---|---|
-| 1 | Everything in the Android app: channels, payloads, local scheduling, the permission flow, the copy pool | Q-030 to Q-037 | The APK (Q-002), then the static sweep |
-| 2 | The Android asks as shown, the push-token registration, one push end to end | Q-040 to Q-043 | The APK, then the emulator |
-| 3 | What the client fires by itself, offline, over a month | Q-050 | The clock run, which needs the APK |
+| 1 | Everything in the Android app: channels, payloads, local scheduling, the permission flow, the copy pool | Q-030 to Q-037 | The static sweep of the verified APK (EV-0062) |
+| 2 | The Android asks as shown, the push-token registration, one push end to end | Q-040 to Q-043 | Runs on the emulator, where the app is installed (EV-0063) |
+| 3 | What the client fires by itself, offline, over a month | Q-050 | The clock run |
 | 4 | The timing of what follows the stop beyond "weekly" and "every few weeks", and what restarts the push reminders | Q-051 | The app's payload types, real sends |
 | 5 | Emails to a user who practices, the hour they arrive, and anything after day 20 | Q-055 | A test inbox |
 | 6 | The real count, hours and copy of delivered pushes | Q-055 | A subscribed browser or a test install, online |

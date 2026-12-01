@@ -2,8 +2,6 @@
 
 - [ ] (no slice in progress)
 
-Last finished, second session (2026-11-30): the fixed reminder time, the web onboarding walk, sourced timing (23.5 hours, 22:00, 17:00), web settings and nudges, psychology and playbook v0, report v0, the evidence-tool fix, web asks in the simulator, the P2 gate, and the write-up of what follows the stop.
+Last finished (2026-12-01): P0, the APK. Eli downloaded Duolingo 6.106.7 (2508) from APKMirror. Its signing certificate matches duolingo.com's `assetlinks.json`, Android verified and installed it on `duo-root`, and it started to its welcome screen (EV-0062, EV-0063). Q-001, Q-002 and Q-003 are answered.
 
-Next up is in `STATUS.md` → Now / Next, item 3. The first slice there: rules for what follows the stop (Q-051, its last slice), test first.
-
-The APK (Q-002) still waits on Eli's choice in `STATUS.md` → Waiting on Eli.
+Next up is in `STATUS.md` → Now / Next, item 1: the P3 static sweep. First the jadx tree, then `apk-topic-sweep` in two batches, with the Mac plugged in.

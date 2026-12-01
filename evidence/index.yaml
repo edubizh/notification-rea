@@ -1086,8 +1086,8 @@ evidence:
     default), 2026-11-30, web 1.343.0. practiceReminderSettings has one entry per learning language (es):
     timeInMinutes 1020 (17:00), useSmartReminderTime true, emailEnabled true, pushEnabled true. The object
     has 19 email* keys: the 18 opt-in booleans are true and emailVerified is false (corrected by the P2
-    audit; this summary first said all 19 were true). timezone and timezoneOffset are set (from the
-    browser). persistentNotifications lists four web onboarding callouts. The client requests webNotificationIds,
+    audit; this summary first said all 19 were true). timezone and timezoneOffset are set (from the browser).
+    persistentNotifications lists four web onboarding callouts. The client requests webNotificationIds,
     but the response omitted it.'
   platform: web
   app_version: 1.343.0
@@ -1470,3 +1470,77 @@ evidence:
 
     '
   collected_by: osint-researcher
+- id: EV-0062
+  kind: rea-output
+  title: 'Duolingo Android 6.106.7 (2508): split-set hashes; every split''s signing certificate matches
+    duolingo.com assetlinks.json'
+  collected: '2026-12-01'
+  source: com.duolingo 6.106.7 (versionCode 2508), Play split set as posted on APKMirror 2026-11-24, downloaded
+    by Eli 2026-12-01; rea inspect_apk_signature on each split (base ev_af758949...) and inspect_android_package
+    on base.apk (ev_a974c95a...), list_adb_devices (ev_35a88059...), in workspace/rea-bundles/p0-apk-20261201.bundle.json;
+    https://www.duolingo.com/.well-known/assetlinks.json fetched 2026-12-01; full ids and hashes in the
+    artifact
+  summary: 'The bundle holds base.apk and three config splits (arm64_v8a, xxhdpi, xxxhdpi); the SHA-256
+    of each is in the artifact (base 3eba3f4a...). All four declare v2 and v3 signers with one certificate,
+    SHA-256 12:33:FF:6D:...:17:31. That is the first of the two fingerprints duolingo.com publishes for
+    com.duolingo in assetlinks.json, and the only one it lists for sign-in. rea reads the declared certificates
+    and does not verify signatures; Android verified them when it installed the set (EV-0063). Package
+    facts of base.apk: com.duolingo, versionName 6.106.7, versionCode 2508, minSdk 29, targetSdk 36, 78,144
+    classes, 17,995 resources. Declared permissions include POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM,
+    USE_FULL_SCREEN_INTENT, RECEIVE_BOOT_COMPLETED, WAKE_LOCK, VIBRATE, the FCM receive permission, READ_CALENDAR
+    and WRITE_CALENDAR, PACKAGE_USAGE_STATS, SYSTEM_ALERT_WINDOW, READ_APP_BADGE and the badge permissions
+    of several launcher makers. The component inventory stopped at rea''s cap of 512 declarations; among
+    them are 266 activities, 216 activity aliases, 10 services, 14 receivers and 6 providers. A declared
+    permission is not a used one: what uses each is open (Q-030, Q-033, Q-034). rea''s adb client also
+    listed the emulator.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/provenance-20261201.json
+  sha256: 7543797d069fcd247469092b895e7a17f6665696cc0cd60a884864729c9fdc12
+  excerpt: "assetlinks.json (duolingo.com, fetched 2026-12-01), com.duolingo, handle_all_urls:\n  12:33:FF:6D:E4:C7:0E:F4:D7:DE:AE:54:AF:15:B1:67:FC:7C:FD:25:39:51:7B:D2:17:58:70:F3:CB:77:17:31\n\
+    \  6A:92:B6:8A:88:3A:85:D1:59:E3:35:75:F4:71:00:0D:FB:27:EC:DA:45:C1:A7:72:94:28:59:E1:DD:BD:0C:71\n\
+    rea inspect_apk_signature, signers view, every split (base, arm64_v8a, xxhdpi, xxxhdpi):\n  v2 signer\
+    \ 0: certificate_sha256 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731\n  v3 signer\
+    \ 0: certificate_sha256 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731 (min_sdk\
+    \ 24)\nrea inspect_android_package base.apk: package_name com.duolingo, version_name 6.106.7, version_code\
+    \ 2508, min_sdk 29, target_sdk 36, class_count 78144, resource_count 17995\n"
+  collected_by: chief
+- id: EV-0063
+  kind: device-observation
+  title: 'duo-root: Duolingo 6.106.7 split set installs; first launch opens the welcome screen with no
+    ask and no channels yet'
+  collected: '2026-12-01'
+  source: duo-root AVD (Android 13, API 33, Google APIs image, arm64, rooted), com.duolingo 6.106.7 (2508);
+    adb install-multiple, pm path + sha256sum, am start -W, screencap, dumpsys notification --noredact,
+    dumpsys package; 2026-12-01, real clock, network on, logged out
+  summary: Android 13 accepted the four APKs of EV-0062, which it does only when their v2/v3 signatures
+    verify and every split shares the base's certificate; the installed files have the same SHA-256 as
+    ours. The package manager reports versionName 6.106.7, versionCode 2508, minSdk 29, targetSdk 36 and
+    signature scheme v3. POST_NOTIFICATIONS is not granted after install. The first launch, cold in about
+    3.1 s, went through com.duolingo.splash.LaunchActivity to com.duolingo.app.LoginActivity, which showed
+    Duo, 'Learn for free. Forever.' and the buttons GET STARTED and I ALREADY HAVE AN ACCOUNT. No dialog
+    appeared, and nothing blocked the rooted emulator at that point. Afterwards the notification service
+    listed the package with importance NONE (no permission) and no notification channels, and no Duolingo
+    notification had been posted. The app was then force-stopped without a tap. One install, one launch,
+    logged out.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/first-launch-20261201/observation.md
+  sha256: 21e9a4a6257765a0f1315e6ea394c3d73c3aab233fd82d12692d6efda17bd104
+  excerpt: 'adb install-multiple (4 files) -> Success
+
+    dumpsys package: versionCode=2508 minSdk=29 targetSdk=36 / versionName=6.106.7 / splits=[base, config.arm64_v8a,
+    config.xxhdpi, config.xxxhdpi] / PackageSignatures{... version:3 ...}
+
+    POST_NOTIFICATIONS: granted=false
+
+    am start -W: LaunchState COLD, Activity com.duolingo/.splash.LaunchActivity, TotalTime 3114; focus
+    then com.duolingo.app.LoginActivity
+
+    Screen: "Learn for free. Forever." / GET STARTED / I ALREADY HAVE AN ACCOUNT; no dialog
+
+    dumpsys notification: AppSettings: com.duolingo (10174) importance=NONE userSet=false; no NotificationChannel
+    lines; 0 posted
+
+    '
+  collected_by: chief

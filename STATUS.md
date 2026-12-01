@@ -4,12 +4,16 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 and P2 have passed their gates, both with gaps. P0 has its toolchain and a working emulator, and waits for the APK. P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. D1 to D10 all exist as version 0, except the Android and traffic notes of D5 and the clock-run part of D6, which need the APK. Everything that does not need the APK has had at least one pass.
+- **Phase:** P1 and P2 have passed their gates, both with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. P3 starts next. P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. D1 to D10 all exist as version 0, except the Android and traffic notes of D5 and the clock-run part of D6, which wait on P3 and P4.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Next slices:**
-  1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
-  2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
-  3. **Without the APK, in this order:**
+  1. **P3, the static sweep** (Q-030 to Q-037). `base.apk` is at `workspace/android/6.106.7-2508/apks/base.apk`.
+     - First build the jadx tree once, so that parallel agents don't race to make it: `jadx -d workspace/android/6.106.7-2508/jadx workspace/android/6.106.7-2508/apks/base.apk`.
+     - Then run `apk-topic-sweep` with `{apk, version: "6.106.7 (2508)"}` in two batches. All seven topics with their checks would be 14 agents, over the limit of 10. First `manifest, channels, fcm-pipeline, local-scheduling` (8 agents), then `permission-flow, copy, flags-telemetry` (6).
+     - Run it only with the Mac plugged in and the lid open.
+     - Check these leads first: H-19 to H-23, the 216 activity aliases, and the full-screen and calendar permissions (EV-0062).
+  2. **P4, onboarding on Android** (Q-040). From a fresh install (uninstall, then `adb install-multiple` the four verified files), walk onboarding twice with a screenshot at every ask: once accepting everything, once declining everything.
+  3. **Other tracks, in this order:**
      - **Rules for what follows the stop** (Q-051, 2 of 3 slices spent; this is the last). The facts are in `findings/flows/decision-logic.md` section 3.1. Add to the simulator, test first: an `email` setting in every scenario's profile, a `weekday` condition, a weekly progress email (weekday and hour are placeholders, labeled inferred), and the reminder email with its stop. Then the lifecycle file stops saying "nothing fires" for the lapsed states.
      - **Audit the synthesis.** `claim-audit` on `findings/psychology.md` and `findings/playbook.md`, then on `findings/REPORT.md` and `findings/flows/decision-logic.md`. Two files per run. Check that every claim got three votes.
      - **iOS, second slice** (Q-060, 1 of 2 spent): fold in the web and iOS primer match (EV-0040, EV-0022) and the open reading of the capture's screen 26 (`A-IOS-OS-NOTIF-PERMISSION`), then answer Q-060.
@@ -21,31 +25,27 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 Only install prompts were meant to appear here (ADR 0004). One decision had to be added, because a safety check in the harness took it out of the chief's hands.
 
-- [ ] **How do we get the Duolingo APK? (Q-002)** The chief's plan was a public mirror plus a certificate check. The harness refused that download as unauthorized access, and the chief does not work around such a refusal. P3, P4 and the clock runs all need the APK. Pick one:
-  1. **You put the file there.** Download the current Duolingo APK or XAPK yourself, from wherever you consider acceptable, and drop it in `workspace/android/download/`. The chief then checks its signing certificate against `https://www.duolingo.com/.well-known/assetlinks.json`, and refuses the file if it does not match. About 2 minutes. Recommended.
-  2. **Google Play on an emulator.** The chief creates the `duo-play` AVD and opens it with a window. You sign in to Play with any Google account and install Duolingo. The chief pulls the APK set. About 10 minutes, and the cleanest provenance. It needs about 8 GB, and only 12 GiB are free, so the chief would first delete the dataset and a snapshot.
-  3. **Your own Android phone,** if Duolingo is on it: enable USB debugging and plug it in. The chief pulls the APK set with adb.
-  4. **Say explicitly that the chief may download it from a mirror.** The harness may still refuse.
+- [x] **The APK (Q-002).** Decided and done on 2026-12-01. Eli downloaded the Play split set of 6.106.7 (2508) from APKMirror (option 1), and its certificate check passed (EV-0062). The chief still never downloads the app from a mirror itself (`tasks/lessons.md`).
 - (no install prompt pending) `scripts/bootstrap.sh traffic` (mitmproxy, frida-tools) will raise one when P4 starts.
 
 ## Blockers
 
-- **Q-002, the APK.** Blocked on the decision above since 2026-11-30. Everything that does not need the app continues.
+- None. The APK blocker (Q-002) was cleared on 2026-12-01.
 
 ## Constraints to watch
 
-- **Disk:** 12 GiB free on 2026-11-30. In use: the Android SDK and image (9.6 GB), the `duo-root` AVD with one snapshot (3.9 GB), the dataset file (1.3 GB), web scripts and a throwaway Chrome profile (185 MB, deletable: `workspace/web/chrome-profile-loggedout-20261130`). Still to fit: the APK set and the jadx tree.
+- **Disk:** 11 GiB free on 2026-12-01. In use: the Android SDK and image (9.6 GB), the `duo-root` AVD with one snapshot (3.9 GB), the dataset file (1.3 GB), the APK bundle and its unpacked splits (about 360 MB, `workspace/android/6.106.7-2508/`), web scripts and a throwaway Chrome profile (185 MB, deletable: `workspace/web/chrome-profile-loggedout-20261130`). Still to fit: the jadx tree.
 - **Power:** the Mac was on battery for both sessions (37% near the end of the second). The chief checks power and lid state before any long unattended run.
 
 ## Phase gates
 
 | Phase | Gate |
 |---|---|
-| P0 | open (toolchain, emulator and parser done; the APK and a first Duolingo notification remain) |
+| P0 | open (toolchain, emulator, parser and the verified APK done; a first received Duolingo notification remains: Q-043, Q-055) |
 | P1 | PASSED-WITH-GAPS (2026-11-30). Audit: 65 claims, 41 upheld, 24 flagged, 9 real fixes applied. Gaps: the shareholder letters are unread (seed 5); EV-0004 has no saved transcript artifact; every iOS ask rests on Duolingo's own screenshots plus one third-party capture. |
 | P2 | PASSED-WITH-GAPS (2026-11-30). Audit of `findings/web/README.md` and `findings/catalog/asks.yaml`: 47 claims, 20 upheld by all three skeptics, 6 flagged by one, 21 flagged by two or more. All 21 fixed: scopes narrowed to the one walk and to the loaded scripts, the click behavior, the primer's third condition (no username), the API paths, and the count of email switches (18, not 19). Gaps, all inside answered questions: the ALLOW path and the browser's real dialog; the home message and the streak nudge on screen; a received web push; the account's settings page and a write (these need a subscribed browser or a test account, Q-055); EV-0037's artifact lacks three values that are only in the analyst's notes. |
-| P3 | open (needs the APK) |
-| P4 | open (needs the APK) |
+| P3 | open (the APK is in hand; the sweep is next) |
+| P4 | open (the app is installed on `duo-root`) |
 | P5 | open (simulator v0, lifecycle model and dataset done; clock run and server reconstruction remain) |
 | P6 | open (version 0 written from public sources; Q-061 needs Android) |
 | P7 | open (D3, D4, D7, D8 and D9 exist as version 0) |
@@ -68,8 +68,14 @@ Written 2026-11-30, at the end of the second session. Nothing is running: no age
 - **Web state.** The throwaway profile `workspace/web/chrome-profile-onb1-20261130` holds a trial user made by the onboarding walk: no account, primer declined, permission still `default`. A trial user cannot open the notification settings (EV-0048). Not exercised: ALLOW, the browser's real dialog, the home message, a lesson, a push subscription. Granting the permission for that trial user would subscribe the browser, and real web pushes could then be harvested (Q-055), as long as Chrome stays open.
 - **Tools the web agents left:** a small CDP client under `workspace/web/tools/` (`cdp.mjs`, `capture-settings.mjs`). rea's scenario tool needs a fixed action list, so a walk that reads each screen before clicking used this client, and rea did the script export and the bundles.
 - **A number to check before citing:** EV-0043's summary gives +1.6% DAU for a second version of the app-icon dot. A text search of the saved article did not find it. The +6% and the +5% were found.
-- **The APK is the critical path.** Nothing in P3, P4 or the clock runs can start without it, and how it is obtained is Eli's call (Waiting on Eli). When the file arrives: `rea inspect-apk-signature <apk> --json` for the certificate digest, compare with `assetlinks.json`, then `adb install-multiple` on `duo-root`. The emulator snapshot `p0-clean` is the state before any app.
-- **Toolchain:** project-local (`docs/03-environment.md`). Q-001 stays `in_progress` until one real call per surface has worked. The browser surface worked through the rea CLI in the web pass. An APK through `rea inspect-android-package` is still missing. EV-0031 holds the readiness reports.
+- **The APK is in hand (2026-12-01).** Duolingo 6.106.7 (2508) is verified and installed on `duo-root`, and it was started once to its welcome screen and stopped (EV-0062, EV-0063). Where the files are:
+  - the bundle: `workspace/android/6.106.7-2508/download/`
+  - the four splits: `…/apks/`
+  - the provenance record and `assetlinks.json`: beside them
+  - the rea bundle: `workspace/rea-bundles/p0-apk-20261201.bundle.json`
+
+  The emulator snapshot `p0-clean` is still the state before any app. For a fresh install, uninstall and install the four files again.
+- **Toolchain:** project-local (`docs/03-environment.md`). Q-001 is answered. Real rea calls have worked for the browser, for the APK through JADX, and for adb. apktool and HAR analysis have passed only the readiness check (EV-0031, EV-0062). There is no `apksigner` on the Mac, so the install on `duo-root` is the signature check.
 - **What the 2020 dataset added (EV-0033, `findings/flows/decision-logic.md`):** reminders repeat to the minute while a user is inactive; a run ends after six; the response falls from 17% to 3% within a run; 17:00 local is the dominant hour and the evening is nearly empty (H-17). The file is at `workspace/datasets/kdd2020/raw/`, with the analysis scripts next to it. The other five files were not read.
 - **Web (EV-0034 to EV-0041, EV-0047 to EV-0049, `findings/web/README.md`):** Web Push is real and payload-driven. The exported scripts are under `workspace/web/scripts/` in three folders: `home-20261130`, `onboarding-20261130` and `settings-20261130`. A rea CLI quirk: repeat `--allowed-origins` once per origin; a comma-separated or JSON list fails.
 - **Simulator:** to change behavior, edit `findings/sim/rules.yaml`, run `uv run nrea sim run --all --write` and `uv run nrea sim lifecycle --write`, then `make check`. A rule is `published` when a source says the product does this; a value the source leaves open becomes a `$parameter` with its own label.
@@ -100,3 +106,4 @@ Written 2026-11-30, at the end of the second session. Nothing is running: no age
 | 2026-11-30 | Tooling fix; web asks in the simulator | Q-051, Q-070 | `nrea evidence add` now refuses an entry that breaks the schema (an agent's 176-character title had made every citation look unknown). The three web onboarding asks and the browser dialog are rules, with a `new-user-web` scenario: eight transcripts. Twelve sources registered for Q-051 and Q-052 (EV-0050 to EV-0061). | 1879b0e, 9d91eb4 |
 | 2026-11-30 | P2 gate | Q-020 to Q-023 | `claim-audit` on the web notes and the ask catalog. Its own summary said every claim was upheld, with empty vote lists: the extractors had reused ids, so no verdict matched a claim. Read from the run's journal, the verdicts flagged 21 of 47 claims. All fixed, in the two files and wherever the same statement was repeated (psychology, playbook, report, questions, EV-0047's summary). The workflow now numbers the claims and reports an unjudged claim as such. Gate: PASSED-WITH-GAPS. | 7c62b77 |
 | 2026-11-30 | After the stop, and email | Q-051, Q-052 | What public sources say a lapsed user receives, by days since the last lesson (`findings/flows/decision-logic.md` section 3.1): the stop covers the push reminder only (seven days, restated in 2025), then a weekly progress email, seasonal campaigns and prompts to the user's friends. Reminder emails with their own stop, from two inbox records. Three notification types added (20 in all), hypotheses H-19 to H-25, Q-052 answered. Psychology, playbook and report brought in line. Not yet rules in the simulator. | ee2e097 |
+| 2026-12-01 | P0: the APK | Q-001, Q-002, Q-003 | Eli downloaded the Play split set of 6.106.7 (2508) from APKMirror. Its certificate matches duolingo.com's `assetlinks.json`, Android verified and installed it on `duo-root`, and the app started to its welcome screen with no ask and no notification channels yet (EV-0062, EV-0063). First manifest leads: 216 activity aliases, and permissions for exact alarms, full-screen intents, the calendar and launcher badges. The stale mirror route is out of the plan and the environment docs. | (this commit) |

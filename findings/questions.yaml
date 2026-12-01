@@ -11,27 +11,59 @@ questions:
   phase: P0
   deliverable: docs/03-environment.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'Yes, for the surfaces used so far. rea 7.0.0 is registered with Claude Code, and its MCP tools
+    load in a session started from a shell that ran `source scripts/env.sh`. rea doctor passed for the
+    JADX provider and the adb and apktool clients (EV-0031). Real calls have worked for the browser in
+    the web passes (EV-0034 to EV-0041), for the APK through JADX (inspect_android_package and
+    inspect_apk_signature on Duolingo 6.106.7) and for adb (list_adb_devices) (EV-0062). apktool and HAR
+    analysis have passed only the readiness check; the P3 copy topic and P4 will exercise them, under the
+    two-failure rule. No apksigner is installed, so the install on duo-root is the signature check (EV-0063).'
+  confidence: confirmed
+  evidence:
+  - EV-0031
+  - EV-0062
+  - EV-0063
 - id: Q-002
   question: Can we obtain the current Duolingo Android app (base + split APKs) legitimately, and record
     package, versionName and versionCode?
   phase: P0
   deliverable: findings/android/README.md
   priority: must
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Yes. Eli downloaded the Play split set of the newest non-beta release listed on APKMirror on
+    2026-12-01: com.duolingo versionName 6.106.7, versionCode 2508, posted there on 2026-11-24. It is
+    base.apk with config splits for arm64-v8a, xxhdpi and xxxhdpi (minSdk 29, targetSdk 36). Every split
+    declares one signing certificate, and its SHA-256 is the first fingerprint duolingo.com publishes for
+    com.duolingo in assetlinks.json. Android 13 installed the set on duo-root, which it does only when the
+    signatures verify. The hashes are in EV-0062. The chief does not download the app from a mirror
+    itself (ADR 0004).'
+  confidence: confirmed
+  evidence:
+  - EV-0062
+  - EV-0063
 - id: Q-003
   question: 'Can Duolingo run on an arm64 Android emulator (Google APIs image: rootable and has Play services
     for FCM) from a fresh install, logged out or on the project''s own test account, and receive a push?'
   phase: P0
   deliverable: docs/03-environment.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'Partly. On duo-root (Android 13, Google APIs image, arm64, rooted) the 6.106.7 split set installs,
+    and the app starts cold in about 3 seconds to its welcome screen, logged out. There was no permission
+    dialog, and nothing blocked the rooted emulator at that point. No notification has been received yet:
+    that needs the permission, which onboarding asks for (Q-040), and then a send. The received push moves
+    to Q-043 (one push end to end) and Q-055 (real sends). One install, one launch.'
+  confidence: observed
+  evidence:
+  - EV-0063
+  - EV-0032
 - id: Q-004
   question: What does `dumpsys notification --noredact` print on our emulator image, and does `nrea notif-log`
     parse it (fix the parser and fixtures if not)?

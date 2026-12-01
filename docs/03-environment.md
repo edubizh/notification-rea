@@ -48,7 +48,16 @@ The chief never handles Eli's credentials or personal accounts. It runs the app 
 
 ## Getting the APK
 
-The Play Store needs a Google sign-in, so the APK comes from a public mirror. Use it only if the signing certificate matches a fingerprint that Duolingo publishes in `https://www.duolingo.com/.well-known/assetlinks.json`. Register the version, the hashes and the certificate check as evidence (Q-002). If the check fails, discard the file.
+How the APK is obtained is Eli's decision (ADR 0004). The chief does not download it from a mirror: the harness refused that as unauthorized access on 2026-11-30.
+
+Whatever the source:
+- Use the file only if its signing certificate matches a fingerprint that Duolingo publishes in `https://www.duolingo.com/.well-known/assetlinks.json`.
+- Register the version, the hashes and the certificate check as evidence (Q-002).
+- Discard the file if the check fails.
+
+`apksigner` is not installed. So the cryptographic check is the install itself: Android installs a split set only when its signatures verify.
+
+On 2026-12-01 Eli downloaded the Play split set of 6.106.7 (2508) from APKMirror, and it passed both checks (EV-0062, EV-0063). The files are in `workspace/android/6.106.7-2508/`.
 
 ## Long runs and sleep
 
