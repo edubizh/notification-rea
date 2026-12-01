@@ -2,4 +2,620 @@
 # Add entries with `uv run nrea evidence add ...` (assigns the next id, hashes the artifact).
 # Rules: docs/04-evidence-standard.md. Raw artifacts live in gitignored workspace/ only.
 version: 1
-evidence: []
+evidence:
+- id: EV-0001
+  kind: publication
+  title: Duolingo Help Center FAQ (en), notification-related entries
+  collected: '2026-11-30'
+  source: 'https://www.duolingo.com/help (content JSON: https://www.duolingo.com/help/faq?relative_domains=1&ui_language=en),
+    fetched 2026-11-30; support.duolingo.com/hc/en-us 301-redirects here'
+  summary: 'Official FAQ (7 groups) has no dedicated notifications or email-preferences article. Notification
+    mentions: (1) practice reminders are turned on and time-set by the user in notification settings (/settings/notifications)
+    - framed as opt-in tip under ''What is a streak?''; no mention of smart scheduling or a default time;
+    (2) leaderboard-standing notifications have their own on/off toggle in notification settings; (3)
+    new-follower notification: ''They will be notified that they have a new follower''; (4) friend milestone
+    notification: app notifies you when a friend has a milestone, congratulation shown when friend next
+    opens app; (5) transactional emails: password reset, account deletion confirm + completion, external
+    data-breach alert. Streak freeze must be bought in advance (Shop, gems); streak repair purchasable
+    with gems after a loss. Leaderboards end/restart Sunday afternoon/evening in device timezone. Private
+    profile or age <13 disables leaderboards and friends (and thus their notifications, inferred).'
+  artifact: workspace/osint/helpcenter/faq-en-20261130.json
+  sha256: a5cad89c0ad68b92a3c7a6aa84f626a2b86a25348e1932efebede617ab7ed903
+  excerpt: 'In your notification settings you can turn on practice reminders and set the time that will
+    work best for you.
+
+    In your notification settings you can turn on or off notifications about your leaderboard standings.
+
+    The app will notify you when your friend has a milestone to celebrate, and when your friend next opens
+    Duolingo they''ll see your congratulatory message!
+
+    '
+  collected_by: osint-researcher
+- id: EV-0002
+  kind: publication
+  title: Duolingo Privacy Policy (last revised 2026-05-26), 'Communicating with you' and vendors
+  collected: '2026-11-30'
+  source: https://www.duolingo.com/privacy (rendered text captured 2026-11-30; section 'b. Communicating
+    with you', third-party sharing, FullStory & Session Replay, Child Users special treatment)
+  summary: 'Policy lists message types sent via the email or phone number provided: (a) learning-support
+    messages: learning tips, reminders to practice, progress reports; (b) friend requests and friends''
+    activity; (c) messages and nudges from friends; (d) announcements of Service/product changes; (e)
+    announcements of new products, offers, research opportunities. Non-essential messages can be opted
+    out of in app Settings; essential messages (e.g., password reset) are not optional. Child Users: promotional
+    emails disabled; third-party analytics/behavioral tracking disabled. Material policy changes are notified
+    by email. Vendors named: AWS (hosting, speech), Google (search, speech, AI, analytics, ads), Crashlytics
+    (analytics), ZenDesk (support), Stripe (payments), OpenAI (AI), Apple (speech), FullStory and Session
+    Replay (activity recording, Tracking toggle in Settings), ad networks Unity, Meta, LiftOff, Pangle,
+    Moloco, Google. NO push/email/CRM messaging vendor is named (no Braze, Iterable, SendGrid, Airship,
+    OneSignal, FCM/APNs). Push notifications are not mentioned by name; phone number may be a message
+    channel (''email address or phone number'').'
+  artifact: workspace/osint/privacy/privacy-plain-20261130.txt
+  sha256: af25cc17c586d8f46418e15c7826c18178590b566b98839591fa679397e44ab8
+  excerpt: 'Duolingo will use the email address or phone number you provide to send you the following
+    types of messages: Messages to support the Duolingo teaching methodology and reinforce your learning,
+    such as learning tips, reminders to practice, and progress reports. Notifications about friend requests
+    and your friends'' activity on Duolingo. Notifications of messages and nudges from your friends.
+
+    You may opt-out of receiving non-essential messages within the app Settings.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0003
+  kind: publication
+  title: Yancey & Settles, A Sleeping, Recovering Bandit Algorithm for Optimizing Recurring Notifications
+    (KDD 2020)
+  collected: '2026-11-30'
+  source: 'https://research.duolingo.com/papers/yancey.kdd20.pdf (author PDF, fetched 2026-11-30); DOI
+    10.1145/3394486.3403351; Proc. KDD ''20, Aug 23-27 2020; read in full: Sec 1.2, 2.1-2.6, 3.1-3.2,
+    Tables 1-9, App. A'
+  summary: 'Recovering Difference Softmax Algorithm selects the copy TEMPLATE for Duolingo''s daily practice-reminder
+    push (paper scope = content selection only; it does NOT describe send time, cadence relative to last
+    activity, caps or stop rules). ROUND = one notification to one user; ARM = template (production: one
+    arm per template x UI-language pair; templates translated into 25 UI languages). SLEEPING: each template
+    has eligibility criteria; examples (Table 1): ''You''re on fire / Continue your 109 day Spanish streak
+    on Duolingo.'' needs 3+ day streak; ''Streak wager reminder / You''re on day 2 of your 7-day streak
+    wager! Now get to day 3!'' needs active streak wager (7-day gem wager); ''Ready for your trip? / Take
+    5 minutes to practice Italian now'' needs travel motivation in profile. Selector receives the eligible
+    list A_t from the notification service; bandit is eligibility-rule-agnostic. REWARD r_t=1 iff user
+    completes a lesson within 2 hours of send, else 0. SCORE: relative difference s_a=(mu+ - mu-)/mu-
+    using weighted importance sampling (w=1/b, 1/(1-b)), empirical-Bayes Beta prior shrinkage with sigma
+    ~10^5 (pseudo-count), Kish effective n; rounds with b<0.5% or 1-b<0.5% excluded (~3% of rounds); history
+    truncated so 95% CI < +/-0.15 pp (needs ~1-5 weeks). RECOVERING: s*_{a,t} = s^_a - gamma*0.5^(d/h),
+    d = days since arm last sent to this user (never sent -> no penalty); production gamma=0.017, h=15
+    days; later A/B tests up to gamma=3.4 showed no significant metric change. SELECTION: softmax pi(a|t)=exp(s*/tau)/sum
+    exp(s*/tau) over eligible arms, tau=0.0025 (~17% of rounds not top arm; est. >90% of argmax gains).
+    New arm starts at score 0. Scores recomputed by daily batch job; ''User Arm History'' store keeps
+    last-sent time per arm per user; decision log = timestamp, user id, arm-probability map, selected
+    arm. 5% of rounds use uniform-random holdout (added 5 months post-launch). RESULTS: offline baseline
+    (uniform random, the legacy policy) reward 0.1295; template arms +1.2%; template+UI-lang +1.8%; +recency
+    penalty 0.1320 (+1.9%); always reusing last template 0.1289 (-0.5%). Online 2-week A/B vs random:
+    DAU +0.5%*, lessons +0.4%*, existing-user D1 retention +0.5%*, D7 +0.2% (ns), new-user D1 +2.2%*,
+    D7 +2.0%* (* p<0.05; new user = account <48h old at first experimental notification). After full launch,
+    at 5 months bandit rounds had 2.5% higher reward than holdout. Typical mu- ~0.13 (baseline 2-h conversion
+    ~13%); 90% of large-sample arm scores within +/-3.4%. Duolingo >300M users at time of writing.'
+  artifact: workspace/osint/q010/yancey.kdd20.pdf
+  sha256: f882586baef39137d017d66c735fde2fc3ede7fdb62f2d55972f1a67141660fc
+  excerpt: '"we define the reward function, r_t in {0, 1}, as follows: the reward is 1 if the user completes
+    a lesson within two hours of the reminder being sent, and 0 otherwise." (Sec. 1.2)
+
+    "s*_{a,t} = s^_a - gamma * 0.5^(d_{a,t}/h) ... where d_{a,t} is the number of days since arm a was
+    last selected for the user" (Eq. 3)
+
+    "we scored one arm for each Template+UI Language pair, using gamma = 0.017 and h = 15." (Sec. 3.2)
+
+    '
+  collected_by: osint-researcher
+- id: EV-0004
+  kind: publication
+  title: Luis von Ahn, 'How to make learning as addictive as social media', TED2023 (April 2023), transcript
+  collected: '2026-11-30'
+  source: https://www.ted.com/talks/luis_von_ahn_how_to_make_learning_as_addictive_as_social_media/transcript?language=en
+    (transcript cues ~7:23-8:50; fetched 2026-11-30)
+  summary: 'Duolingo CEO, April 2023: (1) an ''AI system'' chooses both when to send a notification and
+    what to say, to maximize the probability of return; (2) best send time found is 24 hours after last
+    use (''free yesterday at 3pm -> free today at 3pm''); (3) notifications stop after seven days of inactivity;
+    (4) a final notification announces the stop: ''Hey, these reminders don''t seem to be working. We''ll
+    stop sending them for now.'' and he says people come back when they get it (no number given); (5)
+    all notifications come from the owl mascot, described as passive-aggressive and pushy. Platform not
+    stated (push implied). Primary source for seed 11 / H-01 / H-03.'
+  excerpt: '"It''s 24 hours after they used the product last." ... "with Duolingo, we actually stop sending
+    notifications after seven days of inactivity." ... "So we started sending this notification to people
+    saying, ''Hey, these reminders don''t seem to be working. We''ll stop sending them for now.''"
+
+    '
+  collected_by: osint-researcher
+- id: EV-0005
+  kind: publication
+  title: 'Replication Data for: A Sleeping, Recovering Bandit Algorithm (Harvard Dataverse doi:10.7910/DVN/23ZWVI)
+    - metadata and README'
+  collected: '2026-11-30'
+  source: https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/23ZWVI ; metadata via
+    https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/23ZWVI ; readme.md
+    = datafile id 3869925 (md5 5bbb0eccd2afe0fe148fb1beb9b7027b), fetched 2026-11-30. Data files NOT downloaded.
+  summary: 'Dataset released with EV-0003 (paper Sec. 4 cites this DOI). Host: Harvard Dataverse, deposited/published
+    2020-06-11 by ''Duolingo, AI Research'', version 1.0. License: CC BY-NC 4.0 (stated in terms/notes).
+    Files (7): readme.md 3,322 B; train-part-1/2/3.tar.gz 1,451,216,512 / 1,443,417,763 / 1,136,152,293
+    B; test-part-1/2/3.tar.gz 1,813,336,059 / 1,729,355,452 / 1,775,437,213 B; total ~9.35 GB compressed.
+    Contents: parquet; train = 15 days, 87,665,839 rows; test = 19 days, 114,486,159 rows (README intro
+    says ''35 day period''; paper and the 15+19 split say 34 days). Columns: datetime (float, days since
+    dataset start, UTC not user-local); ui_language (ISO 639-1); eligible_templates (list of single-letter
+    template codes A-L, i.e. 12 template ids); history (list of (template, days-before-this-send) for
+    prior sends to the same user; paper says prior 30 days); selected_template; session_end_completed
+    (bool, session completed within 2 h of send = reward). No user id column and no template copy text
+    (templates anonymised to letters). Logged under the legacy uniform-random policy, so behavior prob
+    = 1/|eligible|. Usable for simulator: per-send eligibility-set sizes, inter-send gaps per user (from
+    history), 2-h conversion base rate by template/UI language, and send time-of-day in UTC.'
+  artifact: workspace/osint/q010/readme.md
+  sha256: 6dd01239c35f0fe82d7bea240bb3fce080f1e3019f7ca96b9766b179af982d95
+  excerpt: '"It contains millions of practice reminder push notifications sent to Duolingo users over
+    a 35 day period, including which template was used, whether the user converted within 2 hours, and
+    other metadata."
+
+    "`eligible_templates : List[string]` - a list of the templates that were eligible for this notification.
+    Each template is identified by a single-letter code: A-L."
+
+    "`session_end_completed : boolean` - indicates whether a session was completed by the user within
+    2 hours of the notification being sent."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0006
+  kind: publication
+  title: 'Duolingo Blog: ''Hi, it''s Duo: The AI behind the meme'' (Yancey, Settles, 2020-09-03)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/hi-its-duo-the-ai-behind-the-meme/ (fetched 2026-11-30 via WebFetch
+    summary; quotes as returned)
+  summary: 'Duolingo''s own lay summary of EV-0003. Claims: a bandit chooses among pre-written practice-reminder
+    notifications for each learner each day; payout = learner completes a lesson; reminders are personalized
+    on factors such as language and streak; repeats of the same notification are spaced using a forgetting
+    curve (recency penalty); hypothesis that never-seen notifications are especially convincing; example:
+    the ''Time for [language]'' reminder works very well for Chinese learners but is usually not best
+    for English learners (per-UI-language arm scoring); trained on ~200 million reminders over 34 days;
+    system produces tens of millions of decision records per week; ''especially successful at helping
+    tens of thousands of new learners return''. No send-time, cadence, cap or stop rule is described;
+    no new effect sizes beyond the paper.'
+  excerpt: '"We decided how much to space apart the repetitions of a notification using the same forgetting
+    curve."
+
+    "We hypothesized that brand-new notifications, ones a learner had never seen before, would be especially
+    convincing."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0007
+  kind: publication
+  title: 'Google Patents search: assignee Duolingo, notification/reminder/engagement/streak (negative
+    result)'
+  collected: '2026-11-30'
+  source: 'https://patents.google.com/?assignee=Duolingo (queried via patents.google.com/xhr/query, 2026-11-30):
+    assignee=Duolingo with q=notification|reminder|engagement|streak, and with no keyword'
+  summary: 'Seed 6 not supported: Google Patents lists only 4 publications with assignee ''Duolingo''
+    (US20230080674A1 passage-based item generation; US20170116870A1 automatic test personalization; US20170068986A1
+    interactive sponsored exercises; EP4405929A1 educational/psychological modeling and assessment). None
+    concerns notifications, reminders, streaks or engagement messaging; keyword queries ''reminder'' and
+    ''streak'' return 0, ''notification'' and ''engagement'' each return one unrelated hit (test personalization;
+    sponsored exercises). Titles only were read, not claims. Caveat: patents filed under inventor names
+    or another assignee string would be missed.'
+  artifact: workspace/osint/q010/pat_all.json
+  sha256: 4e624abddff0b1ea00b5756a8f0d78336062405105826ab90ba592ccd3ec7349
+  excerpt: 'Google Patents assignee=Duolingo (all, 2026-11-30): total 4 -> US20230080674A1 Systems and
+    Methods for Automated Generation of Passage-Based Items...; US20170116870A1 Automatic test personalization;
+    US20170068986A1 Interactive sponsored exercises; EP4405929A1 System and methods for educational and
+    psychological modeling and assessment.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0008
+  kind: publication
+  title: Google Play listing and Data safety for com.duolingo (captured 2026-11-30)
+  collected: '2026-11-30'
+  source: https://play.google.com/store/apps/details?id=com.duolingo&hl=en_US&gl=US and https://play.google.com/store/apps/datasafety?id=com.duolingo&hl=en_US&gl=US,
+    fetched 2026-11-30 (listing 'Updated on Nov 30, 2026')
+  summary: 'Listing description does NOT mention notifications, reminders, widgets or Live Activities;
+    it frames progress as ''part of your daily habit''. Super Duolingo perks include ''Monthly Streak
+    Repair''. A Play ''Events & offers'' card ''A Perfect Streak is within reach'' (ends 12/12) is a Play
+    promotional ''Major update'' card that announces the Perfect Streak feature to any visitor; a re-engagement
+    role is unverified. Data safety: Email address and Phone number (optional) are collected for App functionality,
+    Developer communications, Advertising or marketing, Account management, and are not listed as shared;
+    Device or other IDs and App interactions are shared (analytics, advertising/marketing, fraud). ''Other
+    in-app messages'' (optional) collected for app functionality. The Play web listing shows no permissions
+    list, so declared permissions (POST_NOTIFICATIONS etc.) are NOT verified here and must come from the
+    APK manifest (P3).'
+  platform: android
+  artifact: workspace/osint/stores/play-details-20261130.html
+  sha256: 66f7ab3f20d7c83139280380910bf34201cc18d5558f6605ba9458ca8264825d
+  excerpt: 'If you like Duolingo, try Super Duolingo for 14 days free! Learn Spanish, French, German or
+    another language fast with no ads & get fun perks like Unlimited Hearts & Monthly Streak Repair.
+
+    Events & offers: A Perfect Streak is within reach. Ends on 12/12
+
+    '
+  collected_by: osint-researcher
+- id: EV-0009
+  kind: publication
+  title: App Store listing and privacy label for Duolingo id570060128 (captured 2026-11-30)
+  collected: '2026-11-30'
+  source: https://apps.apple.com/us/app/duolingo-language-lessons/id570060128, fetched 2026-11-30 (version
+    7.150.0)
+  summary: 'Current iOS version 7.150.0 (prior 7.149.2 Nov 23, 7.149.1 Nov 18; roughly weekly cadence,
+    boilerplate release notes). Requires iOS 17.0+. Description does NOT mention notifications, reminders,
+    widgets, Live Activities or Apple Watch; Super perks include ''Unlimited Energy & Monthly Streak Repair''.
+    Privacy label: Data Used to Track You includes Purchases, Location, Contact Info, User Content, Identifiers,
+    Usage Data, Diagnostics, Other Data. Contact Info (Email Address, Name, Phone Number) is linked to
+    you for Analytics and App Functionality (and Phone Number, User ID, Device ID for Other Purposes);
+    ''Developer''s Advertising or Marketing'' purpose lists Purchase History, User ID, Device ID, Usage
+    Data, Advertising Data but not Email. No label category maps specifically to push tokens.'
+  platform: ios
+  artifact: workspace/osint/stores/appstore-20261130.html
+  sha256: a2b064f742f0a3308234b7856fb6b87c56b9ee6dec252da7502771dda3b6c2c7
+  excerpt: 'If you like Duolingo, try Super Duolingo for 14 days free! Learn a language fast with no ads
+    & get fun perks like Unlimited Energy & Monthly Streak Repair.
+
+    Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we''re squashing
+    those pesky bugs to make the experience better for all of you.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0010
+  kind: publication
+  title: 'Duolingo blog: widget feature (Aug 29, 2023; Osman Mansur, Jackson Shuttleworth)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/widget-feature/ (read via WebFetch 2026-11-30)
+  summary: 'Official post: the home-screen widget is a reminder channel. Duo''s illustrated mood depends
+    on time of day and whether the day''s lesson is done; he looks increasingly panicked while the streak
+    is unextended and ''more and more desperate as it nears midnight''. Widget shows current streak and
+    whether it is at risk. iOS widget launched July 2022, Android widget later (''in March'', presumably
+    2023, year not stated in fetched text); later an iOS lock-screen streak widget. Post says the widget
+    complements ''perfectly-timed push notifications'' and learners found it ''just as effective as Duo''s
+    iconic push notifications''. No mention of Live Activities.'
+  excerpt: 'You''ll see he gets more and more desperate as it nears midnight!
+
+    Follow these simple instructions and Duo will remind you to practice or congratulate you for keeping
+    your streak alive!
+
+    '
+  collected_by: osint-researcher
+- id: EV-0011
+  kind: publication
+  title: 'Duolingo blog: 23 tips to keep your streak alive in 2023 (Dec 19, 2022)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/tips-for-maintaining-streak/ (read via WebFetch 2026-11-30)
+  summary: 'Official user-facing tips post: tells learners to stay subscribed to ''our emails and notifications''
+    (email and push framed as paired reminder channels); claims notifications are timed (''sent at the
+    perfect time''); acknowledges users who ''ignored all the notifications and reminders''; recommends
+    the widget, which ''will remind you whether or not you''ve extended your streak that day''; suggests
+    a self-set alarm near 11:50-11:59 pm as a last reminder (implies Duolingo''s own reminders may not
+    cover the last minutes of the day; inferred); desktop users who stay logged in are reminded on opening
+    the computer. No exact settings toggle names in the visible text.'
+  excerpt: 'Make sure you''re subscribed to our emails and notifications.
+
+    We put a lot of effort to make sure the notifications are sent at the perfect time.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0012
+  kind: publication
+  title: 'Duolingo blog: Friend Streak announcement (Aug 5, 2024)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/friend-streak/ (read via WebFetch 2026-11-30)
+  summary: 'Official feature post: Friend Streak shared with up to five friends; starts only after the
+    friend accepts an invite (so a friend-streak invite is a notification-bearing event, inferred); both
+    must do a daily lesson; the app offers ''a few different chances to nudge your friends'' (user-triggered
+    nudge = peer-sent notification type); an image shows the friend receiving ''several Duolingo notifications
+    reminding them to do their lesson''. No settings or opt-out described. Consistent with privacy policy
+    message type ''messages and nudges from your friends''.'
+  excerpt: 'Now, you can share streaks with up to five friends on Duolingo.
+
+    We''ll offer you a few different chances to nudge your friends to keep their streak.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0013
+  kind: publication
+  title: Jorge Mazal, 'How Duolingo reignited user growth', Lenny's Newsletter guest post (Feb 28, 2023)
+  collected: '2026-11-30'
+  source: https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth (free edition, read via
+    WebFetch 2026-11-30)
+  summary: 'Former CPO. Push rule ''protect the channel'': Retention Team free to optimize timing, templates,
+    images, copy, localization, but could NOT increase notification QUANTITY without strong justification
+    and CEO approval (Groupon over-emailing cautionary tale). Bandit + continuous testing gave dozens
+    of small/medium DAU wins. First big streak win = a late-night streak-saver notification to users with
+    a streak who are about to lose it. Later: streak freeze and streak reward changes; users on 7+ day
+    streak grew ~3x to >half of DAU. CURR (Zynga-derived; moved to daily model) had 5x the DAU impact
+    of the next-best metric and 6x its impact on MAU; CURR raised 21%, daily churn of best users down
+    >40%; DAU 4.5x in four years. States: New=first day ever; Current=active today and >=1 other day in
+    prior 6; Reactivated=first day back after 7-29 days away; Resurrected=after >=30 days; At-risk WAU=inactive
+    today, active in >=1 of prior 6; At-risk MAU=inactive past 7, active in >=1 of prior 23; Dormant=inactive
+    >=31 days. Leaderboards: learning time +17%, highly engaged learners (>=1h/day, 5 days/wk) tripled.
+    No email/reactivation content found in the post.'
+  excerpt: '"For our push notifications, we established one foundational rule: protect the channel." [The
+    Retention Team] "could not increase the quantity of notifications without strong justification and
+    CEO approval." "This late-night notification proved that indeed there was considerable upside to doubling
+    down on streak optimizations."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0014
+  kind: publication
+  title: 'Duolingo blog: ''Putting in work: The habit of language learning'' (Mary van Ogtrop, Jan 8,
+    2021)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/putting-in-work-the-habit-of-language-learning (read via WebFetch
+    2026-11-30)
+  summary: 'Reminders are opt-in via an in-app opt-in screen (''Duo reminds you to practice-but only if
+    you ask him to''). Opt-in copy test: old copy framed reminders around keeping the streak; habit-framed
+    copy raised opt-in by 5%. Post-first-lesson screen test: ''Reach a 7 day streak to start building
+    a daily habit'' beat ''This starts your streak! Keep it going tomorrow!'' (more learners came back;
+    no number). Three New-Year push notifications tested in Jan 2020 (winner only in an image). 7-day
+    streak learners 2.4x more likely to use Duolingo next day. Placement of the opt-in screen within onboarding
+    not stated in text.'
+  excerpt: '"Previously, the opt-in screen below focused on getting reminders in order to keep your streak"
+    ... "when we tested copy around building a long-term habit, 5% more learners opted in." "Duo reminds
+    you to practice—but only if you ask him to."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0015
+  kind: publication
+  title: 'Duolingo blog: ''The habit-building research behind your Duolingo streak'' (Osman Mansur, Jan
+    31, 2022)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/how-duolingo-streak-builds-habit (read via WebFetch 2026-11-30)
+  summary: Streak = consecutive days with a completed lesson. Streak Freeze pauses the streak for one
+    day; learners may equip up to two at a time; that change raised daily active learners by +0.38% (relative).
+    Streak milestone animations raised D7 retention of brand-new learners by +1.7%. >6M people on 7+ day
+    streaks; 7-day-streak learners 3.6x more likely to complete their course. Screenshot caption shows
+    freeze refill priced at 400 gems. No notification content.
+  excerpt: '"We recently doubled down on the Streak Freeze mechanic by allowing learners to equip up to
+    two Freezes at a time." "this change actually increased the relative number of active learners on
+    Duolingo every day by +0.38%."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0016
+  kind: publication
+  title: 'Duolingo blog: ''Improving the streak: Forming habits one lesson at a time'' (Anton Yu, Nov
+    19, 2020)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/improving-the-streak (read via WebFetch 2026-11-30)
+  summary: 'Streak = consecutive days with a completed lesson (11:59pm framing). Separating streak from
+    daily XP goal: +3.3% D14 retention, +1% daily active learners; +10.5% share of daily learners on a
+    streak in 20 days (+19% among new learners); learners on 7+ day streak +40%. 7-day-streak learners
+    2.4x more likely to return next day. No notification content.'
+  excerpt: '"separating the two mechanics led to a 3.3% increase in Day 14 retention" ... "a 1% increase
+    in our overall daily active learners" ... "increased the number of learners on a 7+ day streak by
+    over 40%"
+
+    '
+  collected_by: osint-researcher
+- id: EV-0017
+  kind: publication
+  title: 'Duolingo blog: ''Back from the brink: What Duolingo learned about its resurrected users'' (Conor
+    Walsh, Aug 30, 2017)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/back-from-the-brink-what-duolingo-learned-about-its-resurrected-users
+    (read via WebFetch 2026-11-30)
+  summary: Resurrected = inactive >=30 days then returns; ~5% of users resurrect after 30+ days; resurrected
+    users ~20% less likely than new users to be retained (7/14-day windows). 'New emails and notifications
+    help us bring users back'; a newsletter email announcing the Japanese course spiked resurrected users
+    from 5% to 8% of DAU that day. Duolingo building a re-onboarding experience for resurrected users.
+  excerpt: '"a user of Duolingo has been inactive on the app for 30 days or more and then returns." "New
+    emails and notifications help us bring users back." "the day we sent a newsletter announcing the launch
+    of our Japanese course, resurrected users spiked from 5% of DAUs to 8%."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0018
+  kind: publication
+  title: 'Duolingo blog: ''5 product lessons we learned from building Friend Streak'' (Jackson Shuttleworth,
+    Sep 20, 2024)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/product-lessons-friend-streak/ (read via WebFetch 2026-11-30)
+  summary: Friend Streak relies on 'notifications and nudges' as motivation mechanisms (no timing detail).
+    Learners with >=1 Friend Streak are 22% more likely to complete their daily lesson; 57% of users have
+    >=1 friend; launched with up to 5 invite slots. Main funnel hurdle is sending the first invite.
+  excerpt: '"Our data shows that learners with at least one Friend Streak are 22% more likely to complete
+    their daily lesson" ... the team had to "build the right motivation mechanisms (like notifications
+    and nudges)".
+
+    '
+  collected_by: osint-researcher
+- id: EV-0019
+  kind: publication
+  title: 'Duolingo blog: ''Meaningful metrics: How data sharpened the focus of product teams'' (Erin Gustafson,
+    Feb 17, 2023)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/growth-model-duolingo (read via WebFetch 2026-11-30)
+  summary: 'Official growth-model states: New (first time ever); Current (active today and in past week);
+    Reactivated (active today, active in past month but not past week); Resurrected (active today, last
+    active >30 days ago); At-risk WAU (first 7 days of inactivity); At-risk MAU (up to 22 further days);
+    Dormant (inactive >=30 days). NURR = share of day-1 new learners returning day 2; CURR applied to
+    prior-day Current users. Simulation: +2% month-over-month CURR had the largest DAU impact. No notification
+    content.'
+  excerpt: '"Inactive learners remain in the At Risk WAU state for their first 7 days of inactivity."
+    "Once learners are inactive for 30 days," [they move to Dormant]. "Increasing the Current User Retention
+    Rate (CURR) 2% month-over-month had the largest impact on DAU."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0020
+  kind: publication
+  title: 'Tim Ferriss Show #607 transcript: Luis von Ahn (Jul 18, 2022)'
+  collected: '2026-11-30'
+  source: https://tim.blog/2022/07/18/luis-von-ahn-transcript/ (HTML fetched and grepped 2026-11-30)
+  summary: 'CEO: a practice-reminder notification is sent every day; if the user does not practice for
+    five days, reminders stop; the last notification before stopping says ''Hey, these notifications don''t
+    seem to be working, and we''re going to stop sending them for now.'' It comes from the owl, is seen
+    as passive-aggressive, and ''gets people to come back a lot because they feel bad.'' The meme persona
+    (owl kidnaps your family) evolved on the internet, not from Duolingo. First metric team was the Retention
+    Team (''make sure that users come back every day''); it optimized the streak; ~1.5M DAU with a streak
+    over a year.'
+  excerpt: '"we send you a notification every day to remind you to practice, but if you don''t practice
+    for five days, we stop sending you notifications." "So the last notification we send before we stop
+    is, "Hey, these notifications don''t seem to be working, and we''re going to stop sending them for
+    now." It comes from the owl, and a lot of people consider this very passive-aggressive."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0021
+  kind: publication
+  title: Duolingo Q3 2026 earnings call transcript (Nov 3, 2026; Motley Fool transcript)
+  collected: '2026-11-30'
+  source: https://www.fool.com/earnings/call-transcripts/2026/11/04/duolingo-duol-q3-2026-earnings-call-transcript/
+    (read via WebFetch 2026-11-30)
+  summary: 'CEO: CURR is the main metric optimized to grow DAU; majority of DAU growth comes from CURR
+    increases; no CURR number disclosed. DAU +29% YoY (Q3 2026), up from +23% in Q2; growth attributed
+    mainly to product/retention improvements, hundreds of A/B tests per week; Streak Revival event cited
+    as a Q2 factor. No mention of notifications, email or widget on the call.'
+  excerpt: 'Luis von Ahn: [CURR] "is the main metric we optimize to increase daily active users to increase
+    retention of the app." "a majority of the DAU growth that you see comes from increases in CURR." "Daily
+    active users accelerated for a second quarter in a row to 29% year-over-year growth, up from 23% in
+    Q2."
+
+    '
+  collected_by: osint-researcher
+- id: EV-0022
+  kind: publication
+  title: 'Duolingo Blog, ''Duolingo 101: How to learn a language on Duolingo'' (Cindy Blanco, 2024-12-02)'
+  collected: '2026-11-30'
+  source: https://blog.duolingo.com/duolingo-101-how-to-learn-a-language-on-duolingo (fetched 2026-11-30)
+  summary: 'Duolingo''s own walkthrough (Dec 2024), illustrated with iOS screenshots. Onboarding: a primer
+    screen where Duo says ''I''ll remind you to practice so it becomes a habit!'' above a greyed-out mock
+    of the iOS notification dialog, with an arrow pointing at Allow and a CONTINUE button. The post presents
+    it after the motivation and goal questions and before the from-scratch vs placement choice; that order
+    is the post''s editorial sequence, not an observed flow. Reminders settings screen (iOS): rows Practice
+    reminder, Smart scheduling, Reminder time, Streak Freeze Used, Streak Saver, Early Bird Reward, Night
+    Owl Reward and Weekly progress, each with per-channel (push, email) switches. Smart scheduling is
+    ON and ''Reminder time 5:00 PM'' is greyed out, so smart scheduling overrides the user-set time. Weekly
+    progress is email-only; Practice reminder has push and email. Bears on H-05 (a primer exists and is
+    shown before the first lesson) and H-01 (smart scheduling overrides the reminder time). Android is
+    not covered. Screenshots checked by the P1 verifier on 2026-11-30.'
+  platform: ios
+  excerpt: 'Image alt text: Duo the owl saying "I''ll remind you to practice so it becomes a habit!" and
+    below is the phone pop-up message asking whether it should allow Duolingo to send notifications. Reminders
+    menu alt text: options for Practice reminders, Smart scheduling, Reminder time, Streak Freeze used,
+    Streak Saver, Early Bird Reward, Night Owl Reward, and Weekly progress.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0023
+  kind: publication
+  title: 'ScreensDesign gallery: Duolingo iOS onboarding flow capture (third-party, about Nov 2026)'
+  collected: '2026-11-30'
+  source: https://screensdesign.com/apps/duolingo-language-lessons/?via=growthgems (fetched 2026-11-30;
+    achievement screens in the capture show November 4, 2026; app version not stated)
+  summary: 'Third-party screen capture of the full onboarding sequence (42 screens). Includes ATT warmup
+    + system ATT modal at screen 9 (after ''how did you hear about us''), then goals, weekly-goal commitment,
+    several Super paywalls/trial and purchase screens (16-24), THEN ''Notification permission warmup''
+    (25, mascot speech bubble) and the system notification prompt (26), then widget promo/tutorial (27-29),
+    then starting-point selection, goal overview and the FIRST LESSON (32-33), streak ignition and 7-day
+    streak goal (34-35), profile creation, contacts permission. The label ''Remind Me to Practice'' comes
+    from the site''s generated alt text; an iOS system dialog cannot carry a custom button label, so it
+    is most likely the primer''s button. Platform likely iOS (ATT prompt, App Store survey) but not stated.
+    The recorder completed a trial purchase, so the position of the ask after the paywall may depend on
+    that branch; the decline path is unobserved. One capture, chapters drawn by the site editor: hypothesis-grade
+    only. Bears on H-05: the primer is real and comes before the first lesson; the widget ask follows
+    the notification ask.'
+  platform: ios
+  collected_by: osint-researcher
+- id: EV-0024
+  kind: publication
+  title: 'Deconstructor of Fun, ''Duolingo Push Notifications: Inside One of Mobile''s Most-Copied Playbooks''
+    (undated)'
+  collected: '2026-11-30'
+  source: https://duolingo.deconstructoroffun.com/mechanics/notifications (fetched 2026-11-30; no publication
+    date; cites no sources)
+  summary: 'Third-party analysis, unsourced: claims two internally codified slot types, ''routine'' (on-cadence,
+    in the user''s revealed habit window) and ''save'' (reserved for imminent loss, e.g. ''Your 36 day
+    streak ends in 10 minutes. One lesson saves it.''), ''two pushes a day max'', every push fires on
+    a behavioral/state trigger, never a fixed wall clock; an earlier user-picked reminder time underperformed.
+    Other copy: ''Ready for today''s lesson?'', social ''don''t forget our streak!''. No stop rule or
+    permission priming covered. Treat as hypothesis (H-01, H-04, NEW per-day cap).'
+  collected_by: osint-researcher
+- id: EV-0025
+  kind: publication
+  title: 'Digia blog, ''Duolingo''s Habit-Forming Reminders: A UX Breakdown'' (Amar Rawat, 2026-06-08)'
+  collected: '2026-11-30'
+  source: https://www.digia.tech/post/duolingo-habit-forming-reminders-retention-architecture/ (fetched
+    2026-11-30)
+  summary: Secondary aggregator (relies mainly on the Deconstructor of Fun page, DuoOwl.com and a supplier
+    guide). Repeats routine/save split and 2-push/day cap; example timing 'practiced 6pm yesterday ->
+    push 5:30pm today'; unsourced inactivity escalation (day 1 routine reminder mentioning streak freeze,
+    sad Duo icon days 2-3, more emotional after day 3); copy incl. 'Hi, it's Duo. Ready for today's lesson?',
+    'Your 36-day streak ends in 10 minutes. One lesson saves it.', 'Last chance to get promoted!...',
+    character pushes (Lily, Oscar), friend-streak pushes. No stop rule or permission priming. Low-confidence
+    hypothesis source; not independent of the Deconstructor page.
+  collected_by: osint-researcher
+- id: EV-0026
+  kind: publication
+  title: Reteno gallery, 'Push notifications - Duolingo' flow (published 2025-07-21)
+  collected: '2026-11-30'
+  source: https://gallery.reteno.com/flows/push-notifications-duolingo (fetched 2026-11-30; full flow
+    gated behind sign-up, not accessed)
+  summary: 'Vendor showcase of a captured Duolingo push flow; publicly visible only one copy: ''Hi Alex!
+    Got 5 minutes? Time for a tiny French lesson.'' labelled ''+1h since onboarding''; header suggests
+    13 items / 56 variants but the rest is gated (not accessed). Platform iOS/Android not stated; capture
+    method not described. Weak hint that a first practice push can arrive about 1 hour after onboarding
+    (NEW, hypothesis).'
+  collected_by: osint-researcher
+- id: EV-0027
+  kind: publication
+  title: Vicki Boykis, 'Duo, the Push, and the Bandits', Normcore Tech (2022-05-23)
+  collected: '2026-11-30'
+  source: https://vicki.substack.com/p/duo-the-push-and-the-bandits (fetched 2026-11-30)
+  summary: 'Commentary (older than 2023, possibly stale). Summarizes the KDD 2020 bandit paper (doi 10.1145/3394486.3403351):
+    uniform-random-over-eligible-templates control, per-template eligibility criteria (e.g. streak wager
+    templates), ~0.5% DAU and >2% new-user retention gains (as summarized; verify against the paper).
+    Author anecdote only: Duo push arrives ~8 PM ET daily; she returned after a 31-day break. No logged
+    copy. Bears on H-02 indirectly; adds nothing beyond the paper.'
+  collected_by: osint-researcher
+- id: EV-0028
+  kind: publication
+  title: Daily Dot, Duolingo owl memes roundup (Tricia Crimmins, 2023-11-29)
+  collected: '2026-11-30'
+  source: https://dailydot.com/duolingo-owl-memes (fetched 2026-11-30)
+  summary: Press coverage of meme culture. Quotes notification copy 'These reminders don't seem to be
+    working. We'll stop sending them for now.' (no date, timing or platform) and 'Your Japanese lessons
+    won't take themselves' (attributed to a Duolingo blog post). Says passive-aggressiveness is what Duolingo
+    is 'going for'. Corroborates the stop message's wording; adds no timing.
+  collected_by: osint-researcher
+- id: EV-0029
+  kind: publication
+  title: Repost of Mashable article on Duolingo notification anxiety (blogspot, dated 2022-05-28)
+  collected: '2026-11-30'
+  source: https://brysonfitain.blogspot.com/2022/05/duolingo-owl-looks-like-you-forgot-your.html (repost;
+    credits original https://mashable.com/article/duolingo-anxiety-notifications, which could not be fetched
+    - not verified)
+  summary: 'Pre-2023 (possibly stale) first-person account: after ignoring reminders ''for long enough'',
+    the writer received the push ''These reminders don''t seem to be working. We''ll stop sending them
+    for now.'' No day count, platform phone push. Shows the stop message was live by 2022. Repost, so
+    the Mashable original is not verified.'
+  collected_by: osint-researcher
+- id: EV-0030
+  kind: publication
+  title: KartikTalwar/Duolingo unofficial Python API (GitHub, last commit 2021-09-28)
+  collected: '2026-11-30'
+  source: https://github.com/KartikTalwar/Duolingo (duolingo.py on master; fetched 2026-11-30; endpoint
+    names only, not called)
+  summary: 'Endpoint naming only (stale, pre-2023): www.duolingo.com/2017-06-30/users/{id} (fields incl.
+    xpGoal, xpGains, streakData.updatedTimestamp), /2017-06-30/users/{id}/shop-items (streak_freeze item),
+    /2017-06-30/sessions, /users/{username} (legacy: daily_goal, site_streak, streak_extended_today, notify_comment),
+    /friendships/leaderboard_activity, d2.duolingo.com/api/1/dictionary/hints. No notification/reminder/push-token
+    endpoints documented. Useful only as a naming prior for P2 web traffic (the ''2017-06-30'' versioned
+    users API).'
+  collected_by: osint-researcher
+- id: EV-0031
+  kind: rea-output
+  title: 'rea 7.0.0 readiness: Claude Code registration, JADX provider, adb and apktool clients'
+  collected: '2026-11-30'
+  source: 'rea doctor --client claude_code --skill --json; rea doctor --provider jadx --json; rea mcp
+    doctor --json; scripts/doctor.sh. Run on 2026-11-30 with the project-local toolchain: Node 24.23.0,
+    Temurin 21.0.13, jadx 1.5.7, apktool 3.0.3'
+  summary: 'rea-agents 7.0.0 is installed inside a project-local Node 24.23.0 and is registered with Claude
+    Code using absolute paths to that Node. rea doctor reports healthy=true: the node, registration:claude_code,
+    skill identity and JADX provider checks pass, and the MCP adapter check passes. scripts/doctor.sh
+    reports rea''s adb and apktool clients ready. Ghidra, IDA, Hopper and Kuna are not configured and
+    are not needed here. Not exercised yet: a real APK, a device, and the browser (CDP) tools.'
+  artifact: workspace/env/rea-doctor-claude-code-20261130.json
+  sha256: 2e2104631f5552b435d45b0cd5b264e779a0035037c140af2a1bb1d0a22977b7
+  collected_by: chief

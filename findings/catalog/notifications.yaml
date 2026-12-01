@@ -1,5 +1,163 @@
 # Notification catalog: one entry per distinct notification type, any surface.
 # Schema: schemas/notifications.schema.json. Validate: `make check`.
 # Id style: N-<FAMILY>-<VARIANT>, e.g. N-STREAK-SAVER, N-PRACTICE-REMINDER.
+#
+# State after P1 (2026-11-30): every entry below is `published`. It rests on what Duolingo or a third
+# party has said, with the date in brackets. Nothing here is checked against the current app yet.
+# Types that public sources name without a surface (leaderboard, new follower, friend milestone,
+# Friend Streak nudges) are listed in findings/prior-art.md section 1.9 and get entries in P2/P3.
 version: 1
-notifications: []
+notifications:
+- id: N-PRACTICE-REMINDER
+  name: Daily practice reminder
+  surfaces: [android_push, ios_push, email]
+  delivery: server_push
+  lifecycle_stages: [new_user, active, streak_at_risk, lapsed]
+  trigger: The user has not practiced yet today. Duolingo says it sends one every day (2022).
+  timing: >-
+    With smart scheduling on, about 24 hours after the user's last session (CEO, 2023). With it off,
+    at the reminder time the user set (iOS settings, Dec 2024). A third-party gallery shows a first
+    reminder one hour after onboarding (2025).
+  conditions:
+  - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024).
+  - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
+  suppression:
+  - Stops after 5 days without practice (CEO, 2022) or 7 days (CEO, 2023). The current number is unknown.
+  - A template sent recently to this user is penalized, with a 15-day half-life in the 2020 launch test.
+  copy_examples:
+  - "You're on fire / Continue your 109 day Spanish streak on Duolingo. (2020)"
+  - Ready for your trip? Take 5 minutes to practice Italian now (2020)
+  - Hi <name>! Got 5 minutes? Time for a tiny French lesson. (third-party gallery, 2025)
+  user_controls: >-
+    iOS Reminders settings (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
+    Reminder time. The help center says the user can turn practice reminders on and set a time.
+  experiments:
+  - 'Template bandit against uniform-random choice, 2-week A/B (2020): DAU +0.5%, new-user day-1 recurring retention +2.2%, day-7 +2.0%'
+  psych_levers: [habit_cue_timing, personalization, novelty_rotation]
+  confidence: published
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026]
+  open_questions: [Q-032, Q-033, Q-051, Q-053]
+  notes: >-
+    The copy is chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates the
+    notification service marks eligible. Delivery is server_push because the 2020 paper describes a
+    server-side notification service. A local fallback is not ruled out (H-06, Q-033). The email
+    surface rests on the email switch in EV-0022 and on "reminders to practice" in the privacy policy.
+- id: N-REMINDER-STOP-NOTICE
+  name: The "we'll stop sending these" notice
+  surfaces: [android_push, ios_push]
+  delivery: unknown
+  lifecycle_stages: [lapsed]
+  trigger: The user has gone several days in a row without practicing.
+  timing: >-
+    After 5 days without practice (CEO, 2022) or 7 days (CEO, 2023). Neither source says which day
+    carries the notice.
+  suppression:
+  - It is described as the last reminder "for now". What restarts the reminders is not stated.
+  copy_examples:
+  - "Hey, these reminders don't seem to be working. We'll stop sending them for now. (as spoken by the CEO, 2023)"
+  - "Hey, these notifications don't seem to be working, and we're going to stop sending them for now. (as spoken by the CEO, 2022)"
+  psych_levers: [persona_humor_guilt, fatigue_management]
+  confidence: published
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029]
+  open_questions: [Q-035, Q-050, Q-051]
+  notes: >-
+    The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
+    they feel bad" (EV-0020). Both quotes are spoken, so the live string may differ. Whether the stop
+    covers only practice reminders, and whether email continues, is unknown.
+- id: N-STREAK-SAVER
+  name: Streak saver
+  surfaces: [android_push, ios_push]
+  delivery: unknown
+  lifecycle_stages: [streak_at_risk]
+  trigger: The user has a streak and is about to lose it, because there is no lesson yet today.
+  timing: Late at night (2023). No source gives the hour, or says which clock it follows.
+  conditions:
+  - The user has a streak.
+  copy_examples:
+  - Your 36 day streak ends in 10 minutes. One lesson saves it. (unsourced third-party article)
+  user_controls: 'iOS Reminders settings (Dec 2024): a Streak Saver row.'
+  psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
+  confidence: published
+  evidence: [EV-0013, EV-0022, EV-0024]
+  open_questions: [Q-033, Q-042, Q-050]
+  notes: >-
+    Duolingo's former CPO calls it the first big win of the streak work (EV-0013). Whether an equipped
+    streak freeze suppresses it is unknown (H-14). It may be scheduled on the device (H-06).
+- id: N-STREAK-FREEZE-USED
+  name: Streak freeze used
+  surfaces: [ios_push]
+  delivery: unknown
+  lifecycle_stages: [streak_at_risk]
+  trigger: >-
+    Known only as a settings row named "Streak Freeze Used". The name suggests it is sent after a
+    missed day has consumed a streak freeze.
+  user_controls: 'iOS Reminders settings (Dec 2024): a Streak Freeze Used row.'
+  psych_levers: [loss_aversion]
+  confidence: published
+  evidence: [EV-0022, EV-0015]
+  open_questions: [Q-032, Q-035]
+  notes: >-
+    Only the existence of the type is published. The trigger is read from the row's name and from how
+    a streak freeze works (EV-0015). The source covers iOS only.
+- id: N-EARLY-BIRD-REWARD
+  name: Early Bird reward
+  surfaces: [ios_push]
+  delivery: unknown
+  trigger: Known only as a settings row named "Early Bird Reward". The trigger is not published.
+  user_controls: 'iOS Reminders settings (Dec 2024): an Early Bird Reward row. Its push switch is off in the screenshot.'
+  confidence: published
+  evidence: [EV-0022]
+  open_questions: [Q-032, Q-035]
+  notes: Only the existence of the type is published. The source covers iOS only.
+- id: N-NIGHT-OWL-REWARD
+  name: Night Owl reward
+  surfaces: [ios_push]
+  delivery: unknown
+  trigger: Known only as a settings row named "Night Owl Reward". The trigger is not published.
+  user_controls: 'iOS Reminders settings (Dec 2024): a Night Owl Reward row. Its push switch is off in the screenshot.'
+  confidence: published
+  evidence: [EV-0022]
+  open_questions: [Q-032, Q-035]
+  notes: Only the existence of the type is published. The source covers iOS only.
+- id: N-WEEKLY-PROGRESS-EMAIL
+  name: Weekly progress email
+  surfaces: [email]
+  delivery: email
+  trigger: A weekly report on the user's progress. The day and the conditions are not published.
+  user_controls: 'iOS Reminders settings (Dec 2024): a Weekly progress row with an email switch only.'
+  confidence: published
+  evidence: [EV-0022, EV-0002]
+  open_questions: [Q-021, Q-052]
+  notes: The privacy policy lists "progress reports" among the messages sent by email (EV-0002).
+- id: N-PRODUCT-ANNOUNCEMENT-EMAIL
+  name: Product announcement email
+  surfaces: [email]
+  delivery: email
+  lifecycle_stages: [lapsed, churned]
+  trigger: Product news, such as a new course.
+  copy_examples: []
+  user_controls: The privacy policy says non-essential messages can be turned off in the app's settings.
+  psych_levers: [novelty_rotation, fresh_start]
+  confidence: published
+  evidence: [EV-0002, EV-0017]
+  open_questions: [Q-052]
+  notes: >-
+    In 2017 one newsletter email about a course launch raised resurrected users from 5% to 8% of that
+    day's DAU (EV-0017). The privacy policy still lists announcements of new products and offers (EV-0002).
+    The lifecycle stages are where Duolingo reported the effect, not a targeting rule.
+- id: N-WIDGET-STREAK
+  name: Home-screen streak widget
+  surfaces: [widget]
+  delivery: unknown
+  lifecycle_stages: [active, streak_at_risk]
+  trigger: The user has installed the widget. It shows the streak and whether it is at risk.
+  timing: >-
+    Duo's mood changes through the day. While today's lesson is not done he gets "more and more desperate
+    as it nears midnight" (2023).
+  psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
+  confidence: published
+  evidence: [EV-0010]
+  open_questions: [Q-030, Q-033]
+  notes: >-
+    The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). How often the
+    widget refreshes is not published.

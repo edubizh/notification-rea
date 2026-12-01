@@ -1,0 +1,180 @@
+# Prior art (P1): what is public about Duolingo's notification system
+
+Questions: Q-010, Q-011, Q-012. Sources: EV-0001 to EV-0030, all of kind `publication`, collected on 2026-11-30 by the `prior-art-sweep` workflow. Four research lanes each registered their sources, and an adversarial verifier then re-fetched the sources behind the 32 strongest claims. Every claim below was written after its verdict was applied.
+
+How to read this file:
+- Everything here is `published` at best. It means someone said it. Nothing here is `confirmed` for the current app.
+- Each source has a date. The app ships about once a week [published: EV-0009], so an old statement is a hypothesis about today's build.
+- Section 4 turns the claims into hypotheses, and names the phase and method that will test each one.
+- Section 5 lists the rules the simulator (D10) can start from.
+
+## 1. What Duolingo itself has said (Q-010)
+
+### 1.1 Which copy is sent: the template bandit
+
+- The copy of the daily practice-reminder push is chosen by a bandit, the Recovering Difference Softmax Algorithm [published: EV-0003, EV-0006]. The paper covers which template is sent. It does not cover when a reminder is sent [published: EV-0003].
+- **Eligibility.** The notification service hands the bandit the set of templates that are eligible for this user at this moment. The bandit does not know the eligibility rules [published: EV-0003]. Three examples are public, with 2020 copy [published: EV-0003]:
+  - "You're on fire / Continue your 109 day Spanish streak on Duolingo." needs a streak of 3 or more days.
+  - "You're on day 2 of your 7-day streak wager! Now get to day 3!" needs a streak wager.
+  - "Ready for your trip? Take 5 minutes to practice Italian now" needs a profile that gives travel as the motivation.
+- Some templates only make sense with a streak wager, and some can only be sent on Mondays [published: EV-0006].
+- **Reward.** A send counts as a success if the user completes a lesson within 2 hours [published: EV-0003]. Under random selection that rate was about 0.13, and it includes lessons the user would have done anyway [published: EV-0003]. So 0.13 is not the effect of a reminder, and the simulator must not use it as a per-user response rate [inferred from EV-0003].
+- **Recency penalty.** A template's score is lowered by γ·0.5^(d/h), where d is the number of days since that template was last sent to this user. A template never sent to the user gets no penalty [published: EV-0003]. The launch A/B test used γ = 0.017 and h = 15 days. The authors chose h by assumption, and later production tests varied γ up to 3.4 without a significant change in business metrics [published: EV-0003]. The values in use today are unknown.
+- **Selection.** Softmax over the eligible templates with temperature 0.0025. In the offline estimate, the top template was not chosen in about 17% of rounds [published: EV-0003]. There is one arm per template and UI language, across 25 UI languages. A new arm starts with a score of 0. Scores are recomputed by a daily batch job. A random 5% holdout was added 5 months after launch [published: EV-0003].
+- **Effect.** In a 2-week A/B test against the earlier uniform-random choice: DAU +0.5%, lessons +0.4%, new-user day-1 recurring retention +2.2% and day-7 +2.0% (all p < 0.05) [published: EV-0003]. Five months after launch, bandit rounds had a 2.5% higher 2-hour reward than the holdout [published: EV-0003].
+- **Data.** Duolingo released the logs behind the paper: about 200 million reminders over 34 days, 9.35 GB compressed, under CC BY-NC 4.0 [published: EV-0005]. Each row has the send time in UTC days since the start, the UI language, the eligible templates (12 anonymized codes, A to L), the user's earlier sends as (template, days before) pairs, the template sent, and the 2-hour reward. There is no user id and no copy text [published: EV-0005]. The earlier-sends column can show the gaps between consecutive reminders to one user (Q-053).
+- The paper also says that "the pools of templates and other aspects of the notification system had already been optimized through years of A/B tests" [published: EV-0003]. So send-time and cadence logic exists and was tuned. It is not disclosed there.
+- A search of Google Patents by assignee found four Duolingo publications, and none of their titles concern notifications [published: EV-0007]. Only titles were read.
+
+### 1.2 When it is sent
+
+- In 2023 the CEO described "a very sophisticated AI system that basically chooses when to send the notification and also what to say". He said the best time is 24 hours after the user last used the product: someone free at 3pm yesterday is probably free at 3pm today [published: EV-0004].
+- Duolingo's own walkthrough of December 2024 shows the iOS Reminders settings. With "Smart scheduling" on, the "Reminder time" row (5:00 PM in the screenshot) is greyed out. So smart scheduling overrides the time the user set [published: EV-0022].
+- The help center says the user can turn on practice reminders and "set the time that will work best for you" [published: EV-0001]. It says nothing about automatic timing, which neither supports nor refutes H-01.
+- A 2022 blog post says notifications "are sent at the perfect time" and gives no rule [published: EV-0011].
+
+### 1.3 When it stops
+
+- **2022.** The CEO said "we send you a notification every day", and "if you don't practice for five days, we stop sending you notifications". He quoted the last message as "Hey, these notifications don't seem to be working, and we're going to stop sending them for now." He said it was added to be nice, and that "this notification gets people to come back a lot because they feel bad" [published: EV-0020].
+- **2023.** The CEO said "we actually stop sending notifications after seven days of inactivity", and quoted the notice as "Hey, these reminders don't seem to be working. We'll stop sending them for now." He added "They come back" [published: EV-0004].
+- The two statements disagree on the day count: 5 or 7. Neither says whether the stop covers only practice reminders, whether email continues, or what restarts the reminders after "for now". Both quotes are spoken, so the live string may differ [inferred from EV-0004 and EV-0020; open in Q-051].
+- Press coverage confirms that users were receiving the notice in 2022 and 2023 [published: EV-0028, EV-0029].
+
+### 1.4 The streak saver, the widget and the other named types
+
+- The streak saver is "a notification that alerts users with streaks if they are about to lose their streak". It is sent late at night. The former CPO calls it the first big win of the streak work [published: EV-0013]. No source gives the hour.
+- The iOS Reminders settings of December 2024 list these rows: Practice reminder, Smart scheduling, Reminder time, Streak Freeze Used, Streak Saver, Early Bird Reward, Night Owl Reward and Weekly progress. Each type has its own push and email switches. Weekly progress is email only, and Practice reminder has both [published: EV-0022].
+- The home-screen widget shows the streak and whether it is at risk. Duo's mood changes through the day, and he gets "more and more desperate as it nears midnight" while today's lesson is not done. The iOS widget launched in July 2022 [published: EV-0010]. A promotion for it shown after a lesson was tested, and Duolingo says it keeps changing the placement and frequency of widget promotions [published: EV-0010].
+- A Streak Freeze covers one missed day, and up to 2 can be equipped [published: EV-0015]. The help center says it has to be acquired before the missed day, and that a repair can be bought afterwards [published: EV-0001].
+
+### 1.5 How many notifications
+
+- The retention team may change the timing, templates, images, copy and localization of push notifications. It may not raise their quantity without strong justification and the CEO's approval. The stated reason is to protect the channel [published: EV-0013].
+- No Duolingo source gives a number per day.
+
+### 1.6 The asks
+
+- **2021.** Duolingo showed an in-app screen that asks the user to turn on reminders, with the buttons TURN ON and NOT NOW. The copy "Build a long-term habit with reminders" got 5% more opt-ins (relative) than "Turn on streak reminders / We will notify you if you are in danger of missing your streak" [published: EV-0014]. The source does not name the platform.
+- **2024, iOS.** A primer screen comes before the system dialog. Duo says "I'll remind you to practice so it becomes a habit!" above a greyed-out mock of the iOS dialog, with an arrow pointing at Allow and a CONTINUE button [published: EV-0022]. The post presents it before the first lesson. That order is editorial, not an observed flow.
+- **2021.** The screen after the first lesson was tested. "Reach a 7 day streak to start building a daily habit" brought more learners back than "This starts your streak! Keep it going tomorrow!" [published: EV-0014]. The same post says learners with a 7-day streak are 2.4 times more likely to come back the next day. That figure is a correlation.
+
+### 1.7 The user states Duolingo itself uses
+
+Duolingo's growth model sorts every user into one state per day [published: EV-0019, EV-0013]:
+
+| State | Definition |
+|---|---|
+| New | First day ever |
+| Current | Active today and in the past week |
+| Reactivated | Active today after 7 to 29 days away |
+| Resurrected | Active today after 30 or more days away |
+| At-risk WAU | Inactive for 1 to 7 days |
+| At-risk MAU | Inactive for 8 to 30 days |
+| Dormant | Inactive for more than 30 days |
+
+- The current-user retention rate (CURR) had the largest effect on DAU in Duolingo's model [published: EV-0019, EV-0013]. On the Q3 2026 earnings call the CEO still named it the main metric. Notifications were not mentioned on that call [published: EV-0021].
+- These states are the natural skeleton for the lifecycle model (D3) and for the simulator's user state [inferred from EV-0019].
+
+### 1.8 Email
+
+- In 2017 Duolingo wrote that "new emails and notifications help us bring users back", about users who return after 30 or more days. One newsletter email about a course launch raised the share of resurrected users in that day's DAU from 5% to 8% [published: EV-0017].
+- The privacy policy (revised 2026-05-26) lists what Duolingo sends to an email address or phone number: learning tips, reminders to practice and progress reports; friend requests and friends' activity; messages and nudges from friends; and announcements of changes, new products, offers and research. Non-essential messages can be turned off in the app's settings [published: EV-0002].
+
+### 1.9 Social notifications
+
+- A followed user "will be notified that they have a new follower", and "the app will notify you when your friend has a milestone to celebrate" [published: EV-0001]. The channel is not stated.
+- The notification settings have a switch for "notifications about your leaderboard standings" [published: EV-0001]. Leaderboards end and restart on Sunday afternoon or evening in the device's timezone [published: EV-0001].
+- A Friend Streak gives users "a few different chances to nudge your friends", and the friend gets notifications reminding them to do the lesson [published: EV-0012]. Learners with a Friend Streak are 22% more likely to finish their daily lesson [published: EV-0018].
+
+### 1.10 The persona
+
+- In 2023 the CEO said "all our notifications come from our green owl mascot", whom he called passive-aggressive and pushy [published: EV-0004].
+- In 2022 he said the menacing-owl persona "has evolved, not by us", meaning the internet built it [published: EV-0020].
+
+## 2. What Duolingo documents for users (Q-011)
+
+- The English help center has no article about notification settings, email preferences or smart scheduling. It has one FAQ entry on turning off leaderboard notifications. Its other mentions are remarks inside the streak and friends articles, plus the transactional emails in the account articles: password reset, account deletion and a data-breach alert [published: EV-0001].
+- The privacy policy names no messaging or CRM vendor. Its vendor lists are explicitly not exhaustive, so this says little about the delivery stack [published: EV-0002].
+- The Google Play listing does not mention notifications or widgets. Its data-safety section lists email address and optional phone number as collected for developer communications and for advertising or marketing. The web listing shows no permissions list [published: EV-0008].
+- The App Store listing does not mention notifications, widgets or Live Activities [published: EV-0009].
+
+**Answer to Q-011.** The official pages name few controls: a practice-reminder switch with a time, and a leaderboard switch. The one fuller list is a screenshot in Duolingo's own blog (section 1.4). The official pages do not give the default reminder time, the declared Android permissions or the full list of switches. Those have to come from the web settings (P2) and from the app (P3).
+
+## 3. Third-party observations (Q-012)
+
+Each item here is a hypothesis.
+
+- **An iOS onboarding capture from about November 2026** shows this order: tracking-permission warm-up and prompt, goal questions, paywall and trial purchase, notification warm-up, the system notification dialog, a widget promotion, starting-point selection, the first lesson, the first streak screen, and a streak goal [published: EV-0023]. The recorder bought a trial, so the path of a user who declines the paywall is not shown.
+- **An unsourced industry article** claims two internal slot types: "routine" pushes in the user's habit window, and "save" pushes when a loss is close, for example "Your 36 day streak ends in 10 minutes. One lesson saves it." It also claims "two pushes a day max" [published: EV-0024]. Its own illustration shows four pushes in one day, and its claim that the user-picked reminder time was thrown out conflicts with EV-0022. A second article repeats the same claims and is not independent [published: EV-0025].
+- **A vendor's gallery** shows a push "Hi <name>! Got 5 minutes? Time for a tiny French lesson." labelled one hour after onboarding [published: EV-0026].
+- **An unofficial API client** (last commit 2021) names a versioned users endpoint and fields such as `xpGoal` and `streakData`. It documents no notification, push-token or reminder endpoint [published: EV-0030]. It is a naming prior for P2 and nothing more.
+- A 2022 commentary on the KDD paper agrees with the paper [published: EV-0027].
+
+**No public, dated log of Duolingo's pushes by days since the last lesson was found.** The simulation track (P5) has to build that sequence itself.
+
+## 4. Hypotheses
+
+Status after P1. "Supported" means a public source says so. It does not mean confirmed.
+
+| Id | Hypothesis | Status after P1 | Tested by |
+|---|---|---|---|
+| H-01 | Practice reminders follow the user's usual practice time. A user-picked time is only the fallback. | Supported for 2023–2024: about 24 hours after the last session, and smart scheduling overrides the set time [EV-0004, EV-0022]. | P3: the settings fields and any local scheduling code (Q-033). P2: preference fields (Q-021). P5: gaps between sends in the public data (Q-053). |
+| H-02 | A bandit selects the reminder copy and penalizes recently used templates. | Supported for 2020, in detail [EV-0003, EV-0006]. | P3: is the title and body in the push payload, or picked on the device (Q-032)? P3: the template pool in resources (Q-035). |
+| H-03 | After N ignored days the reminders stop, with a final "we'll stop sending these" notice. | Supported. N is 5 (2022) or 7 (2023) [EV-0020, EV-0004]. Scope and restart are unknown. | P3: the notice string in resources (Q-035). P5: the clock run shows whether the client enforces it (Q-050). Q-055: real sends. |
+| H-04 | Streak-at-risk messages ramp up late in the local day. | Supported for the streak saver ("late-night") and for the widget [EV-0013, EV-0010]. No hour is public. | P3: scheduling code (Q-033). P4 and P5: clock runs (Q-042, Q-050). |
+| H-05 | A custom primer comes before the OS permission dialog, placed after the first lesson. | Split. The primer is supported on iOS [EV-0022, EV-0023]. The placement is contradicted: both sources put it before the first lesson. | P3 and P4 on Android (Q-034, Q-040). |
+| H-06 | Most pushes come from the server. Some may be scheduled on the device as a backup. | Open. The 2020 paper describes a server-side notification service [EV-0003]. Nothing public covers local scheduling. | P3 (Q-032, Q-033). P5: whatever fires offline is local (Q-050). |
+| H-07 | Email is a separate re-engagement channel, more important for lapsed users. | Weakly supported [EV-0017, EV-0002, EV-0022]. No cadence is public. | P2: email preference fields (Q-021). P5 (Q-052, Q-055). |
+| H-08 | Social notifications are event-driven, unlike the time-driven reminders. | Consistent with the help center and the Friend Streak posts [EV-0001, EV-0012]. | P3: payload types (Q-032). |
+| H-09 | The practice reminder is a three-stage pipeline: decide to send, build the eligible template set, then pick a template. | Inferred from the paper's architecture [EV-0003]. | P3 (Q-032). P7 (Q-071). |
+| H-10 | Notification volume is governed. Raising it needs sign-off, so the count per user per day is small and stable. | The governance rule is published [EV-0013]. "Two a day" is an unsourced claim [EV-0024]. | Q-055: count real sends. P3: any client-side cap. |
+| H-11 | The stop notice is kept because its guilt effect brings users back. | Inferred. The CEO reports the effect and says the notice was added as a courtesy [EV-0020, EV-0004]. | Not testable from outside. It stays `inferred` in D7. |
+| H-12 | Right after the first lesson, the app sets a 7-day streak goal as a commitment. | Supported for 2021 and by one 2026 iOS capture [EV-0014, EV-0023]. | P4: Android onboarding capture (Q-040). |
+| H-13 | Notification eligibility follows Duolingo's growth-model states: daily reminders through at-risk WAU until the stop, then email for at-risk MAU and dormant users. | Inferred from the state definitions and the stop rule [EV-0019, EV-0004, EV-0017]. | P5 (Q-051, Q-052). |
+| H-14 | An equipped streak freeze changes streak-at-risk messaging, and a "streak freeze used" message follows a covered miss. | The settings row exists on iOS [EV-0022]. The behavior is not public. | P3: strings and handlers (Q-032, Q-035). P5: clock run. |
+| H-15 | A widget promotion directly follows the notification ask, and the widget then acts as a standing reminder that escalates toward midnight. | One iOS capture and one blog post [EV-0023, EV-0010]. | P3 and P4 on Android (Q-034, Q-040). |
+| H-16 | The first practice push arrives within hours of onboarding. | One vendor gallery item [EV-0026]. | Q-055: real sends to a fresh install. P5: offline, it shows whether the client schedules it. |
+
+## 5. Rules the simulator can start from
+
+These are the first entries for `findings/sim/rules.yaml` (Q-051, Q-054). Each parameter that the sources leave open stays a parameter.
+
+| Rule | Starting form | Label | Evidence |
+|---|---|---|---|
+| User state | One of Duolingo's seven states per day (section 1.7) | published | EV-0019, EV-0013 |
+| Practice reminder: send | One per day while the user has not practiced | published (2022) | EV-0020 |
+| Practice reminder: time | Last session + 24 h with smart scheduling on; the set time with it off | published (2023, 2024) | EV-0004, EV-0022 |
+| Practice reminder: copy | Eligible templates → softmax with a recency penalty (γ, h and τ as parameters) | published (2020) | EV-0003 |
+| Stop | After `stop_after_days` (5 to 7) without practice, send the stop notice and then no more practice reminders | published (2022, 2023); the day count is a parameter | EV-0020, EV-0004 |
+| Streak saver | Streak > 0, no lesson today, late local evening; the hour is a parameter | published for the type, inferred for the rule | EV-0013 |
+| Daily cap | A parameter, unknown. Third-party claim: 2 | inferred | EV-0013, EV-0024 |
+
+## 6. Seeds checked
+
+The seed numbers are those of `docs/06-prior-art-seeds.md`.
+
+| Seed | Result |
+|---|---|
+| 1. KDD 2020 paper | Read in full, and the dataset located [EV-0003, EV-0005] |
+| 2. Duolingo blog | Eleven posts read [EV-0006, EV-0010, EV-0011, EV-0012, EV-0014 to EV-0019, EV-0022] |
+| 3. Lenny's Newsletter growth post | Read [EV-0013] |
+| 4. CEO interviews and talks | TED 2023 and a 2022 interview read [EV-0004, EV-0020] |
+| 5. Shareholder letters and earnings calls | The Q3 2026 call was read and does not mention notifications [EV-0021]. The shareholder letters were not opened. |
+| 6. Patents | No notification patent found by assignee search; titles only [EV-0007] |
+| 7. Help center | Read [EV-0001] |
+| 8. Privacy policy | Read [EV-0002] |
+| 9. Store listings | Read [EV-0008, EV-0009] |
+| 10. UX teardowns | One onboarding capture and one vendor gallery [EV-0023, EV-0026]. Nothing found on growth.design, Appcues, GoodUX, Mobbin, Page Flows or UserOnboard. |
+| 11. Press on the stop notice | Two items [EV-0028, EV-0029] |
+| 12. Unofficial API projects | One, stale [EV-0030] |
+
+## 7. Leads not verified
+
+These could not be opened, or were seen only in search results. None of them is used above.
+
+- A day-by-day log of the emails sent to a new account neglected for 20 days (uxdesign.cc). It is paywalled and was not read. It would bear directly on Q-052.
+- A podcast with the streak team's lead that has a chapter on notification strategy (Lenny's Podcast, December 2024). No transcript was accessible.
+- The shareholder letters of 2021 to 2026.
+- Third-party claims that reminders go out "23.5 hours after the last lesson", that the streak saver is sent at a particular hour, and that re-engagement emails follow a day 1, 3, 7, 14 schedule. They come from search snippets only.
+- The Mashable original behind EV-0029, and several Medium posts that returned errors.
+- A full-text patent search by inventor name.

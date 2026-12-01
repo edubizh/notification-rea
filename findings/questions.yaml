@@ -56,27 +56,76 @@ questions:
   phase: P1
   deliverable: findings/prior-art.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 1
+  answer: 'Four things, all dated. (1) Copy: a bandit picks the practice-reminder template from the eligible
+    set and penalizes recently sent ones (2020 paper, with a public dataset). (2) Timing: about 24 hours
+    after the last session, and a smart-scheduling setting that overrides the user-set time (2023, 2024).
+    (3) Stop: reminders end after 5 or 7 days without practice with a "we''ll stop sending these" notice;
+    the two CEO statements disagree on the number. (4) Governance: the push count may not rise without
+    CEO approval. No public source gives the streak-saver hour, a daily cap or the email cadence. No
+    notification patent was found. The shareholder letters were not read. Details in findings/prior-art.md
+    sections 1 and 4.'
+  confidence: published
+  evidence:
+  - EV-0003
+  - EV-0004
+  - EV-0005
+  - EV-0006
+  - EV-0013
+  - EV-0014
+  - EV-0019
+  - EV-0020
+  - EV-0022
 - id: Q-011
   question: Which notification types, settings and reminder behaviors does Duolingo document for users
     (help center, settings screens, privacy policy)?
   phase: P1
   deliverable: findings/prior-art.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: 'Very few. The help center names a practice-reminder switch with a time and a leaderboard-notification
+    switch, and mentions follower and friend-milestone notifications in passing. The privacy policy lists
+    the email categories and names no messaging vendor. The store listings do not mention notifications.
+    The fullest official list is a screenshot of the iOS Reminders settings in Duolingo''s blog (Dec 2024):
+    Practice reminder, Smart scheduling, Reminder time, Streak Freeze Used, Streak Saver, Early Bird Reward,
+    Night Owl Reward, Weekly progress. The default reminder time, the Android permissions and the full
+    switch list are not documented and have to come from P2 and P3. Details in findings/prior-art.md section
+    2.'
+  confidence: published
+  evidence:
+  - EV-0001
+  - EV-0002
+  - EV-0008
+  - EV-0009
+  - EV-0022
 - id: Q-012
   question: What credible third-party observations exist (UX teardowns, reporting on Duo's reminders and
     the 'we'll stop sending these' message)? Each one is a hypothesis to test.
   phase: P1
   deliverable: findings/prior-art.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: 'Few, and none is a dated day-by-day log. One iOS onboarding capture (about Nov 2026) puts the
+    notification primer and system dialog before the first lesson, followed by a widget promotion. One
+    unsourced article claims routine and save push slots and two pushes a day at most, and contradicts
+    itself. One vendor gallery shows a first reminder an hour after onboarding. Press confirms the stop
+    notice was live in 2022 and 2023. A stale unofficial API client gives endpoint names only. All of
+    it is entered as hypotheses H-05, H-10, H-15 and H-16 in findings/prior-art.md section 4.'
+  confidence: published
+  evidence:
+  - EV-0023
+  - EV-0024
+  - EV-0025
+  - EV-0026
+  - EV-0028
+  - EV-0029
+  - EV-0030
 - id: Q-020
   question: Does duolingo.com use Web Push (service worker, PushManager subscription, VAPID key, provider)?
     When and how does it request Notification permission?

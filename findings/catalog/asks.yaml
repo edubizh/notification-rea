@@ -1,5 +1,100 @@
 # Ask catalog: every moment the product asks the user for something notification-related
 # (OS permission, pre-permission primer, reminder time, web push, email opt-in, re-asks).
 # Schema: schemas/prompts.schema.json. Id style: A-<PLATFORM>-<WHAT>, e.g. A-ANDROID-OS-PERMISSION.
+#
+# State after P1 (2026-11-30): every entry below is `published` and covers iOS, because the only public
+# sources are Duolingo's own iOS screenshots and one third-party iOS capture. Android and web asks
+# arrive in P2 to P4. A 2021 reminder opt-in screen whose platform is not stated is described in
+# findings/prior-art.md section 1.6 and has no entry here.
 version: 1
-asks: []
+asks:
+- id: A-IOS-MOTIVATION-QUESTION
+  platform: ios
+  asks_for: other
+  moment: >-
+    Onboarding, among the first questions, before the notification primer. The order comes from
+    Duolingo's own walkthrough (Dec 2024) and from one third-party capture (about Nov 2026).
+  on_accept: >-
+    The answer is stored in the profile. In 2020 at least one reminder template was eligible only for
+    users whose stated motivation was travel.
+  leads_to: [N-PRACTICE-REMINDER]
+  psych_levers: [personalization]
+  confidence: published
+  evidence: [EV-0003, EV-0022, EV-0023]
+  open_questions: [Q-040, Q-060]
+  notes: >-
+    This is the "why are you learning" question. It is listed because its answer feeds notification
+    copy (EV-0003). The exact wording of the question is not in the sources.
+- id: A-IOS-DAILY-GOAL
+  platform: ios
+  asks_for: daily_goal
+  moment: >-
+    Onboarding, with the goal questions, before the paywall screens and the notification primer
+    (third-party capture, about Nov 2026).
+  leads_to: [A-IOS-NOTIF-PRIMER]
+  psych_levers: [commitment]
+  confidence: published
+  evidence: [EV-0023, EV-0022]
+  open_questions: [Q-040, Q-060]
+  notes: The copy and the options are not in the sources. One capture only.
+- id: A-IOS-NOTIF-PRIMER
+  platform: ios
+  asks_for: pre_permission_primer
+  moment: >-
+    Onboarding, before the first lesson and directly before the system dialog. Duolingo's own walkthrough
+    (Dec 2024) presents it after the motivation and goal questions. A third-party capture (about Nov
+    2026, on the trial-purchase path) shows it after the paywall screens.
+  ui_copy:
+  - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble, above a greyed-out mock of the iOS dialog with an arrow pointing at Allow; button CONTINUE; Dec 2024)"
+  - Remind Me to Practice (a button label reported by the third-party capture, about Nov 2026)
+  on_accept: The iOS system notification dialog appears.
+  on_decline: Not known. No public source shows a decline path, or whether the primer can be skipped.
+  leads_to: [A-IOS-OS-NOTIF-PERMISSION]
+  psych_levers: [habit framing, the mock dialog shows where to tap before the real dialog appears]
+  confidence: published
+  evidence: [EV-0022, EV-0023]
+  open_questions: [Q-034, Q-040, Q-060]
+  notes: >-
+    In 2021 an earlier reminder opt-in screen was tested, and the copy "Build a long-term habit with
+    reminders" got 5% more opt-ins than streak-danger copy (EV-0014, platform not stated). The present
+    primer keeps the habit framing.
+- id: A-IOS-OS-NOTIF-PERMISSION
+  platform: ios
+  asks_for: os_notification_permission
+  moment: Directly after the primer, during onboarding and before the first lesson.
+  ui_copy:
+  - '"Duolingo" Would Like to Send You Notifications (system dialog with Don''t Allow and Allow)'
+  on_accept: Not published.
+  on_decline: Not published. Whether and when the app asks again is unknown.
+  leads_to: [A-IOS-WIDGET-PROMO, N-PRACTICE-REMINDER]
+  confidence: published
+  evidence: [EV-0022, EV-0023]
+  open_questions: [Q-060]
+- id: A-IOS-WIDGET-PROMO
+  platform: ios
+  asks_for: other
+  moment: >-
+    Directly after the system notification dialog in onboarding (third-party capture, about Nov 2026).
+    Duolingo also tested a promotion shown after a finished lesson, and says it keeps changing the
+    placement and frequency of widget promotions (2023).
+  leads_to: [N-WIDGET-STREAK]
+  psych_levers: [a second reminder surface is offered while the user is already saying yes]
+  confidence: published
+  evidence: [EV-0023, EV-0010]
+  open_questions: [Q-034, Q-040]
+  notes: One capture shows this order. Whether it appears when notifications were declined is not known.
+- id: A-IOS-STREAK-GOAL
+  platform: ios
+  asks_for: other
+  moment: After the first lesson and the first streak screen (third-party capture, about Nov 2026).
+  ui_copy:
+  - Reach a 7 day streak to start building a daily habit (the winner of a 2021 copy test; platform not stated)
+  leads_to: [N-STREAK-SAVER]
+  psych_levers: [commitment, goal setting]
+  confidence: published
+  evidence: [EV-0014, EV-0023]
+  open_questions: [Q-040]
+  notes: >-
+    This is a commitment ask, not a permission. It is listed because the streak it starts is what the
+    streak notifications later refer to. The 2021 test compared it with "This starts your streak! Keep
+    it going tomorrow!" (EV-0014).
