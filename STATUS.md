@@ -6,8 +6,9 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 - **Phase:** P1 has passed its gate. P0 has its toolchain and needs the device work. P5 has a working simulator (version 0, public statements only).
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
+- **In flight (2026-11-30):** three Opus agents. One boots `duo-root` and checks the notification parser on a real dump (Q-003, Q-004). One mines part of the public KDD dataset (Q-053). One analyzes duolingo.com logged out (Q-020, Q-023).
 - **Next slices:**
-  1. **P0.** Boot `duo-root`. Get the APK from a public mirror, verify its signing certificate against `assetlinks.json`, install it, and register the version and hashes (Q-002, Q-003). Then check the notification parser on a real dump (Q-004).
+  1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
   2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
   3. **P5.** Mine one part of the public KDD dataset for the gaps between reminders (Q-053). Mind the disk.
   4. **P5.** Next simulator steps (Q-054): generate D3's Mermaid diagrams from the rules; add the replay test once the clock run exists; replace the published rules with what P3 finds in the code.
@@ -15,13 +16,18 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Waiting on Eli
 
-Only install prompts can appear here (ADR 0004).
+Only install prompts were meant to appear here (ADR 0004). One decision had to be added, because a safety check in the harness took it out of the chief's hands.
 
-- (nothing pending) The core and Android toolchain is installed. `scripts/bootstrap.sh traffic` (mitmproxy, frida-tools) will raise one more prompt when P4 starts.
+- [ ] **How do we get the Duolingo APK? (Q-002)** The chief's plan was a public mirror plus a certificate check. The harness refused that download as unauthorized access, and the chief does not work around such a refusal. P3, P4 and the clock runs all need the APK. Pick one:
+  1. **You put the file there.** Download the current Duolingo APK or XAPK yourself, from wherever you consider acceptable, and drop it in `workspace/android/download/`. The chief then checks its signing certificate against `https://www.duolingo.com/.well-known/assetlinks.json`, and refuses the file if it does not match. About 2 minutes. Recommended.
+  2. **Google Play on an emulator.** The chief creates the `duo-play` AVD (about 8 GB of the 17 GiB left) and opens it with a window. You sign in to Play with any Google account and install Duolingo. The chief pulls the APK set. About 10 minutes, and the cleanest provenance.
+  3. **Your own Android phone,** if Duolingo is on it: enable USB debugging and plug it in. The chief pulls the APK set with adb.
+  4. **Say explicitly that the chief may download it from a mirror.** The harness may still refuse.
+- (no install prompt pending) `scripts/bootstrap.sh traffic` (mitmproxy, frida-tools) will raise one when P4 starts.
 
 ## Blockers
 
-- (none)
+- **Q-002, the APK.** Blocked on the decision above since 2026-11-30. Everything that does not need the app continues: the web track, the public dataset, the simulator, iOS from public sources.
 
 ## Constraints to watch
 

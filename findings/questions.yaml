@@ -29,18 +29,18 @@ questions:
   phase: P0
   deliverable: docs/03-environment.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-004
   question: What does `dumpsys notification --noredact` print on our emulator image, and does `nrea notif-log`
     parse it (fix the parser and fixtures if not)?
   phase: P0
   deliverable: src/nrea/notiflog.py
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-005
   question: Can we intercept the Android app's HTTPS (system CA on rooted emulator)? Is there certificate
     pinning, and does the documented fallback work?
@@ -132,9 +132,9 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-021
   question: Which web API endpoints read and write notification and email preferences, and what fields
     exist (reminder time, per-type toggles, timezone)?
@@ -158,9 +158,9 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: could
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-030
   question: 'What do the manifest and resources declare: FCM services and receivers, POST_NOTIFICATIONS
     and alarm permissions, WorkManager, boot receivers, notification-related activities?'
@@ -304,9 +304,9 @@ questions:
   phase: P5
   deliverable: findings/flows/decision-logic.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-054
   question: Does the simulator in src/nrea/sim replay the reconstructed rules over synthetic user timelines
     (onboarding, active, at risk, lapsed, churned, back), print a day-by-day transcript with a confidence
@@ -333,9 +333,9 @@ questions:
   phase: P6
   deliverable: findings/ios/README.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-061
   question: Do iOS and Android share notification types, copy and timing (one backend)? What differs?
   phase: P6
