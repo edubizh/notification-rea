@@ -12,11 +12,18 @@ if (!args || !args.apk || !args.version) {
   throw new Error('apk-topic-sweep needs args {apk, version}. Pull the APK first (Q-002).')
 }
 
+// The chief builds the jadx tree once, next to the apks folder. An agent must never build a second one: it
+// costs about 0.8 GB of disk, and building it took most of the Mac's memory (2026-12-01).
+const JADX = args.jadx || args.apk.replace(/\/apks\/[^/]+$/, '/jadx')
+const SHARED =
+  `The jadx tree for rg is ${JADX}. If it exists, use it and never run jadx yourself. If it is missing, say so ` +
+  `and work with rea alone. nrea evidence add refuses a title over 160 characters or an excerpt over 2000.`
+
 const ALL = [
   { key: 'manifest', q: 'Q-030', brief: 'Use inspect_android_package and the manifest view. List FCM services (MESSAGING_EVENT), receivers (BOOT_COMPLETED, alarms, notification actions), WorkManager and JobService components, POST_NOTIFICATIONS / SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM permissions, notification-related deep links, and Firebase meta-data such as the default channel id.' },
   { key: 'channels', q: 'Q-031', brief: 'Use trace_android_references on android.app.NotificationChannel <init> and NotificationManager.createNotificationChannel(s), and on NotificationChannelGroup. Recover the channel ids, name resource ids mapped to their strings, importance values, and where and when the channels are created.' },
   { key: 'fcm-pipeline', q: 'Q-032', brief: 'Start from the manifest service with the MESSAGING_EVENT filter, then its onMessageReceived. Trace the data-key reads and the dispatch on a type key, then the builder, then NotificationManager(Compat).notify. Recover the payload key schema, the notification types, the copy source (payload or resources), deep links, images, actions, and any suppression checks (for example, app in foreground, or already practiced today). Use the jadx tree and rg for key literals.' },
-  { key: 'local-scheduling', q: 'Q-033', brief: 'Use trace_android_references on AlarmManager.set* and WorkManager enqueue / enqueueUniquePeriodicWork. Find what is scheduled locally, the timing math (reminder time, last practice, timezone), and which notifications are posted locally rather than by the server.' },
+  { key: 'local-scheduling', q: 'Q-033', brief: 'Use trace_android_references on every AlarmManager overload (set, setExact, setExactAndAllowWhileIdle, setAndAllowWhileIdle, setAlarmClock, setRepeating, setInexactRepeating, setWindow; the 2026-12-01 run traced only four and missed a local practice reminder) and on WorkManager enqueue / enqueueUniquePeriodicWork. Find what is scheduled locally, the timing math (reminder time, last practice, timezone), and which notifications are posted locally rather than by the server.' },
   { key: 'permission-flow', q: 'Q-034', brief: 'Trace ActivityCompat.requestPermissions, ActivityResultLauncher.launch with POST_NOTIFICATIONS, shouldShowRequestPermissionRationale, and areNotificationsEnabled. Find the primer screen(s) and their copy, the placement in onboarding, the re-ask conditions, and the settings deep link (ACTION_APP_NOTIFICATION_SETTINGS).' },
   { key: 'copy', q: 'Q-035', brief: 'Use decode_android_resources with the strings facet. Discover the prefixes first, then pull the notification, reminder, streak and push strings in English. Group them by type and tone. Record the resource names. Quote at most about 40 strings, chosen as representative examples.' },
   { key: 'flags-telemetry', q: 'Q-036,Q-037', brief: 'Search the jadx tree with rg for experiment or flag names and tracking event names that contain notif, reminder, push, streak or permission. Then use rea inspect_android_method on the 3-5 most informative ones. Report the names and what they gate or log.' },
@@ -69,7 +76,7 @@ log(`Sweeping ${topics.length} topic(s) over ${args.version}. rea runs one JADX 
 const out = await pipeline(
   topics,
   t => agent(
-    `notification-rea P3, topic "${t.key}" (${t.q}). APK: ${args.apk} (version ${args.version}).\n${t.brief}\n\n` +
+    `notification-rea P3, topic "${t.key}" (${t.q}). APK: ${args.apk} (version ${args.version}).\n${t.brief}\n${SHARED}\n\n` +
     `Follow your agent instructions. Export your rea bundle to workspace/rea-bundles/p3-${t.key}-<yyyymmdd>.bundle.json, ` +
     `then register evidence with nrea. Parallel topics are safe because the registry is file-locked. Budget: about 25 tool calls. Do not commit.`,
     { label: `sweep:${t.key}`, phase: 'Sweep', agentType: 'apk-analyst', model: 'opus', schema: FINDINGS },
@@ -80,7 +87,7 @@ const out = await pipeline(
       `Skeptically check these Android static-analysis facts for topic "${t.key}" of notification-rea. For each ` +
       `fact, open the cited EV entries (evidence/index.yaml) and the artifact or bundle when it is present. Where ` +
       `cheap, re-inspect the method with rea inspect_android_method on ${args.apk}. Is the fact actually shown? Is ` +
-      `"confirmed" justified?\n\n` + JSON.stringify(res.facts, null, 1),
+      `"confirmed" justified? ${SHARED}\n\n` + JSON.stringify(res.facts, null, 1),
       { label: `check:${t.key}`, phase: 'Check', agentType: 'claim-auditor', model: 'opus', schema: CHECK },
     ).then(c => ({ topic: t.key, res, checks: c ? c.checks : [] }))
   },

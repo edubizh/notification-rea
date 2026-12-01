@@ -1517,12 +1517,12 @@ evidence:
     verify and every split shares the base's certificate; the installed files have the same SHA-256 as
     ours. The package manager reports versionName 6.106.7, versionCode 2508, minSdk 29, targetSdk 36 and
     signature scheme v3. POST_NOTIFICATIONS is not granted after install. The first launch, cold in about
-    3.1 s, went through com.duolingo.splash.LaunchActivity to com.duolingo.app.LoginActivity, which showed
-    Duo, 'Learn for free. Forever.' and the buttons GET STARTED and I ALREADY HAVE AN ACCOUNT. No dialog
-    appeared, and nothing blocked the rooted emulator at that point. Afterwards the notification service
-    listed the package with importance NONE (no permission) and no notification channels, and no Duolingo
-    notification had been posted. The app was then force-stopped without a tap. One install, one launch,
-    logged out.
+    3.1 s, opened com.duolingo.splash.LaunchActivity; the focus line names com.duolingo.app.LoginActivity,
+    which is LaunchActivity's enabled launcher alias and not a second screen (EV-0080). It showed Duo,
+    'Learn for free. Forever.' and the buttons GET STARTED and I ALREADY HAVE AN ACCOUNT. No dialog appeared,
+    and nothing blocked the rooted emulator at that point. Afterwards the notification service listed
+    the package with importance NONE (no permission) and no notification channels, and no Duolingo notification
+    had been posted. The app was then force-stopped without a tap. One install, one launch, logged out.
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/first-launch-20261201/observation.md
@@ -1544,3 +1544,614 @@ evidence:
 
     '
   collected_by: chief
+- id: EV-0064
+  kind: apk-static
+  title: 'Duolingo Android 6.106.7 manifest: FCM service, local notification receivers, streak alarm,
+    WorkManager, Firebase meta-data'
+  collected: '2026-12-01'
+  source: com.duolingo 6.106.7 (2508) base.apk AndroidManifest.xml; rea inspect_android_package (parent
+    ev_aaf321a327bf59072b9c51c77efdd13e3469b8ea619716b2cc69222504a6e675), component view ev_de69d8e5203bbd7f9d16d84fe31017ea54773820a4aed0d93f0fd63f97d701c8,
+    manifest pages ev_0ad156e7..., ev_c8246756..., ev_8d33262b..., ev_a5943a27..., ev_b9d615e9..., ev_aeab13cc...,
+    ev_dcbed6b2... in workspace/rea-bundles/p3-manifest-20261201.bundle.json; cross-read against jadx
+    resources/AndroidManifest.xml (same text, 247,384 chars)
+  summary: 'Push arrives through com.duolingo.notifications.FcmIntentService (exported, MESSAGING_EVENT);
+    the stock FirebaseMessagingService sits behind it at priority -500. firebase_messaging_auto_init_enabled
+    is false, so the app fetches its FCM token itself, and there is no default_notification_channel_id,
+    default icon or colour meta-data. Local notification plumbing: feature.notifications.NotificationIntentService
+    takes the actions FOLLOW_BACK, REMIND_LATER and PRACTICE_ALARM; TriggeredNotificationDelayedBroadcastReceiver
+    takes SHOW_DELAYED_TRIGGERED_NOTIFICATION; data.notifications.FollowUpNotificationBroadcastReceiver
+    takes SHOW_FOLLOW_UP_NOTIFICATION; NotificationBlockStateReceiver listens for APP_BLOCK_STATE_CHANGED;
+    NotificationTrampolineActivity handles taps. Legacy com.duolingo.notifications.* names stay declared
+    without filters. core.streak.alarm.StreakAlarmReceiver listens for BOOT_COMPLETED, MY_PACKAGE_REPLACED,
+    TIMEZONE_CHANGED, TIME_SET and SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED. StreakAlarmRingActivity
+    is declared showWhenLocked and turnScreenOn, which fits the USE_FULL_SCREEN_INTENT and SCHEDULE_EXACT_ALARM
+    permissions (USE_EXACT_ALARM is not declared). AppIconUpdateBroadcastReceiver (UNEXTENDED_STREAK,
+    STREAK_SAVER and UNHINGED icon updates, plus BOOT_COMPLETED) and StreakWidgetUpdateBroadcastReceiver
+    re-arm on boot, update or timezone change. WorkManager ships SystemJobService, SystemForegroundService
+    and RescheduleReceiver. NotificationPreferencesActivity declares the NOTIFICATION_PREFERENCES category
+    but is enabled=false. No notification-specific deep-link host exists; duolingo:// hosts on LaunchActivity
+    include practice, lesson, home, monthly_goal and shared_streak. These are declarations only; which
+    code uses them is open (Q-033, Q-034).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-manifest-20261201.bundle.json
+  sha256: 5f6a27d89a4e3460b734f7c6e5fc8d9a3fff5fb862dc62a9978de2a71bd4c2ad
+  excerpt: 'AndroidManifest.xml (base.apk 6.106.7/2508), via rea manifest facet of ev_aaf321a3...:
+
+    service  com.duolingo.notifications.FcmIntentService  exported=true  action com.google.firebase.MESSAGING_EVENT
+
+    service  com.duolingo.feature.notifications.NotificationIntentService  exported=false  actions FOLLOW_BACK,
+    REMIND_LATER, PRACTICE_ALARM
+
+    receiver com.duolingo.feature.notifications.TriggeredNotificationDelayedBroadcastReceiver  action
+    SHOW_DELAYED_TRIGGERED_NOTIFICATION
+
+    receiver com.duolingo.data.notifications.FollowUpNotificationBroadcastReceiver  action SHOW_FOLLOW_UP_NOTIFICATION
+
+    receiver com.duolingo.data.notifications.NotificationBlockStateReceiver  action android.app.action.APP_BLOCK_STATE_CHANGED
+
+    receiver com.duolingo.core.streak.alarm.StreakAlarmReceiver  BOOT_COMPLETED, MY_PACKAGE_REPLACED,
+    TIMEZONE_CHANGED, TIME_SET, SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+
+    activity com.duolingo.core.streak.alarm.StreakAlarmRingActivity  showWhenLocked=true turnScreenOn=true
+    launchMode=singleInstance
+
+    receiver com.duolingo.feature.appicon.AppIconUpdateBroadcastReceiver  UNEXTENDED_STREAK_/STREAK_SAVER_/UNHINGED_APP_ICON_UPDATE,
+    BOOT_COMPLETED
+
+    receiver com.duolingo.streak.streakWidget.StreakWidgetUpdateBroadcastReceiver  APPWIDGET_UPDATE_REQUESTED,
+    MY_PACKAGE_REPLACED, TIMEZONE_CHANGED
+
+    activity com.duolingo.settings.NotificationPreferencesActivity  enabled=false  category android.intent.category.NOTIFICATION_PREFERENCES
+
+    meta-data firebase_messaging_auto_init_enabled=false ; firebase_analytics_collection_enabled=false
+    ; no default_notification_channel_id
+
+    androidx.work SystemJobService (BIND_JOB_SERVICE), SystemForegroundService, RescheduleReceiver (enabled=false,
+    BOOT_COMPLETED)
+
+    permissions: POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM (no USE_EXACT_ALARM), USE_FULL_SCREEN_INTENT,
+    RECEIVE_BOOT_COMPLETED, WAKE_LOCK
+
+    '
+  collected_by: apk-analyst
+- id: EV-0065
+  kind: apk-resource
+  title: 'Duolingo Android 6.106.7: 212 disabled launcher-icon aliases for streak states (streak saver,
+    frozen, inactive, unhinged), 216 aliases in all'
+  collected: '2026-12-01'
+  source: com.duolingo 6.106.7 (2508) base.apk AndroidManifest.xml activity-alias declarations (rea inspect_android_package
+    parent ev_aaf321a327bf59072b9c51c77efdd13e3469b8ea619716b2cc69222504a6e675, component-summary ev_446beb578ce612703283ff04935126cc8610fd063a68fde4cbe38a206cd1d1ea)
+    and res/values/strings.xml launcher_activity_name_* from the jadx tree; bundle workspace/rea-bundles/p3-manifest-20261201.bundle.json
+  summary: 'Corrected by EV-0080: of the 216 activity-aliases, 213 target com.duolingo.splash.LaunchActivity
+    with a LAUNCHER filter, one enabled default (com.duolingo.app.LoginActivity) and 212 disabled variants,
+    so the app can swap its home-screen icon and label by enabling one alias. The families are StreakSaverLauncher
+    (121 with variants: alarm clock, siren, hourglass, eyes, interrobang, exclamation marks, question
+    mark), StreakFrozenLauncher (42), PreStreakSaver1-9, Seasonal (10), Inactive* (16: scream, horror,
+    bone, blob fish and others), Unhinged* (6: cry, sick, stuff), StreakRepair, Backgrounded, StreakSociety,
+    FixedRetentionChallenge and Extended. The labels add urgency emoji to the name, for example Duolingo
+    plus an alarm clock or an hourglass. AppIconUpdateBroadcastReceiver''s STREAK_SAVER, UNEXTENDED_STREAK
+    and UNHINGED actions match these families. Declaration only: when each alias is enabled is open.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-manifest-20261201.bundle.json
+  sha256: 5f6a27d89a4e3460b734f7c6e5fc8d9a3fff5fb862dc62a9978de2a71bd4c2ad
+  excerpt: "AndroidManifest.xml: 216 <activity-alias> -> com.duolingo.splash.LaunchActivity, enabled=false,\
+    \ LAUNCHER\nfamilies (count incl. Prefix/FixedLighting variants): StreakSaverLauncher* 121, StreakFrozenLauncher*\
+    \ 42,\n  SeasonalLauncher 10, PreStreakSaver1..9Launcher 9, Inactive*Launcher 16, Unhinged*Launcher\
+    \ 6,\n  StreakRepairLauncher 3, BackgroundedLauncher 2, StreakSocietyLauncher 1, FixedRetentionChallengeLauncher\
+    \ 1, ExtendedLauncher 1\nexample: StreakSaverLauncherAlarmClock label @string/launcher_activity_name_alarm_clock\
+    \ icon @mipmap/ic_launcher_streak_saver\nres/values/strings.xml: launcher_activity_name_alarm_clock=\"\
+    Duolingo⏰\", _hourglass=\"Duolingo⏳\",\n  _exclamation_marks=\"Duolingo‼️\", _emoji_question_mark=\"\
+    Duolingo❓\", _siren=\"Duolingo\" + siren emoji\n"
+  collected_by: apk-analyst
+- id: EV-0066
+  kind: rea-output
+  title: 'FCM entry: FcmIntentService is the MESSAGING_EVENT service; onMessageReceived forwards data
+    map to handler tjt.s'
+  collected: '2026-12-01'
+  source: rea inspect_android_package ev_156d4a3b681565f1ec5bf86f5949cf777bd39cde5d1ce72f3e2ac81a325a2f95
+    + inspect_android_method com.duolingo.notifications.FcmIntentService.c ev_01bb7df28cc4e34923671552595137de6a552be36f150714afd367e59fb5523c,
+    Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-fcm-pipeline-20261201.bundle.json
+  summary: 'Manifest declares exported service com.duolingo.notifications.FcmIntentService with filter
+    com.google.firebase.MESSAGING_EVENT (only one). Its obfuscated onMessageReceived (c) copies every
+    String data entry except google.*, gcm.*, from, message_type, collapse_key into a map and calls tjt.s(context,
+    true, map). Data-only messages: the app builds every push itself.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-fcm-pipeline-20261201.bundle.json
+  sha256: 261cfa1a4538bd5c9de930d156b5e176862265a15f618399abeaf9b42ed4eb82
+  excerpt: '// com.duolingo.notifications.FcmIntentService.c(RemoteMessage)  [onMessageReceived, obfuscated]
+
+    // copies all String data entries except google.* gcm.* from message_type collapse_key, then:
+
+    ((tjt) jctVar).s(this, true, new HashMap(remoteMessage.b));
+
+    // defpackage.l1n.w(Map, dol, azb) -> aht   [payload parser]
+
+    String str = (String) map.getOrDefault("type", NotificationType.DEFAULT.getBackendId());
+
+    String str22 = (String) map.get("title");  String str23 = (String) map.get("body");
+
+    String str4 = (String) map.get("deeplink"); String str6 = (String) map.get("picture"); String str5
+    = (String) map.get("avatar");
+
+    '
+  collected_by: apk-analyst
+- id: EV-0067
+  kind: rea-output
+  title: FCM payload key schema parsed by l1n.w into aht
+  collected: '2026-12-01'
+  source: rea inspect_android_method defpackage.l1n.w ev_de1749a7a94c5628d9966d0965b0e30d80887b75b71d004aba28ed84d76ae9fb,
+    Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-fcm-pipeline-20261201.bundle.json
+  summary: 'Parser reads keys: type (default ''''), client_hint, is_debug, is_cancel, is_churn_prevention_extra,
+    icon, deeplink, avatar, picture, notification_template, notification_type_to_delete, timer, expanded_payload,
+    collapsed_payload, expanded_payload_12plus, collapsed_payload_12plus, communication, custom_notification_view_type,
+    notification_id, streak_earnback_eligible, streak_frozen, image_timeout_ms, is_high_priority, isSocial,
+    is_locally_resent, resend_driver, has_decorators, $target, title, body, intendedReceiveDate, inviter_user_id,
+    invitee_user_id, invite_ttl_seconds, match_token, should_drop_notification, screen, follower_id, trigger_user_id,
+    passer_id, following, follower_name, trigger_name, follow_reason, track, aps, web_page_url, share_title,
+    share_subtitle, feedCardGroupId, mistake_specific_type, mistake_prompt, video_url, actions (JSON list
+    of NotificationAction), mistake_answers. title/body come from the payload; communication.b replaces
+    avatar when no avatar key.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-fcm-pipeline-20261201.bundle.json
+  sha256: 261cfa1a4538bd5c9de930d156b5e176862265a15f618399abeaf9b42ed4eb82
+  collected_by: apk-analyst
+- id: EV-0068
+  kind: rea-output
+  title: 'FCM suppression: drop decision tjt.h and date/hour gates in tjt.t'
+  collected: '2026-12-01'
+  source: rea inspect_android_method defpackage.tjt.h ev_3bdbc51d622d2a18a25c6bd6ca0ee3a2c3498bf88b5ba8d559b42abedb794cba;
+    jadx tree defpackage/tjt.java t() lines 1053-1090, Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-fcm-pipeline-20261201.bundle.json
+  summary: 'h(aht, notification_id, isAppInForeground, mostRecentNotificationId): is_locally_resent=true
+    never drops; if is_debug or the type''s showDuringAppForeground flag or the app is backgrounded, drop
+    only when notification_id equals the most recent id or should_drop_notification=true; otherwise (app
+    foreground and type not foreground-allowed) drop. t(): STREAK_SAVER is only processed when local hour
+    > 19 (unless is_debug); any push carrying intendedReceiveDate (epoch day) is processed only if it
+    equals today''s local date. type remove_and_resend_silent is handled separately before display.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-fcm-pipeline-20261201.bundle.json
+  sha256: 261cfa1a4538bd5c9de930d156b5e176862265a15f618399abeaf9b42ed4eb82
+  excerpt: "// defpackage.tjt.h(aht, String notificationId, boolean isAppInForeground, String mostRecentNotificationId)\n\
+    if (ahtVar.V()) return false;                       // is_locally_resent -> never drop\nif (ahtVar.T()\
+    \ || ahtVar.z().getShowDuringAppForeground() || !z) {   // is_debug | type allowed in fg | app backgrounded\n\
+    \    return (str2 != null && str2.length() > 0 && dgl.n(str, str2)) || ahtVar.G();  // duplicate id\
+    \ | should_drop_notification\n}\nreturn true;                                        // app foreground\
+    \ and type not allowed in foreground -> drop\n// tjt.t(): STREAK_SAVER is processed only if local\
+    \ hour > 19 or is_debug; any type with intendedReceiveDate must match today (epoch day)\nif (notificationTypeZ\
+    \ != STREAK_SAVER || sv7Var.c().getHour() > 19 || ahtVar.T()) {\n    Long lP = ahtVar.p();   // intendedReceiveDate\n\
+    \    if (lP == null || dgl.n(LocalDate.ofEpochDay(lP.longValue()), sv7Var.h())) { switch (fjt.b[type.ordinal()])\
+    \ ...\n"
+  collected_by: apk-analyst
+- id: EV-0069
+  kind: apk-static
+  title: 'NotificationType enum: 65 backend type ids plus DEFAULT and per-type showDuringAppForeground
+    flag'
+  collected: '2026-12-01'
+  source: jadx tree com/duolingo/data/notifications/NotificationType.java, NotificationClientHint.java,
+    defpackage/fjt.java and eyr.i/z9t (channel map), Duolingo 6.106.7 (2508); cross-checked via rea ev_de1749a7a94c5628d9966d0965b0e30d80887b75b71d004aba28ed84d76ae9fb
+  summary: 'Enum maps payload type to 65 non-default ids (66 constants incl. DEFAULT; 21 have showDuringAppForeground=true)
+    (practice, streak_saver, streak_earnback, streak_freeze_used, resurrection, continuous_resurrection,
+    comeback_boost, leaderboards, leagues, passed, tournament, passive_aggressive, practice_remind_me_later,
+    follow, kudos_*, friends_quest_*, friend_streak_*, early_bird, night_owl, energy_full, health_full,
+    promo_video, new_year_promo, app_icon_update, preload, prefetch, remove_and_resend_silent, chess_friend_pvp_*,
+    ...). Boolean showDuringAppForeground is true only for social types (feed_comment_android, contact,
+    follow, ''follow back'', friends_quest_start/complete/nudge/gift/end_reminder, kudos_*, passed, max_fp_upgrade,
+    streak_freeze_gift_used, etc.). client_hint values: arwau_live_prize, streak_saver_live, comeback_boost_live,
+    new_years, pop_quiz. Dispatch switch fjt.b has 23 special-cased types; others take the default path.
+    Channel chosen by eyr.i per type (PRACTICE -> PRACTICE_REMINDER_DA_DING or _WOBBLE_DING; STREAK_SAVER
+    -> STREAK_SAVER_WOBBLE_DING; RESURRECTION -> RESURRECTION_RIGHT_ANSWER_DING; most others GENERAL).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/jadx/sources/com/duolingo/data/notifications/NotificationType.java
+  sha256: 7253c98855021ef8e61749c5783de544a0dbc3b6069e343e8f3d1d83beef7f91
+  collected_by: apk-analyst
+- id: EV-0070
+  kind: rea-output
+  title: 'Channel creation call sites: 6 NotificationChannel.<init>/createNotificationChannel users, no
+    channel groups'
+  collected: '2026-12-01'
+  source: rea trace_android_references ev_19e336777579ad6863ca25a921b04e59e1dbb1237c8dd0b57437f2dfec408be8
+    (NotificationChannel.<init>) and ev_7338953e438e2857f9f55e2ab381779d48ff8fe8c4ae758327cefa6ffb0d524b
+    (NotificationManager.createNotificationChannel), Duolingo 6.106.7 (2508) base.apk, in workspace/rea-bundles/p3-channels-20261201.bundle.json
+  summary: 'Exhaustive direct-invoke trace: 6 using methods. Duolingo: tjt.k (main push/local display
+    channel builder), StreakAlarmReceiver.c (streak alarm), NotificationIntentService.onHandleIntent (FOLLOWERS
+    on follow-back/follow-contact actions). SDKs: qma.i (FCM fcm_fallback_notification_channel "Miscellaneous",
+    importance 3), dyi.f (com.google.android.gms.availability, importance 4), gms ads zzv.zze (offline_notification_channel
+    "AdMob Offline Notifications"). createNotificationChannels and NotificationChannelGroup.<init> have
+    no direct DEX invokes, so no channel groups. Decoded manifest has no default_notification_channel_id
+    meta-data.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-channels-20261201.bundle.json
+  sha256: 5ebfdb191a4aaa1ba2be58d21f7eeeba8bfef55d9814767f4b85827096c7dccf
+  collected_by: apk-analyst
+- id: EV-0071
+  kind: apk-static
+  title: 'Channel table: 13 base channels (id, name string) and _haptic/_high_priority id variants'
+  collected: '2026-12-01'
+  source: jadx tree com.duolingo.data.notifications.NotificationChannel$BaseNotificationChannel + defpackage.y9t.b()
+    + res/values/strings.xml, Duolingo 6.106.7 (2508); consumers verified via rea ev_67cc2569cea1a0701596e97d51a591befe79fe348603ddaaa6ae5326d35f1d5b
+    (tjt.k getChannelNameResId) and ev_5865198b009d5f47045862d69b896cfa40437b72dbc97360a0eebd2e55e3106d
+    (FOLLOWERS)
+  summary: 'Base channels: duolingo "General"; id_chess_friend_pvp "General"; download_progress_sync "Download";
+    id_followers "Followers"; id_friend_leaderboard "Friend Leaderboard"; id_leaderboards "Leaderboards";
+    id_practice_reminders_v2 and id_practice_wobble_ding "Practice Reminder"; id_promotions "News + promotions";
+    id_resurrection and id_resurrection_right_answer_ding "Resurrection"; id_streak_saver and id_streak_saver_wobble_ding
+    "Streak Saver". Effective id = base + "_haptic" if haptics + "_high_priority" if high priority (so
+    up to 4 variants per base). Names are localized string resources (en values shown).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/jadx/sources/com/duolingo/data/notifications/NotificationChannel$BaseNotificationChannel.java
+  sha256: 649719843e190f91cf7cb83d0c8232beedbf6b7c9d5346772a9e9405aaaf4a84
+  excerpt: '// NotificationChannel$BaseNotificationChannel (id, nameResId) + y9t.b() id suffixing
+
+    CHESS_FRIEND_PVP("id_chess_friend_pvp", R.string.android_channel_general),
+
+    DOWNLOAD_PROGRESS_SYNC("download_progress_sync", R.string.download),
+
+    FOLLOWERS("id_followers", R.string.android_channel_followers),
+
+    FRIEND_LEADERBOARD("id_friend_leaderboard", R.string.android_channel_friend_leaderboard),
+
+    GENERAL("duolingo", R.string.android_channel_general),
+
+    LEADERBOARDS("id_leaderboards", R.string.setting_leaderboards),
+
+    PRACTICE_REMINDER_DA_DING("id_practice_reminders_v2", R.string.android_channel_practice_reminder),
+
+    PRACTICE_REMINDER_WOBBLE_DING("id_practice_wobble_ding", R.string.android_channel_practice_reminder),
+
+    PROMOTIONS("id_promotions", R.string.news_and_promotions),
+
+    RESURRECTION("id_resurrection", R.string.android_channel_resurrection),
+
+    RESURRECTION_RIGHT_ANSWER_DING("id_resurrection_right_answer_ding", R.string.android_channel_resurrection),
+
+    STREAK_SAVER("id_streak_saver", R.string.android_channel_streak_saver),
+
+    STREAK_SAVER_WOBBLE_DING("id_streak_saver_wobble_ding", R.string.android_channel_streak_saver);
+
+    // y9t.b(): id = base + (haptics ? "_haptic" : "") + (highPriority ? "_high_priority" : "")
+
+    '
+  collected_by: apk-analyst
+- id: EV-0072
+  kind: rea-output
+  title: 'tjt.k: lazy channel creation at display time, importance 4 only for streak saver / high priority,
+    custom sounds per channel'
+  collected: '2026-12-01'
+  source: rea inspect_android_method defpackage.tjt.k ev_67cc2569cea1a0701596e97d51a591befe79fe348603ddaaa6ae5326d35f1d5b;
+    type->channel map eyr.i/z9t and fjt.c from jadx tree; callers tjt.l/tjt.o via rea ev_387b0a08d5724f9dbccb481605215abdbb071fe1e2c385ea4c45a1367f6b7f6b,
+    Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-channels-20261201.bundle.json
+  summary: 'Channels are not created at startup: tjt.k creates the resolved channel the first time a notification
+    of that channel is built in the process (in-memory set S). Importance = 4 (HIGH) if type is STREAK_SAVER
+    or payload is_high_priority, else 3 (DEFAULT). If areNotificationsEnabled() at creation, sound is
+    set: RIGHT_ANSWER for chess, practice da-ding, promotions, resurrection right-answer-ding; WOBBLE_DING
+    for streak-saver wobble and practice wobble; system default otherwise; haptic variants enable vibration.
+    Type map: PRACTICE->practice da-ding or wobble; STREAK_SAVER->id_streak_saver_wobble_ding; STREAK_FREEZE_USED->id_streak_saver;
+    STREAK_EARNBACK->id_practice_reminders_v2; RESURRECTION->right_answer_ding; RESURRECTED_QUEST->id_resurrection;
+    FOLLOW/FOLLOW_BACK_NUDGE->id_followers; PASSED->id_friend_leaderboard; LEADERBOARDS->id_leaderboards;
+    PRELOAD/PREFETCH->download_progress_sync; NEW_YEAR_PROMO->id_promotions; CHESS_FRIEND_PVP_INVITE_SENT->id_chess_friend_pvp
+    (forced high priority); all others (passive_aggressive, friend_streak_*, kudos_offer, friends_quest_nudge,
+    streak_repair_gift, etc.)->duolingo General.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-channels-20261201.bundle.json
+  sha256: 5ebfdb191a4aaa1ba2be58d21f7eeeba8bfef55d9814767f4b85827096c7dccf
+  excerpt: "// tjt.k (push/local display path): lazily creates the channel on first use per process\n\
+    if (!linkedHashSet.contains(strB)) {\n    NotificationChannel notificationChannel = new NotificationChannel(y9tVarI.b(),\
+    \ context.getString(y9tVarI.a().getChannelNameResId()), (notificationType2 == NotificationType.STREAK_SAVER\
+    \ || y9tVarI.d()) ? 4 : 3);\n    if (zA2) {   // ujt.a() == NotificationManager.areNotificationsEnabled()\n\
+    \        switch (fjt.c[y9tVarI.a().ordinal()]) {\n            case 1..4: notificationSound = NotificationSound.RIGHT_ANSWER;\
+    \ break;   // CHESS_FRIEND_PVP, PRACTICE_REMINDER_DA_DING, PROMOTIONS, RESURRECTION_RIGHT_ANSWER_DING\n\
+    \            case 5,6:  notificationSound = NotificationSound.WOBBLE_DING; break;    // STREAK_SAVER_WOBBLE_DING,\
+    \ PRACTICE_REMINDER_WOBBLE_DING\n            case 7..13: notificationSound = null; break;        \
+    \                     // GENERAL, FOLLOWERS, FRIEND_LEADERBOARD, RESURRECTION, STREAK_SAVER, LEADERBOARDS,\
+    \ DOWNLOAD_PROGRESS_SYNC\n        }\n        if (notificationSound != null) notificationChannel.setSound(android.resource://<pkg>/raw/<sound>,\
+    \ usage=NOTIFICATION_EVENT(5));\n        if (zC) { notificationChannel.enableVibration(true); /* VibrationEffect\
+    \ on API>=35 else pattern */ }\n    }\n    hctVar.a().createNotificationChannel(notificationChannel);\n\
+    \    linkedHashSet.add(y9tVarI.b());\n}\n"
+  collected_by: apk-analyst
+- id: EV-0073
+  kind: rea-output
+  title: 'Push payload flags that select channel variant: is_high_priority, is_churn_prevention_extra,
+    streak_frozen, streak_earnback_eligible'
+  collected: '2026-12-01'
+  source: rea inspect_android_method defpackage.tjt.l (smali) ev_761b2df250be577bb4139592789191c78f774992620198063d6f4cd381a201ad;
+    payload parse defpackage.l1n and aht field map from jadx tree, Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-channels-20261201.bundle.json
+  summary: 'tjt.l passes aht.S/H/N/U into tjt.k; l1n fills them from FCM data keys is_churn_prevention_extra,
+    streak_earnback_eligible, streak_frozen, is_high_priority. For PRACTICE the server picks the sound
+    channel: streak_earnback_eligible -> da-ding; churn_prevention or streak_frozen -> wobble-ding; else
+    da-ding. is_high_priority=true -> *_high_priority channel at importance HIGH (heads-up). Haptic variants
+    for STREAK_SAVER always and PRACTICE/PASSIVE_AGGRESSIVE when client flags mit.f/mit.h are set, only
+    if device supports haptics. dkt.b reports notifications_enabled, notifications_type_enabled (channel
+    importance != NONE) and android_notification_priority.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-channels-20261201.bundle.json
+  sha256: 5ebfdb191a4aaa1ba2be58d21f7eeeba8bfef55d9814767f4b85827096c7dccf
+  excerpt: '// l1n (FCM data map -> aht) keys that feed tjt.k(ctx, type, mit, z, z2, z3, z4, map) via
+    tjt.l
+
+    boolean zN3 = dgl.n(map.get("is_churn_prevention_extra"), "true");   // aht.S() -> k.z  -> eyr.i z4
+
+    boolean zN4 = dgl.n(map.get("streak_earnback_eligible"), "true");    // aht.H() -> k.z2 -> eyr.i z7
+
+    boolean zN5 = dgl.n(map.get("streak_frozen"), "true");               // aht.N() -> k.z3 -> eyr.i z8
+
+    String str18 = (String) map.get("is_high_priority");                 // aht.U() == TRUE -> k.z4 ->
+    y9t.isHighPriority
+
+    // eyr.i PRACTICE: streak_earnback_eligible ? DA_DING : (churn_prevention || streak_frozen) ? WOBBLE_DING
+    : DA_DING
+
+    // eyr.i haptics: STREAK_SAVER always; PRACTICE/PASSIVE_AGGRESSIVE when mit.f()||mit.h(); haptics
+    = device HapticsSupportLevel != NONE
+
+    // CHESS_FRIEND_PVP_INVITE_SENT forces isHighPriority=true; dkt.b reports notifications_type_enabled
+    + android_notification_priority
+
+    '
+  collected_by: apk-analyst
+- id: EV-0074
+  kind: rea-output
+  title: 'Streak Alarm local channels: streak_alarm_v2 / _gentle_v1 / _silent_v1, importance HIGH, silent,
+    full-screen ring'
+  collected: '2026-12-01'
+  source: rea inspect_android_method com.duolingo.core.streak.alarm.StreakAlarmReceiver.c ev_1f293192c658c55bac3c1dd71566f67151a986b9263fe930919e4be661e8b4aa,
+    Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-channels-20261201.bundle.json
+  summary: When the streak alarm fires and notifications are enabled, StreakAlarmReceiver.c picks a channel
+    by vibration strength (streak_alarm_v2, streak_alarm_gentle_v1, streak_alarm_silent_v1), creates it
+    if missing with hard-coded English name "Streak Alarm", description "Rings when your streak is about
+    to expire.", importance 4, no sound, vibration pattern per strength, lockscreen public. Posts tag
+    streak_alarm id 0, category alarm, ongoing (flags|=4), full-screen intent to StreakAlarmRingActivity,
+    actions save_duolingo_streak and close (STREAK_ALARM_DISMISS); re-arms itself via AlarmManager.setAndAllowWhileIdle
+    after a fixed Duration; skipped if channel importance is NONE.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-channels-20261201.bundle.json
+  sha256: 5ebfdb191a4aaa1ba2be58d21f7eeeba8bfef55d9814767f4b85827096c7dccf
+  excerpt: "// StreakAlarmReceiver.c: local \"Streak Alarm\" channels, created when the alarm rings\n\
+    str = (strength==1) ? \"streak_alarm_v2\" : (strength==2) ? \"streak_alarm_gentle_v1\" : \"streak_alarm_silent_v1\"\
+    ;\nif (hctVar.a().getNotificationChannel(str) == null) {\n    NotificationChannel notificationChannel\
+    \ = new NotificationChannel(str, \"Streak Alarm\", 4);\n    notificationChannel.setDescription(\"\
+    Rings when your streak is about to expire.\");\n    notificationChannel.setSound(null, null);\n  \
+    \  notificationChannel.enableVibration(pattern$streak_alarm != null);\n    notificationChannel.setVibrationPattern(pattern$streak_alarm);\n\
+    \    notificationChannel.setLockscreenVisibility(1);\n    hctVar.a().createNotificationChannel(notificationChannel);\n\
+    }\n// then: if channel importance != NONE -> notify(\"streak_alarm\", 0, ...) with full-screen intent;\
+    \ else SKIP_NOTIFICATIONS_BLOCKED\n"
+  collected_by: apk-analyst
+- id: EV-0075
+  kind: rea-output
+  title: DeleteUnusedNotificationChannelsTask removes 36 legacy channel ids (x4 variants)
+  collected: '2026-12-01'
+  source: rea inspect_android_method defpackage.i5b.runTask ev_2081077c44d75ca1a8a8036cd9a7d7ee88969510944068c5946ff225090d0506
+    (parent ev_492d290489d0ccf022eaefa12268b86ffd25619633646ddf566ee258c088cb98); deleteNotificationChannel
+    trace ev_0d41c51fbfcfcf546b1c1744207704fc82765741cc29e9c25462406ca941d5a7; legacy set i5b.b from jadx
+    tree, Duolingo 6.106.7 (2508), in workspace/rea-bundles/p3-channels-20261201.bundle.json
+  summary: Only one deleteNotificationChannel user. The np1 app task DeleteUnusedNotificationChannelsTask
+    intersects existing channels with 36 legacy ids and deletes each plus _haptic, _high_priority, _haptic_high_priority.
+    Legacy ids show past per-type and per-sound channels (id_practice_reminders, id_streak_saver_v2, id_streak_saver_right_answer_ding,
+    id_streak_saver_stranger_ding, id_passive_aggressive_*, id_streak_earnback_*, id_streak_freeze_used_*,
+    id_friend_streak_nudge_knock/psst/wiggle_bloop, id_kudos_*_arpeggio/burd_call, id_energy_full, id_health_full),
+    consolidated into the current 13 base channels.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-channels-20261201.bundle.json
+  sha256: 5ebfdb191a4aaa1ba2be58d21f7eeeba8bfef55d9814767f4b85827096c7dccf
+  excerpt: "// i5b \"DeleteUnusedNotificationChannelsTask\" (np1 app task): deletes legacy channels still\
+    \ present\nLinkedHashSet<String> linkedHashSetP1 = nz7.p1(b, linkedHashSet);   // b = 36 legacy ids,\
+    \ intersect with existing\nfor (String str : linkedHashSetP1) {\n    hctVar.a().deleteNotificationChannel(str);\n\
+    \    hctVar.a().deleteNotificationChannel(str + \"_haptic\");\n    hctVar.a().deleteNotificationChannel(str\
+    \ + \"_high_priority\");\n    hctVar.a().deleteNotificationChannel(str + \"_haptic_high_priority\"\
+    );\n}\n// b includes id_practice_reminders, id_streak_saver_v2, id_streak_saver_right_answer_ding,\
+    \ id_streak_saver_stranger_ding,\n// id_practice_tongue_wobble, id_passive_aggressive_*, id_streak_earnback_*,\
+    \ id_streak_freeze_used_*, id_friend_streak_nudge_*,\n// id_kudos_offered_/received_arpeggio|burd_call,\
+    \ id_energy_full, id_health_full, id_general_dading, id_social_dading\n"
+  collected_by: apk-analyst
+- id: EV-0076
+  kind: rea-output
+  title: AlarmManager call-site inventory (rea)
+  collected: '2026-12-01'
+  source: 'rea trace_android_references android.app.AlarmManager set*/setExact*/setAlarmClock, base.apk
+    6.106.7 (2508): ev_aa7a5186343e93488841b6edcfd4e5fdd88e7b04a2e68a06fe7d5a9a392c447d, ev_ba81c3d944245b2cca8875e4be8cbcc9b2c053f507d83604c5ebd6ff10e47dac,
+    ev_af863d7d3ba44ea95dc4e4c9a944852d9059c702ea709078784a11c3b5f340ff, ev_7d0d6af0cc0bc77e6ade8cc3cb97bc66cae54f0fe0e948daa2d5b0c9f590513e
+    in workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json'
+  summary: 'Complete direct-invoke inventory: app AlarmManager use is 4 owners: streak alarm (t770/StreakAlarmReceiver),
+    follow-up resend scheduler (xag), app-icon updater (do1), streak widget midnight refresh (j1z). setExact
+    only in androidx.work ForceStopRunnable.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json
+  sha256: 8a060f7f67cc86f8bbbb22fc17c08abf7a6f47f868462911f8fe5475cfaa4175
+  excerpt: '// rea trace_android_references, android.app.AlarmManager, base.apk 6.106.7 (2508)
+
+    setAndAllowWhileIdle   -> StreakAlarmReceiver.c, do1.h, j1z.a, xag.c        (ev_aa7a5186...)
+
+    setExactAndAllowWhileIdle -> do1.h, xag.c                                    (ev_ba81c3d9...)
+
+    setAlarmClock          -> t770.e                                             (ev_af863d7d...)
+
+    setExact               -> fdg.b (androidx.work ForceStopRunnable, library)   (ev_7d0d6af0...)
+
+    // xag = FollowUpNotificationScheduler (notifications); t770/StreakAlarmReceiver = streak alarm;
+
+    // do1 = AppIconUpdateBroadcastReceiver (app icon); j1z = StreakWidgetUpdateBroadcastReceiver (widget)
+
+    '
+  collected_by: apk-analyst
+- id: EV-0077
+  kind: apk-static
+  title: 'Streak alarm: local alarm-clock notification'
+  collected: '2026-12-01'
+  source: base.apk 6.106.7 (2508) t770.e/t770.d, com.duolingo.core.streak.alarm.StreakAlarmReceiver.c;
+    rea inspect_android_method ev_1ced0f62488dae1ffd1d6fdfdeeabedae0fe35ce70579ce6c78296764793681d in
+    workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json
+  summary: User-set daily alarm via AlarmManager.setAlarmClock (needs exact-alarm permission), at a minute_of_day
+    in device zone. On fire it posts tag streak_alarm on channel streak_alarm_v2/gentle_v1/silent_v1 (importance
+    high, category alarm, insistent, full-screen ring activity) and arms a 5 min timeout alarm.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json
+  sha256: 8a060f7f67cc86f8bbbb22fc17c08abf7a6f47f868462911f8fe5475cfaa4175
+  excerpt: '// t770.e (streak alarm scheduler): user-visible alarm clock, needs exact-alarm permission
+
+    if (!t770Var.a()) { log("Missing exact alarm permission for streak alarm"); return w770.a; }
+
+    AlarmManager.AlarmClockInfo info = new AlarmManager.AlarmClockInfo(epochMilli, ringActivityPI);
+
+    alarmManager.setAlarmClock(info, PI(action "com.duolingo.action.STREAK_ALARM_FIRE", extra "bypass_ring_policy"));
+
+    // t770.d: next occurrence of a LocalTime in the device zone (+1 day if already past), prefs "minute_of_day","is_enabled"
+
+    // StreakAlarmReceiver.c: if notifications enabled -> channel "streak_alarm_v2"|"streak_alarm_gentle_v1"|"streak_alarm_silent_v1"
+
+    new NotificationChannel(str, "Streak Alarm", 4); setDescription("Rings when your streak is about to
+    expire.");
+
+    ratVar.h("alarm"); ... notificationC.flags |= 4;  // category alarm, FLAG_INSISTENT; full-screen intent
+    to StreakAlarmRingActivity
+
+    hctVar.a().notify("streak_alarm", 0, notificationC);
+
+    setAndAllowWhileIdle(0, now + 5 min, PI("com.duolingo.action.STREAK_ALARM_TIMEOUT"));  // h = Duration.ofMinutes(5)
+
+    // actions: R.string.save_duolingo_streak (opens app), R.string.close_4 -> "com.duolingo.action.STREAK_ALARM_DISMISS"
+
+    '
+  collected_by: apk-analyst
+- id: EV-0078
+  kind: apk-static
+  title: Follow-up resend scheduler (ONE_HOUR, LATE_STREAK_SAVER)
+  collected: '2026-12-01'
+  source: base.apk 6.106.7 (2508) xag.c/xag.d (FollowUpNotificationScheduler), obm.b, FollowUpNotificationScheduler$FollowUpKind;
+    rea ev_f52af7599139044b2c3d2319aa0c17871193fd4b5fa1f59b4599fff060ca8b7f (xag.c), ev_f6e2e42f46b6930b45b83b6913ab054d517756545e758238e0c7e59017b1b786
+    (obm.b), ev_ebd408dc8b7512e1913fc2763623147076f9af4cf627e937185c4249cb79e22c (xag.d callers) in workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json
+  summary: 'Client re-posts a received push locally: ONE_HOUR at receipt+1h (inexact unless notif_resend_use_exact_alarm_v2),
+    LATE_STREAK_SAVER at 23:50 local for streak_saver pushes received before 23:00 (exp notif_remove_and_resend_streak_saver_window_android_v2,
+    exact). Both carry the serialized payload and expire at next local midnight.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json
+  sha256: 8a060f7f67cc86f8bbbb22fc17c08abf7a6f47f868462911f8fe5475cfaa4175
+  excerpt: '// FollowUpNotificationScheduler$FollowUpKind: ONE_HOUR("", "resend_expired", exact=false),
+    LATE_STREAK_SAVER("late/", "late_resend_expired", exact=true)
+
+    // xag.d: ONE_HOUR -> c(ONE_HOUR, map, tag, id, now + Duration.ofHours(1))   (only caller: FollowUpNotificationScheduleWorker.doWork)
+
+    // xag.c: expiry = next local midnight in device zone; exact if kind.needsExact or exp "notif_resend_use_exact_alarm_v2"
+
+    Instant instant3 = now.atZone(zone).toLocalDate().plusDays(1L).atStartOfDay(zone).toInstant();
+
+    if (exact) setExactAndAllowWhileIdle(0, when, PI(FollowUpNotificationBroadcastReceiver, serialized
+    payload map, instant3));
+
+    else       setAndAllowWhileIdle(0, when, ...);
+
+    // obm.b: LATE_STREAK_SAVER only if type == NotificationType.STREAK_SAVER, local hour < 23,
+
+    //        and exp "notif_remove_and_resend_streak_saver_window_android_v2" -> at LocalTime.of(23,
+    50) today
+
+    // FollowUpNotificationWorker: "Follow-up fired after its expiry (tag=...), skipping" -> event remove_and_resend_skipped
+
+    '
+  collected_by: apk-analyst
+- id: EV-0079
+  kind: apk-static
+  title: Push handler enqueues follow-up and stale-push expiry work
+  collected: '2026-12-01'
+  source: 'base.apk 6.106.7 (2508) defpackage.tjt (FCM push handler, jadx fallback: rea has no DEX string
+    search; doWork of FollowUpNotificationScheduleWorker not decompiled), corroborated by rea xag.d trace
+    ev_ebd408dc8b7512e1913fc2763623147076f9af4cf627e937185c4249cb79e22c in workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json'
+  summary: Each displayed push that is not dropped and not itself a local resend enqueues unique work
+    FollowUpNotificationSchedule_<tag> (REPLACE). ExpireStalePushesDaily is a 1-day periodic job (KEEP)
+    first due at 04:00 local. Payload type remove_and_resend_silent is handled silently.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/rea-bundles/p3-local-scheduling-20261201.bundle.json
+  sha256: 8a060f7f67cc86f8bbbb22fc17c08abf7a6f47f868462911f8fe5475cfaa4175
+  excerpt: "// tjt (FCM push handler, jadx tree): after posting a push that was not dropped and is not\
+    \ itself a local resend\nif (z || ahtVar.V()) { /* no follow-up */ } else {\n  q5u q5uVar = new q5u(FollowUpNotificationScheduleWorker.class);\
+    \  // OneTimeWorkRequest\n  data: serialized_message, notification_tag, notification_id\n  workManager.c(\"\
+    FollowUpNotificationSchedule_\" + tag, ExistingWorkPolicy.REPLACE, request);\n}\n// type \"remove_and_resend_silent\"\
+    \ -> silent handling branch (u(..., true)), no display\n// ExpireStalePushesDaily: enqueueUniquePeriodicWork(KEEP),\
+    \ period pud.a = Duration.ofDays(1), first delay until next 04:00 local\n// tracking props: \"locally_scheduled\"\
+    =false, \"was_locally_resent\", \"resend_driver\"\n// TriggeredNotificationWifiWorker: data {\"type\"\
+    :\"practice\",\"should_drop_notification\":\"true\",\"notification_show_trigger\":WIFI}\n"
+  collected_by: apk-analyst
+- id: EV-0080
+  kind: apk-static
+  title: 'P3 batch 1 skeptic pass on the 6.106.7 code: corrections to EV-0063 to EV-0079, with the chief''s
+    spot checks'
+  collected: '2026-12-01'
+  source: 'jadx tree of com.duolingo 6.106.7 (2508) base.apk at workspace/android/6.106.7-2508/jadx, read
+    by the four claim-auditor agents of workflow run wf_d407b006-0f2 on 2026-12-01: tjt.java (343-370,
+    887-890, 1154, 1395, 1689-1693, about 2230), ojt.java 439-768, lfo.java 46-64 and 130-258, uo1.java
+    291-320, obm.java 25 and 100, xag.java 181-188, FollowUpNotificationWorker.java 93-116, StreakAlarmReceiver.java
+    337, t770.java 143, ijm.java 9523, NotificationType.java, AndroidManifest.xml 352-362; spot-checked
+    by the chief with rg; the verdicts and reasons are in the artifact'
+  summary: 'Facts the skeptics verified in code; those marked * the chief re-checked with rg. (1) A flag-gated
+    local practice reminder exists (lfo, uo1). It is an AlarmManager.set at local midnight plus a stored
+    minute per course language, re-armed by NotificationIntentService''s PRACTICE_ALARM action and gated
+    by the prefs local_notifications_enabled and local_notifications_trumps_ab_bucket*. Whether it runs
+    for normal users is open. REMIND_LATER is a ''practice later'' button (type practice_remind_me_later),
+    FOLLOW_BACK a follow-back button, and FOLLOW_CONTACT a fourth action. (2) The 23:50 follow-up (obm,
+    LocalTime.of(23, 50)*, experiment notif_remove_and_resend_streak_saver_window_android_v2*) is armed
+    by FollowUpNotificationWorker only after the one-hour re-send of a streak_saver push has fired before
+    23:00 local; it is exact only if exact alarms are allowed. Follow-ups are skipped when the original
+    was dismissed, when the streak was extended, or on stale freeze data. The midnight expiry applies
+    to ONE_HOUR only under experiment notif_resend_expire_past_midnight_v2. (3) The follow-up is enqueued
+    for FCM pushes that were not dropped and are not local resends. (4) remove_and_resend_silent* makes
+    the client cancel and re-post the still-active notification with that notification_id (ojt). (5) A
+    streak_saver push is processed only when the local hour is above 19* (tjt). (6) An absent type is
+    ''default''. 21 of 66 types may show in the foreground*: almost all social, plus max_fp_upgrade. One
+    backend id is ''follow back'', with a space. (7) Practice and resurrection fall back to a local title
+    when the payload title is empty, and several button labels are local strings. (8) Importance is 4
+    also for chess_friend_pvp_invite_sent, and is_high_priority counts only when notifications are enabled.
+    (9) The streak alarm''s 5-minute setAndAllowWhileIdle is a ring timeout, not a re-arm. The alarm is
+    insistent, and full-screen only when Android permits it, else heads-up*. (10) No channel-group creation
+    API appears in the DEX string tables. (11) Of the 216 aliases, 213 target LaunchActivity: com.duolingo.app.LoginActivity
+    is the enabled default launcher alias, so EV-0063''s LoginActivity is LaunchActivity, and 212 are
+    disabled variants (121 streak saver, 42 frozen, 16 inactive, 10 seasonal, 9 pre-streak-saver, 6 unhinged,
+    8 others). (12) AlarmManager has at least five app owners; EV-0076 did not trace AlarmManager.set.
+    (13) Receive tracking (tjt.e) includes notification_messenger (FCM or GeTui), ringer_mode, resend_driver
+    and is-push-notification. notification_show_trigger is on the shown event only. (14) The Wi-Fi trigger
+    worker marks its payload to be dropped, and only a debug screen enqueues it. (15) There is a link
+    filter for https blast.duolingo.com/redirect/.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/p3-batch1-20261201/workflow-result.json
+  sha256: 0ef7602d35f7674714722b884e4515c26a6fd9e16e79d372e0ef6268fd6aef37
+  excerpt: 'Spot checks by the chief (rg over workspace/android/6.106.7-2508/jadx/sources, 2026-12-01):
+
+    obm.java:25            LocalTime localTimeOf = LocalTime.of(23, 50);
+
+    xbt.java:138           Experiment ... "notif_remove_and_resend_streak_saver_window_android_v2" ...
+
+    tjt.java:1154          if (notificationTypeZ != notificationType2 || sv7Var.c().getHour() > 19 ||
+    ahtVar.T()) {
+
+    NotificationType.java:89  REMOVE_AND_RESEND_NOTIFICATION(false, "remove_and_resend_silent"),
+
+    tjt.java:887           if (dgl.n(ahtVarW.c(), "remove_and_resend_silent")) {
+
+    ojt.java:439           ... "remove_and_resend_silent push missing notification_id"
+
+    StreakAlarmReceiver.java:337  notificationChannel.setDescription("Rings when your streak is about
+    to expire.");
+
+    t770.java:143          ... "Missing exact alarm permission for streak alarm"
+
+    lfo.java, hfo.java     hold local_notifications_enabled / practice_notification_language_time_map
+
+    NotificationType.java  66 constants, 21 with showDuringAppForeground=true
+
+    NotificationClientHint arwau_live_prize, comeback_boost_live, new_years, pop_quiz, streak_saver_live
+
+    '
+  collected_by: claim-auditor, chief

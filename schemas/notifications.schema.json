@@ -13,7 +13,7 @@
   "$defs": {
     "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
     "surface": {
-      "enum": ["android_push", "ios_push", "web_push", "email", "in_app", "local_android", "local_ios", "sms", "widget", "badge"]
+      "enum": ["android_push", "ios_push", "web_push", "email", "in_app", "local_android", "local_ios", "sms", "widget", "badge", "app_icon"]
     },
     "lever": {
       "enum": [

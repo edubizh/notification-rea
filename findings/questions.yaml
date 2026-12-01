@@ -264,36 +264,116 @@ questions:
   phase: P3
   deliverable: findings/android/README.md
   priority: must
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'In 6.106.7 (2508), as declarations:
+    - Push: Duolingo''s own FcmIntentService handles Firebase messages, with automatic token setup off and
+    no default channel.
+    - A local notification layer: NotificationIntentService (follow-back, practice-later and practice-alarm
+    actions), receivers for follow-up and delayed notifications, a receiver for the block-state broadcast,
+    and a trampoline for taps.
+    - A streak alarm that is set again after a reboot, an update, or a change of time or permission, with a
+    ring screen that shows over the lock screen.
+    - An app-icon receiver, two streak widgets, and 213 launcher aliases: one default and 212 icon variants
+    for streak states.
+    - WorkManager.
+    - Permissions: POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, USE_FULL_SCREEN_INTENT, RECEIVE_BOOT_COMPLETED
+    and badge permissions, plus calendar and usage-stats permissions whose use is not traced.
+    Details in findings/android/README.md.'
+  confidence: confirmed
+  evidence:
+  - EV-0062
+  - EV-0064
+  - EV-0065
+  - EV-0080
 - id: Q-031
   question: Which notification channels and groups exist (ids, user-visible names, importance), and when
     are they created?
   phase: P3
   deliverable: findings/android/README.md
   priority: must
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'The code has 13 base channels, each in up to four forms (_haptic, _high_priority).
+    - When: a channel is created the first time a notification of that kind is built, not at startup.
+    So a new user has none, which the first launch also showed.
+    - Which: practice reminders use id_practice_reminders_v2, or id_practice_wobble_ding when the payload
+    flags churn prevention or a frozen streak. The streak saver uses id_streak_saver_wobble_ding.
+    Resurrection, leaderboards, followers and chess invites have their own. Most other types use the
+    General channel, "duolingo".
+    - Importance: high for the streak saver, chess invites and payloads marked high priority while
+    notifications are on; default otherwise.
+    - The streak alarm has three channels of its own, named "Streak Alarm".
+    - There are no channel groups, and a cleanup task deletes 36 older ids.
+    Five base channels were not traced to a type.'
+  confidence: confirmed
+  evidence:
+  - EV-0063
+  - EV-0070
+  - EV-0071
+  - EV-0072
+  - EV-0073
+  - EV-0074
+  - EV-0075
+  - EV-0080
 - id: Q-032
   question: 'How does an incoming FCM message become a notification: payload keys, type dispatch, copy
     source, deep links, images, actions, suppression checks?'
   phase: P3
   deliverable: findings/android/README.md
   priority: must
-  status: open
+  status: answered
   budget_slices: 3
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Every push is a Firebase data message handled by FcmIntentService.
+    - Type: its type key (default "default") names one of 65 kinds, and client_hint adds one of five hints.
+    - Words: title and body come from the payload. Practice and resurrection fall back to a local title.
+    - Other keys: media, layout and button keys are parsed.
+    - Channel: it follows from the type and the payload flags.
+    - Drops: the phone drops a push that repeats the last id or asks to be dropped, a push meant for another
+    day, a streak saver before 20:00 local, and, while the app is open, every type except 21, which are mostly
+    social.
+    - Re-posts: remove_and_resend_silent makes the phone re-post a notification that is still showing, and a
+    displayed push gets a follow-up copy an hour later (Q-033).
+    Not covered: what the server puts in each type (Q-035, Q-055), and the inner schemas of communication,
+    timer and the custom layouts.'
+  confidence: confirmed
+  evidence:
+  - EV-0066
+  - EV-0067
+  - EV-0068
+  - EV-0069
+  - EV-0073
+  - EV-0080
 - id: Q-033
   question: Which notifications are scheduled locally on the device (WorkManager or AlarmManager), with
     what timing logic and inputs?
   phase: P3
   deliverable: findings/android/README.md
   priority: must
-  status: open
+  status: answered
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Five local schedulers in 6.106.7:
+    - The streak alarm the user sets. It uses the alarm-clock call, needs exact alarms, rings full screen
+    and times out after 5 minutes.
+    - The follow-up copies of displayed pushes. One comes an hour later. Another comes at 23:50 after the
+    one-hour copy of a streak saver, under an experiment. Both are skipped when the original was dismissed
+    or the streak was extended.
+    - The app-icon updater.
+    - The streak widget''s refresh after midnight.
+    - A local practice reminder behind flags, at a stored minute per course language, whose reach is open.
+    WorkManager also expires stale pushes daily, starting at 04:00. The daily reminder and the streak saver
+    themselves arrive as pushes. Which local paths fire in practice is for the clock run (Q-050).'
+  confidence: confirmed
+  evidence:
+  - EV-0076
+  - EV-0077
+  - EV-0078
+  - EV-0079
+  - EV-0080
 - id: Q-034
   question: 'What does the code say about the Android permission-ask flow: pre-permission primer, placement
     in onboarding, re-asks, and the settings deep link?'
@@ -323,6 +403,25 @@ questions:
 - id: Q-037
   question: Which client telemetry events fire around notifications (received, shown, opened, dismissed,
     permission granted or denied)?
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-038
+  question: Where does a user turn on the streak alarm, what is its default time, who is offered it (everyone,
+    an experiment, a streak length), and does it ring only while the streak is not yet extended?
+  phase: P4
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-039
+  question: Which state and which hour select each of the 212 launcher-icon variants (streak saver, frozen,
+    inactive, seasonal, unhinged), and is the swap driven by local alarms, by the app_icon_update push,
+    or both (H-19)?
   phase: P3
   deliverable: findings/android/README.md
   priority: should
