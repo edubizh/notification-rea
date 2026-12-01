@@ -67,7 +67,7 @@ def _assumptions(ruleset: RuleSet, sent: Sequence[Event]) -> list[str]:
     return [*out, ""]
 
 
-def _day_state(scenario: Scenario, day: int) -> tuple[str, int, int]:
+def day_state(scenario: Scenario, day: int) -> tuple[str, int, int]:
     """Lifecycle state, days inactive and streak at the end of the given day."""
     today = scenario.start + timedelta(days=day)
     lesson_days = {lesson.date() for lesson in scenario.lessons if lesson.date() <= today}
@@ -104,7 +104,7 @@ def _timeline(scenario: Scenario, events: Sequence[Event], names: Mapping[str, s
 def _busy_day(
     scenario: Scenario, day: int, events: Sequence[Event], names: Mapping[str, str]
 ) -> list[str]:
-    state, inactive, run = _day_state(scenario, day)
+    state, inactive, run = day_state(scenario, day)
     date = scenario.start + timedelta(days=day)
     away = f", inactive {inactive} day{'s' if inactive != 1 else ''}" if inactive else ""
     out = [f"### Day {day} ({date:%a %Y-%m-%d}): {state}{away}, streak {run}", "", _COLUMNS]
@@ -127,7 +127,7 @@ def _quiet_days(scenario: Scenario, first: int, last: int, actions: Sequence[Eve
     changes: list[str] = []
     previous = None
     for day in range(first, last + 1):
-        state = _day_state(scenario, day)[0]
+        state = day_state(scenario, day)[0]
         if state != previous:
             changes.append(f"{state} from day {day}")
             previous = state
@@ -137,14 +137,14 @@ def _quiet_days(scenario: Scenario, first: int, last: int, actions: Sequence[Eve
         for event in actions:
             days[(event.emits, f"{event.at:%H:%M}")].append(event.day)
         parts = [
-            f"{action} at {at} on day{'s' if len(set(on)) > 1 else ''} {_day_ranges(on)}"
+            f"{action} at {at} on day{'s' if len(set(on)) > 1 else ''} {day_ranges(on)}"
             for (action, at), on in days.items()
         ]
         out.append(f"User: {'; '.join(parts)}.")
     return [*out, ""]
 
 
-def _day_ranges(days: Sequence[int]) -> str:
+def day_ranges(days: Sequence[int]) -> str:
     """[1, 2, 3, 7] -> '1-3, 7'."""
     runs: list[list[int]] = []
     for day in sorted(set(days)):
@@ -164,5 +164,5 @@ def _totals(sent: Sequence[Event], names: Mapping[str, str]) -> list[str]:
         days[event.emits].append(event.day)
         labels[event.emits] = _label(event, names)
     out = ["## Totals", "", "| Event | Count | Days |", "|---|---|---|"]
-    out += [f"| {labels[key]} | {len(days[key])} | {_day_ranges(days[key])} |" for key in days]
+    out += [f"| {labels[key]} | {len(days[key])} | {day_ranges(days[key])} |" for key in days]
     return out

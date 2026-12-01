@@ -52,6 +52,10 @@ class RepoPaths:
         return self.root / "findings" / "longitudinal" / "transcripts"
 
     @property
+    def lifecycle(self) -> Path:
+        return self.root / "findings" / "flows" / "lifecycle.md"
+
+    @property
     def workspace(self) -> Path:
         return self.root / "workspace"
 

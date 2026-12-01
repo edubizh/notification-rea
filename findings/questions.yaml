@@ -316,7 +316,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 4
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-055
   question: Which real pushes and emails reach our test installs during the project's own calendar time
     (real clock, online), and do they agree with the simulator?

@@ -12,6 +12,7 @@ from pathlib import Path
 from nrea import evidence, guard, notiflog, sanitize, status, validate
 from nrea.paths import RepoPaths
 from nrea.sim import files as sim_files
+from nrea.sim import lifecycle as sim_lifecycle
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
@@ -125,6 +126,18 @@ def _cmd_sim_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sim_lifecycle(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    text = sim_lifecycle.render_lifecycle(paths)
+    if args.write:
+        paths.lifecycle.parent.mkdir(parents=True, exist_ok=True)
+        paths.lifecycle.write_text(text, encoding="utf-8")
+        print(f"sim: wrote {paths.lifecycle.relative_to(paths.root).as_posix()}")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="nrea", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -184,6 +197,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="write to findings/longitudinal/transcripts/ instead of printing",
     )
     mr.set_defaults(func=_cmd_sim_run)
+    mc = msub.add_parser(
+        "lifecycle", help="print the lifecycle flow model generated from the rules"
+    )
+    mc.add_argument("--write", action="store_true", help="write findings/flows/lifecycle.md")
+    mc.set_defaults(func=_cmd_sim_lifecycle)
     return p
 
 

@@ -19,6 +19,7 @@ The simulator replays the reconstructed notification rules over a synthetic user
 uv run nrea sim list                 # the scenarios
 uv run nrea sim run lapsed           # print one transcript
 uv run nrea sim run --all --write    # regenerate every transcript after changing a rule or a scenario
+uv run nrea sim lifecycle --write    # regenerate findings/flows/lifecycle.md (D3) the same way
 ```
 
 `make check` fails when a committed transcript no longer matches the rules, when a rule cites unknown evidence, when its label is not supported by the kind of evidence it cites, or when it emits an id that is not in the catalogs.
@@ -77,4 +78,4 @@ Each item names the question that will supply it.
 1. P3 reads the code and resources: types, channels, local schedules, copy. Rules become `confirmed` where the client decides.
 2. The clock run (Q-050) replays the `clock-run` scenario on the emulator, offline. A replay test then compares its client-side events with the simulator's.
 3. Real sends to the test installs (Q-055) calibrate the server-side rules, which otherwise stay `inferred` or `published`.
-4. D3's lifecycle diagrams will be generated from these rules, so that the diagrams and the transcripts cannot disagree.
+4. D3's lifecycle model (`findings/flows/lifecycle.md`) is generated from these rules and scenarios, so the diagram and the transcripts cannot disagree. A state in which no scenario fires a rule is listed as "nothing fires", which shows where the reconstruction is still empty.

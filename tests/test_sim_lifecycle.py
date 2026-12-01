@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from nrea.cli import main
+from nrea.paths import RepoPaths
+from nrea.sim import files
+from nrea.sim.engine import simulate
+from nrea.sim.lifecycle import STATES, firings, mermaid, render_lifecycle
+from nrea.sim.model import RuleSet, Scenario
+
+from .conftest import REPO
+
+PATHS = RepoPaths(REPO)
+
+RULES = RuleSet.from_dict(
+    {
+        "version": 1,
+        "params": {},
+        "rules": [
+            {
+                "id": "R-REMINDER",
+                "emits": "N-PRACTICE-REMINDER",
+                "surface": "push",
+                "decided_by": "server",
+                "at": {"after_last_session_hours": 24},
+                "when": {"inactive_days_max": 3},
+                "confidence": "published",
+                "evidence": ["EV-0004"],
+            }
+        ],
+    }
+)
+
+
+def run(lessons: list[dict[str, Any]], days: int, scenario_id: str = "demo") -> Any:
+    scenario = Scenario.from_dict(
+        {
+            "id": scenario_id,
+            "title": "A demo scenario",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": days,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": lessons,
+        }
+    )
+    return scenario, simulate(scenario, RULES)
+
+
+def test_firings_are_grouped_by_the_state_of_the_day_they_fall_on() -> None:
+    # Lessons on days 0 and 1 (the second one late), then silence.
+    found = firings([run([{"day": 0, "at": "09:10"}, {"day": 1, "at": "20:00"}], days=6)])
+    by_state = {(f.state, f.emits): f for f in found}
+    # Day 1: reminded at 09:10, practiced at 20:00, so the day ends "current".
+    assert by_state[("current", "N-PRACTICE-REMINDER")].inactive_days == (0,)
+    # Days 2 to 4: inactive days 1 to 3.
+    assert by_state[("at_risk_wau", "N-PRACTICE-REMINDER")].inactive_days == (1, 2, 3)
+
+
+def test_a_firing_keeps_its_rule_label_evidence_and_scenarios() -> None:
+    found = firings(
+        [
+            run([{"day": 0, "at": "09:10"}], days=3, scenario_id="one"),
+            run([{"day": 0, "at": "10:10"}], days=3, scenario_id="two"),
+        ]
+    )
+    (firing,) = [f for f in found if f.state == "at_risk_wau"]
+    assert firing.rule == "R-REMINDER"
+    assert firing.confidence == "published"
+    assert firing.evidence == ("EV-0004",)
+    assert firing.scenarios == ("one", "two")
+
+
+def test_the_diagram_has_every_state_and_the_structural_transitions() -> None:
+    diagram = mermaid(firings([run([{"day": 0, "at": "09:10"}], days=3)]))
+    assert diagram.startswith("stateDiagram-v2\n")
+    for state in STATES:
+        assert f" as {state}\n" in diagram
+    assert "at_risk_wau --> at_risk_mau:" in diagram
+    assert "dormant --> resurrected:" in diagram
+
+
+def test_a_state_note_lists_what_fires_there_and_when() -> None:
+    diagram = mermaid(firings([run([{"day": 0, "at": "09:10"}], days=6)]))
+    assert "note right of at_risk_wau" in diagram
+    assert "N-PRACTICE-REMINDER on inactive days 1-3" in diagram
+
+
+def test_a_state_in_which_nothing_fires_has_no_note() -> None:
+    diagram = mermaid(firings([run([{"day": 0, "at": "09:10"}], days=6)]))
+    assert "note right of dormant" not in diagram
+
+
+def test_the_committed_lifecycle_file_matches_the_rules_and_scenarios() -> None:
+    path = PATHS.lifecycle
+    assert path.is_file(), "run `uv run nrea sim lifecycle --write`"
+    assert path.read_text(encoding="utf-8") == render_lifecycle(PATHS), (
+        "findings/flows/lifecycle.md is stale: run `uv run nrea sim lifecycle --write`"
+    )
+
+
+def test_the_lifecycle_file_names_the_states_in_which_nothing_fires() -> None:
+    silent = {s for s in STATES} - {f.state for f in firings(files.simulate_all(PATHS))}
+    text = render_lifecycle(PATHS)
+    for state in silent:
+        assert f"| {state} | nothing fires" in text
+
+
+def test_sim_lifecycle_prints_the_document(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(REPO)
+    assert main(["sim", "lifecycle"]) == 0
+    assert capsys.readouterr().out.startswith("# Lifecycle flow model")
+
+
+def test_onboarding_asks_are_listed_in_the_order_they_happen() -> None:
+    new = [f for f in firings(files.simulate_all(PATHS)) if f.state == "new"]
+    assert [f.emits for f in new][:3] == [
+        "A-IOS-MOTIVATION-QUESTION",
+        "A-IOS-GOAL-COMMITMENT",
+        "A-IOS-NOTIF-PRIMER",
+    ]
+    assert {f.when for f in new} == {"on the first day"}
+
+
+def test_within_a_state_firings_are_ordered_by_how_long_the_user_has_been_away() -> None:
+    at_risk = [f.emits for f in firings(files.simulate_all(PATHS)) if f.state == "at_risk_wau"]
+    assert at_risk.index("N-PRACTICE-REMINDER") < at_risk.index("N-REMINDER-STOP-NOTICE")

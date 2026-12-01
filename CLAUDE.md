@@ -124,6 +124,7 @@ uv run nrea notif-log workspace/notif-dumps/<serial>/*.txt --out workspace/notif
 uv run nrea sim list                         # the simulator's scenarios
 uv run nrea sim run <scenario>               # print a day-by-day transcript
 uv run nrea sim run --all --write            # regenerate findings/longitudinal/transcripts/ after a rule change
+uv run nrea sim lifecycle --write            # regenerate findings/flows/lifecycle.md (D3) after a rule change
 ```
 
 ## Map of the repo

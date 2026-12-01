@@ -38,6 +38,12 @@ def simulate_scenario(paths: RepoPaths, scenario_id: str) -> tuple[Scenario, Rul
     return scenario, ruleset, simulate(scenario, ruleset)
 
 
+def simulate_all(paths: RepoPaths) -> list[tuple[Scenario, list[Event]]]:
+    """Every scenario in the repo with its simulated timeline."""
+    ruleset = load_ruleset(paths)
+    return [(scenario, simulate(scenario, ruleset)) for scenario in load_scenarios(paths).values()]
+
+
 def render_scenario(paths: RepoPaths, scenario_id: str) -> str:
     scenario, ruleset, events = simulate_scenario(paths, scenario_id)
     return render(scenario, ruleset, events, names=catalog_names(paths))
