@@ -348,16 +348,16 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 3
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-052
   question: Which emails are sent (types, timing, relation to push), as far as the email settings, published
     sources, public email archives and our own test inbox show?
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-053
   question: Was data released with the KDD 2020 paper? If so, what does it show about template arms,
     eligibility, send timing and cadence?
@@ -449,6 +449,15 @@ questions:
     all of this?
   phase: P7
   deliverable: findings/playbook.md
+  priority: must
+  status: in_progress
+  budget_slices: 2
+  spent_slices: 1
+- id: Q-074
+  question: 'Is there a report that can be read on its own (D9): an executive summary, the flow diagrams,
+    the key findings with their confidence, and an explicit list of unknowns?'
+  phase: P7
+  deliverable: findings/REPORT.md
   priority: must
   status: in_progress
   budget_slices: 2

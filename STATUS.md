@@ -4,7 +4,7 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 has passed its gate. P2 has all four questions answered and is ready for its gate. P0 has its toolchain and a working emulator, and waits for the APK. P5 has a simulator with sourced timing, a generated lifecycle model and the public dataset's results. D1 to D6 and D10 exist as version 0, except the Android notes (D5), which need the APK. D7, D8 and D9 are not written yet.
+- **Phase:** P1 has passed its gate. P2 has all four questions answered and is ready for its gate. P0 has its toolchain and a working emulator, and waits for the APK. P5 has a simulator with sourced timing, a generated lifecycle model and the public dataset's results. D1 to D10 all exist as version 0, except the Android and traffic notes of D5 and the clock-run part of D6, which need the APK.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Next slices:**
   1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
@@ -13,7 +13,7 @@ This is the live board. The chief engineer updates it at the end of every slice 
   4. **P2 gate.** Q-020 to Q-023 are answered. Run `/phase-gate P2`, with `claim-audit` on `findings/web/README.md` and `findings/catalog/asks.yaml`.
   5. **P5.** Email (Q-052): public email archives and the settings fields, then an inferred email rule. Server reconstruction (Q-051, 1 of 3 spent): what follows the stop notice. Simulator (Q-054, 3 of 4 spent): only the replay test remains, and it needs the clock run (Q-042, Q-050), which needs the APK.
   6. **P6** (Q-060, 1 of 2 spent): the web primer is the iOS primer redrawn (EV-0040, EV-0022), which bears on Q-061.
-  7. **P8 groundwork.** `findings/REPORT.md`, version 0.
+  7. **P7, report.** `findings/REPORT.md` exists as version 0 (Q-074, 1 of 2 slices spent). Its counts and its unknowns table need a refresh whenever the catalogs or the evidence change.
 - **Restart point.** rea's MCP tools are loaded when Claude Code starts from a shell that ran `source scripts/env.sh`, as in the second session. Chrome with CDP on the profile that holds the web trial user: `NREA_CHROME_PROFILE="$PWD/workspace/web/chrome-profile-onb1-20261130" scripts/chrome-cdp.sh`.
 
 ## Waiting on Eli
@@ -47,7 +47,7 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 | P4 | open (needs the APK) |
 | P5 | open (simulator v0, lifecycle model and dataset done; clock run and server reconstruction remain) |
 | P6 | open (version 0 written from public sources; Q-061 needs Android) |
-| P7 | open (D3, D4, D7 and D8 exist as version 0; D9 is not written) |
+| P7 | open (D3, D4, D7, D8 and D9 exist as version 0) |
 | P8 | open |
 
 ## Handoff
@@ -90,4 +90,5 @@ Written 2026-11-30, during the second session.
 | 2026-11-30 | Web onboarding walk | Q-022 | The notification primer was seen on screen: it is the screen after the daily goal, before any sign-up, with the iOS primer's sentence and a mock of Chrome's dialog. BLOCK moves on without touching the browser's permission; CONTINUE and ALLOW request the real dialog. Two web asks added (motivation, daily goal). EV-0039 to EV-0041. Four sources for Q-072 and a bibliography registered (EV-0042 to EV-0046), not written up yet. | 2783b3c |
 | 2026-11-30 | Sourced timing into the rules | Q-051 | The reminder delay is 23.5 hours (EV-0042, EV-0043), the streak saver's 22:00 is now published (EV-0042), and the 17:00 default with smart scheduling on is confirmed from a new web user's settings (EV-0047). Transcripts regenerated: an active user is now reminded every day, half an hour before the usual time. `findings/prior-art.md` extended with EV-0042 to EV-0045 and H-18 (the app-icon badge). | 32199da |
 | 2026-11-30 | Web settings and nudges | Q-021, Q-022 | A new web user's notification fields and defaults (17:00, smart scheduling on, every email switch on), the settings page from the code, and the fact that a user without an account cannot open it. The home message is eligible from the first load; the session-end streak nudge has three titles and three tips. Both questions answered. Seven notification types added: 17 types, 11 asks. EV-0047 to EV-0049. | 77e4af1 |
-| 2026-11-30 | Psychology and playbook v0 | Q-072, Q-073 | `findings/psychology.md`: the design in ten sentences, thirteen levers each with mechanism, use, Duolingo's stated reason, our reading and the known effect, a lifecycle table, and where the design holds back and where it presses. `findings/playbook.md`: seventeen principles with their limits, and four practices not to copy without a decision. Reasons are `published` only where Duolingo states them (EV-0042 to EV-0045); mechanism lines cite the checked bibliography (EV-0046). | (this commit) |
+| 2026-11-30 | Psychology and playbook v0 | Q-072, Q-073 | `findings/psychology.md`: the design in ten sentences, thirteen levers each with mechanism, use, Duolingo's stated reason, our reading and the known effect, a lifecycle table, and where the design holds back and where it presses. `findings/playbook.md`: seventeen principles with their limits, and four practices not to copy without a decision. Reasons are `published` only where Duolingo states them (EV-0042 to EV-0045); mechanism lines cite the checked bibliography (EV-0046). | ec42d3b |
+| 2026-11-30 | Report v0 | Q-074 | `findings/REPORT.md`: what version 0 covers and does not, a ten-point summary, the daily loop as a diagram, what is sent, the asks, who decides, the reasons, thirteen unknowns each with its question, and the state of D1 to D10. Q-074 registered for the report. The P2 audit and two research agents (Q-051, Q-052) were started. | (this commit) |
