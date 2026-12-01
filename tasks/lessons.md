@@ -12,3 +12,7 @@ Format: `- [date] <rule>. Why: <what went wrong>.`
 - [2026-11-30] Change tracked files with Edit or Write, not with a shell heredoc or a Python one-liner. Why: shell patches bypassed the file-state tracking and had to be re-read.
 - [2026-11-30] Never `tail` a log with progress bars without `tr '\r' '\n'` first. Why: one sdkmanager line cost thousands of tokens.
 - [2026-11-30] `claim-audit` splits by claim, not by file: three files produced 12 skeptics, over the limit of 10. Pass at most two files per run.
+- [2026-11-30] One invalid evidence entry breaks every citation check in the repo. `nrea evidence add` now refuses an entry that fails the schema, and prints why. Tell agents the limits in the brief: title 160 characters at most, excerpt 2000. Why: an agent registered a 176-character title, the tool wrote it and only then complained, and `make check` showed 168 unrelated errors until the title was shortened by hand.
+- [2026-11-30] Do not edit `evidence/index.yaml` by hand while an agent that registers evidence is still running. Wait for its report. Why: the tool's lock protects agents from each other, not from an editor.
+- [2026-11-30] Count the commit subject before committing: 72 characters at most. Why: the hook rejected a 73-character subject.
+- [2026-11-30] A shell `cd` into a subfolder moves the session's working directory, and the next command may then be refused. Start every command with `cd` to the repo root and use paths from there. Why: one `cd workspace/osint/q072` made the following call fail its review.

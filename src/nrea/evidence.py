@@ -9,10 +9,13 @@ from __future__ import annotations
 import datetime as dt
 import fcntl
 import hashlib
+import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
 
 from nrea import yamlio
 from nrea.paths import RepoPaths
@@ -104,6 +107,19 @@ def _add_unlocked(
         entry["excerpt"] = excerpt
     if collected_by:
         entry["collected_by"] = collected_by
+    problems = _schema_problems(paths, entry)
+    if problems:
+        raise ValueError("evidence entry refused, nothing was written: " + "; ".join(problems))
     entries.append(entry)
     yamlio.dump(paths.evidence_index, doc)
     return str(entry["id"])
+
+
+def _schema_problems(paths: RepoPaths, entry: dict[str, Any]) -> list[str]:
+    """What the registry's schema objects to in one entry. One bad entry breaks the whole file."""
+    schema = json.loads((paths.schemas / "evidence.schema.json").read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema["$defs"]["entry"], format_checker=FormatChecker())
+    return [
+        f"{'/'.join(str(p) for p in error.absolute_path) or 'entry'}: {error.message}"
+        for error in validator.iter_errors(entry)
+    ]

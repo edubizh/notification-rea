@@ -55,18 +55,22 @@ def _cmd_status(_: argparse.Namespace) -> int:
 def _cmd_evidence_add(args: argparse.Namespace) -> int:
     paths = RepoPaths.discover()
     excerpt = Path(args.excerpt_file).read_text(encoding="utf-8") if args.excerpt_file else None
-    new_id = evidence.add(
-        paths,
-        kind=args.kind,
-        title=args.title,
-        source=args.source,
-        summary=args.summary,
-        platform=args.platform,
-        app_version=args.app_version,
-        artifact=args.artifact,
-        excerpt=excerpt,
-        collected_by=args.by,
-    )
+    try:
+        new_id = evidence.add(
+            paths,
+            kind=args.kind,
+            title=args.title,
+            source=args.source,
+            summary=args.summary,
+            platform=args.platform,
+            app_version=args.app_version,
+            artifact=args.artifact,
+            excerpt=excerpt,
+            collected_by=args.by,
+        )
+    except ValueError as refused:
+        print(f"error: {refused}", file=sys.stderr)
+        return 1
     print(new_id)
     report = validate.validate(paths, check_artifacts=False)
     if not report.ok:
