@@ -4,15 +4,17 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 has passed its gate. P0 has its toolchain and a working emulator, and waits for the APK. P2 has a first web pass (Web Push: yes). P5 has a simulator, a generated lifecycle model and the public dataset's results. D1 to D6 and D10 exist as version 0, except the Android notes (D5), which need the APK.
+- **Phase:** P1 has passed its gate. P2 has all four questions answered and is ready for its gate. P0 has its toolchain and a working emulator, and waits for the APK. P5 has a simulator with sourced timing, a generated lifecycle model and the public dataset's results. D1 to D6 and D10 exist as version 0, except the Android notes (D5), which need the APK. D7, D8 and D9 are not written yet.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Next slices:**
   1. **P0.** Once the APK is in `workspace/android/download/` (see Waiting on Eli): verify its signing certificate against `assetlinks.json`, install it on `duo-root`, and register the version and hashes (Q-002, Q-003).
   2. **P3.** Run the `apk-topic-sweep` workflow as soon as `base.apk` is in `workspace/`.
-  3. **P2.** The onboarding walk is done (Q-022, 1 of 2 slices): the primer renders logged out. Open in Q-022: the ALLOW path, the browser's real dialog, the home message after a decline, the streak-nudge copy. Q-021 (1 of 2): the walk left a trial user in the throwaway profile `workspace/web/chrome-profile-onb1-20261130`, and its user object carries `practiceReminderSettings`, so the defaults and the settings page are being read from it without creating an account.
-  4. **P5.** Simulator (Q-054, 3 of 4 slices spent): the fixed reminder time is in. What remains is the replay test, once the clock run exists. Clock run itself (Q-042, Q-050) needs the APK.
-  5. **P7 groundwork.** `findings/psychology.md` and `findings/playbook.md` have no version 0 yet. They can start from the catalogs and `findings/flows/decision-logic.md`.
-- **Restart point.** rea's MCP tools and the project PATH load when Claude Code starts from a shell that ran `source scripts/env.sh`. Until then tools are called as `source scripts/env.sh && <tool> …`, which works for the chief and for agents. The `apk-topic-sweep` workflow is written for the MCP tools, so restart before P3.
+  3. **P7.** Write `findings/psychology.md` and `findings/playbook.md`, version 0 (Q-072 and Q-073, each with 1 of 2 slices spent on sources). The material is in: EV-0042 to EV-0045 hold Duolingo's own stated reasons, and EV-0046 is a checked bibliography for the mechanisms (`workspace/osint/q072/psych-references-20261130.md`).
+  4. **P2 gate.** Q-020 to Q-023 are answered. Run `/phase-gate P2`, with `claim-audit` on `findings/web/README.md` and `findings/catalog/asks.yaml`.
+  5. **P5.** Email (Q-052): public email archives and the settings fields, then an inferred email rule. Server reconstruction (Q-051, 1 of 3 spent): what follows the stop notice. Simulator (Q-054, 3 of 4 spent): only the replay test remains, and it needs the clock run (Q-042, Q-050), which needs the APK.
+  6. **P6** (Q-060, 1 of 2 spent): the web primer is the iOS primer redrawn (EV-0040, EV-0022), which bears on Q-061.
+  7. **P8 groundwork.** `findings/REPORT.md`, version 0.
+- **Restart point.** rea's MCP tools are loaded when Claude Code starts from a shell that ran `source scripts/env.sh`, as in the second session. Chrome with CDP on the profile that holds the web trial user: `NREA_CHROME_PROFILE="$PWD/workspace/web/chrome-profile-onb1-20261130" scripts/chrome-cdp.sh`.
 
 ## Waiting on Eli
 
@@ -40,7 +42,7 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 |---|---|
 | P0 | open (toolchain, emulator and parser done; the APK and a first Duolingo notification remain) |
 | P1 | PASSED-WITH-GAPS (2026-11-30). Audit: 65 claims, 41 upheld, 24 flagged, 9 real fixes applied. Gaps: the shareholder letters are unread (seed 5); EV-0004 has no saved transcript artifact; every iOS ask rests on Duolingo's own screenshots plus one third-party capture. |
-| P2 | open (Q-020 and Q-023 answered from a logged-out pass; Q-021 and Q-022 remain) |
+| P2 | ready for its gate (Q-020 to Q-023 answered without an account; the audit has not run) |
 | P3 | open (needs the APK) |
 | P4 | open (needs the APK) |
 | P5 | open (simulator v0, lifecycle model and dataset done; clock run and server reconstruction remain) |
@@ -50,16 +52,24 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
-Written 2026-11-30, at the end of the first session.
+Written 2026-11-30, during the second session.
 
-- **Read first:** `docs/adr/0004-simulation-and-test-accounts.md`, then `findings/flows/decision-logic.md`, then `findings/sim/README.md`.
+- **Read first:** `docs/adr/0004-simulation-and-test-accounts.md`, then `findings/flows/decision-logic.md`, `findings/sim/README.md` and `findings/web/README.md`.
+- **What changed the model in the second session:**
+  - The reminder delay is 23.5 hours, not 24 (EV-0042, EV-0043). With it an active user is reminded every day, half an hour before the usual time. The transcripts changed accordingly.
+  - The streak saver's hour, 22:00, is published (EV-0042). That source is a podcast read in a third-party transcript; the quotes were checked against the saved text, not against the audio.
+  - A new web user's settings: reminder time 17:00, smart scheduling on, push and email on, all 19 email switches on (EV-0047).
+  - The web primer is the iOS primer redrawn. BLOCK on it leaves the browser permission untouched, and the main CONTINUE button requests the real dialog (EV-0040, EV-0041).
+- **Web state.** The throwaway profile `workspace/web/chrome-profile-onb1-20261130` holds a trial user made by the onboarding walk: no account, primer declined, permission still `default`. A trial user cannot open the notification settings (EV-0048). Not exercised: ALLOW, the browser's real dialog, the home message, a lesson, a push subscription. Granting the permission for that trial user would subscribe the browser, and real web pushes could then be harvested (Q-055), as long as Chrome stays open.
+- **Tools the web agents left:** a small CDP client under `workspace/web/tools/` (`cdp.mjs`, `capture-settings.mjs`). rea's scenario tool needs a fixed action list, so a walk that reads each screen before clicking used this client, and rea did the script export and the bundles.
+- **A number to check before citing:** EV-0043's summary gives +1.6% DAU for a second version of the app-icon dot. A text search of the saved article did not find it. The +6% and the +5% were found.
 - **The APK is the critical path.** Nothing in P3, P4 or the clock runs can start without it, and how it is obtained is Eli's call (Waiting on Eli). When the file arrives: `rea inspect-apk-signature <apk> --json` for the certificate digest, compare with `assetlinks.json`, then `adb install-multiple` on `duo-root`. The emulator snapshot `p0-clean` is the state before any app.
 - **Toolchain:** project-local (`docs/03-environment.md`). Q-001 stays `in_progress` until one real call per surface has worked. The browser surface worked through the rea CLI in the web pass. An APK through `rea inspect-android-package` is still missing. EV-0031 holds the readiness reports.
 - **What the 2020 dataset added (EV-0033, `findings/flows/decision-logic.md`):** reminders repeat to the minute while a user is inactive; a run ends after six; the response falls from 17% to 3% within a run; 17:00 local is the dominant hour and the evening is nearly empty (H-17). The file is at `workspace/datasets/kdd2020/raw/`, with the analysis scripts next to it. The other five files were not read.
-- **Web (EV-0034 to EV-0038, `findings/web/README.md`):** Web Push is real and payload-driven. The primer and its copy are in chunks that the logged-out home page does not load. The scripts are exported under `workspace/web/scripts/home-20261130/`. A rea CLI quirk: repeat `--allowed-origins` once per origin; a comma-separated or JSON list fails.
+- **Web (EV-0034 to EV-0041, EV-0047 to EV-0049, `findings/web/README.md`):** Web Push is real and payload-driven. The exported scripts are under `workspace/web/scripts/` in three folders: `home-20261130`, `onboarding-20261130` and `settings-20261130`. A rea CLI quirk: repeat `--allowed-origins` once per origin; a comma-separated or JSON list fails.
 - **Simulator:** to change behavior, edit `findings/sim/rules.yaml`, run `uv run nrea sim run --all --write` and `uv run nrea sim lifecycle --write`, then `make check`. A rule is `published` when a source says the product does this; a value the source leaves open becomes a `$parameter` with its own label.
 - **Emulator:** `scripts/emulator.sh clock +<n>[h|d]` now sets the clock by Unix time and was verified. `cmd notification post` needs the whole device command quoted and fails silently while adb is root (`docs/02-rea-playbook.md` section 5).
-- **Open threads from P1:** the stop rule is a parameter (7, with 5 as the alternative); a paywalled day-by-day email log (uxdesign.cc) would bear on Q-052; the shareholder letters are unread.
+- **Open threads from P1:** the stop rule is a parameter (7, with 5 as the alternative); a paywalled day-by-day email log (uxdesign.cc) would bear on Q-052; the shareholder letters are unread; the official transcript of EV-0042 was not reachable.
 - **Workflow size:** `claim-audit` on three files ran 12 skeptics, over the limit of 10. Pass at most two files per run.
 
 ## Session log
@@ -78,4 +88,5 @@ Written 2026-11-30, at the end of the first session.
 | 2026-11-30 | Dataset and web | Q-053, Q-020, Q-023 | The 2020 dataset mined (EV-0033) into `findings/flows/decision-logic.md` (D4 v0). Web Push confirmed, with `findings/web/README.md` v0, one web notification type and three web asks. | 1c6a9d7 |
 | 2026-11-30 | Fixed reminder time | Q-054 | The simulator has two reminder paths, chosen by a `smart_scheduling` switch in every scenario's profile: 24 hours after the last session, or the default time, 17:00 (inferred). New scenario `fixed-time`, seven transcripts and the lifecycle file regenerated. The web agent's instructions now follow ADR 0004. | 5a271da |
 | 2026-11-30 | Web onboarding walk | Q-022 | The notification primer was seen on screen: it is the screen after the daily goal, before any sign-up, with the iOS primer's sentence and a mock of Chrome's dialog. BLOCK moves on without touching the browser's permission; CONTINUE and ALLOW request the real dialog. Two web asks added (motivation, daily goal). EV-0039 to EV-0041. Four sources for Q-072 and a bibliography registered (EV-0042 to EV-0046), not written up yet. | 2783b3c |
-| 2026-11-30 | Sourced timing into the rules | Q-051 | The reminder delay is 23.5 hours (EV-0042, EV-0043), the streak saver's 22:00 is now published (EV-0042), and the 17:00 default with smart scheduling on is confirmed from a new web user's settings (EV-0047). Transcripts regenerated: an active user is now reminded every day, half an hour before the usual time. `findings/prior-art.md` extended with EV-0042 to EV-0045 and H-18 (the app-icon badge). | (this commit) |
+| 2026-11-30 | Sourced timing into the rules | Q-051 | The reminder delay is 23.5 hours (EV-0042, EV-0043), the streak saver's 22:00 is now published (EV-0042), and the 17:00 default with smart scheduling on is confirmed from a new web user's settings (EV-0047). Transcripts regenerated: an active user is now reminded every day, half an hour before the usual time. `findings/prior-art.md` extended with EV-0042 to EV-0045 and H-18 (the app-icon badge). | 32199da |
+| 2026-11-30 | Web settings and nudges | Q-021, Q-022 | A new web user's notification fields and defaults (17:00, smart scheduling on, every email switch on), the settings page from the code, and the fact that a user without an account cannot open it. The home message is eligible from the first load; the session-end streak nudge has three titles and three tips. Both questions answered. Seven notification types added: 17 types, 11 asks. EV-0047 to EV-0049. | (this commit) |

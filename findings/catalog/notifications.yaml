@@ -2,11 +2,12 @@
 # Schema: schemas/notifications.schema.json. Validate: `make check`.
 # Id style: N-<FAMILY>-<VARIANT>, e.g. N-STREAK-SAVER, N-PRACTICE-REMINDER.
 #
-# State on 2026-11-30: the mobile and email entries are `published`. They rest on what Duolingo or
-# a third party has said, with the date in brackets, and are not checked against the current app.
-# N-WEB-PUSH is `confirmed` from the web client's code.
-# Types that public sources name without a surface (leaderboard, new follower, friend milestone,
-# Friend Streak nudges) are listed in findings/prior-art.md section 1.9 and get entries in P2/P3.
+# State on 2026-11-30: the mobile entries are `published`. They rest on what Duolingo or a third
+# party has said, with the date in brackets, and are not checked against the current app. The web
+# entries and the email types known from the web settings page are `confirmed` from the web client's
+# code and from a new user's settings. No notification has been received on any surface yet.
+# Types that public sources name without a surface (leaderboard, friend milestone, Friend Streak
+# nudges) are listed in findings/prior-art.md section 1.9 and get entries once the app is read (P3).
 version: 1
 notifications:
 - id: N-PRACTICE-REMINDER
@@ -140,9 +141,12 @@ notifications:
   trigger: >-
     Not published. The type is known from a settings row named "Weekly progress" that has an email
     switch only.
-  user_controls: 'iOS Reminders settings (Dec 2024): a Weekly progress row with an email switch only.'
-  confidence: published
-  evidence: [EV-0022, EV-0002]
+  user_controls: >-
+    iOS Reminders settings (Dec 2024): a Weekly progress row with an email switch only. Web settings
+    page: a "Weekly progress" email switch. Fields named emailWeeklyProgressReport and emailWeeklyReport
+    are true for a new user (2026-11-30).
+  confidence: confirmed
+  evidence: [EV-0022, EV-0002, EV-0047, EV-0049]
   open_questions: [Q-021, Q-052]
   notes: >-
     The privacy policy lists "progress reports" among the messages sent to "the email address or phone
@@ -153,9 +157,12 @@ notifications:
   surfaces: [email]
   delivery: email
   trigger: Product news, such as a new course.
-  user_controls: The privacy policy says non-essential messages can be turned off in the app's settings.
+  user_controls: >-
+    The privacy policy says non-essential messages can be turned off in the app's settings. Web
+    settings page: a "Product updates + learning tips" email switch. A field named emailAnnouncement
+    is true for a new user (2026-11-30).
   confidence: published
-  evidence: [EV-0002, EV-0017]
+  evidence: [EV-0002, EV-0017, EV-0047, EV-0049]
   open_questions: [Q-052]
   notes: >-
     On the day in 2017 that a newsletter announced the Japanese course, resurrected users rose from
@@ -201,3 +208,112 @@ notifications:
     Every notification uses one tag with renotify on, so a new push replaces the previous one and
     alerts again. Delivery is reported back as a "notification received" event when the payload names
     a numeric target (EV-0034). Seen in the service worker's code; no push has been received yet.
+- id: N-WEB-STREAK-NUDGE
+  name: Streak nudge at the end of a web session
+  surfaces: [in_app]
+  delivery: in_app_ui
+  lifecycle_stages: [new_user]
+  trigger: >-
+    Shown at the end of a session on the web. Its condition appears to limit it to streaks of 1 to
+    3 days. What the condition's other inputs mean was not established.
+  copy_examples:
+  - Can you make it to a {num} day streak?
+  - Day {num} of your streak starts tomorrow!
+  - Come back tomorrow for streak day {num}!
+  - "Tip: Your streak will reset if you don't practice tomorrow. Watch out!"
+  - "Tip: Practice tomorrow to prevent your streak from resetting!"
+  - "Tip: Skipping a day resets your streak. Don't forget tomorrow!"
+  psych_levers: [loss_aversion, streak_commitment, goal_gradient]
+  confidence: confirmed
+  evidence: [EV-0049, EV-0038]
+  open_questions: [Q-022]
+  notes: >-
+    Read in the code and the strings. Not seen on screen, because no lesson was played. One of the
+    three titles is picked, with {num} set to the next streak day, and each comes with a tip that
+    names the reset after a skipped day. That it is limited to days 1 to 3 is inferred from the
+    bounds in its condition.
+- id: N-APP-ICON-BADGE
+  name: Red dot on the app icon
+  surfaces: [badge]
+  delivery: unknown
+  trigger: >-
+    Not published. Duolingo's VP of Growth describes it as the dot "that indicates there's something
+    new, or something unresolved" (2017).
+  experiments:
+  - 'Adding the red dot to the app icon (2017 or earlier): DAU +6%'
+  psych_levers: [other]
+  confidence: published
+  evidence: [EV-0043]
+  open_questions: [Q-031, Q-032]
+  notes: >-
+    Known from one 2017 interview. Whether the badge is still set, on which platforms, and what sets
+    and clears it, is unknown (H-18).
+- id: N-NEW-FOLLOWER
+  name: New follower
+  surfaces: [email]
+  delivery: email
+  trigger: Another user starts following the user.
+  user_controls: >-
+    Web settings page: a "New follower" email switch, shown only under a condition in the code. A
+    field named emailFollow is true for a new user.
+  psych_levers: [social_proof]
+  confidence: confirmed
+  evidence: [EV-0049, EV-0047, EV-0001]
+  open_questions: [Q-032, Q-052]
+  notes: >-
+    The help center says a followed user "will be notified that they have a new follower" and does
+    not name the channel (EV-0001). The email surface rests on the settings switch (EV-0049). Whether
+    there is also a push is open until the app is read.
+- id: N-FRIEND-ACTIVITY-EMAIL
+  name: Friend activity email
+  surfaces: [email]
+  delivery: email
+  trigger: Not known. The type is known from a "Friend activity" email switch on the web settings page.
+  user_controls: 'Web settings page: a "Friend activity" email switch, shown only under a condition in the code.'
+  psych_levers: [social_proof, social_competition]
+  confidence: confirmed
+  evidence: [EV-0049, EV-0002]
+  open_questions: [Q-052]
+  notes: >-
+    The privacy policy lists friends' activity among the messages Duolingo sends (EV-0002). Which
+    field holds this switch was not established.
+- id: N-PROMOTION-EMAIL
+  name: Special promotions email
+  surfaces: [email]
+  delivery: email
+  trigger: Not known. The type is known from a "Special promotions" email switch on the web settings page.
+  user_controls: >-
+    Web settings page: a "Special promotions" email switch, hidden for age-restricted users. A field
+    named emailPromotion is true for a new user.
+  confidence: confirmed
+  evidence: [EV-0049, EV-0047, EV-0002]
+  open_questions: [Q-052]
+  notes: The privacy policy lists offers among the messages Duolingo sends (EV-0002).
+- id: N-RESEARCH-EMAIL
+  name: Research participation email
+  surfaces: [email]
+  delivery: email
+  trigger: >-
+    Not known. The type is known from a "Research participation opportunities" email switch on the
+    web settings page.
+  user_controls: >-
+    Web settings page: a "Research participation opportunities" email switch. A field named
+    emailResearch is true for a new user.
+  confidence: confirmed
+  evidence: [EV-0049, EV-0047, EV-0002]
+  open_questions: [Q-052]
+  notes: >-
+    The privacy policy lists research among the messages Duolingo sends (EV-0002). It is not a
+    retention message.
+- id: N-SCHOOLS-EMAIL
+  name: Schools emails
+  surfaces: [email]
+  delivery: email
+  trigger: Not known. A section of the web settings page holds email switches for Duolingo for Schools.
+  user_controls: >-
+    Web settings page: a Schools section, shown under a condition. Fields for classroom joins and
+    leaves, assignments and schools announcements are true for a new user.
+  confidence: confirmed
+  evidence: [EV-0049, EV-0047]
+  open_questions: [Q-052]
+  notes: Outside the consumer retention flow. Listed for completeness and not analyzed further.

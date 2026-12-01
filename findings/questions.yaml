@@ -164,18 +164,48 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 1
+  answer: 'The preferences are fields of the user object, read with GET /2023-05-23/users/<id>?fields=...
+    and written with PATCH /users/<id>. Per course there is practiceReminderSettings with timeInMinutes,
+    useSmartReminderTime, pushEnabled and emailEnabled; a new user gets 1020 (17:00), true, true and
+    true. Nineteen email* switches are all true for a new user, and timezone and timezoneOffset are
+    set from the browser. The web settings page offers six email switches, the email practice reminder
+    and a reminder time in whole hours; it has no push switch and no smart-scheduling switch. A user
+    without an account has no notification settings page at all. Read in code only: the page as an
+    account sees it, and the write. Seeing those needs a project test account.'
+  confidence: confirmed
+  evidence:
+  - EV-0047
+  - EV-0048
+  - EV-0049
+  - EV-0039
 - id: Q-022
   question: Which in-app web nudges and modals relate to reminders, streaks or notifications, and what
     triggers each one?
   phase: P2
   deliverable: findings/web/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'Three, plus a promise. (1) The onboarding primer: the screen after the daily goal, before
+    any sign-up, with the iOS primer''s sentence over an imitation of the browser''s dialog. ALLOW
+    and the main CONTINUE button request the real dialog; BLOCK and the X move on and leave the
+    permission at default. Seen on screen, and BLOCK was exercised. (2) A home message, turningNotificationsOn,
+    eligible from the first load of the app while the permission is still default; read in code, its
+    text unseen. (3) A streak nudge at the end of a session, apparently for streaks of 1 to 3 days,
+    with three titles and three tips that name the reset after a skipped day; read in code. The promise:
+    the course overview lists "Smart reminders" two screens before the primer. Budget spent. Not exercised:
+    ALLOW, the browser''s real dialog, and the home message and the nudge on screen.'
+  confidence: confirmed
+  evidence:
+  - EV-0036
+  - EV-0039
+  - EV-0040
+  - EV-0041
+  - EV-0049
 - id: Q-023
   question: Which experiment or feature-flag names in the web bundle touch notifications or reminders?
   phase: P2

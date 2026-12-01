@@ -2,9 +2,10 @@
 
 Questions: Q-020, Q-021, Q-022, Q-023. Version 0, written 2026-11-30.
 
-Everything here comes from two logged-out passes over `https://www.duolingo.com/` on 2026-11-30 (web version 1.343.0), and no request of our own was sent to Duolingo in either.
+Everything here comes from three passes over `https://www.duolingo.com/` on 2026-11-30 (web version 1.343.0), none of them with an account, and no request of our own was sent to Duolingo in any of them.
 - **Pass 1, the home page:** the 21 scripts it loads, the service worker, and a 60-second passive capture. Nothing was clicked.
 - **Pass 2, the onboarding:** one walk on a fresh browser profile from "Get started" to the screen after the notification primer, at human pace. It chose a course and answered the onboarding questions, which made the site create a trial user. No form was filled in, no lesson was started, and the walk stopped there.
+- **Pass 3, the settings:** one navigation of that trial user to `/settings/notifications`, with the body of the page's own request for the user object read and cut down to the notification fields.
 
 The parts of the site behind an account were not seen.
 
@@ -53,13 +54,37 @@ Device registration, by name only [confirmed: EV-0035]:
 | POST `/me/unregister_device` | `registration_id` | On logout and when resubscribing |
 | POST `/dismiss_notification` | `message` | Unknown |
 
-The user object that the site fetches for the trial user (`GET /2023-05-23/users/<id>`) has a `practiceReminderSettings` field, and the onboarding answers are written with `PATCH` to the same path [observed: EV-0039]. The fields inside it, their defaults and the settings page are TBD (Q-021).
+### Notification preferences (Q-021)
+
+The preferences are fields of the user object. They were read from the trial user that the onboarding walk created, in a third pass on 2026-11-30: one navigation to the settings page, with the body of the page's own request read and filtered to the notification fields.
+
+- **Read.** The site reads them with `GET /2023-05-23/users/<id>?fields=…`, the call the main app makes on load [confirmed: EV-0047, EV-0039].
+- **A new user starts with everything on** [confirmed: EV-0047]:
+
+| Field | Value for the new trial user |
+|---|---|
+| `practiceReminderSettings.<course>.timeInMinutes` | 1020, which is 17:00 |
+| `practiceReminderSettings.<course>.useSmartReminderTime` | true |
+| `practiceReminderSettings.<course>.pushEnabled` | true |
+| `practiceReminderSettings.<course>.emailEnabled` | true |
+| `emailAnnouncement`, `emailFollow`, `emailPass`, `emailWeeklyProgressReport`, `emailWeeklyReport`, `emailPromotion`, `emailResearch`, `emailEventsDigest`, `emailStreamPost`, and ten more `email*` fields for course editing and schools | true, all 19 |
+| `emailVerified` | false |
+| `timezone`, `timezoneOffset` | set, apparently from the browser |
+
+- **The reminder setting is kept per course.** `practiceReminderSettings` has one entry for each language the user learns, keyed by the language code [confirmed: EV-0047].
+- **A user without an account cannot see or change any of it on the web.** `/settings/notifications` sent the trial user to `/settings/account`, and the settings sidebar had no Notifications entry. The route is shown only to a user who has a username [confirmed: EV-0048].
+- **What the page offers a user with an account,** read in the code and not seen: email switches for "Product updates + learning tips", "New follower", "Friend activity", "Weekly progress", "Special promotions" and "Research participation opportunities"; under "Daily reminders", an email "Practice reminder" switch and a "Reminder time" list of the 24 whole hours, which is disabled while the email reminder is off; and a section for schools [confirmed: EV-0049].
+- **The web page has no push switch and no smart-scheduling switch** [confirmed: EV-0049]. The iOS settings have both [published: EV-0022]. So on the web a user can move the reminder time and stop the reminder email, and the two fields that steer the push stay as they are [inferred from EV-0049, EV-0022].
+- **Write.** The page saves through `PATCH /users/<id>`, with a `fields` parameter that lists the keys it sends. A reminder change sends the whole `practiceReminderSettings` map, with the new value in every course entry. An email switch sends one boolean. Each change is tracked with its channel and its notification name [confirmed: EV-0049]. No write was observed, because the trial user cannot reach the page.
+- **The 17:00 comes from the server.** No default reminder time was found in the loaded client code [inferred from EV-0049, EV-0047].
 
 ## In-app nudges and modals related to reminders and streaks
 
 - On the logged-out home page, none appeared [observed: EV-0037].
 - In onboarding, reminders are promised before they are asked for: the course overview's "Smart reminders" line, then the primer two screens later [observed: EV-0039, EV-0040].
-- The loaded code holds copy ids for a streak nudge at the end of a session, `se_streak_nudge_title_1` to `_3` with matching bodies [confirmed: EV-0038]. Their text and their trigger are TBD (Q-022).
+- **The home message that asks again** (`A-WEB-HOME-TURN-ON-NOTIFICATIONS`). Its flag, `turningNotificationsOn`, is true in the client's initial state, and only dismissing or disabling the message clears it [confirmed: EV-0049]. So the message is eligible from the first load of the app, as long as push is supported and the permission is still `default` [confirmed: EV-0036, EV-0049]. The flag is not persisted, so the message can probably come back on a later load [inferred from EV-0049]. Its text is in a chunk that no pass has loaded.
+- **A streak nudge at the end of a session** (`N-WEB-STREAK-NUDGE`). One of three titles is picked: "Can you make it to a {num} day streak?", "Day {num} of your streak starts tomorrow!" or "Come back tomorrow for streak day {num}!". Each comes with a tip: "Tip: Your streak will reset if you don't practice tomorrow. Watch out!", "Tip: Practice tomorrow to prevent your streak from resetting!" or "Tip: Skipping a day resets your streak. Don't forget tomorrow!" [confirmed: EV-0049, EV-0038]. Its condition appears to limit it to streaks of 1 to 3 days [inferred from EV-0049]. It was not seen on screen, because no lesson was played.
+- **Callouts.** The trial user's object lists four persistent in-app callouts: `WEB_TO_APP_CONVERSION`, `WEB_LEADERBOARDS_INTRODUCTION`, `WEB_PROGRESS_QUIZ_INTRODUCTION` and `WEB_PLUS_TREE` [confirmed: EV-0047]. None is about notifications by name. The first steers a web user toward the app.
 
 ## Experiment and flag names
 
@@ -68,9 +93,11 @@ The user object that the site fetches for the trial user (`GET /2023-05-23/users
 
 ## Open questions and limits of what we could see
 
-- Only the logged-out home page and the onboarding up to the primer were loaded. The lesson, the home screen of a user and the settings page are outside these passes.
+- Only the logged-out home page, the onboarding up to the primer, and the settings area as a trial user sees it were loaded. A lesson, the home screen of a user, and the notification settings of an account are outside these passes.
+- The settings page for an account, and a write to it, were read in the code only. Seeing them needs a project test account.
+- What `pushEnabled` and `useSmartReminderTime` do on the web, where no control writes them.
 - One walk shows one variant. Twenty-one experiments were assigned to the trial user, and only `notif_fix_web_course_redirect_v2` is about notifications by name [observed: EV-0039]. Whether another visitor gets the primer elsewhere, or not at all, is unknown.
 - Which notification types are sent over Web Push, and how often, is unknown. No push was received, and no browser has been subscribed yet.
 - What `/dismiss_notification` does.
-- Whether a declined permission is asked for again. A declined primer leaves the home message eligible [inferred from EV-0040, EV-0036]. What sets that message's flag has not been found.
+- Whether a declined permission is asked for again in practice. A declined primer leaves the home message eligible [inferred from EV-0040, EV-0036, EV-0049]. The message has not been seen on screen, and its text is unknown.
 - Why `notification_primer_tap` was sent twice for one click [observed: EV-0040].

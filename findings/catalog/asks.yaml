@@ -206,10 +206,17 @@ asks:
   platform: web
   asks_for: pre_permission_primer
   moment: >-
-    A home-screen message named turningNotificationsOn. It is eligible when a client state flag of
-    that name is set, push is initialized, and the permission is still "default".
+    A home-screen message named turningNotificationsOn. Its client flag is true in the app's initial
+    state, so it is eligible from the first load of the app, while push is initialized and the
+    permission is still "default".
+  on_decline: Dismissing or disabling the message clears the flag for that load of the app.
+  reask_policy: >-
+    The flag is not persisted, so the message can probably return on a later load while the permission
+    is still "default". Inferred from the code.
   leads_to: [A-WEB-OS-NOTIF-PERMISSION]
   confidence: confirmed
-  evidence: [EV-0036]
+  evidence: [EV-0036, EV-0049]
   open_questions: [Q-022]
-  notes: What sets the client state flag, and how often the message can return, is not in the loaded scripts.
+  notes: >-
+    Not seen on screen. The message's text is in a chunk that no pass has loaded. This is the ask
+    that a declined onboarding primer leaves open.
