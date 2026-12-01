@@ -53,7 +53,27 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
-Written 2026-11-30, at the end of the second session. Nothing is running: no agent, no workflow. The Chrome window on the trial user's profile was closed; the profile is on disk.
+Updated 2026-12-01, at the end of the third session. Nothing is running: no agent, no workflow, and the emulator is stopped.
+
+**The third session, in short.**
+- Eli supplied the APK.
+- P0's APK work was done: verified, installed, and started once (`4f2d884`).
+- P3 batch 1 was done (`af7b112`). Its findings are in `findings/android/README.md`, and every fact the skeptics corrected is in EV-0080.
+
+**What the next session needs:**
+- **Batch 2:** STATUS → Now / Next, item 1.
+- **Disk** is about 5 GiB free, because macOS swap grew to 7 GB while the jadx tree was built. A restart of the Mac gives it back.
+- **Memory:** don't run the jadx CLI while rea's JADX worker is busy. Each can take most of the 16 GB.
+- **Leads for the user's question** of every chain that tries to bring a user back:
+  - the lapse-and-return push types (`reactivation`, `resurrection`, `continuous_resurrection`, `comeback_boost`, `friends_resurrection`)
+  - the follow-up re-sends
+  - the streak alarm
+  - the icons
+
+  The copy topic tells what each one says.
+- **`findings/REPORT.md`** still describes version 0, before Android: 20 types, and no Android findings. Refresh it after batch 2.
+
+Written 2026-11-30, at the end of the second session. The Chrome window on the trial user's profile was closed; the profile is on disk.
 
 - **Read first:** `findings/REPORT.md` for the whole picture in one file, then `docs/adr/0004-simulation-and-test-accounts.md`, `findings/flows/decision-logic.md` (section 3.1 is new) and `findings/sim/README.md`.
 - **The second session in one paragraph.** Eleven commits, from `5a271da` to this one. All of it without the APK: the web was read first-hand in three passes, sixteen more public sources were registered, the simulator's timing became sourced, D7, D8 and D9 were written, P2 passed its gate, and what follows the stop is no longer empty. The catalog went from 10 to 20 notification types and from 9 to 11 asks.
@@ -107,4 +127,4 @@ Written 2026-11-30, at the end of the second session. Nothing is running: no age
 | 2026-11-30 | P2 gate | Q-020 to Q-023 | `claim-audit` on the web notes and the ask catalog. Its own summary said every claim was upheld, with empty vote lists: the extractors had reused ids, so no verdict matched a claim. Read from the run's journal, the verdicts flagged 21 of 47 claims. All fixed, in the two files and wherever the same statement was repeated (psychology, playbook, report, questions, EV-0047's summary). The workflow now numbers the claims and reports an unjudged claim as such. Gate: PASSED-WITH-GAPS. | 7c62b77 |
 | 2026-11-30 | After the stop, and email | Q-051, Q-052 | What public sources say a lapsed user receives, by days since the last lesson (`findings/flows/decision-logic.md` section 3.1): the stop covers the push reminder only (seven days, restated in 2025), then a weekly progress email, seasonal campaigns and prompts to the user's friends. Reminder emails with their own stop, from two inbox records. Three notification types added (20 in all), hypotheses H-19 to H-25, Q-052 answered. Psychology, playbook and report brought in line. Not yet rules in the simulator. | ee2e097 |
 | 2026-12-01 | P0: the APK | Q-001, Q-002, Q-003 | Eli downloaded the Play split set of 6.106.7 (2508) from APKMirror. Its certificate matches duolingo.com's `assetlinks.json`, Android verified and installed it on `duo-root`, and the app started to its welcome screen with no ask and no notification channels yet (EV-0062, EV-0063). First manifest leads: 216 activity aliases, and permissions for exact alarms, full-screen intents, the calendar and launcher badges. The stale mirror route is out of the plan and the environment docs. | 4f2d884 |
-| 2026-12-01 | P3, batch 1 | Q-030 to Q-033 | jadx tree built (764 MB). `apk-topic-sweep` ran on four topics: 8 Opus agents, each topic checked by a skeptic. 49 facts came back, and the skeptics corrected 22 of them in code (EV-0080; the chief spot-checked the key ones). The results:<br>- 65 push types, with what the phone drops and the server's silent re-post<br>- 13 channels, created late<br>- a one-hour re-send of unopened pushes and a 23:50 last streak saver<br>- a user-set streak alarm that rings like an alarm clock<br>- 212 home-screen icon variants<br>- a local practice reminder behind flags<br>Two new types in the catalog (22 in all), five updated, H-06 and H-19 to H-21 supported in code, Q-038 and Q-039 added. EV-0064 to EV-0080. | (this commit) |
+| 2026-12-01 | P3, batch 1 | Q-030 to Q-033 | jadx tree built (764 MB). `apk-topic-sweep` ran on four topics: 8 Opus agents, each topic checked by a skeptic. 49 facts came back, and the skeptics corrected 22 of them in code (EV-0080; the chief spot-checked the key ones). The results:<br>- 65 push types, with what the phone drops and the server's silent re-post<br>- 13 channels, created late<br>- a one-hour re-send of unopened pushes and a 23:50 last streak saver<br>- a user-set streak alarm that rings like an alarm clock<br>- 212 home-screen icon variants<br>- a local practice reminder behind flags<br>Two new types in the catalog (22 in all), five updated, H-06 and H-19 to H-21 supported in code, Q-038 and Q-039 added. EV-0064 to EV-0080. | af7b112 |
