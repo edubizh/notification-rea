@@ -137,6 +137,8 @@ The grouping is ours, from the names [inferred from EV-0069]. Six groups bear di
 - the quest deadlines
 - the sales kinds (abandoned carts, the New Year promotion)
 
+**`passive_aggressive` is treated as a second practice reminder** [confirmed: EV-0121]. The code keeps a set of exactly two kinds, `practice` and `passive_aggressive`. A tap on a `passive_aggressive` push starts a practice session, with the origin `notification_passive_aggressive`. It is also one of the 15 kinds of the targeted re-send. What it says is not in the app. The CEO calls the last reminder before the stop "very passive-aggressive" (EV-0020), and the app's English strings hold none of that notice's words, so this kind may be the stop notice, sent by the server [inferred from EV-0020, EV-0121: a name, and an absence in one build's strings].
+
 ## What the phone schedules by itself
 
 `AlarmManager` has at least five owners in the app [confirmed: EV-0076, EV-0080]:
@@ -240,7 +242,7 @@ On 2026-12-02 the sign-up was walked twice on the `duo-root` emulator (Android 1
 
 What the walks add to the code's reading [observed: EV-0112, EV-0116, unless another label is given]:
 
-- **The primer's place.** It is the 12th screen, about two minutes in: right after the user has committed to a daily goal, and before the first lesson and before any account.
+- **The primer's place.** It is the 12th screen, about two minutes in: two screens after the user has committed to a daily goal, with "That's 25 words in your first week!" between them, and before the first lesson and before any account.
 - **The primer has one way to say no.** There was no "MAYBE LATER" on either install. The yes is the full-width green button. The no is the grey "Don't allow" on the imitation card, where a blue arrow points at "Allow". The card copies Android's dialog word for word.
 - **Yes.** The main button put Android's dialog on top within 0.6 seconds (one poll). Allow set the permission to granted with the flag USER_SET.
 - **No.** "Don't allow" on the card went straight on. Android's dialog never came in the whole walk, and the permission's flags stayed as at install. So the system's ask was still unused at the end.

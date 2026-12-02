@@ -57,7 +57,7 @@ What the 2020 data shows:
 | Type | What is known about the decision | Label |
 |---|---|---|
 | Streak saver | Sent at 10 at night to users whose streak has not been extended that day. On Android it arrives as a push of type `streak_saver`, which the phone ignores if it arrives before 20:00. | published: EV-0042, EV-0013; confirmed: EV-0068, EV-0069 |
-| Stop notice | The last reminder before the stop (section 2.2). | published: EV-0004, EV-0020 |
+| Stop notice | The last reminder before the stop (section 2.2). Who sends it is not stated. Our reading is the server: the Android app holds none of its words, and it knows a push kind named `passive_aggressive`, the word the CEO uses for this notice. The app treats that kind as a sibling of the practice reminder, and a tap on it starts a practice session. The reading rests on a name. | published: EV-0004, EV-0020; the sender inferred from EV-0020, EV-0121 |
 | Web push | Payload-driven (section 1). Which types are sent over it is unknown. | confirmed: EV-0034 |
 | Weekly progress email | A weekly comparison of this week with the last. It keeps going in the first few weeks after a user is lost, with copy written for a slow week. A learning system picks the copy, for email as for push. | published: EV-0050 |
 | Practice-reminder email | Sent to a new signup who did no lessons on most days of the first week, in the owl's voice, then a "last reminder" email on day 7 or 8. | published: EV-0052, EV-0053 |
@@ -103,8 +103,8 @@ This section comes from the code of 6.106.7 (P3) and from the combination matrix
 |---|---|---|---|
 | Practice reminder | The server sends it as a push. The phone holds back a repeat, or a push meant for another day. | The permission. Smart scheduling sets the time: 23.5 hours after the last session, or 17:00. The 2-hour response rate sets only whether it vibrates (0.3 or less), as does a lost streak on the third to sixth day away. | published: EV-0042, EV-0043; confirmed: EV-0068, EV-0106, EV-0110 |
 | Its one-hour copy | The phone, if the push is still showing and no lesson came | The targeted re-send arm. Smart scheduling moves it with the push. | inferred from EV-0078, EV-0079, EV-0080, EV-0110 |
-| Stop notice | Unknown | The seventh day away. Smart scheduling sets its hour. | published: EV-0004, EV-0020 |
-| Streak saver | The server sends it as a push at 22:00. The phone ignores one that arrives before 20:00. | The permission, and a streak alive and not yet extended | published: EV-0042; confirmed: EV-0068 |
+| Stop notice | Probably the server, as a push of the kind `passive_aggressive` (section 3). The simulator keeps the sender as unknown. | The seventh day away. Smart scheduling sets its hour. | published: EV-0004, EV-0020; the sender inferred from EV-0020, EV-0121 |
+| Streak saver | The server sends it as a push at 22:00. The phone ignores one that arrives before 20:00. | The permission, and a streak alive and not yet extended | published: EV-0042; confirmed: EV-0068, EV-0069 |
 | Its copies | The phone | The targeted re-send arm (23:00) and the saver-window arm (23:50) | 23:00 inferred from EV-0079, EV-0110; 23:50 confirmed: EV-0078 |
 | Streak alarm | The phone, at the time the user picks | The permission, the maker, the alarm arm, the user's yes and the exact-alarm permission. Then the time picked, against the learner's hour, sets how often it goes off. | confirmed: EV-0077, EV-0097, EV-0098 |
 | The phone's own reminder | The phone, if it runs at all (Q-050) | The local flags, and a lesson within the last 6 days. Smart scheduling does not move it. | confirmed: EV-0085 |

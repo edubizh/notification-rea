@@ -87,7 +87,7 @@ Updated 2026-12-02, at the end of the tenth session. Nothing is running: no agen
 **What the next session needs:**
 - **Next command:** `/kickoff Q-043`, the harvest. It needs rea and the emulator: start Claude Code from a shell that ran `source scripts/env.sh`, and check power and lid first.
 - **What the walks found,** for the report (Q-074) and P7:
-  - The primer is the 12th screen, about two minutes in, right after "I'M COMMITTED" on the daily goal, before the first lesson and before any account.
+  - The primer is the 12th screen, about two minutes in, two screens after "I'M COMMITTED" on the daily goal (corrected by the report's audit: "That's 25 words in your first week!" sits between), before the first lesson and before any account.
   - It has one way to say no: the grey "Don't allow" on the imitation card. There was no "MAYBE LATER" on either install. A no leaves Android's own dialog unused; a yes brings it within a second.
   - A user who said no is asked again five minutes later, at the end of the first lesson: "Protect your 1 day streak with daily reminders!" (`NativeNotificationOptIn`, tied to the onboarding lesson, no experiment at its call site).
   - The widget is asked for right after the primer, with no "no" on the app's own screen, and again after the lesson if it was cancelled. The streak start and the streak goal have no "no" either.

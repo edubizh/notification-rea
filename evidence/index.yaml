@@ -3263,14 +3263,38 @@ evidence:
     Frida observe hooks
   summary: 'ONE install on ONE emulator (duo-root, Android 13), 2026-12-02, logged out, the Q-040 run
     A install (lesson ended about 03:07 EST). Real clock (device equal to the Mac to the second), network
-    on, online 12:06:53 to about 12:16:40 EST only. Nothing was posted and nothing FCM had queued was delivered
-    at reconnect; com.duolingo had no channel. The app process started at boot for the widget''s broadcast.
-    After BOOT_COMPLETED the app had ONE alarm (UNEXTENDED_STREAK_APP_ICON_UPDATE, 00:43:30 Dec 3) against
-    seven at the end of run A: the five UNHINGED_APP_ICON_UPDATE alarms and the widget alarm were not
-    set again. Five pending workers, none for a notification. Observe-only Frida hooks were seen to load
-    in a process held at its start.'
+    on, online 12:06:53 to about 12:16:40 EST only. Nothing was posted and nothing FCM had queued was
+    delivered at reconnect; com.duolingo had no channel. The app process started at boot for the widget''s
+    broadcast. After BOOT_COMPLETED the app had ONE alarm (UNEXTENDED_STREAK_APP_ICON_UPDATE, 00:43:30
+    Dec 3) against seven at the end of run A: the five UNHINGED_APP_ICON_UPDATE alarms and the widget
+    alarm were not set again. Five pending workers, none for a notification. Observe-only Frida hooks
+    were seen to load in a process held at its start.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261202/observation.md
   sha256: e27797f4be90363c6dfd7d7c8c9cd01dd18fe47db6d6def62afb722651f75842
+  collected_by: chief
+- id: EV-0121
+  kind: apk-static
+  title: 'The push kind passive_aggressive: a sibling of practice; the stop notice''s words are not in
+    the app'
+  collected: '2026-12-02'
+  source: 'jadx tree of Duolingo 6.106.7 (2508): com/duolingo/data/notifications/NotificationType.java
+    (set c), defpackage/tjt.java:437, defpackage/yg90.java:18, defpackage/pht.java:35, com/duolingo/core/session/GlobalPracticeSource.java:34;
+    resources/res/values/strings.xml (6,746 entries)'
+  summary: 'Read by the chief on 2026-12-02. (1) NotificationType holds a set of exactly two kinds, PRACTICE
+    and PASSIVE_AGGRESSIVE (field c). The push pipeline tests a kind against it and then excludes PASSIVE_AGGRESSIVE
+    before one suspended call (tjt.java:437), which fits the earlier reading that the 2-hour response
+    rate is fetched for practice pushes only (EV-0106, EV-0109). (2) PASSIVE_AGGRESSIVE is one of the
+    15 kinds in the targeted re-send set (yg90.g). (3) A tap on a passive_aggressive push starts a practice
+    session whose origin is GlobalPracticeSource.NOTIFICATION_PASSIVE_AGGRESSIVE (''notification_passive_aggressive'',
+    pht.java:35). (4) The English string resources hold none of the stop notice''s words: 0 matches for
+    ''seem to be working'', ''stop sending'', ''last reminder'', ''reminders don'', ''notifications don'',
+    ''stop reminding''; no string name contains ''passive''. One build, English only; strings can be replaced
+    at run time (EV-0110). Nothing here says what a passive_aggressive push says or when the server sends
+    it.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q051-stop-notice-strings-20261202.txt
+  sha256: b39327ab301cb24181e2ead1c8aeb409fbde5eac48211054c989a3b71e069c1a
   collected_by: chief
