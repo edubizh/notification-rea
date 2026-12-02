@@ -51,7 +51,7 @@ scripts/notif-poller.sh emulator-5554 300
 scripts/harvest-watch.sh emulator-5554 workspace/<dir>/watch 16
 ```
 
-- `harvest-watch.sh` ends with code 0 when the app posts a notification, 2 at its deadline, 3 when the battery guard powered the emulator off, 4 when adb lost the device. Its `watch.log` notes clock skew and any gap in which the Mac slept.
+- `harvest-watch.sh` ends with code 0 when the app posts a notification, 2 at its deadline, 3 when the battery guard powered the emulator off, 4 when adb lost the device, 5 when the disk guard powered it off (under 400 MB free on the emulator's disk; `HARVEST_MIN_DISK_MB`). Its `watch.log` notes clock skew and any gap in which the Mac slept.
 - `frida-events.jsonl` holds raw payloads. It stays in `workspace/`.
 - To stop: interrupt the three tasks, then `adb shell reboot -p` for a clean power-off. Do not open the app, and never `am force-stop` it.
 - The phone drops a `practice` push meant for another day and a `streak_saver` before 20:00 (`findings/android/README.md`), so a push that Firebase delivers late may never show. The emulator has to be online when the server sends.

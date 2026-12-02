@@ -9,6 +9,8 @@
 #   3  the Mac's battery fell below HARVEST_MIN_BATTERY (default 25) on battery power, and the
 #      emulator was powered off cleanly so the install survives
 #   4  adb lost the device
+#   5  the disk that holds the emulator fell below HARVEST_MIN_DISK_MB (default 400) free, and the
+#      emulator was powered off cleanly (a full disk would corrupt the install)
 # <out_dir>/watch.log keeps one line per event: start, clock skew, host sleep gaps, the end.
 # Keeps the Mac awake while running (caffeinate) - but lid-closed on battery still sleeps.
 set -uo pipefail
@@ -17,6 +19,7 @@ source scripts/env.sh
 serial="${1:?serial, e.g. emulator-5554}"; out="${2:?output directory under workspace/}"
 hours="${3:-12}"; pkg="${4:-com.duolingo}"
 interval=60; min_batt="${HARVEST_MIN_BATTERY:-25}"
+min_disk="${HARVEST_MIN_DISK_MB:-400}"; avd_home="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
 mkdir -p "$out"
 log="$out/logcat-filtered.txt"; notes="$out/watch.log"
 note() { echo "$(date '+%F %T %Z') $*" | tee -a "$notes"; }
@@ -68,6 +71,14 @@ while true; do
     adb -s "$serial" shell reboot -p >/dev/null 2>&1
     for _ in $(seq 30); do adb -s "$serial" get-state >/dev/null 2>&1 || break; sleep 2; done
     exit 3
+  fi
+
+  free="$(df -m "$avd_home" 2>/dev/null | awk 'NR==2{print $4}')"
+  if [[ "$free" =~ ^[0-9]+$ ]] && (( free < min_disk )); then
+    note "end: ${free} MB free on the emulator's disk, under ${min_disk}; powering the emulator off cleanly"
+    adb -s "$serial" shell reboot -p >/dev/null 2>&1
+    for _ in $(seq 30); do adb -s "$serial" get-state >/dev/null 2>&1 || break; sleep 2; done
+    exit 5
   fi
 
   (( now - start > hours * 3600 )) && { note "end: deadline of ${hours}h passed, nothing posted"; exit 2; }
