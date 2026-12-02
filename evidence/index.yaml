@@ -3301,3 +3301,31 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q051-stop-notice-strings-20261202.txt
   sha256: b39327ab301cb24181e2ead1c8aeb409fbde5eac48211054c989a3b71e069c1a
   collected_by: chief
+- id: EV-0122
+  kind: device-observation
+  title: 'The yes install online five hours across 17:00 on the day of its lesson: no push, no post, no
+    channel; token held, FCM connected (Q-043, Q-055)'
+  collected: '2026-12-02'
+  source: Frida observe hooks (frida-events.jsonl of two harvest folders), harvest-watch.sh watch.log
+    and filtered logcat, adb logcat for the hour without hooks, adb dumpsys notification/alarm/jobscheduler/connectivity
+    and the GCM service at 17:35, a count of token entries in the app's Firebase prefs
+  summary: 'ONE install on ONE emulator (duo-root, Android 13), 2026-12-02, logged out (a trial user,
+    no account), the Q-040 run A install: notifications allowed, widget added, a 1-day streak from a lesson
+    that ended about 03:07 EST the same day. Real clock, network on, app never opened. Online from the
+    boot at 12:34:05 to the read at 17:35 EST, about five hours, and left running. Nothing was posted
+    by com.duolingo, the hooks saw no FCM broadcast and no FCM message, the filtered logcat has no delivery
+    line, and at 17:35 com.duolingo still had no notification channel. Limits: the observe hooks ran 12:34:26
+    to about 13:18 and 14:18:35 to 17:35; for the hour between, only the phone''s logcat was read (no
+    delivery, no post, no channel). The Mac slept twice (196 s and 398 s, about 15:07 to 15:17); the device
+    clock fell up to 381 s behind the Mac and was set to the Mac''s time by hand at 15:38:35. At 17:35
+    Google Play services held a connection to mtalk.google.com:5228, and the app''s Firebase prefs held
+    one token entry written at 02:57 (the value was not read). Android restarted the app''s process several
+    times (widget refresh, WorkManager); the hooks loaded in eight of them. At the 12:34 boot and at 17:35
+    the app had one alarm, UNEXTENDED_STREAK_APP_ICON_UPDATE at 00:00:30 on Dec 3, and five WorkManager
+    jobs, none for a notification. 17:00 is the reminder time the install stores; the day already had
+    a lesson, so this window does not test a reminder on a day without one.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261202c/state/window-1700-end-1736.txt
+  sha256: ee47e8f0a2b672dd1d96014c477b54f37ca9585c1a913d338d729c8369f2a2b1
+  collected_by: chief
