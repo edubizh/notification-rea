@@ -1,7 +1,7 @@
 export const meta = {
   name: 'apk-topic-sweep',
   description: 'P3: parallel static sweep of the Duolingo APK by notification topic with rea, then a skeptic pass per topic',
-  whenToUse: 'Phase P3 (Q-030..Q-037) once base.apk is in workspace/. args: {apk: "<abs path to base.apk>", version: "<versionName (versionCode)>", topics?: [keys]}',
+  whenToUse: 'Phase P3 (Q-030..Q-039) once base.apk is in workspace/. args: {apk: "<abs path to base.apk>", version: "<versionName (versionCode)>", topics?: [keys], notes?: {<key>: "what is known and the leads to check first"}, extra?: [{key, q, brief}]}. At most 4 topics in all. A saved workflow edited mid-session runs stale by name: run the edited file by scriptPath.',
   phases: [
     { title: 'Sweep', detail: 'one opus apk-analyst per topic' },
     { title: 'Check', detail: 'one opus skeptic per topic' },
@@ -27,8 +27,17 @@ const ALL = [
   { key: 'permission-flow', q: 'Q-034', brief: 'Trace ActivityCompat.requestPermissions, ActivityResultLauncher.launch with POST_NOTIFICATIONS, shouldShowRequestPermissionRationale, and areNotificationsEnabled. Find the primer screen(s) and their copy, the placement in onboarding, the re-ask conditions, and the settings deep link (ACTION_APP_NOTIFICATION_SETTINGS).' },
   { key: 'copy', q: 'Q-035', brief: 'Use decode_android_resources with the strings facet. Discover the prefixes first, then pull the notification, reminder, streak and push strings in English. Group them by type and tone. Record the resource names. Quote at most about 40 strings, chosen as representative examples.' },
   { key: 'flags-telemetry', q: 'Q-036,Q-037', brief: 'Search the jadx tree with rg for experiment or flag names and tracking event names that contain notif, reminder, push, streak or permission. Then use rea inspect_android_method on the 3-5 most informative ones. Report the names and what they gate or log.' },
+  { key: 'icons', q: 'Q-039', brief: 'Start from AppIconUpdateBroadcastReceiver, the AlarmManager calls that target it, and the push type app_icon_update. Trace PackageManager.setComponentEnabledSetting. Recover which state (streak not extended today, streak saver, frozen, inactive for N days, seasonal, unhinged, and the others) and which local hour select each family of the disabled launcher activity-alias variants, what the receiver does on each action, when the default icon comes back, and which flags gate it.' },
 ]
-const topics = args.topics ? ALL.filter(t => args.topics.includes(t.key)) : ALL
+const unknown = (args.topics || []).filter(k => !ALL.some(t => t.key === k))
+if (unknown.length) throw new Error(`Unknown topic(s): ${unknown.join(', ')}. Known: ${ALL.map(t => t.key).join(', ')}`)
+// One-off topics from the chief: [{key, q, brief}]. With extra and no topics, only the extra topics run.
+const extra = (args.extra || []).map(t => ({ key: t.key, q: t.q, brief: t.brief }))
+const topics = (args.topics ? ALL.filter(t => args.topics.includes(t.key)) : (extra.length ? [] : ALL)).concat(extra)
+// Each topic starts two Opus agents, and a saved workflow stays under 10 (CLAUDE.md).
+if (topics.length > 4) throw new Error(`${topics.length} topics would start ${2 * topics.length} agents. Pass at most 4 (args.topics plus args.extra).`)
+// Per-run context from the chief: what is already known (EV ids) and the leads to check first.
+const notes = t => (args.notes && args.notes[t.key]) ? `\nWhat is already known, and the leads to check first:\n${args.notes[t.key]}\n` : ''
 
 const FINDINGS = {
   type: 'object',
@@ -76,7 +85,7 @@ log(`Sweeping ${topics.length} topic(s) over ${args.version}. rea runs one JADX 
 const out = await pipeline(
   topics,
   t => agent(
-    `notification-rea P3, topic "${t.key}" (${t.q}). APK: ${args.apk} (version ${args.version}).\n${t.brief}\n${SHARED}\n\n` +
+    `notification-rea P3, topic "${t.key}" (${t.q}). APK: ${args.apk} (version ${args.version}).\n${t.brief}\n${notes(t)}${SHARED}\n\n` +
     `Follow your agent instructions. Export your rea bundle to workspace/rea-bundles/p3-${t.key}-<yyyymmdd>.bundle.json, ` +
     `then register evidence with nrea. Parallel topics are safe because the registry is file-locked. Budget: about 25 tool calls. Do not commit.`,
     { label: `sweep:${t.key}`, phase: 'Sweep', agentType: 'apk-analyst', model: 'opus', schema: FINDINGS },

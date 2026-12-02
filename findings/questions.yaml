@@ -380,44 +380,124 @@ questions:
   phase: P3
   deliverable: findings/android/README.md
   priority: must
-  status: open
+  status: answered
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    From the code of 6.106.7. Onboarding has a primer (NotificationOptInFragment): Duo's "I'll remind you to
+    practice so it becomes a habit!", an imitation of the system dialog, and "Remind me to practice" or
+    "MAYBE LATER". The system dialog comes only on Android 13 or later, with notifications off and the
+    permission not denied for good; a no on the imitation leaves the system dialog unused. While
+    notifications stay off, the app asks again at the end of lessons. In the CONTROL arm of
+    notif_android_contextual_se_opt_in_v2 that is at most twice, 3 days apart. In two other arms it is up
+    to 8 or 12 times, 2, then 7, then 14 days apart, with four hooks taking turns (H-22). In PARITY one hook
+    has caps of its own. A home message asks at least 5 days apart. The contextual screens' Turn On opens
+    the system's notification settings, an intent with 12 callers. Where the primer sits in onboarding,
+    and which arm a device gets, are left to Q-040 and Q-044.
+  confidence: confirmed
+  evidence:
+  - EV-0081
+  - EV-0082
+  - EV-0083
+  - EV-0094
+  - EV-0095
+  - EV-0096
+  - EV-0109
 - id: Q-035
   question: Which notification copy templates exist in resources or payload handling, grouped by type
     and tone?
   phase: P3
   deliverable: findings/android/copy-templates.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    The APK holds almost none of the words of its pushes: every type takes its title and body from the
+    server. The app adds only a fallback title ("Practice Time") for practice and resurrection, and a few
+    buttons: "Save Streak" on streak_saver, "Follow back" on follow, "Follow" on contact, and "Remind me
+    later". It writes its own words for the local practice reminder, the streak alarm and every ask, and
+    the asks lean on loss and warning. The details are in findings/android/copy-templates.md. The server's
+    words wait for a received push (Q-055).
+  confidence: confirmed
+  evidence:
+  - EV-0084
+  - EV-0085
+  - EV-0086
+  - EV-0096
+  - EV-0101
+  - EV-0109
 - id: Q-036
   question: Which client-side experiment or flag names reference notifications or reminders?
   phase: P3
   deliverable: findings/android/README.md
   priority: could
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    The notifications team keeps 13 experiments in one class, plus notif_android_received_latency. They
+    gate the end-of-lesson re-asks (notif_android_contextual_se_opt_in_v2: CONTROL, PARITY, SHOW_MORE,
+    SPREAD_OUT) and the follow-up re-sends (three notif_resend ids). By its name, one more lets the server
+    expire pushes once the streak is extended. About 50 more notification- or streak-related ids belong to
+    other teams: the streak alarm (momentum_android_*), the icons (reng_android_*), streak freezes, and the
+    free streak freeze at app open. Eight of the 13 were not traced.
+  confidence: confirmed
+  evidence:
+  - EV-0087
+  - EV-0092
+  - EV-0093
+  - EV-0094
+  - EV-0109
 - id: Q-037
   question: Which client telemetry events fire around notifications (received, shown, opened, dismissed,
     permission granted or denied)?
   phase: P3
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    Per push: "notification received" (whether notifications and the channel are on) and "notification
+    click" (the type, the seconds to the click, the streak, the template, the campaign ids), plus a delivery
+    receipt to /users/{id}/notification-received/{type}. "notification deleted" exists but is never logged,
+    so a swipe-away is not reported. Per ask: the permission request and its result, and every primer,
+    banner and opt-in shown and tapped. Per channel: a channel turned on or off. The streak alarm has a full
+    funnel, and the re-sends have events of their own. The app also sends the server's return probability
+    back, in sampled events.
+  confidence: confirmed
+  evidence:
+  - EV-0088
+  - EV-0089
+  - EV-0090
+  - EV-0091
+  - EV-0107
+  - EV-0109
 - id: Q-038
   question: Where does a user turn on the streak alarm, what is its default time, who is offered it (everyone,
     an experiment, a streak length), and does it ring only while the streak is not yet extended?
   phase: P4
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    From the code. The streak alarm is offered as an end-of-lesson slide, only on Samsung, Google and
+    Motorola phones with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms, with no
+    check on streak length. The user picks 20:00, 21:00, 22:00 or 23:00 (one arm has a scrolling picker
+    that starts at 21:00), then allows exact alarms and full-screen alerts on system pages. Every day at
+    that time it rings only if the streak is above 0 and not yet extended that day, and notifications are
+    allowed; otherwise it skips. Not yet seen on a device (P4).
+  confidence: confirmed
+  evidence:
+  - EV-0097
+  - EV-0098
+  - EV-0099
+  - EV-0100
+  - EV-0101
+  - EV-0109
 - id: Q-039
   question: Which state and which hour select each of the 212 launcher-icon variants (streak saver, frozen,
     inactive, seasonal, unhinged), and is the swap driven by local alarms, by the app_icon_update push,
@@ -425,9 +505,22 @@ questions:
   phase: P3
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    While a streak above 0 is not yet extended, alarms re-check the icon at 12:00, 18:00, 21:00 and between
+    00:00 and 00:59, inexactly in the release build. Each check moves the icon by local time: subtle icons
+    from 12:00, stronger ones from 18:00, streak-saver icons with urgent emoji names from 21:00, and a
+    standard icon again after midnight or a lesson. The 121 streak-saver variants are 11 designs times 11
+    names. Zero-streak icons run on 1-, 3- and 7-day timers. The app_icon_update push can name an icon to
+    apply. So the swap is driven by local alarms and by the push. H-19 is supported, with corrections.
+  confidence: confirmed
+  evidence:
+  - EV-0102
+  - EV-0103
+  - EV-0104
+  - EV-0109
 - id: Q-040
   question: For a brand-new user on Android 13+, what is the exact sequence and timing of the reminder-time,
     primer and OS permission asks, and what happens on decline?
@@ -464,6 +557,16 @@ questions:
   priority: should
   status: open
   budget_slices: 2
+  spent_slices: 0
+- id: Q-044
+  question: Which experiment arms does the test install get for the notification asks and rewards
+    (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the
+    free streak freeze), and does the re-ask cadence of 8 or 12 asks show on a device?
+  phase: P4
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 1
   spent_slices: 0
 - id: Q-050
   question: With duo-root offline and its clock fast-forwarded day by day (active days, a skipped day,

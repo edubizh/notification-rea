@@ -5,8 +5,8 @@
 # State on 2026-11-30: the iOS entries are `published` or `inferred`, because the only public sources
 # are Duolingo's own iOS screenshots and one third-party capture that is probably iOS. The web entries
 # are `confirmed` from the site's scripts or `observed` in a logged-out walk through onboarding; the
-# primer was seen on screen, the browser's own dialog and the home message were not. Android asks
-# arrive in P3 and P4. A 2021 reminder opt-in screen whose platform is not stated is described in
+# primer was seen on screen, the browser's own dialog and the home message were not. The Android
+# entries (2026-12-01) are `confirmed` from the code of 6.106.7 and were not seen on a device (P4). A 2021 reminder opt-in screen whose platform is not stated is described in
 # findings/prior-art.md section 1.6 and has no entry here.
 version: 1
 asks:
@@ -239,3 +239,179 @@ asks:
   notes: >-
     Not seen on screen. The message's text is in a chunk that no pass has loaded. This is the ask
     that a declined onboarding primer leaves open.
+- id: A-ANDROID-NOTIF-PRIMER
+  platform: android
+  asks_for: pre_permission_primer
+  moment: >-
+    A step of the welcome flow, NotificationOptInFragment. Its place in the order of onboarding screens
+    is not traced. A returning user meets the same machinery in the resurrection onboarding.
+  preconditions:
+  - The system dialog behind it is used only on Android 13 or later, while notifications are off and the permission has not been denied for good. A check that fails counts as off.
+  - After a denial for good, the screen becomes a variant named notification_re_opt_in, whose content was not traced.
+  ui_copy:
+  - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble)"
+  - "Allow Duolingo to send you notifications? / Allow / Don't allow (an in-app imitation of the system dialog)"
+  - Remind me to practice (the main button)
+  - MAYBE LATER
+  on_accept: >-
+    Requests the system's POST_NOTIFICATIONS dialog (A-ANDROID-OS-NOTIF-PERMISSION) when the conditions
+    above hold.
+  on_decline: >-
+    Don't allow and MAYBE LATER move on without the system dialog, so the system's own ask is not used up.
+  reask_policy: >-
+    While notifications stay off, later asks come at the end of lessons and on the home screen:
+    A-ANDROID-SESSION-END-TURN-ON, A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
+  leads_to: [A-ANDROID-OS-NOTIF-PERMISSION]
+  psych_levers: [habit framing, the same sentence as the web and iOS primers, a mock of the system dialog before the real one, a decline on the mock does not use up the system dialog]
+  confidence: confirmed
+  evidence: [EV-0081, EV-0083, EV-0109]
+  open_questions: [Q-040]
+  notes: >-
+    Read in the code of 6.106.7 (2508), not seen on a device. Tracking: custom_notification_dialog_tap
+    with the button, notification_primer_tap (continue or dismiss) in onboarding, and
+    resurrection_onboarding_tap (remind_me_to_practice or maybe_later) for a returning user (EV-0109).
+- id: A-ANDROID-OS-NOTIF-PERMISSION
+  platform: android
+  asks_for: os_notification_permission
+  moment: >-
+    Android's POST_NOTIFICATIONS dialog on Android 13 or later, requested through the app's
+    activity-level permission launcher. In onboarding it follows the primer.
+  preconditions:
+  - Android 13 or later, notifications off, and the permission not denied for good.
+  on_accept: >-
+    Notifications are allowed. Each channel is created later, when the first notification of its kind is
+    built (findings/android/README.md).
+  on_decline: >-
+    Logged as denied or denied for good, with whether a rationale was due. After a denial for good,
+    Android shows no more dialogs; the app's contextual re-asks open the system's notification settings
+    instead.
+  reask_policy: >-
+    Through the app's own screens while notifications stay off: A-ANDROID-SESSION-END-TURN-ON,
+    A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
+  leads_to: [N-PRACTICE-REMINDER]
+  confidence: confirmed
+  evidence: [EV-0081, EV-0090, EV-0109]
+  open_questions: [Q-040]
+  notes: >-
+    The dialog itself is Android's and has not been seen yet. The app logs permission_request before it
+    and permission_result after it (EV-0090).
+- id: A-ANDROID-SESSION-END-TURN-ON
+  platform: android
+  asks_for: notification_settings_reenable
+  moment: At the end of a lesson, in the CONTROL arm of notif_android_contextual_se_opt_in_v2.
+  preconditions:
+  - Notifications are off now. The code does not check whether the user once turned them off.
+  - It was shown fewer than 2 times before.
+  - At least 3 calendar days since both the onboarding primer and the last such ask, and 72 hours since a stored moment.
+  - No other opt-in screen is already queued.
+  ui_copy:
+  - Turn on reminders for when your streak is in danger!
+  on_accept: Not traced. The contextual screens' Turn On opens the system's notification settings.
+  reask_policy: At most twice, at least 3 days apart.
+  psych_levers: [loss framing (the streak in danger)]
+  confidence: confirmed
+  evidence: [EV-0081, EV-0083, EV-0109]
+  open_questions: [Q-044]
+  notes: Read in the code of 6.106.7 (2508), not seen on a device.
+- id: A-ANDROID-SESSION-END-CONTEXTUAL
+  platform: android
+  asks_for: notification_settings_reenable
+  moment: >-
+    At the end of a lesson, in the arms PARITY, SPREAD_OUT and SHOW_MORE of
+    notif_android_contextual_se_opt_in_v2. Outside the two global arms (SPREAD_OUT, SHOW_MORE), a
+    friend-streak variant shows as well.
+  preconditions:
+  - Notifications are off now.
+  - "SPREAD_OUT: at most 8 asks, 2 per hook. SHOW_MORE: at most 12, 3 per hook. The hooks take turns (friend streak, streak freeze, streak extended, leaderboard), skipping one that does not apply. The gap before an ask is 2 days for the first four, then 7 days up to the 6th (or the 8th), then 14 days. A friend-streak exception allows one more."
+  - "PARITY: the one hook that the user's state picks, with caps of leaderboard 2, streak freeze 1 and streak extended 2, each 2 days apart. If that hook is used up, nothing shows."
+  - "The friend-streak variant outside the global arms: at most 3, at least 7 days apart."
+  ui_copy:
+  - "Don't miss Friend Streak Reminders from {name}!"
+  - "Let Duo warn you when you're out of Streak Freezes! (mock push: Zero freezes left! / Come back today to protect your streak…)"
+  - "Build a stronger habit with practice reminders (mock push: Hey, it's Duo! / I'm ready to practice {course}. How about you?)"
+  - "Get reminders to stay on top of your leaderboard! (mock push: You fell to #5! / Practice now to catch up in the {league}.)"
+  - Turn On / Not now
+  on_accept: >-
+    Turn On opens the system's notification settings for the app (APP_NOTIFICATION_SETTINGS, with the
+    app's details page as a fallback). It does not show the permission dialog.
+  on_decline: Not now moves on.
+  reask_policy: >-
+    As in the preconditions. The server assigns the arm, so the cadence a user meets cannot be seen from
+    the app.
+  psych_levers: [loss or warning framing in three of the four hooks, a mock push that previews the notification, obligation to a named friend, rank loss, reasons that take turns]
+  confidence: confirmed
+  evidence: [EV-0086, EV-0094, EV-0095, EV-0096, EV-0109]
+  open_questions: [Q-044]
+  notes: >-
+    This is H-22, supported in the code with corrections (findings/prior-art.md). The "#5" in the
+    leaderboard mock is fixed text, not the user's rank. Read in the code of 6.106.7 (2508), not seen on a
+    device.
+- id: A-ANDROID-HOME-NOTIF-REMINDER
+  platform: android
+  asks_for: notification_settings_reenable
+  moment: >-
+    The home screen: a home message NOTIFICATION_SETTING, shown (by our reading of the names) as the bottom
+    sheet NotificationSettingBottomSheet. A separate home banner, NotificationOptInView, has a trigger that
+    was not traced.
+  preconditions:
+  - Notifications are off.
+  - More than 5 days since the last such dialog, and the 3-day cooldown shared with the session-end ask.
+  - The user has not hidden the dialog. One exclusion concerns the add-phone dialog.
+  ui_copy:
+  - "We'll send you reminders so you don't forget to practice. (the bottom sheet)"
+  - "You're missing out on Duo's reminders! (the banner)"
+  on_accept: Not traced.
+  reask_policy: At least 5 days apart while notifications stay off. Its eligibility check has no count cap.
+  psych_levers: [help framing (so you don't forget), loss framing (you're missing out)]
+  confidence: confirmed
+  evidence: [EV-0109]
+  open_questions: [Q-044]
+  notes: >-
+    Read in the code of 6.106.7 (2508), not seen on a device. The web's counterpart is
+    A-WEB-HOME-TURN-ON-NOTIFICATIONS. That the message and the bottom sheet are one surface is inferred
+    from their names.
+- id: A-ANDROID-STREAK-ALARM-PROMO
+  platform: android
+  asks_for: exact_alarm_or_battery
+  moment: A slide at the end of a lesson (StreakSaverAlarmPromotion).
+  preconditions:
+  - The phone is made by Samsung, Google or Motorola.
+  - Notifications are on.
+  - The user is in the EXPERIMENT arm of momentum_android_streak_alarms.
+  - The streak alarm is not set already.
+  - The check reads no streak length and has no limit on how often it shows (an absence in the code).
+  ui_copy:
+  - Set a Streak Alarm in case you forget to practice! / SET UP ALARM / MAYBE LATER
+  - First, pick a time for your Streak Alarm. (20:00, 21:00, 22:00 or 23:00; in one arm of a picker experiment, a scrolling picker that starts at 21:00)
+  - Next, allow alarms and reminders. (opens the system page for exact alarms; skipped below Android 12 or when already allowed)
+  - Final step! Allow full screen alerts. / Allow permission (opens the system page for full-screen alerts; skipped below Android 14 or when already allowed)
+  - Your Streak Alarm is all set!
+  on_accept: >-
+    The alarm is set for the chosen minute every day (N-STREAK-ALARM). It cannot be set without the
+    exact-alarm permission.
+  on_decline: MAYBE LATER, or leaving the flow, ends it. The app logs the exit.
+  reask_policy: >-
+    Not limited in the slide's own check. A limit shared by all end-of-lesson slides may exist.
+  leads_to: [N-STREAK-ALARM]
+  psych_levers: [loss framing (in case you forget), commitment to a self-chosen time, the salience of an alarm clock]
+  confidence: confirmed
+  evidence: [EV-0097, EV-0098, EV-0101, EV-0109]
+  open_questions: [Q-044]
+  notes: >-
+    Read in the code of 6.106.7 (2508), not seen on a device. Offered only to users who already allow
+    notifications. It asks for the two permissions that let the alarm ring like a clock.
+- id: A-ANDROID-WIDGET-PROMO-NOTIF-OFF
+  platform: android
+  asks_for: other
+  moment: >-
+    The widget promotion's variant for users with notifications off (WidgetPromoContext
+    NOTIFICATIONS_DISABLER). What triggers it was not traced.
+  ui_copy:
+  - Don't like notifications? Try our widget instead!
+  leads_to: [N-WIDGET-STREAK]
+  psych_levers: [a substitute channel for users who refuse notifications]
+  confidence: confirmed
+  evidence: [EV-0086, EV-0096]
+  notes: >-
+    The widget's description in the launcher's picker presents it as a reminder: "Never lose your streak
+    again with Duo on your phone's home screen!" (EV-0084). This bears on H-15.
