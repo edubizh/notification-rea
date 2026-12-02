@@ -1,8 +1,8 @@
 # Decision logic (D4)
 
-Questions: Q-071, Q-053. Version 0, written 2026-11-30.
+Questions: Q-071, Q-053, Q-056. Version 1, 2026-12-02; version 0 was written 2026-11-30.
 
-This file models who decides what is sent, and how: whether to send, when, which copy, and when to stop. Version 0 rests on public statements (P1, extended on 2026-11-30 by four more sources), on Duolingo's own public dataset (Q-053), on the web client's code (P2) and on the default settings of a new web user (Q-021). The Android code (P3) has not been read yet, so the client side of mobile is still open.
+This file models who decides what is sent, and how: whether to send, when, which copy, and when to stop. Version 0 rests on public statements (P1, extended on 2026-11-30 by four more sources), on Duolingo's own public dataset (Q-053), on the web client's code (P2) and on the default settings of a new web user (Q-021). Version 1 adds the Android client: the code of 6.106.7 (P3, `findings/android/README.md`) and the simulator's combination matrix (Q-056, section 5). iOS is still read from public sources only (`findings/ios/README.md`).
 
 The dataset is the log behind Duolingo's 2020 bandit paper [published: EV-0005]. The numbers below come from one of its six files: 36.5 million practice reminders sent over 15 days in 2019 or 2020, about 42% of the training rows [published: EV-0033]. A number marked `published` is a count in that file. A reading marked `inferred` is ours. The file has no user id, no activity log and no timezone, so every reading about users is indirect.
 
@@ -12,7 +12,7 @@ The dataset is the log behind Duolingo's 2020 bandit paper [published: EV-0005].
 |---|---|---|
 | Practice reminder, 2020 | A server-side notification service builds the eligible templates and picks one. | published: EV-0003 |
 | Web push | The server. The service worker shows the title, body and icon that the push payload carries, and only falls back to a fixed line when they are missing. | confirmed: EV-0034 |
-| Android | Unknown until the code is read (Q-032, Q-033). Whatever fires in an offline clock run is the client's (Q-050). | open |
+| Android | Both. The server sends each push and writes its words. The phone reads the push's type, holds some pushes back, and adds a layer of its own: copies an hour later, a last streak saver at 23:50, the streak alarm, the icon, and possibly a practice reminder of its own (section 5). | confirmed: EV-0066, EV-0067, EV-0068, EV-0069, EV-0078, EV-0080; the one-hour copy inferred from EV-0079, EV-0110 |
 
 ## 2. The practice reminder
 
@@ -50,13 +50,13 @@ What the 2020 data shows:
 ### 2.4 Which template is sent
 
 - In 2020 a bandit chose among the eligible templates by softmax over a score, and lowered the score of a template sent recently to the same user [published: EV-0003]. The details and the parameters are in `findings/prior-art.md` section 1.1.
-- Whether today's Android push carries finished copy from the server, or a template id that the client fills in, is open (Q-032).
+- Today's Android push carries its finished words. The app takes the title and body from the payload, and only a practice or resurrection push with an empty title gets a local one [confirmed: EV-0067, EV-0080]. So the choice of copy is the server's (`findings/android/copy-templates.md`).
 
 ## 3. Other notification types
 
 | Type | What is known about the decision | Label |
 |---|---|---|
-| Streak saver | Sent at 10 at night to users whose streak has not been extended that day. Where the decision is made is unknown. | published: EV-0042, EV-0013 |
+| Streak saver | Sent at 10 at night to users whose streak has not been extended that day. On Android it arrives as a push of type `streak_saver`, which the phone ignores if it arrives before 20:00. | published: EV-0042, EV-0013; confirmed: EV-0068, EV-0069 |
 | Stop notice | The last reminder before the stop (section 2.2). | published: EV-0004, EV-0020 |
 | Web push | Payload-driven (section 1). Which types are sent over it is unknown. | confirmed: EV-0034 |
 | Weekly progress email | A weekly comparison of this week with the last. It keeps going in the first few weeks after a user is lost, with copy written for a slow week. A learning system picks the copy, for email as for push. | published: EV-0050 |
@@ -91,10 +91,33 @@ A third-party reading of the Android app's code, published on 2026-11-28, claims
 
 - Raising the number of notifications needs strong justification and the CEO's approval [published: EV-0013].
 - The streak sends two notifications a day at most: the practice reminder and the streak saver [published: EV-0042].
+- On Android the phone adds to those two. In the simulator, a day the streak is at risk can bring seven notifications, and every phone extra on at once brings two to four times what the server's rules send (section 5) [inferred from EV-0042, EV-0077, EV-0078, EV-0080, EV-0085].
 - Duolingo's VP of Product says the company does not "send tons of push notifications to our users every day", and invests in the streak instead [published: EV-0045].
 - No overall number per day is public.
 
-## 5. What this changes in the simulator
+## 5. Android: who decides each chain, and on what (Q-056)
+
+This section comes from the code of 6.106.7 (P3) and from the combination matrix (`findings/longitudinal/matrix.md`). The matrix replays the rules read in the code for every combination of 14 dimensions: settings, phone, experiment arms and per-user values. Its numbers, chain by chain, are in `findings/longitudinal/README.md`. The matrix is simulated, so the table cites the evidence of the rules.
+
+| Chain | Who decides | What decides it | Label |
+|---|---|---|---|
+| Practice reminder | The server sends it as a push. The phone holds back a repeat, or a push meant for another day. | The permission. Smart scheduling sets the time: 23.5 hours after the last session, or 17:00. The 2-hour response rate sets only whether it vibrates (0.3 or less), as does a lost streak on the third to sixth day away. | published: EV-0042, EV-0043; confirmed: EV-0068, EV-0106, EV-0110 |
+| Its one-hour copy | The phone, if the push is still showing and no lesson came | The targeted re-send arm. Smart scheduling moves it with the push. | inferred from EV-0078, EV-0079, EV-0080, EV-0110 |
+| Stop notice | Unknown | The seventh day away. Smart scheduling sets its hour. | published: EV-0004, EV-0020 |
+| Streak saver | The server sends it as a push at 22:00. The phone ignores one that arrives before 20:00. | The permission, and a streak alive and not yet extended | published: EV-0042; confirmed: EV-0068 |
+| Its copies | The phone | The targeted re-send arm (23:00) and the saver-window arm (23:50) | 23:00 inferred from EV-0079, EV-0110; 23:50 confirmed: EV-0078 |
+| Streak alarm | The phone, at the time the user picks | The permission, the maker, the alarm arm, the user's yes and the exact-alarm permission. Then the time picked, against the learner's hour, sets how often it goes off. | confirmed: EV-0077, EV-0097, EV-0098 |
+| The phone's own reminder | The phone, if it runs at all (Q-050) | The local flags, and a lesson within the last 6 days. Smart scheduling does not move it. | confirmed: EV-0085 |
+| Icon | The phone | None of the 14 dimensions. Only the streak and the learner's hour. | confirmed: EV-0102, EV-0103 |
+| Re-asks | The phone, in the arm the server assigns | Notifications off, the re-ask arm, and a lesson to follow | SPREAD_OUT and SHOW_MORE confirmed: EV-0094, EV-0095; CONTROL and PARITY inferred from EV-0081, EV-0083 |
+
+What this adds to the model:
+- **The server decides the two pushes Duolingo talks about. The phone decides everything around them.** The practice reminder and the streak saver come from the server [published: EV-0042; confirmed: EV-0069]. The copies, the alarm, the icon, the phone's own reminder and the re-asks are the phone's [confirmed: EV-0077, EV-0078, EV-0085, EV-0094, EV-0102; the one-hour copy inferred from EV-0110]. In the simulator, the phone's layer brings most of the volume (section 4).
+- **The server steers the phone's layer through experiment arms and per-user values.** Four of the 14 dimensions are experiment arms: the re-asks, the streak alarm and the two copy arms [confirmed: EV-0078, EV-0094, EV-0097; inferred from EV-0110]. One is a value the server computes for each user, the 2-hour response rate, and it changes only whether a practice push vibrates [confirmed: EV-0106]. The other such value, the return probability, feeds the free streak freeze, which joins the matrix with Q-057 [confirmed: EV-0107, EV-0108].
+- **The user's own choices count in three places: the permission, smart scheduling and the streak alarm.** The permission gates every notification. Smart scheduling decides whether the morning or the evening learner is reminded every day. The alarm's time, against the learner's hour, decides whether it goes off daily or only on missed days [inferred from EV-0042, EV-0047, EV-0077, EV-0098].
+- **The simulator stacks the arms and flags; Duolingo may not.** It treats each as independent of the others. If Duolingo keeps some apart, for example with the phone's own reminder as a stand-in for the server's push, the busiest combinations do not exist (Q-044, Q-050).
+
+## 6. What this changes in the simulator
 
 | Parameter or rule | Value | Why |
 |---|---|---|
@@ -106,9 +129,9 @@ A third-party reading of the Android app's code, published on 2026-11-28, claims
 | Smart scheduling | a profile switch, on for a new user [confirmed: EV-0047] | On: the 23.5-hour rule. Off: the fixed time. That the switch is the 23.5-hour timing is our reading [inferred from EV-0022, EV-0042, EV-0047] |
 | Skip when already practiced | follows from the timing rule | Supported by the exact multi-day gaps [inferred from EV-0033] |
 
-## 6. Unknowns
+## 7. Unknowns
 
-- Everything about the Android client: which types it schedules itself, and what the payloads look like (Q-032, Q-033).
+- On Android: which arms and flags real users get, and whether they ever all hold at once (Q-044); whether the phone's own reminder runs, and beside the server's push or instead of it (Q-050); which pushes get the one-hour copy, and the limit on copies (Q-045).
 - Whether any of the 2020 behavior holds in 2026. The data is six years old.
 - What restarts the push reminders after the stop, other than a lesson. Section 3.1 lists what public sources say is sent to a lapsed user; none of it has been received by us (Q-051, Q-052, Q-055).
 - The cadence of everything in section 3.1 beyond "weekly" and "every few weeks".

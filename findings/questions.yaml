@@ -697,9 +697,48 @@ questions:
   phase: P5
   deliverable: src/nrea/sim
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
+  answer: 'Simulated, from the rules read in the code (P3) and the published timing; no rule has been
+    seen on a device yet (Q-040, Q-050). The simulator replays 15 Android rules and 2 channel rules,
+    and `nrea sim matrix` runs six timelines for all 114,688 combinations of 14 dimensions that can exist,
+    grouped exactly by transcript (findings/longitudinal/matrix.md). The reading is in findings/longitudinal/README.md
+    and findings/flows/decision-logic.md section 5. (1) The permission decides everything that reaches
+    the phone. With it off only the re-asks at the end of lessons and the icon remain, and once the streak
+    is lost, nothing. (2) The server''s two daily pushes, the reminder and the streak saver, are the floor.
+    The phone''s layer (its own reminder, the one-hour copies, the 23:50 copy, the streak alarm) brings
+    two to four times as many on every timeline with a missed day, and up to 7 notifications on one missed
+    day. (3) Smart scheduling decides who is reminded every day: on, half an hour before the usual time;
+    off, at 17:00, which reminds an evening learner daily and a morning learner almost never. Through
+    the reminder it also decides how often the one-hour copy fires. (4) Five dimensions decide the streak
+    alarm, and the time picked against the learner''s hour decides whether it goes off daily or only
+    on missed days. (5) The 2-hour response rate changes only whether a practice push vibrates; the re-ask
+    arm changes only the re-asks (2, 2, up to 8, up to 12); nothing changes the icon. (6) Each timeline
+    with a missed day gets 392 transcripts: 8 with notifications off and 384 with them on, a product
+    of independent switches. Open: how many users are in each arm and whether the arms ever co-occur
+    (Q-044), whether the phone''s own reminder runs beside the server''s push or instead of it (Q-050),
+    which pushes get the one-hour copy (Q-045), taps and swipes, and streak freezes (Q-057).'
+  confidence: inferred
+  evidence:
+  - EV-0042
+  - EV-0043
+  - EV-0047
+  - EV-0068
+  - EV-0077
+  - EV-0078
+  - EV-0079
+  - EV-0080
+  - EV-0085
+  - EV-0094
+  - EV-0095
+  - EV-0097
+  - EV-0098
+  - EV-0102
+  - EV-0103
+  - EV-0106
+  - EV-0109
+  - EV-0110
 - id: Q-057
   question: How do streak freezes change what a user gets and when? Can the simulator keep a freeze inventory
     (the free freeze at app open, decided from the return probability or a predicted lift, EV-0108; a freeze

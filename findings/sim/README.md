@@ -65,7 +65,7 @@ The Android rules read more profile keys: the primer's answer, the Android versi
 
 ## The combination matrix (Q-056)
 
-`uv run nrea sim matrix --write` replays each timeline of `matrix.yaml` as an Android user, once for every combination of the dimensions that can exist, and writes `findings/longitudinal/matrix.md`. For each timeline it gives the number of distinct transcripts, which dimensions change which rules, each rule's different lists of events with the combinations that get them, and the combinations that are shown the most and the fewest notifications.
+`uv run nrea sim matrix --write` replays each timeline of `matrix.yaml` as an Android user, once for every combination of the dimensions that can exist, and writes `findings/longitudinal/matrix.md`. For each timeline it gives the number of distinct transcripts, which dimensions change which rules, each rule's different lists of events with the combinations that get them, and the combinations that are shown the most and the fewest notifications. What it shows, chain by chain, is in `findings/longitudinal/README.md`.
 
 - **A timeline is a scenario's lessons.** The matrix keeps them and replaces the scenario's profile with each combination in turn, so a timeline's title in `matrix.yaml` describes only the lessons.
 - **Excluded means impossible, not irrelevant.** `excluded` lists only the combinations that cannot exist, each with its evidence. A dimension that does not matter in some case, such as the re-ask arm while notifications are on, stays in: the matrix finds that by itself.

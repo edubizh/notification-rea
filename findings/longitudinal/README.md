@@ -107,7 +107,90 @@ The Android scenarios now replay the rules read in the app's code as well (`find
 | `android-everything-on`, 16 days | Every Android extra is on. One missed day brings ten events between 08:00 and 23:50: the server's reminder and the phone's copy an hour later, the icon at 12:00, 18:00 and 21:00, the phone's own reminder at 17:00, the streak saver and the streak alarm both at 22:00, the saver's copy at 23:00 and its last copy at 23:50. From the third day away the practice push moves to the channel that vibrates. The phone's own reminder stops on day 12, the day before the server's stop notice. | the code's rules [confirmed: EV-0078, EV-0085, EV-0099, EV-0102, EV-0109, EV-0110; the one-hour copy inferred from EV-0110] and the published reminder rules [published: EV-0042, EV-0020] |
 | `android-notifications-off`, 61 days | The user says no on the primer, so no notification reaches the phone on any day. The SPREAD_OUT arm asks 8 times at the end of lessons, on days 0, 2, 4, 6, 13, 20, 34 and 48, and then stops. The icon still changes 66 times, mostly at 12:00 and 18:00 before the 19:00 lesson. | confirmed: EV-0094, EV-0102, EV-0109; the cap of 8 holds only if all four hooks apply to the user (inferred from EV-0095) |
 
-Which of these settings change what a user gets, and when, is the question of the combination matrix (Q-056). `matrix.md` is generated: it replays six of these timelines as an Android user for each of the 114,688 combinations of settings, phone, experiment arms and per-user values that can exist, and groups the combinations that get the same transcript. Its reading is the next slice.
+Which of these settings change what a user gets, and when, is the question of the combination matrix (Q-056). `matrix.md` is generated: it replays six of these timelines as an Android user for each of the 114,688 combinations of settings, phone, experiment arms and per-user values that can exist, and groups the combinations that get the same transcript. The next section reads it.
+
+### What the combination matrix shows (2026-12-02, Q-056)
+
+This is the reading of `matrix.md`, chain by chain. Every number in it is simulated, and each was checked again with plain runs of single combinations. Each event keeps the label and the evidence of its rule, so the reading as a whole is inferred. Its rules range from `confirmed` (read in the code) to `inferred`, and none has been seen on a device yet (Q-040, Q-050).
+
+Four things to keep in mind:
+- **Combinations, not users.** Every value weighs the same. Nothing here says how many users are in an arm, or whether two arms ever hold for the same user (Q-044).
+- **Open parameters.** The phone's reminder minute at 17:00 [inferred from EV-0085, EV-0047], the default reminder time at 17:00 [confirmed: EV-0047], the streak saver at 22:00 [published: EV-0042], the stop after 7 days [published: EV-0050, EV-0004] and the re-ask caps of 8 and 12 [inferred from EV-0094, EV-0095].
+- **No taps, no swipes.** A notification that is tapped or swiped away gets no copy [inferred from EV-0080, EV-0110]. The simulated user does neither, so the copies are counted at their most.
+- **No cap across rules.** Strings in the follow-up worker, which did not decompile, name a limit on follow-up requests [inferred from EV-0080, EV-0110]. Its size is unknown, so the simulator applies no cap (Q-045).
+
+#### The server sends a floor, and the phone multiplies it
+
+"Notifications" here are what the phone posts: the server's pushes and the phone's own local notifications. The icon and the asks are counted apart.
+
+| Timeline | Days | The server's rules alone, smart scheduling on / off | With every phone extra, on / off | Most in one day |
+|---|---|---|---|---|
+| Steady morning learner (`active`) | 14 | 12 / 1 | 15 / 4 | 4 |
+| Late-evening learner with one missed day (`at-risk`) | 12 | 12 / 12 | 39 / 45 | 7 |
+| Morning learner who lapses (`android-everything-on`) | 16 | 15 / 11 | 37 / 33 | 7 |
+| Evening learner who lapses (`lapsed`) | 40 | 14 / 14 | 35 / 35 | 7 |
+| Midday learner who comes back (`returning`) | 30 | 21 / 16 | 49 / 44 | 7 |
+| Evening learner in five runs (`android-notifications-off`) | 61 | 57 / 57 | 141 / 169 | 7 |
+
+The phone's extras are its own practice reminder, the one-hour copies, the 23:50 copy and a streak alarm at 20:00. "Most in one day" is the highest over every combination.
+
+- **On every timeline with a missed day, the phone's layer brings two to four times what the server's rules send.** Most of it comes from two flags: the phone's own reminder (up to 50 on the 61-day timeline) and the one-hour copies (up to 54). The 23:50 copy adds one per missed day. So does the streak alarm, unless it is set before the learner's usual hour; then it goes off nearly every day.
+- **A missed day can bring seven.** Duolingo describes two streak notifications a day: the practice reminder, and the streak saver at 22:00 if the streak is not yet extended [published: EV-0042]. On Android the phone can add five: a copy of each an hour later, the 23:50 copy, its own reminder at 17:00 and the streak alarm. Seven need the permission, the local flags, both copy arms and a streak alarm all at once, and a user who never taps or swipes. On the late-evening learner's day 6 they come between 17:00 and 23:50.
+
+#### The count comes from independent switches
+
+On each of the five timelines with a missed day, the matrix finds 392 distinct transcripts. The steady learner gets 104. Both numbers break down exactly:
+- **Notifications off: 8.** The four re-ask arms, times whether the system's dialog came on day 0.
+- **Notifications on: 384.** Whether the dialog came (2), the practice reminder's time, vibration and copy (8), the 23:50 copy (2), the phone's own reminder (2), and the streak alarm (6: not offered, offered with none set, or set at one of the four times).
+- **The steady learner: 104.** With no missed day there is no saver to copy, and of the four alarm times only 20:00 ever goes off, before the one late lesson. So the alarm gives 3 and the 23:50 copy 1: 8 + 2 × 8 × 2 × 3.
+
+So once every rule fires on a timeline, the switches set the count, not the timeline. The Android layer is a set of add-ons, each behind its own flag or arm, and their variants multiply.
+
+#### Chain by chain
+
+**The daily practice reminder.** A push from the server, 23.5 hours after the last session [published: EV-0042, EV-0043], or at the reminder time when smart scheduling is off [inferred from EV-0047, EV-0022, EV-0033].
+- Changed by the permission, smart scheduling and the 2-hour response rate.
+- **Smart scheduling decides who is reminded every day.** On, the push comes 23.5 hours after the last session: half an hour before a steady learner's usual time, on lesson days too. That is 12 in 14 days for the steady morning learner. Off, it comes at 17:00 on a day without a lesson by then. That reminds the morning learner once in 14 days, on the day of the one late lesson. It reminds learners who practice after 17:00 on nearly every day: 10 times in 12 days at 21:30, 50 in 61 days at 19:00.
+- **The response rate changes only the vibration,** never the time or the count. At 0.2 every practice push vibrates. At 0.8 only the pushes of the third to sixth day away do, once the streak is lost [confirmed: EV-0106, EV-0109, EV-0110]. With smart scheduling on, that is none for the steady and the late-evening learner, 4 of 12 in each lapse, 8 of 17 for the return and 15 of 50 for the 61-day learner.
+- The stop notice comes on the seventh day away. Smart scheduling moves only its hour [published: EV-0004, EV-0020].
+
+**Its one-hour copy.** Posted by the phone [inferred from EV-0078, EV-0079, EV-0080, EV-0110].
+- Changed by the permission, the targeted re-send arm, and smart scheduling through the reminder's time.
+- It comes only if no lesson came by then. With smart scheduling on it lands half an hour after the learner's usual time, so for a learner with a steady hour it comes on missed days only: 22 in 61 days for the 19:00 learner. Off, it lands at 18:00, before an evening learner's lesson, and comes every day the reminder does: 50 in 61 days.
+- This is why the busiest combination of all, 169 notifications in 61 days, has smart scheduling off. With it on, the most is 141.
+
+**The streak saver and its copies.**
+- The server sends it at 22:00 on a day when the streak is alive and not yet extended [published: EV-0042, EV-0013]. The phone skips one that arrives before 20:00 [confirmed: EV-0068]. Only the permission changes it.
+- Two experiment arms each add a copy. The targeted re-send arm adds one at 23:00 [inferred from EV-0078, EV-0079, EV-0080, EV-0110]. The saver-window arm adds one at 23:50 [confirmed: EV-0078, EV-0080, EV-0110].
+- So a missed day ends with one, two or three streak savers between 22:00 and 23:50, and only the two arms decide which. The steady learner misses no day and gets none.
+
+**The streak alarm.** Set by the phone, at the time the user picks [confirmed: EV-0077, EV-0097, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110].
+- Changed by the permission and five more dimensions, more than any other chain. The offer needs notifications on, a Samsung, Google or Motorola phone and the experiment arm. The alarm then needs the user's yes and the exact-alarm permission. Without that permission the app sets nothing [confirmed: EV-0077, EV-0080, EV-0110], so a yes then looks the same as a no.
+- **The time picked, against the learner's usual hour, decides how often it goes off.** Picked before the lesson, it goes off nearly every day: at 20:00 or 21:00, 9 times in 12 days for the 21:30 learner, which is why that timeline's busiest combinations have one of those two times. Picked after the usual hour, it goes off on missed days only: twice in 12 days at 22:00 or 23:00. For the steady morning learner only a 20:00 alarm ever goes off, once, on the day of the late lesson.
+
+**The phone's own practice reminder.** In the code [confirmed: EV-0080, EV-0085, EV-0109, EV-0110]; whether it runs for ordinary users is open (Q-050).
+- Changed by the permission and the local flags only. Smart scheduling does not move it.
+- It fires at the phone's stored minute, 17:00 here, on each day without a lesson by then, within 6 days of the last lesson. So it stops within a day of the server's last reminder. In both lapses its last day is day 12, the day before the server's stop notice.
+- **With smart scheduling off, it lands at the same minute as the server's reminder** on every day it fires, on all six timelines. Its fixed words, its own 6-day stop and that minute make it look like a stand-in for the server's push rather than an extra [inferred from EV-0085, EV-0047]. Nothing read so far says which it is. If it is a stand-in, no user gets both, and the busiest combinations lose up to 50 notifications.
+
+**The icon.** Changed by the phone [confirmed: EV-0102, EV-0103, EV-0104, EV-0109, EV-0110].
+- No dimension changes it, not even the permission. Besides the re-asks, it is the one chain that still reaches a user with notifications off.
+- **The learner's hour sets its pace.** It changes at 12:00, 18:00 and 21:00 on a day still without a lesson. That is twice in 14 days for the morning learner, 27 times in 12 days for the 21:30 learner, and 66 times in 61 days for the 19:00 learner, whose lessons come after noon and 18:00 nearly every day.
+- In the rules, it stops with the streak: nothing changes the icon once the streak is 0. The lost-streak and zero-streak icons are not modeled yet (`findings/sim/README.md`).
+
+**The re-asks.** In the app, at the end of a lesson: SPREAD_OUT and SHOW_MORE [confirmed: EV-0086, EV-0094, EV-0095, EV-0109, EV-0110], CONTROL and PARITY [inferred from EV-0081, EV-0083, EV-0094, EV-0095, EV-0109, EV-0110].
+- Changed by the permission, while notifications are off, and the re-ask arm. Nothing else changes them.
+- **The arm decides how many.** CONTROL and PARITY ask twice. Over 61 days SPREAD_OUT asks 8 times, its cap, and SHOW_MORE 9 times, on its way to 12. The two ask on the same days up to the sixth ask (days 0, 2, 4, 6, 13 and 20 there), and part from the seventh.
+- **Each ask follows a lesson, so a user who stops practicing stops being asked.** In SPREAD_OUT and SHOW_MORE the returning learner is asked on days 0 and 2, then not until the return on day 20.
+
+**Put together: from the day the streak is lost, none of these rules reaches a user who has notifications off and stops practicing.** No push, no ask, no change of the icon. What could still reach them is email and the prompts sent to their friends, and neither is a rule yet (Q-051). Of the Android paths not modeled yet, the zero-streak icons and the widget could (`findings/sim/README.md`).
+
+#### What the matrix leaves open
+
+- How many users are in each arm, and whether the arms and flags ever all hold for one user (Q-044).
+- Whether the phone's own reminder runs, and whether beside the server's push or instead of it (Q-050).
+- Which pushes get the one-hour copy, and the limit on copies (Q-045).
+- Streak freezes, which change when a streak is at risk, and the free freeze at app open (Q-057).
 
 ### Email, as far as public sources show (Q-052)
 
@@ -123,6 +206,6 @@ So the reminder exists on two channels, and the email one has its own stop, whic
 
 ### Still open
 
-- The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). It needs the APK.
+- The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). The APK is installed on `duo-root`; the run is the next emulator slice.
 - Real sends to a browser or an install of ours (Q-055).
 - Rules for what follows the stop (Q-051).
