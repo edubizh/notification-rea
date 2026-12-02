@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from functools import cached_property
 from typing import Any
@@ -165,6 +165,27 @@ class RuleSet:
             done |= {rule.id for rule in ready}
             pending = [rule for rule in pending if rule.id not in done]
         return tuple(order)
+
+    def for_rule(self, rule_id: str) -> RuleSet:
+        """The rule alone, with the rules it reads (directly or not) and the channel rules on it.
+
+        The rule's events here are those it gets among all the rules: nothing else reaches them.
+        """
+        by_id = {rule.id: rule for rule in self.rules}
+        kept: set[str] = set()
+        pending = [rule_id]
+        while pending:
+            current = pending.pop()
+            if current not in kept:
+                kept.add(current)
+                pending += by_id[current].needs
+        channels = tuple(
+            replace(channel, applies_to=(rule_id,))
+            for channel in self.channels
+            if rule_id in channel.applies_to
+        )
+        rules = tuple(rule for rule in self.rules if rule.id in kept)
+        return RuleSet(params=self.params, rules=rules, channels=channels)
 
     def resolve(self, raw: Any, profile: Mapping[str, Any] | None = None) -> tuple[Any, Assumed]:
         """Value of a literal or of a ``$name[+-n]`` reference, plus the parameters it used.

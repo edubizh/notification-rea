@@ -1,7 +1,8 @@
-"""Load the simulator's data from the repo and write its transcripts back.
+"""Load the simulator's data from the repo and write its generated files back.
 
-Rules: ``findings/sim/rules.yaml``. Scenarios: ``findings/sim/scenarios/<id>.yaml``.
-Transcripts: ``findings/longitudinal/transcripts/<id>.md``.
+Rules: ``findings/sim/rules.yaml``. Scenarios: ``findings/sim/scenarios/<id>.yaml``. The matrix:
+``findings/sim/matrix.yaml``. Transcripts: ``findings/longitudinal/transcripts/<id>.md``, and the
+matrix's reading: ``findings/longitudinal/matrix.md``.
 """
 
 from __future__ import annotations
@@ -11,12 +12,27 @@ from pathlib import Path
 from nrea import yamlio
 from nrea.paths import RepoPaths
 from nrea.sim.engine import simulate
+from nrea.sim.matrix import Matrix, document
 from nrea.sim.model import Event, RuleSet, Scenario
 from nrea.sim.transcript import render
 
 
 def load_ruleset(paths: RepoPaths) -> RuleSet:
     return RuleSet.from_dict(yamlio.load(paths.sim_rules))
+
+
+def load_matrix(paths: RepoPaths) -> Matrix:
+    return Matrix.from_dict(yamlio.load(paths.sim_matrix))
+
+
+def render_matrix(paths: RepoPaths) -> str:
+    return document(load_matrix(paths), load_ruleset(paths), load_scenarios(paths))
+
+
+def write_matrix(paths: RepoPaths) -> Path:
+    paths.matrix.parent.mkdir(parents=True, exist_ok=True)
+    paths.matrix.write_text(render_matrix(paths), encoding="utf-8")
+    return paths.matrix
 
 
 def load_scenarios(paths: RepoPaths) -> dict[str, Scenario]:

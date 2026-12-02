@@ -1,0 +1,77 @@
+# The combination matrix of the Android rules (Q-056). Schema: schemas/sim-matrix.schema.json.
+# `uv run nrea sim matrix --write` replays each timeline below as an Android user, once for every
+# combination of these dimensions that can exist, and writes findings/longitudinal/matrix.md.
+# The dimensions are the profile keys the rules read, and tests/test_sim_properties.py draws its
+# users from the same list. Times must be quoted. A timeline is a scenario: its lessons are kept
+# and its profile is replaced by each combination in turn.
+platform: android
+dimensions:
+  push_permission:
+    values: [true, false]
+    means: >-
+      Whether notifications can show. From Android 13 only the system dialog turns them on; below
+      it they are on unless the user turned them off in the system settings.
+  smart_scheduling:
+    values: [true, false]
+    means: >-
+      The switch that moves the practice reminder to 23.5 hours after the last session (on), or
+      keeps it at the reminder time (off).
+  primer_answer:
+    values: [accept, decline]
+    means: The answer on the onboarding primer.
+  android_13_plus:
+    values: [true, false]
+    means: Android 13 or later, where the system's notification dialog exists.
+  reask_arm:
+    values: [CONTROL, PARITY, SPREAD_OUT, SHOW_MORE]
+    means: The arm of notif_android_contextual_se_opt_in_v2, which the server assigns.
+  maker:
+    values: [samsung, google, motorola, other]
+    means: The phone's maker. The streak alarm is offered on the first three.
+  streak_alarm_arm:
+    values: [CONTROL, EXPERIMENT]
+    means: The arm of momentum_android_streak_alarms.
+  streak_alarm_answer:
+    values: [accept, decline]
+    means: What the user does with the streak alarm's offer.
+  streak_alarm_time:
+    values: ['20:00', '21:00', '22:00', '23:00']
+    means: The time the user picks for the streak alarm, from the default picker.
+  exact_alarm:
+    values: [true, false]
+    means: Whether Android lets the app set exact alarms. Below Android 12 it always can.
+  targeted_local_resend:
+    values: [true, false]
+    means: In the arm of notif_android_targeted_local_resend that posts a push again an hour later.
+  streak_saver_window_resend:
+    values: [true, false]
+    means: In the arm of notif_remove_and_resend_streak_saver_window_android_v2, the 23:50 copy.
+  local_practice_reminder:
+    values: [true, false]
+    means: The local flags that let the phone post its own practice reminder.
+  response_rate_2h:
+    values: [0.2, 0.8]
+    means: >-
+      notification_response_rate_2h, which the server computes for each user. At 0.3 or less the
+      practice push goes to the channel that vibrates.
+excluded:
+  - when: {push_permission: true, primer_answer: decline, android_13_plus: true}
+    why: >-
+      From Android 13 the app starts with notifications off (it targets SDK 36), and only the
+      system dialog turns them on. The dialog comes only after a yes on the primer; a no moves on
+      without it. A user could still turn notifications on later in the system settings, but the
+      matrix keeps the permission fixed from the install on.
+    evidence: [EV-0062, EV-0081, EV-0109]
+timelines:
+  - scenario: active
+    title: A steady morning learner, with one lesson at 21:00 on day 5 and no day missed
+  - scenario: at-risk
+    title: A late-evening learner who misses day 6, practices early on day 7, then stops after day 9
+  - scenario: android-everything-on
+    title: A morning learner who misses day 5, practices once at 20:00 on day 6, then stops
+  - scenario: lapsed
+    title: An evening learner who stops after day 6 and does not come back
+  - scenario: returning
+    title: A midday learner who stops after day 3 and comes back in the mornings of days 20 to 22
+  - scenario: android-notifications-off
+    title: An evening learner in five runs over two months, with gaps of 4 to 9 days

@@ -12,17 +12,20 @@ The simulator replays the reconstructed notification rules over a synthetic user
 |---|---|
 | `rules.yaml` | The rules and their open parameters. Schema: `schemas/sim-rules.schema.json`. |
 | `scenarios/<id>.yaml` | Synthetic users. Schema: `schemas/sim-scenario.schema.json`. |
+| `matrix.yaml` | The combination matrix: the profile dimensions, the combinations that cannot exist, and the timelines to replay. Schema: `schemas/sim-matrix.schema.json`. |
 | `../longitudinal/transcripts/<id>.md` | Generated transcripts, one per scenario. Do not edit them. |
-| `src/nrea/sim/` | The engine (`engine.py`), the user state (`state.py`), the renderer (`transcript.py`). |
+| `../longitudinal/matrix.md` | The matrix, generated. Do not edit it. |
+| `src/nrea/sim/` | The engine (`engine.py`), the user state (`state.py`), the renderer (`transcript.py`), the matrix (`matrix.py`). |
 
 ```bash
 uv run nrea sim list                 # the scenarios
 uv run nrea sim run lapsed           # print one transcript
 uv run nrea sim run --all --write    # regenerate every transcript after changing a rule or a scenario
 uv run nrea sim lifecycle --write    # regenerate findings/flows/lifecycle.md (D3) the same way
+uv run nrea sim matrix --write       # regenerate findings/longitudinal/matrix.md the same way
 ```
 
-`make check` fails when a committed transcript no longer matches the rules, when a rule cites unknown evidence, when its label is not supported by the kind of evidence it cites, or when it emits an id that is not in the catalogs.
+`make check` fails when a committed transcript, the lifecycle file or the matrix no longer matches the rules, when a rule cites unknown evidence, when its label is not supported by the kind of evidence it cites, or when it emits an id that is not in the catalogs.
 
 ## How a rule works
 
@@ -58,21 +61,18 @@ Every scenario's profile states two settings. `push_permission` says whether pus
 
 A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column. A parameter marked `setting: true` belongs to the user, such as the reminder time or the streak alarm's time: its value is the default, a scenario's profile may state its own, and then the event does not list it as an assumption.
 
-The Android rules read these profile keys. A scenario that leaves a key out gets none of the rules that need it.
+The Android rules read more profile keys: the primer's answer, the Android version, the experiment arms, the phone's maker, the streak alarm's answer and time, the exact-alarm permission, the local flags and the 2-hour response rate. They are the dimensions of the combination matrix, so `matrix.yaml` lists them once, with their values and what each stands for, and the property tests draw their users from the same list. A scenario that leaves a key out gets none of the rules that need it.
 
-| Key | Values | What it stands for |
-|---|---|---|
-| `primer_answer` | `accept`, `decline` | The answer on the onboarding primer (Android and web). |
-| `android_13_plus` | true, false | Android 13 or later, where the system's notification dialog exists. |
-| `reask_arm` | `CONTROL`, `PARITY`, `SPREAD_OUT`, `SHOW_MORE` | The arm of `notif_android_contextual_se_opt_in_v2`. |
-| `maker` | `samsung`, `google`, `motorola`, `other` | The phone's maker. The streak alarm is offered on the first three. |
-| `streak_alarm_arm` | `CONTROL`, `EXPERIMENT` | The arm of `momentum_android_streak_alarms`. |
-| `streak_alarm_answer`, `streak_alarm_time` | `accept` or `decline`; `'HH:MM'` | What the user does with the streak alarm's offer, and the time they pick. |
-| `exact_alarm` | true, false | Whether Android lets the app set exact alarms. Below Android 12 it always can. |
-| `targeted_local_resend` | true, false | In the arm of `notif_android_targeted_local_resend` that posts a push again an hour later. |
-| `streak_saver_window_resend` | true, false | In the arm of `notif_remove_and_resend_streak_saver_window_android_v2`, the 23:50 copy. |
-| `local_practice_reminder` | true, false | The local flags that let the phone post its own practice reminder. |
-| `response_rate_2h` | a number from 0 to 1 | `notification_response_rate_2h`, which the server computes for each user. |
+## The combination matrix (Q-056)
+
+`uv run nrea sim matrix --write` replays each timeline of `matrix.yaml` as an Android user, once for every combination of the dimensions that can exist, and writes `findings/longitudinal/matrix.md`. For each timeline it gives the number of distinct transcripts, which dimensions change which rules, each rule's different lists of events with the combinations that get them, and the combinations that are shown the most and the fewest notifications.
+
+- **A timeline is a scenario's lessons.** The matrix keeps them and replaces the scenario's profile with each combination in turn, so a timeline's title in `matrix.yaml` describes only the lessons.
+- **Excluded means impossible, not irrelevant.** `excluded` lists only the combinations that cannot exist, each with its evidence. A dimension that does not matter in some case, such as the re-ask arm while notifications are on, stays in: the matrix finds that by itself.
+- **The counts are exact, without running every combination.** The engine gets a profile that holds values only for the dimensions chosen so far. A run that reads a dimension without a value stops, and starts again once for each of its values. A finished run has read only some dimensions, so its events hold for every value of the others. Each rule runs this way alone, with the rules it reads and its channel rules. Two combinations get the same transcript exactly when every rule gives them the same events. All six timelines take about a second.
+- **A dimension changes a rule** when two combinations that can exist, and differ only in that dimension, get different events from it.
+- **What it checks against.** Tests hold the matrix to plain runs of every combination on small matrices, and a property test holds it to plain runs of random combinations on random timelines. A one-off run of all 114,688 combinations on two timelines gave the same groups.
+- **The counts weigh every value the same.** They count combinations, not users, and say nothing about how many users have a value.
 
 The user's state uses Duolingo's own seven growth-model states [published: EV-0019]: new, current, reactivated, resurrected, at-risk WAU, at-risk MAU and dormant.
 
@@ -110,7 +110,7 @@ The property tests in `tests/test_sim_properties.py` draw random combinations of
 
 Each item names the question that will supply it.
 
-- **The free streak freeze** at app open, from the return probability or a predicted lift [EV-0108]. It needs the streak freezes themselves first (Q-056, slice 2).
+- **The free streak freeze** at app open, from the return probability or a predicted lift [EV-0108]. It needs the streak freezes themselves first, and then joins the matrix as two more dimensions (Q-057).
 - **Pushes to a web user.** The reminder rules have no platform condition, so a web scenario with the permission granted would receive them. Which types Duolingo sends as web push is unknown (Q-055), so the one web scenario declines the permission, as the walk did.
 - **On Android:** which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the icon's check at a random minute after midnight, and the lost-streak, broken-heart and zero-streak icons; taps and swipes on a notification, which skip the one-hour copy; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
 - **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).

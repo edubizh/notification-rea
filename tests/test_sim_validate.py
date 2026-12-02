@@ -245,3 +245,62 @@ def test_a_channel_rule_citing_unknown_evidence_fails(repo: RepoPaths) -> None:
 def test_a_channel_rule_may_not_reuse_the_id_of_a_rule(repo: RepoPaths) -> None:
     write_rules(repo, [rule()], {"streak_saver_time": param()}, [channel(id="R-SAVER")])
     assert any("duplicate id R-SAVER" in e for e in validate(repo).errors)
+
+
+def write_matrix(repo: RepoPaths, **overrides: Any) -> None:
+    """Rules, the demo scenario, and a combination matrix over them."""
+    write_rules(repo, [rule()], {"streak_saver_time": param()})
+    scenario(repo)
+    doc: dict[str, Any] = {
+        "platform": "android",
+        "dimensions": {
+            "push_permission": {"values": [True, False], "means": "Notifications can show."},
+            "maker": {"values": ["samsung", "other"], "means": "The phone's maker."},
+        },
+        "excluded": [
+            {
+                "when": {"push_permission": False, "maker": "samsung"},
+                "why": "A made-up combination that cannot exist.",
+                "evidence": ["EV-0001"],
+            }
+        ],
+        "timelines": [{"scenario": "demo", "title": "The demo user"}],
+    }
+    doc.update(overrides)
+    repo.sim_matrix.write_text(yaml.safe_dump(doc))
+
+
+def test_a_well_formed_matrix_passes(repo: RepoPaths) -> None:
+    write_matrix(repo)
+    report = validate(repo)
+    assert report.ok, report.errors
+
+
+def test_a_matrix_timeline_must_be_a_scenario(repo: RepoPaths) -> None:
+    write_matrix(repo, timelines=[{"scenario": "nobody", "title": "A user with no scenario"}])
+    assert any(
+        e.startswith("sim matrix:") and "unknown scenario nobody" in e
+        for e in validate(repo).errors
+    )
+
+
+def test_a_matrix_exclusion_must_name_a_dimension(repo: RepoPaths) -> None:
+    excluded = [{"when": {"arm": "A"}, "why": "No such dimension here.", "evidence": ["EV-0001"]}]
+    write_matrix(repo, excluded=excluded)
+    assert any("unknown dimension arm" in e for e in validate(repo).errors)
+
+
+def test_a_matrix_exclusion_citing_unknown_evidence_fails(repo: RepoPaths) -> None:
+    excluded = [
+        {"when": {"maker": "other"}, "why": "Cites a missing entry.", "evidence": ["EV-0099"]}
+    ]
+    write_matrix(repo, excluded=excluded)
+    assert any(
+        e.startswith("sim matrix:") and "unknown evidence EV-0099" in e
+        for e in validate(repo).errors
+    )
+
+
+def test_a_matrix_dimension_needs_two_values(repo: RepoPaths) -> None:
+    write_matrix(repo, dimensions={"maker": {"values": ["samsung"], "means": "Only one."}})
+    assert any(e.startswith("sim matrix:") for e in validate(repo).errors)

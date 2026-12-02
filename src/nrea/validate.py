@@ -12,6 +12,8 @@ Rules enforced beyond JSON Schema:
   * Simulator rules and their parameters are cited and labeled like catalog entries, every rule
     emits an id that exists in a catalog, and every ``$parameter`` it refers to is defined.
   * Each simulator scenario matches its schema and is named after its id.
+  * The simulator's combination matrix names only dimensions and values it defines in its
+    exclusions, cites known evidence for them, and replays only scenarios that exist.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from nrea import yamlio
 from nrea.paths import RepoPaths
+from nrea.sim.matrix import Matrix
 from nrea.sim.model import RuleSet
 
 # Which evidence kinds can justify each confidence label.
@@ -189,15 +192,32 @@ def _validate_sim(
             except ValueError as exc:
                 report.error(f"{label}: {exc}")
 
+    scenario_ids: set[str] = set()
     if paths.sim_scenarios.is_dir():
         validator = _schema(paths, "sim-scenario")
         for path in sorted(paths.sim_scenarios.glob("*.yaml")):
             label = f"sim scenario {path.name}"
+            scenario_ids.add(path.stem)
             doc = _load(report, path, label)
             if doc is None or not _check_schema(report, label, validator, doc):
                 continue
             if doc["id"] != path.stem:
                 report.error(f"{label}: id {doc['id']!r} does not match the file name")
+
+    if paths.sim_matrix.exists():
+        label = "sim matrix"
+        doc = _load(report, paths.sim_matrix, label)
+        if doc is not None and _check_schema(report, label, _schema(paths, "sim-matrix"), doc):
+            for n, exclusion in enumerate(doc.get("excluded", []), start=1):
+                item = {"id": f"exclusion {n}", "evidence": exclusion["evidence"]}
+                _check_citations(report, label, item, evidence_kinds, question_ids)
+            for timeline in doc["timelines"]:
+                if timeline["scenario"] not in scenario_ids:
+                    report.error(f"{label}: unknown scenario {timeline['scenario']}")
+            try:
+                Matrix.from_dict(doc)
+            except ValueError as exc:
+                report.error(f"{label}: {exc}")
 
 
 def validate(paths: RepoPaths, *, check_artifacts: bool = True) -> Report:

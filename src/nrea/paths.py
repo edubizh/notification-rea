@@ -48,8 +48,16 @@ class RepoPaths:
         return self.root / "findings" / "sim" / "scenarios"
 
     @property
+    def sim_matrix(self) -> Path:
+        return self.root / "findings" / "sim" / "matrix.yaml"
+
+    @property
     def transcripts(self) -> Path:
         return self.root / "findings" / "longitudinal" / "transcripts"
+
+    @property
+    def matrix(self) -> Path:
+        return self.root / "findings" / "longitudinal" / "matrix.md"
 
     @property
     def lifecycle(self) -> Path:

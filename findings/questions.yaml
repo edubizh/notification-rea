@@ -699,7 +699,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 3
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-057
   question: How do streak freezes change what a user gets and when? Can the simulator keep a freeze inventory
     (the free freeze at app open, decided from the return probability or a predicted lift, EV-0108; a freeze

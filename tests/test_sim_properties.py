@@ -10,6 +10,7 @@ Android rule, so that no property holds only because nothing fired.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from itertools import pairwise
 from typing import Any
 
@@ -20,6 +21,7 @@ from hypothesis import strategies as st
 from nrea.paths import RepoPaths
 from nrea.sim import files
 from nrea.sim.engine import simulate
+from nrea.sim.matrix import meet, read
 from nrea.sim.model import Event, Scenario
 from nrea.sim.transcript import render
 
@@ -45,21 +47,11 @@ REASKS: dict[str, tuple[str, int, tuple[int, ...]]] = {
 }
 REASK_IDS = {emits for emits, _, _ in REASKS.values()}
 
+# The profile keys and their values come from the combination matrix, so that the properties and
+# the matrix vary the same dimensions. The threshold of a number is tested in the engine's tests.
+MATRIX = files.load_matrix(PATHS)
 PROFILE: dict[str, st.SearchStrategy[Any]] = {
-    "push_permission": st.booleans(),
-    "smart_scheduling": st.booleans(),
-    "primer_answer": st.sampled_from(["accept", "decline"]),
-    "android_13_plus": st.booleans(),
-    "reask_arm": st.sampled_from(sorted(REASKS)),
-    "maker": st.sampled_from(["samsung", "google", "motorola", "other"]),
-    "streak_alarm_arm": st.sampled_from(["CONTROL", "EXPERIMENT"]),
-    "streak_alarm_answer": st.sampled_from(["accept", "decline"]),
-    "streak_alarm_time": st.sampled_from(["20:00", "21:00", "22:00", "23:00"]),
-    "exact_alarm": st.booleans(),
-    "targeted_local_resend": st.booleans(),
-    "streak_saver_window_resend": st.booleans(),
-    "local_practice_reminder": st.booleans(),
-    "response_rate_2h": st.sampled_from([0.05, 0.3, 0.31, 0.8]),
+    dimension.key: st.sampled_from(dimension.values) for dimension in MATRIX.dimensions
 }
 
 PROPERTY = settings(max_examples=150, deadline=None)
@@ -169,6 +161,24 @@ def test_the_same_user_always_gets_the_same_transcript(user: Scenario) -> None:
     first, second = simulate(user, RULES), simulate(user, RULES)
     assert first == second
     assert render(user, RULES, first, NAMES) == render(user, RULES, second, NAMES)
+
+
+@settings(max_examples=40, deadline=None)
+@given(users(), st.data())
+def test_the_matrix_gives_each_combination_what_a_plain_run_gives_it(
+    user: Scenario, data: st.DataObject
+) -> None:
+    """The matrix reads each rule once for all combinations. A plain run of one must agree."""
+    reading = read(user, RULES, MATRIX)
+    combinations = st.fixed_dictionaries(PROFILE).filter(MATRIX.allows)
+    for _ in range(5):
+        combination = data.draw(combinations)
+        plain = simulate(replace(user, profile=combination), RULES)
+        for rule_id, found in reading.variants.items():
+            (variant,) = [
+                v for v in found if any(meet(c, MATRIX.cube(combination)) for c in v.cubes)
+            ]
+            assert variant.events == tuple(e for e in plain if e.rule == rule_id)
 
 
 ANDROID_RULES = (

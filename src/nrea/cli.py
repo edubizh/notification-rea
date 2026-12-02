@@ -1,6 +1,7 @@
 """``nrea`` command line.
 
 validate | guard | status | evidence add | sanitize-har | notif-log | sim list | sim run
+| sim lifecycle | sim matrix
 """
 
 from __future__ import annotations
@@ -142,6 +143,16 @@ def _cmd_sim_lifecycle(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sim_matrix(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    if args.write:
+        path = sim_files.write_matrix(paths)
+        print(f"sim: wrote {path.relative_to(paths.root).as_posix()}")
+    else:
+        sys.stdout.write(sim_files.render_matrix(paths))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="nrea", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -206,6 +217,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     mc.add_argument("--write", action="store_true", help="write findings/flows/lifecycle.md")
     mc.set_defaults(func=_cmd_sim_lifecycle)
+    mm = msub.add_parser(
+        "matrix", help="replay the timelines of findings/sim/matrix.yaml for every combination"
+    )
+    mm.add_argument("--write", action="store_true", help="write findings/longitudinal/matrix.md")
+    mm.set_defaults(func=_cmd_sim_matrix)
     return p
 
 

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edubizh/notification-rea/schemas/sim-matrix.schema.json",
+  "title": "Simulator combination matrix",
+  "description": "The profile dimensions that the simulator varies, the combinations of them that cannot exist, and the scenarios whose lessons it replays for every combination (Q-056). Times must be quoted strings, because YAML reads an unquoted 22:00 as a number.",
+  "type": "object",
+  "required": ["platform", "dimensions", "timelines"],
+  "additionalProperties": false,
+  "properties": {
+    "platform": { "enum": ["android", "ios", "web"], "description": "Every timeline is replayed as a user of this platform." },
+    "dimensions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["values", "means"],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": { "type": ["boolean", "string", "number"] }
+          },
+          "means": { "type": "string", "minLength": 5 }
+        }
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["when", "why", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "when": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "A combination is excluded when it has one of the listed values on every listed dimension. A list means any one of its values.",
+            "additionalProperties": {
+              "anyOf": [
+                { "type": ["boolean", "string", "number"] },
+                { "type": "array", "minItems": 1, "items": { "type": ["boolean", "string", "number"] } }
+              ]
+            }
+          },
+          "why": { "type": "string", "minLength": 10 },
+          "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } }
+        }
+      }
+    },
+    "timelines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["scenario", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "scenario": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A scenario id. Its lessons are replayed; its profile is not used." },
+          "title": { "type": "string", "minLength": 5, "description": "What the timeline exercises, in words that do not depend on a profile." }
+        }
+      }
+    }
+  }
+}
