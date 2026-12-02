@@ -15,6 +15,9 @@
 # State after P1 (2026-11-30): every rule rests on public statements made between 2020 and 2026.
 # None has been checked against the current app. P3 (the code) and the clock runs (Q-050) will
 # confirm, correct or replace them. findings/sim/README.md lists what is not modeled yet.
+# State after P3 (2026-12-01): the rules named R-ANDROID-* and the channel rules come from the code
+# of Duolingo 6.106.7 (2508), as audited at the P3 gate (EV-0110). None has been seen on a device
+# yet (Q-040, Q-050). A setting (`setting: true`) is a value a scenario's profile may state.
 version: 1
 params:
   reminder_delay_hours:
@@ -36,7 +39,29 @@ params:
     value: '17:00'
     confidence: confirmed
     evidence: [EV-0047, EV-0022, EV-0033]
+    setting: true
     note: 'The reminder time of a user who never changed it. The server gave the one new web user we created a practice reminder at minute 1020 of the day, which is 17:00. The 2024 settings screenshot shows 5:00 PM, and in the 2020 data the 17:00 local hour holds 16 to 22% of reminders.'
+  local_reminder_time:
+    value: '17:00'
+    confidence: inferred
+    evidence: [EV-0085, EV-0047]
+    note: 'The minute of the day that the phone stores for each course language, at which its own practice reminder fires (EV-0085). That this minute is the user''s reminder time, 17:00 for a new user (EV-0047), is our reading of the names.'
+  streak_alarm_time:
+    value: '21:00'
+    confidence: inferred
+    evidence: [EV-0098, EV-0109]
+    setting: true
+    note: 'The time the user picks for the streak alarm. The promotion''s default picker offers 20:00, 21:00, 22:00 and 23:00 (EV-0098), and in one arm a scrolling picker starts at 21:00 (EV-0109). Which time users pick is unknown, so 21:00 stands in until a scenario states its own.'
+  reask_cap_spread_out:
+    value: 8
+    confidence: inferred
+    evidence: [EV-0094, EV-0095]
+    note: 'The SPREAD_OUT arm allows 8 asks in all and 2 per hook (EV-0094). The four hooks are friend streak, streak freeze, streak extended and leaderboard, and the rotation skips one that does not apply (EV-0095). So 8 holds for a user to whom all four apply; with fewer, the cap is 2 per hook that applies.'
+  reask_cap_show_more:
+    value: 12
+    confidence: inferred
+    evidence: [EV-0094, EV-0095]
+    note: 'The SHOW_MORE arm allows 12 asks in all and 3 per hook (EV-0094). As in SPREAD_OUT, 12 holds for a user to whom all four hooks apply (EV-0095); with fewer, the cap is 3 per hook that applies.'
 rules:
 - id: R-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
@@ -271,3 +296,310 @@ rules:
     permission dialog (EV-0041, EV-0036). The walk declined with BLOCK, which never requests it
     (EV-0040), so the dialog itself has not been seen. The scenario's primer_answer setting says which
     way the synthetic visitor went.
+# Android, from the code of 6.106.7 (2508). The asks come first, then what the phone schedules by
+# itself, then the re-asks while notifications stay off.
+- id: R-ANDROID-NOTIF-PRIMER
+  emits: A-ANDROID-NOTIF-PRIMER
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {after_install_minutes: 3}
+  when: {}
+  confidence: inferred
+  evidence: [EV-0081, EV-0083, EV-0109]
+  reasoning: >-
+    In the code the primer is a step of the welcome flow, NotificationOptInFragment: Duo's sentence,
+    a card that imitates the system dialog, "Remind me to practice" and "MAYBE LATER" (EV-0083,
+    EV-0109). Where it sits in the welcome flow, and whether every new user meets it, was not traced
+    (Q-040), so the rule is inferred. The minute only says that it comes during onboarding, before
+    the system dialog.
+- id: R-ANDROID-OS-NOTIF-PERMISSION
+  emits: A-ANDROID-OS-NOTIF-PERMISSION
+  surface: os_dialog
+  decided_by: client
+  platforms: [android]
+  at: {after_install_minutes: 4}
+  when:
+    profile: {primer_answer: accept, android_13_plus: true}
+  confidence: confirmed
+  evidence: [EV-0081, EV-0109, EV-0110]
+  reasoning: >-
+    The primer requests Android's notification dialog only on Android 13 or later, while
+    notifications are off and the permission has not been denied for good (EV-0081). "Don't allow"
+    and "MAYBE LATER" move on without it, so a no on the primer leaves the system's own ask unused
+    (EV-0109, EV-0110). The scenario's primer_answer and android_13_plus settings say which way the
+    synthetic user went. The dialog itself has not been seen on a device (Q-040).
+- id: R-ANDROID-LOCAL-PRACTICE-REMINDER
+  emits: N-PRACTICE-REMINDER
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: $local_reminder_time}
+  when:
+    push_permission: true
+    lesson_today: false
+    last_lesson_within_hours: 144
+    profile: {local_practice_reminder: true}
+  confidence: confirmed
+  evidence: [EV-0080, EV-0085, EV-0109, EV-0110]
+  reasoning: >-
+    The phone's own practice reminder, the PRACTICE_ALARM action, is set for local midnight plus a
+    stored minute. Each time it fires it posts "Practice Time" only if the latest XP is within 6
+    days (518,400,000 ms) and there is no XP yet that day, then sets itself again 24 hours
+    later; past the 6 days it clears itself (EV-0085, EV-0110). That re-arming alarm is inexact and
+    does not wake the phone, so on a device the time drifts later, while the simulator keeps it at
+    the stored minute (EV-0080). Local flags gate it, and whether it runs for ordinary users is open
+    (Q-050), hence the profile switch local_practice_reminder. The simulator lets it start again
+    after a lesson past the 6 days, which assumes that the app sets it again when it next runs.
+- id: R-ANDROID-RESEND-PRACTICE
+  emits: N-PRACTICE-REMINDER
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {follows: {rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED], minutes: 60}}
+  when:
+    push_permission: true
+    lesson_today: false
+    inactive_days_max: 14
+    profile: {targeted_local_resend: true}
+  confidence: inferred
+  evidence: [EV-0078, EV-0079, EV-0080, EV-0110]
+  reasoning: >-
+    For each push it shows, the phone queues a follow-up under the push's tag (EV-0079) and can post
+    it again an hour after receipt (EV-0078). The method that decides whether a copy follows did not
+    decompile. Its one readable helper is a targeted re-send under the experiment
+    notif_android_targeted_local_resend, for 15 types, practice among them, within 14 days of
+    activity (EV-0110). So the copy is modeled for those types only, behind that profile switch.
+    Strings in the undecompiled worker name its skips, among them a targeted copy that finds the
+    streak extended (EV-0080, EV-0110), modeled here as no lesson since. The copy is inexact unless
+    exact alarms and notif_resend_use_exact_alarm_v2 allow it; the simulator keeps the hour exact.
+- id: R-ANDROID-RESEND-STREAK-SAVER
+  emits: N-STREAK-SAVER
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {follows: {rules: [R-STREAK-SAVER], minutes: 60}}
+  when:
+    push_permission: true
+    lesson_today: false
+    profile: {targeted_local_resend: true}
+  confidence: inferred
+  evidence: [EV-0078, EV-0079, EV-0080, EV-0110]
+  reasoning: >-
+    The same one-hour copy as R-ANDROID-RESEND-PRACTICE, for the streak saver, which is also one of
+    the 15 types of the targeted re-send (EV-0110). A lesson since the push skips it, because the
+    copy would find the streak extended (EV-0080, EV-0110).
+- id: R-ANDROID-LATE-STREAK-SAVER
+  emits: N-STREAK-SAVER
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {follows: {rules: [R-STREAK-SAVER], clock: '23:50'}}
+  when:
+    push_permission: true
+    lesson_today: false
+    profile: {streak_saver_window_resend: true}
+  confidence: confirmed
+  evidence: [EV-0078, EV-0080, EV-0110]
+  reasoning: >-
+    For a streak_saver push received before 23:00, under the experiment
+    notif_remove_and_resend_streak_saver_window_android_v2, the phone schedules a last copy for 23:50
+    local time, on an exact alarm where Android allows one, and lets it expire at midnight (EV-0078,
+    EV-0110). The two readings of the
+    code differ on whether the push or its one-hour copy triggers it, and both give 23:50 for a push
+    at 22:00 (EV-0080, EV-0110). A lesson since the push skips it here, as the follow-up worker's
+    skip strings suggest. The bound of 23:00 is not modeled, because the streak saver comes at 22:00.
+- id: R-ANDROID-STREAK-ALARM-PROMO
+  emits: A-ANDROID-STREAK-ALARM-PROMO
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {after_each_lesson_minutes: 1}
+  when:
+    push_permission: true
+    profile: {streak_alarm_arm: EXPERIMENT, maker: [samsung, google, motorola]}
+  limit: {max: 1}
+  confidence: confirmed
+  evidence: [EV-0097, EV-0098, EV-0109, EV-0110]
+  reasoning: >-
+    A slide at the end of a lesson, offered when the phone is made by Samsung, Google or Motorola,
+    notifications are on, the user is in the EXPERIMENT arm of momentum_android_streak_alarms and the
+    alarm is not set yet (EV-0097, EV-0109). These are the checks found, so they are necessary, not
+    proven sufficient, and the code checks no streak length and no limit on how often the slide
+    shows (EV-0110). The simulator shows it once: a user who accepts has the alarm set, which ends
+    the offer, and whether and when it comes back for a user who declines is open (Q-040).
+- id: R-ANDROID-STREAK-ALARM
+  emits: N-STREAK-ALARM
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: $streak_alarm_time}
+  when:
+    push_permission: true
+    lesson_today: false
+    streak_min: 1
+    after_rule: {rule: R-ANDROID-STREAK-ALARM-PROMO}
+    profile: {streak_alarm_answer: accept, exact_alarm: true}
+  confidence: confirmed
+  evidence: [EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110]
+  reasoning: >-
+    After the opt-in, the phone sets the alarm with Android's alarm-clock call, at the minute the
+    user picked, in the device's time zone (EV-0077, EV-0080, EV-0098). On Android 12 and later it
+    needs the exact-alarm permission, without which the app logs the gap and sets nothing (EV-0077),
+    hence the exact_alarm setting. Each day it rings only if the user is logged in, the streak is
+    known, above 0 and not yet extended today, and notifications are allowed; otherwise it skips and
+    logs why, and either way it is set again for the next day (EV-0099, EV-0109). It goes off as an
+    insistent notification over the lock screen, titled "Do my Duolingo", which vibrates and has no
+    sound, and it stops after about five minutes (EV-0100, EV-0110). A user who accepts the promotion
+    is taken to finish its steps.
+- id: R-ANDROID-ICON-NOON
+  emits: N-APP-ICON-STREAK
+  surface: app_icon
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: '12:00'}
+  when: {lesson_today: false, streak_min: 1}
+  confidence: confirmed
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110]
+  reasoning: >-
+    While a streak above 0 is not yet extended that day, alarms re-check the home-screen icon at
+    12:00, 18:00 and 21:00, 30 seconds past the hour (EV-0102). At 12:00 the check picks one of two
+    pre-streak-saver icons, and the name stays "Duolingo" (EV-0103). The release build sets these
+    alarms inexactly, so Android may run them late (EV-0109, EV-0110). The icon needs no
+    notification permission, and a lesson puts it back to a standard one (EV-0109). Streak freezes
+    and their frozen icon are not modeled.
+- id: R-ANDROID-ICON-EVENING
+  emits: N-APP-ICON-STREAK
+  surface: app_icon
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: '18:00'}
+  when: {lesson_today: false, streak_min: 1}
+  confidence: confirmed
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110]
+  reasoning: >-
+    The second check of the day (EV-0102). From 18:00 it picks one of five later pre-streak-saver
+    icons, and the name stays "Duolingo" (EV-0103). That the later icons look stronger than the
+    earlier ones is our reading of their numbering; the pictures were not compared (EV-0110).
+- id: R-ANDROID-ICON-NIGHT
+  emits: N-APP-ICON-STREAK
+  surface: app_icon
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: '21:00'}
+  when: {lesson_today: false, streak_min: 1}
+  confidence: confirmed
+  evidence: [EV-0102, EV-0103, EV-0104, EV-0109, EV-0110]
+  reasoning: >-
+    The third check of the day (EV-0102). From 21:00 it picks a streak-saver icon, drawn by weight,
+    and on Google phones and on Samsung phones past a version check the name under it gains an
+    urgent emoji, one of ⁉️ 👀 ❓ 🚨 ‼️ ⏰ ⏳ (EV-0103). Not modeled: the check at a random minute
+    between 00:00 and 00:59, the lost-streak and broken-heart icons, and the icons of a streak of 0
+    on their 1-, 3- and 7-day timers (EV-0102, EV-0104, EV-0109).
+- id: R-ANDROID-REASK-CONTROL
+  emits: A-ANDROID-SESSION-END-TURN-ON
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {after_each_lesson_minutes: 1}
+  when:
+    push_permission: false
+    after_rule: {rule: R-ANDROID-NOTIF-PRIMER, days_min: 3}
+    profile: {reask_arm: CONTROL}
+  limit: {max: 2, gaps_days: [3]}
+  confidence: inferred
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0110]
+  reasoning: >-
+    In the CONTROL arm of notif_android_contextual_se_opt_in_v2, the end of a lesson can show "Turn
+    on reminders for when your streak is in danger!" (EV-0083) while notifications are off, only 3
+    calendar days after both the onboarding primer and the last such ask, and at most twice
+    (EV-0081, EV-0109). The branch that holds these decompiled badly, and other gates in it were not
+    resolved, so the rule is inferred (EV-0110). Not modeled: the 72 hours after a stored moment
+    whose meaning was not traced, and the friend-streak ask that stays in this arm.
+- id: R-ANDROID-REASK-PARITY
+  emits: A-ANDROID-SESSION-END-CONTEXTUAL
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {after_each_lesson_minutes: 1}
+  when:
+    push_permission: false
+    profile: {reask_arm: PARITY}
+  limit: {max: 2, gaps_days: [2]}
+  confidence: inferred
+  evidence: [EV-0094, EV-0095, EV-0109]
+  reasoning: >-
+    In the PARITY arm the end of a lesson shows the one hook that the user's state picks, each with
+    its own cap and 2 days apart: leaderboard 2, streak freeze 1, streak extended 2, and once that
+    hook is used up nothing shows (EV-0094, EV-0109). The simulator does not model which hook the
+    state picks. It takes the streak-extended hook, with a cap of 2, as the one that applies after a
+    lesson; that choice is ours, hence inferred. Not modeled: the friend-streak ask, at most 3 and 7
+    days apart, that stays in this arm (EV-0095).
+- id: R-ANDROID-REASK-SPREAD-OUT
+  emits: A-ANDROID-SESSION-END-CONTEXTUAL
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {after_each_lesson_minutes: 1}
+  when:
+    push_permission: false
+    profile: {reask_arm: SPREAD_OUT}
+  limit: {max: $reask_cap_spread_out, gaps_days: [2, 2, 2, 7, 7, 14]}
+  confidence: confirmed
+  evidence: [EV-0086, EV-0094, EV-0095, EV-0109, EV-0110]
+  reasoning: >-
+    In the SPREAD_OUT arm, while notifications are off, the end of a lesson shows a screen with a
+    mock push for one of four hooks, which take turns: friend streak, streak freeze, streak extended,
+    leaderboard (EV-0086, EV-0095). The first ask needs no gap. Before each later one the code
+    requires 2 days while fewer than 4 were shown, 7 while fewer than 6, and 14 after that (EV-0094,
+    EV-0109). The cap is a parameter, because it depends on how many hooks apply to the user. Not
+    modeled: the friend-streak exception, which allows one more ask (EV-0095). The screen's button
+    opens the system's notification settings, not the permission dialog (EV-0109, EV-0110).
+- id: R-ANDROID-REASK-SHOW-MORE
+  emits: A-ANDROID-SESSION-END-CONTEXTUAL
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {after_each_lesson_minutes: 1}
+  when:
+    push_permission: false
+    profile: {reask_arm: SHOW_MORE}
+  limit: {max: $reask_cap_show_more, gaps_days: [2, 2, 2, 7, 7, 7, 7, 14]}
+  confidence: confirmed
+  evidence: [EV-0086, EV-0094, EV-0095, EV-0109, EV-0110]
+  reasoning: >-
+    The SHOW_MORE arm has the same screens and rotation as SPREAD_OUT, with more asks: before each
+    one after the first the code requires 2 days while fewer than 4 were shown, 7 while fewer than
+    8, and 14 after that (EV-0094, EV-0109). The cap is a parameter, as in SPREAD_OUT. Not modeled:
+    the friend-streak exception, which allows one more ask (EV-0095).
+channels:
+- id: R-ANDROID-HAPTIC-LOW-RATE
+  channel: haptic
+  applies_to: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED]
+  platforms: [android]
+  when:
+    profile: {response_rate_2h: {max: 0.3}}
+  decided_by: client
+  confidence: confirmed
+  evidence: [EV-0106, EV-0109, EV-0110]
+  reasoning: >-
+    For practice pushes, on a phone that supports haptics and while notifications are enabled, the
+    app reads notification_response_rate_2h, a value the server computes for each user and serves
+    from /v1/features. A rate of 0.3 or less puts the push on the _haptic form of its channel, which
+    vibrates (EV-0106, EV-0110). The simulator takes every phone to support haptics. One more flag
+    gates the fetch and was not resolved (EV-0109).
+- id: R-ANDROID-HAPTIC-AR-WAU
+  channel: haptic
+  applies_to: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED]
+  platforms: [android]
+  when:
+    streak_max: 0
+    inactive_days_min: 3
+    inactive_days_max: 6
+  decided_by: client
+  confidence: confirmed
+  evidence: [EV-0109, EV-0110]
+  reasoning: >-
+    A group that the code calls AR-WAU, with a streak of 0 and the last XP 3 to 6 days ago, gets the
+    haptic form for practice pushes whatever its response rate, and its rate is not fetched
+    (EV-0109, EV-0110). The simulator counts those days as calendar days since the last active day.

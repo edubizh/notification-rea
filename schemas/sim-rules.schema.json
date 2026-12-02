@@ -13,11 +13,15 @@
       "propertyNames": { "pattern": "^[a-z_][a-z0-9_]*$" },
       "additionalProperties": { "$ref": "#/$defs/param" }
     },
-    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+    "channels": { "type": "array", "items": { "$ref": "#/$defs/channel" } }
   },
   "$defs": {
     "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
     "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^EV-[0-9]{4}$" } },
+    "rule_id": { "type": "string", "pattern": "^R-[A-Z0-9-]+$" },
+    "platforms": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["android", "ios", "web"] } },
+    "decided_by": { "enum": ["client", "server", "unknown"], "description": "Where the decision is made." },
     "param_ref": { "type": "string", "pattern": "^\\$[a-z_][a-z0-9_]*([+-][0-9]+)?$" },
     "number": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }] },
     "hours": { "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }], "description": "May be fractional: 23.5." },
@@ -31,7 +35,44 @@
         "value": { "type": ["number", "string", "boolean"] },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
-        "note": { "type": "string", "minLength": 10 }
+        "note": { "type": "string", "minLength": 10 },
+        "setting": { "type": "boolean", "description": "The user's own choice, such as a reminder time. The value is the default; a scenario's profile may set its own, and then the event does not list it as an assumption." }
+      }
+    },
+    "scalar": { "type": ["string", "number", "boolean"] },
+    "profile_value": {
+      "anyOf": [
+        { "$ref": "#/$defs/scalar" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scalar" }, "description": "Any one of these values." },
+        {
+          "type": "object",
+          "description": "A number inside these bounds: min and max include the bound, above excludes it.",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": { "min": { "type": "number" }, "max": { "type": "number" }, "above": { "type": "number" } }
+        }
+      ]
+    },
+    "when": {
+      "type": "object",
+      "description": "Conditions on the user's state at the moment of firing. All must hold.",
+      "additionalProperties": false,
+      "properties": {
+        "push_permission": { "type": "boolean" },
+        "lesson_today": { "type": "boolean" },
+        "streak_min": { "$ref": "#/$defs/number" },
+        "streak_max": { "$ref": "#/$defs/number" },
+        "inactive_days_min": { "$ref": "#/$defs/number" },
+        "inactive_days_max": { "$ref": "#/$defs/number" },
+        "last_lesson_within_hours": { "$ref": "#/$defs/hours", "description": "There is a lesson, and the latest one was at most this many hours ago." },
+        "after_rule": {
+          "type": "object",
+          "description": "The named rule has fired before this moment, at least days_min calendar days earlier.",
+          "required": ["rule"],
+          "additionalProperties": false,
+          "properties": { "rule": { "$ref": "#/$defs/rule_id" }, "days_min": { "$ref": "#/$defs/number" } }
+        },
+        "profile": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile_value" } }
       }
     },
     "rule": {
@@ -39,11 +80,14 @@
       "required": ["id", "emits", "surface", "decided_by", "at", "when", "confidence", "evidence", "reasoning"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^R-[A-Z0-9-]+$" },
+        "id": { "$ref": "#/$defs/rule_id" },
         "emits": { "type": "string", "pattern": "^(N|A)-[A-Z0-9-]+$", "description": "Catalog id of what this rule sends or asks." },
-        "surface": { "enum": ["push", "email", "in_app", "os_dialog", "widget"] },
-        "decided_by": { "enum": ["client", "server", "unknown"], "description": "Where the decision to send is made." },
-        "platforms": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["android", "ios", "web"] } },
+        "surface": {
+          "enum": ["push", "local", "email", "in_app", "os_dialog", "widget", "app_icon"],
+          "description": "push: a notification sent by the server. local: a notification the phone posts by itself."
+        },
+        "decided_by": { "$ref": "#/$defs/decided_by" },
+        "platforms": { "$ref": "#/$defs/platforms" },
         "at": {
           "type": "object",
           "description": "Exactly one timing kind.",
@@ -54,25 +98,54 @@
             "daily_at": { "$ref": "#/$defs/clock" },
             "after_last_session_hours": { "$ref": "#/$defs/hours" },
             "after_install_minutes": { "$ref": "#/$defs/number" },
-            "after_first_lesson_minutes": { "$ref": "#/$defs/number" }
+            "after_first_lesson_minutes": { "$ref": "#/$defs/number" },
+            "after_each_lesson_minutes": { "$ref": "#/$defs/number", "description": "At the end of every lesson." },
+            "before_each_lesson_minutes": { "$ref": "#/$defs/number", "description": "As the app opens for every lesson, before the lesson counts." },
+            "follows": {
+              "type": "object",
+              "description": "After each event of the named rules: some minutes later, or at a clock time later on the same day.",
+              "required": ["rules"],
+              "additionalProperties": false,
+              "properties": {
+                "rules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/rule_id" } },
+                "minutes": { "$ref": "#/$defs/number" },
+                "clock": { "$ref": "#/$defs/clock" }
+              },
+              "oneOf": [{ "required": ["minutes"] }, { "required": ["clock"] }]
+            }
           }
         },
-        "when": {
+        "when": { "$ref": "#/$defs/when" },
+        "limit": {
           "type": "object",
-          "description": "Conditions on the user's state at the moment of firing. All must hold.",
+          "description": "What the rule remembers of its own events: at most max of them, and gaps_days[n-1] calendar days after the n-th (the last value repeats).",
+          "minProperties": 1,
           "additionalProperties": false,
           "properties": {
-            "push_permission": { "type": "boolean" },
-            "lesson_today": { "type": "boolean" },
-            "streak_min": { "$ref": "#/$defs/number" },
-            "inactive_days_min": { "$ref": "#/$defs/number" },
-            "inactive_days_max": { "$ref": "#/$defs/number" },
-            "profile": { "type": "object" }
+            "max": { "$ref": "#/$defs/number" },
+            "gaps_days": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/number" } }
           }
         },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "reasoning": { "type": "string", "minLength": 20, "description": "Why the rule has this form, and what it leaves open." }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "description": "Moves the events of the rules it applies to onto a channel while its conditions hold. The first channel rule that matches wins.",
+      "required": ["id", "channel", "applies_to", "when", "decided_by", "confidence", "evidence", "reasoning"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/rule_id" },
+        "channel": { "type": "string", "pattern": "^[a-z_]+$" },
+        "applies_to": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/rule_id" } },
+        "platforms": { "$ref": "#/$defs/platforms" },
+        "when": { "$ref": "#/$defs/when" },
+        "decided_by": { "$ref": "#/$defs/decided_by" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "reasoning": { "type": "string", "minLength": 20 }
       }
     }
   }

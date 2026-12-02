@@ -697,8 +697,19 @@ questions:
   phase: P5
   deliverable: src/nrea/sim
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 3
+  spent_slices: 1
+- id: Q-057
+  question: How do streak freezes change what a user gets and when? Can the simulator keep a freeze inventory
+    (the free freeze at app open, decided from the return probability or a predicted lift, EV-0108; a freeze
+    used up on a missed day; the frozen icon), so that the free-freeze arms and the return probability join
+    the combination matrix of Q-056?
+  phase: P5
+  deliverable: src/nrea/sim
+  priority: should
+  status: open
+  budget_slices: 1
   spent_slices: 0
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata

@@ -138,3 +138,47 @@ def test_the_ios_new_user_is_asked_in_the_published_order() -> None:
         "A-IOS-WIDGET-PROMO",
         "A-IOS-STREAK-GOAL",
     ]
+
+
+def rules_on_day(scenario_id: str, day: int) -> list[tuple[str, str]]:
+    """(HH:MM, rule) of everything sent or asked on one day."""
+    _, _, events = files.simulate_scenario(PATHS, scenario_id)
+    return [(f"{e.at:%H:%M}", e.rule) for e in events if e.day == day and e.kind != "user"]
+
+
+def test_on_android_a_missed_day_with_every_extra_on_brings_ten_events() -> None:
+    assert rules_on_day("android-everything-on", 5) == [
+        ("08:00", "R-PRACTICE-REMINDER"),
+        ("09:00", "R-ANDROID-RESEND-PRACTICE"),
+        ("12:00", "R-ANDROID-ICON-NOON"),
+        ("17:00", "R-ANDROID-LOCAL-PRACTICE-REMINDER"),
+        ("18:00", "R-ANDROID-ICON-EVENING"),
+        ("21:00", "R-ANDROID-ICON-NIGHT"),
+        ("22:00", "R-STREAK-SAVER"),
+        ("22:00", "R-ANDROID-STREAK-ALARM"),
+        ("23:00", "R-ANDROID-RESEND-STREAK-SAVER"),
+        ("23:50", "R-ANDROID-LATE-STREAK-SAVER"),
+    ]
+
+
+def test_the_phones_own_reminder_stops_the_day_before_the_servers_stop_notice() -> None:
+    _, _, events = files.simulate_scenario(PATHS, "android-everything-on")
+    local = [e.day for e in events if e.rule == "R-ANDROID-LOCAL-PRACTICE-REMINDER"]
+    (stop,) = [e.day for e in events if e.emits == "N-REMINDER-STOP-NOTICE"]
+    assert max(local) == stop - 1
+
+
+def test_after_three_days_away_the_practice_push_moves_to_the_vibrating_channel() -> None:
+    _, _, events = files.simulate_scenario(PATHS, "android-everything-on")
+    haptic = [(e.day, e.channel_rule) for e in events if e.channel]
+    assert haptic == [(day, "R-ANDROID-HAPTIC-AR-WAU") for day in range(9, 13)]
+
+
+def test_with_notifications_off_the_spread_out_arm_asks_eight_times_on_its_ladder() -> None:
+    asked = sent_at("android-notifications-off", "A-ANDROID-SESSION-END-CONTEXTUAL")
+    assert [day for day, _ in asked] == [0, 2, 4, 6, 13, 20, 34, 48]
+
+
+def test_with_notifications_off_only_the_icon_and_the_asks_remain() -> None:
+    _, _, events = files.simulate_scenario(PATHS, "android-notifications-off")
+    assert {e.surface for e in events if e.kind != "user"} == {"in_app", "app_icon"}

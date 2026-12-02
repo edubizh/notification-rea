@@ -55,8 +55,19 @@ STREAK_SAVER: dict[str, Any] = {
 }
 
 
-def rules(*rule_docs: dict[str, Any]) -> RuleSet:
-    return RuleSet.from_dict({"version": 1, "params": PARAMS, "rules": list(rule_docs)})
+def rules(
+    *rule_docs: dict[str, Any],
+    params: dict[str, Any] | None = None,
+    channels: tuple[dict[str, Any], ...] = (),
+) -> RuleSet:
+    return RuleSet.from_dict(
+        {
+            "version": 1,
+            "params": {**PARAMS, **(params or {})},
+            "rules": list(rule_docs),
+            "channels": list(channels),
+        }
+    )
 
 
 def scenario(lessons: list[dict[str, Any]], days: int, **overrides: Any) -> Scenario:
@@ -238,3 +249,283 @@ def test_a_rule_relative_to_the_first_lesson_fires_once_after_it() -> None:
 
 def test_a_rule_relative_to_the_first_lesson_never_fires_without_a_lesson() -> None:
     assert sent(simulate(scenario([], days=3), rules(STREAK_GOAL))) == []
+
+
+# --- A user setting as a parameter --------------------------------------------------------------
+
+ALARM_TIME: dict[str, Any] = {
+    "value": "21:00",
+    "confidence": "inferred",
+    "evidence": ["EV-0098"],
+    "setting": True,
+}
+ALARM: dict[str, Any] = {
+    "id": "R-ALARM",
+    "emits": "N-STREAK-ALARM",
+    "surface": "local",
+    "decided_by": "client",
+    "at": {"daily_at": "$alarm_time"},
+    "when": {},
+    "confidence": "confirmed",
+    "evidence": ["EV-0099"],
+}
+
+
+def _alarm(user: Scenario) -> Any:
+    ruleset = rules(ALARM, params={"alarm_time": ALARM_TIME})
+    (event,) = [e for e in simulate(user, ruleset) if e.kind != "user"]
+    return event
+
+
+def test_a_profile_value_replaces_a_setting_and_is_then_no_assumption() -> None:
+    event = _alarm(scenario([], days=1, profile={"push_permission": True, "alarm_time": "20:15"}))
+    assert (f"{event.at:%H:%M}", event.assumes) == ("20:15", ())
+
+
+def test_without_a_profile_value_a_setting_keeps_its_default_and_its_label() -> None:
+    event = _alarm(scenario([], days=1))
+    assert (f"{event.at:%H:%M}", event.assumes) == ("21:00", (("alarm_time", "inferred"),))
+
+
+def test_a_profile_value_does_not_replace_a_parameter_that_is_no_setting() -> None:
+    user = scenario(
+        [{"day": 0, "at": "09:10"}],
+        days=2,
+        profile={"push_permission": True, "streak_saver_time": "08:00"},
+    )
+    assert sent(simulate(user, rules(STREAK_SAVER))) == [(1, "22:00", "N-STREAK-SAVER")]
+
+
+# --- Timing at each lesson ----------------------------------------------------------------------
+
+END_OF_LESSON: dict[str, Any] = {
+    "id": "R-END",
+    "emits": "A-ANDROID-SESSION-END-CONTEXTUAL",
+    "surface": "in_app",
+    "decided_by": "client",
+    "at": {"after_each_lesson_minutes": 1},
+    "when": {},
+    "confidence": "confirmed",
+    "evidence": ["EV-0094"],
+}
+
+
+def test_a_rule_at_the_end_of_each_lesson_fires_after_every_lesson() -> None:
+    lessons = [{"day": 0, "at": "09:10"}, {"day": 2, "at": "18:00"}]
+    events = simulate(scenario(lessons, days=3), rules(END_OF_LESSON))
+    assert sent(events) == [
+        (0, "09:11", "A-ANDROID-SESSION-END-CONTEXTUAL"),
+        (2, "18:01", "A-ANDROID-SESSION-END-CONTEXTUAL"),
+    ]
+
+
+def test_a_rule_before_each_lesson_sees_the_user_as_they_open_the_app() -> None:
+    at_open = {
+        **END_OF_LESSON,
+        "at": {"before_each_lesson_minutes": 1},
+        "when": {"lesson_today": False, "streak_min": 1},
+    }
+    lessons = [{"day": 0, "at": "10:00"}, {"day": 1, "at": "10:00"}, {"day": 3, "at": "10:00"}]
+    events = simulate(scenario(lessons, days=4), rules(at_open))
+    # Day 0: no streak yet. Day 1: yesterday's streak and no lesson yet today. Day 3: streak lost.
+    assert sent(events) == [(1, "09:59", "A-ANDROID-SESSION-END-CONTEXTUAL")]
+
+
+# --- Memory per rule: a cap and a growing gap ---------------------------------------------------
+
+
+def test_a_limit_caps_how_many_times_a_rule_fires() -> None:
+    capped = {**END_OF_LESSON, "limit": {"max": 2}}
+    events = simulate(scenario([{"days": [0, 4], "at": "09:10"}], days=5), rules(capped))
+    assert [day for day, _, _ in sent(events)] == [0, 1]
+
+
+def test_a_limit_spaces_events_by_the_gap_for_how_many_came_before() -> None:
+    spaced = {**END_OF_LESSON, "limit": {"gaps_days": [1, 3]}}
+    events = simulate(scenario([{"days": [0, 9], "at": "09:10"}], days=10), rules(spaced))
+    # No gap before the first; 1 day after one event; 3 days after two or more (the last repeats).
+    assert [day for day, _, _ in sent(events)] == [0, 1, 4, 7]
+
+
+def test_a_gap_counts_calendar_days_not_hours() -> None:
+    spaced = {**END_OF_LESSON, "limit": {"gaps_days": [1]}}
+    lessons = [{"day": 0, "at": "23:00"}, {"day": 1, "at": "08:00"}]
+    assert [day for day, _, _ in sent(simulate(scenario(lessons, days=2), rules(spaced)))] == [0, 1]
+
+
+# --- A rule that follows another rule -----------------------------------------------------------
+
+SAVER_COPY: dict[str, Any] = {
+    "id": "R-COPY",
+    "emits": "N-STREAK-SAVER",
+    "surface": "local",
+    "decided_by": "client",
+    "at": {"follows": {"rules": ["R-SAVER"], "minutes": 60}},
+    "when": {"lesson_today": False},
+    "confidence": "inferred",
+    "evidence": ["EV-0078"],
+}
+
+
+def test_a_follow_on_rule_fires_minutes_after_each_event_of_its_source() -> None:
+    events = simulate(
+        scenario([{"day": 0, "at": "09:10"}], days=3), rules(STREAK_SAVER, SAVER_COPY)
+    )
+    assert sent(events) == [(1, "22:00", "N-STREAK-SAVER"), (1, "23:00", "N-STREAK-SAVER")]
+    assert [e.rule for e in events if e.kind != "user"] == ["R-SAVER", "R-COPY"]
+
+
+def test_a_follow_on_rule_can_fire_at_a_clock_time_on_the_source_day() -> None:
+    late = {**SAVER_COPY, "at": {"follows": {"rules": ["R-SAVER"], "clock": "23:50"}}}
+    events = simulate(scenario([{"day": 0, "at": "09:10"}], days=3), rules(STREAK_SAVER, late))
+    assert sent(events)[-1] == (1, "23:50", "N-STREAK-SAVER")
+
+
+def test_a_follow_on_rule_still_checks_its_own_conditions() -> None:
+    lessons = [{"day": 0, "at": "09:10"}, {"day": 1, "at": "22:30"}]
+    events = simulate(scenario(lessons, days=2), rules(STREAK_SAVER, SAVER_COPY))
+    assert sent(events) == [(1, "22:00", "N-STREAK-SAVER")]
+
+
+def test_a_follow_on_rule_may_come_before_its_source_in_the_file() -> None:
+    user = scenario([{"day": 0, "at": "09:10"}], days=3)
+    assert simulate(user, rules(SAVER_COPY, STREAK_SAVER)) == simulate(
+        user, rules(STREAK_SAVER, SAVER_COPY)
+    )
+
+
+PRIMER: dict[str, Any] = {
+    "id": "R-PRIMER",
+    "emits": "A-ANDROID-NOTIF-PRIMER",
+    "surface": "in_app",
+    "decided_by": "client",
+    "at": {"after_install_minutes": 3},
+    "when": {},
+    "confidence": "inferred",
+    "evidence": ["EV-0081"],
+}
+
+
+def test_a_rule_can_wait_until_another_rule_fired_some_days_before() -> None:
+    later = {**END_OF_LESSON, "when": {"after_rule": {"rule": "R-PRIMER", "days_min": 3}}}
+    events = simulate(scenario([{"days": [0, 4], "at": "09:10"}], days=5), rules(PRIMER, later))
+    assert [day for day, _, emits in sent(events) if emits != "A-ANDROID-NOTIF-PRIMER"] == [3, 4]
+
+
+def test_a_rule_that_waits_for_another_never_fires_without_it() -> None:
+    later = {**END_OF_LESSON, "when": {"after_rule": {"rule": "R-PRIMER"}}}
+    ios_primer = {**PRIMER, "platforms": ["ios"]}
+    events = simulate(scenario([{"day": 0, "at": "09:10"}], days=1), rules(ios_primer, later))
+    assert sent(events) == []
+
+
+def test_a_reference_to_an_unknown_rule_is_rejected_when_rules_load() -> None:
+    broken = {**SAVER_COPY, "at": {"follows": {"rules": ["R-NOWHERE"], "minutes": 60}}}
+    with pytest.raises(ValueError, match="R-NOWHERE"):
+        rules(broken)
+
+
+def test_rules_that_wait_for_each_other_in_a_circle_are_rejected() -> None:
+    first = {**SAVER_COPY, "id": "R-A", "at": {"follows": {"rules": ["R-B"], "minutes": 1}}}
+    second = {**SAVER_COPY, "id": "R-B", "at": {"follows": {"rules": ["R-A"], "minutes": 1}}}
+    with pytest.raises(ValueError, match="circle"):
+        rules(first, second)
+
+
+# --- A channel on an event ----------------------------------------------------------------------
+
+HAPTIC: dict[str, Any] = {
+    "id": "R-HAPTIC",
+    "channel": "haptic",
+    "applies_to": ["R-REMINDER"],
+    "when": {"profile": {"response_rate_2h": {"max": 0.3}}},
+    "decided_by": "client",
+    "confidence": "confirmed",
+    "evidence": ["EV-0106"],
+}
+
+
+def _reminders(rate: float) -> list[Any]:
+    user = scenario(
+        [{"day": 0, "at": "15:00"}],
+        days=2,
+        profile={"push_permission": True, "response_rate_2h": rate},
+    )
+    return [e for e in simulate(user, rules(REMINDER, channels=(HAPTIC,))) if e.kind != "user"]
+
+
+def test_a_channel_rule_puts_the_events_it_applies_to_on_its_channel() -> None:
+    (event,) = _reminders(0.2)
+    assert (event.channel, event.channel_rule) == ("haptic", "R-HAPTIC")
+
+
+def test_a_channel_rule_leaves_an_event_alone_when_its_conditions_fail() -> None:
+    (event,) = _reminders(0.5)
+    assert (event.channel, event.channel_rule) == ("", "")
+
+
+def test_a_channel_rule_must_apply_to_rules_that_exist() -> None:
+    with pytest.raises(ValueError, match="R-NOWHERE"):
+        rules(REMINDER, channels=({**HAPTIC, "applies_to": ["R-NOWHERE"]},))
+
+
+# --- New conditions -----------------------------------------------------------------------------
+
+DAILY_17: dict[str, Any] = {
+    "id": "R-DAILY",
+    "emits": "N-PRACTICE-REMINDER",
+    "surface": "local",
+    "decided_by": "client",
+    "at": {"daily_at": "17:00"},
+    "when": {},
+    "confidence": "confirmed",
+    "evidence": ["EV-0085"],
+}
+
+
+def _days_fired(
+    when: dict[str, Any], lessons: list[dict[str, Any]], days: int, **profile: Any
+) -> list[int]:
+    user = scenario(lessons, days=days, profile={"push_permission": True, **profile})
+    return [day for day, _, _ in sent(simulate(user, rules({**DAILY_17, "when": when})))]
+
+
+def test_streak_max_holds_while_the_streak_is_at_most_that() -> None:
+    lessons = [{"days": [0, 1], "at": "09:10"}]
+    assert _days_fired({"streak_max": 0}, lessons, days=5) == [3, 4]
+
+
+def test_last_lesson_within_hours_counts_from_the_last_lesson() -> None:
+    lessons = [{"day": 0, "at": "18:00"}]
+    # 17:00 is 23 hours later on day 1, 47 on day 2, 71 on day 3. Day 0 has no lesson by 17:00.
+    assert _days_fired({"last_lesson_within_hours": 48}, lessons, days=4) == [1, 2]
+
+
+def test_a_profile_condition_with_a_list_accepts_any_of_its_values() -> None:
+    when = {"profile": {"maker": ["samsung", "google", "motorola"]}}
+    assert _days_fired(when, [], days=1, maker="google") == [0]
+    assert _days_fired(when, [], days=1, maker="other") == []
+    assert _days_fired(when, [], days=1) == []
+
+
+@pytest.mark.parametrize(
+    ("bound", "value", "fires"),
+    [
+        ({"max": 0.3}, 0.3, True),
+        ({"max": 0.3}, 0.31, False),
+        ({"above": 0.5}, 0.5, False),
+        ({"above": 0.5}, 0.51, True),
+        ({"min": 0.01}, 0.01, True),
+        ({"min": 0.01}, 0.0, False),
+    ],
+)
+def test_a_profile_condition_with_a_bound_compares_the_profile_number(
+    bound: dict[str, float], value: float, fires: bool
+) -> None:
+    assert _days_fired({"profile": {"rate": bound}}, [], days=1, rate=value) == (
+        [0] if fires else []
+    )
+
+
+def test_a_profile_condition_with_a_bound_fails_when_the_profile_has_no_number() -> None:
+    assert _days_fired({"profile": {"rate": {"max": 0.3}}}, [], days=1) == []

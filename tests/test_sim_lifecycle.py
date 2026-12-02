@@ -103,6 +103,23 @@ def test_a_state_in_which_nothing_fires_has_no_note() -> None:
     assert "note right of dormant" not in diagram
 
 
+def test_ids_that_fire_on_the_same_days_share_one_group_of_the_note() -> None:
+    saver = {**REMINDER, "id": "R-SAVER", "emits": "N-STREAK-SAVER"}
+    both = RuleSet.from_dict({"version": 1, "params": {}, "rules": [REMINDER, saver]})
+    scenario, _ = run([{"day": 0, "at": "09:10"}], days=6)
+    diagram = mermaid(firings([(scenario, simulate(scenario, both))]))
+    assert "N-PRACTICE-REMINDER, N-STREAK-SAVER on inactive days 1-3" in diagram
+
+
+def test_each_state_note_is_one_line_so_the_diagram_stays_short() -> None:
+    # nrea guard refuses a fenced block of more than 40 lines, and the rules keep growing.
+    diagram = mermaid(firings(files.simulate_all(PATHS)))
+    notes = [line for line in diagram.splitlines() if line.lstrip().startswith("note ")]
+    assert len(notes) == len({line.split(":")[0] for line in notes})
+    assert "end note" not in diagram
+    assert len(diagram.splitlines()) <= 1 + len(STATES) * 2 + 13
+
+
 def test_the_committed_lifecycle_file_matches_the_rules_and_scenarios() -> None:
     path = PATHS.lifecycle
     assert path.is_file(), "run `uv run nrea sim lifecycle --write`"
@@ -128,11 +145,16 @@ def test_sim_lifecycle_prints_the_document(
 
 def test_onboarding_asks_are_listed_in_the_order_they_happen() -> None:
     new = [f for f in firings(files.simulate_all(PATHS)) if f.state == "new"]
-    assert [f.emits for f in new][:3] == [
+    on = {
+        platform: [f.emits for f in new if f.emits.startswith(f"A-{platform}-")]
+        for platform in ("IOS", "ANDROID")
+    }
+    assert on["IOS"][:3] == [
         "A-IOS-MOTIVATION-QUESTION",
         "A-IOS-GOAL-COMMITMENT",
         "A-IOS-NOTIF-PRIMER",
     ]
+    assert on["ANDROID"][:2] == ["A-ANDROID-NOTIF-PRIMER", "A-ANDROID-OS-NOTIF-PERMISSION"]
     assert {f.when for f in new} == {"on the first day"}
 
 

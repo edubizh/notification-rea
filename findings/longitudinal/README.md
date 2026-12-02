@@ -98,6 +98,17 @@ Four things stand out, and each is a question for the phases to come:
 - **The lapsed user's silence is a gap in the rules, not in the product.** After the stop notice the rules send nothing at all, from day 14 to day 39. Public sources now say what Duolingo does send: a weekly progress email in the first few weeks, reminder emails that by one log resume after their own stop, seasonal and year-end campaigns, and prompts that ask the user's friends to bring them back [published: EV-0050, EV-0052, EV-0053]. The table is in `flows/decision-logic.md` section 3.1. These are not rules yet, because their timing is known only as "weekly" and "every few weeks" (Q-051, Q-052).
 - **The stop day is a parameter.** The transcripts use 7 days. With 5, the stop notice in `lapsed` moves from day 13 to day 11 (Q-051).
 
+### Transcripts with the Android rules (2026-12-01, Q-056)
+
+The Android scenarios now replay the rules read in the app's code as well (`findings/sim/README.md`, "What the Android rules model"). They are simulated events, not observations: none of these rules has been seen on a device yet (Q-040, Q-050). Every Android transcript now starts with the primer, and with the system dialog after a yes on Android 13 or later. On a day when a learner with a streak has not yet practiced by noon, the home-screen icon changes at 12:00, and again at 18:00 and 21:00 if the lesson is still to come [confirmed: EV-0102, EV-0103]. Two scenarios are new:
+
+| Scenario | What the rules imply | Rests on |
+|---|---|---|
+| `android-everything-on`, 16 days | Every Android extra is on. One missed day brings ten events between 08:00 and 23:50: the server's reminder and the phone's copy an hour later, the icon at 12:00, 18:00 and 21:00, the phone's own reminder at 17:00, the streak saver and the streak alarm both at 22:00, the saver's copy at 23:00 and its last copy at 23:50. From the third day away the practice push moves to the channel that vibrates. The phone's own reminder stops on day 12, the day before the server's stop notice. | the code's rules [confirmed: EV-0078, EV-0085, EV-0099, EV-0102, EV-0109, EV-0110; the one-hour copy inferred from EV-0110] and the published reminder rules [published: EV-0042, EV-0020] |
+| `android-notifications-off`, 61 days | The user says no on the primer, so no notification reaches the phone on any day. The SPREAD_OUT arm asks 8 times at the end of lessons, on days 0, 2, 4, 6, 13, 20, 34 and 48, and then stops. The icon still changes 66 times, mostly at 12:00 and 18:00 before the 19:00 lesson. | confirmed: EV-0094, EV-0102, EV-0109; the cap of 8 holds only if all four hooks apply to the user (inferred from EV-0095) |
+
+Which of these settings change what a user gets, and when, is the reading of the combination matrix (Q-056, slices 2 and 3).
+
 ### Email, as far as public sources show (Q-052)
 
 No email has reached an inbox of ours. Two third-party records of real inboxes exist, both of new signups who did no lessons.

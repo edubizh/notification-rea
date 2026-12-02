@@ -13,6 +13,8 @@ install_at: '09:00'
 profile:
   push_permission: true
   smart_scheduling: false
+  primer_answer: accept
+  android_13_plus: true
 lessons:
 - {day: 0, at: '09:10'}
 - {days: [1, 2], at: '08:00'}

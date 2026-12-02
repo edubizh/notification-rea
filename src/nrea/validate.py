@@ -174,9 +174,12 @@ def _validate_sim(
         label = "sim rules"
         doc = _load(report, paths.sim_rules, label)
         if doc is not None and _check_schema(report, label, _schema(paths, "sim-rules"), doc):
-            _dupes(report, label, (rule["id"] for rule in doc["rules"]))
+            channels = doc.get("channels", [])
+            _dupes(report, label, (item["id"] for item in [*doc["rules"], *channels]))
             for name, param in doc["params"].items():
                 _check_citations(report, label, {"id": name, **param}, evidence_kinds, question_ids)
+            for channel in channels:
+                _check_citations(report, label, channel, evidence_kinds, question_ids)
             for rule in doc["rules"]:
                 _check_citations(report, label, rule, evidence_kinds, question_ids)
                 if rule["emits"] not in catalog_ids:

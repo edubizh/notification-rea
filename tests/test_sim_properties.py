@@ -1,0 +1,213 @@
+"""What must hold for every simulated user, whatever the combination (Q-056).
+
+Hypothesis draws a user: a profile (the settings, the phone, the experiment arms and the values the
+server computes per user) and a timeline of lessons. Each property replays the repo's own rules,
+`findings/sim/rules.yaml`, over that user, so every rule is checked against every combination the
+strategies can draw. The reachability tests at the end check that the strategies do reach every
+Android rule, so that no property holds only because nothing fired.
+"""
+
+from __future__ import annotations
+
+import re
+from itertools import pairwise
+from typing import Any
+
+import pytest
+from hypothesis import Phase, find, given, settings
+from hypothesis import strategies as st
+
+from nrea.paths import RepoPaths
+from nrea.sim import files
+from nrea.sim.engine import simulate
+from nrea.sim.model import Event, Scenario
+from nrea.sim.transcript import render
+
+from .conftest import REPO
+
+PATHS = RepoPaths(REPO)
+RULES = files.load_ruleset(PATHS)
+NAMES = files.catalog_names(PATHS)
+
+LABELS = {"confirmed", "observed", "published", "inferred"}
+EVIDENCE_ID = re.compile(r"^EV-[0-9]{4}$")
+# Where a notification shows: a push from the server, or one that the phone posts by itself.
+NOTIFICATION_SURFACES = {"push", "local"}
+
+# The end-of-lesson re-asks by arm of notif_android_contextual_se_opt_in_v2, as the code has them
+# (EV-0081, EV-0094, EV-0109): what is asked, at most how many times, and the calendar days required
+# before the 2nd, 3rd and each later ask, the last value repeating.
+REASKS: dict[str, tuple[str, int, tuple[int, ...]]] = {
+    "CONTROL": ("A-ANDROID-SESSION-END-TURN-ON", 2, (3,)),
+    "PARITY": ("A-ANDROID-SESSION-END-CONTEXTUAL", 2, (2,)),
+    "SPREAD_OUT": ("A-ANDROID-SESSION-END-CONTEXTUAL", 8, (2, 2, 2, 7, 7, 14)),
+    "SHOW_MORE": ("A-ANDROID-SESSION-END-CONTEXTUAL", 12, (2, 2, 2, 7, 7, 7, 7, 14)),
+}
+REASK_IDS = {emits for emits, _, _ in REASKS.values()}
+
+PROFILE: dict[str, st.SearchStrategy[Any]] = {
+    "push_permission": st.booleans(),
+    "smart_scheduling": st.booleans(),
+    "primer_answer": st.sampled_from(["accept", "decline"]),
+    "android_13_plus": st.booleans(),
+    "reask_arm": st.sampled_from(sorted(REASKS)),
+    "maker": st.sampled_from(["samsung", "google", "motorola", "other"]),
+    "streak_alarm_arm": st.sampled_from(["CONTROL", "EXPERIMENT"]),
+    "streak_alarm_answer": st.sampled_from(["accept", "decline"]),
+    "streak_alarm_time": st.sampled_from(["20:00", "21:00", "22:00", "23:00"]),
+    "exact_alarm": st.booleans(),
+    "targeted_local_resend": st.booleans(),
+    "streak_saver_window_resend": st.booleans(),
+    "local_practice_reminder": st.booleans(),
+    "response_rate_2h": st.sampled_from([0.05, 0.3, 0.31, 0.8]),
+}
+
+PROPERTY = settings(max_examples=150, deadline=None)
+SEARCH = settings(max_examples=3000, deadline=None, database=None, phases=[Phase.generate])
+
+
+ANDROID = st.just("android")
+ANY_PLATFORM = st.sampled_from(["android", "ios", "web"])
+
+
+def _clock(minute: int) -> str:
+    return f"{minute // 60:02d}:{minute % 60:02d}"
+
+
+@st.composite
+def users(
+    draw: st.DrawFn,
+    platform: st.SearchStrategy[str] = ANDROID,
+    max_days: int = 60,
+    **profile: st.SearchStrategy[Any],
+) -> Scenario:
+    """A user who installs on day 0 and practices on some of the following days, at any time."""
+    days = draw(st.integers(1, max_days))
+    install = draw(st.integers(0, 24 * 60 - 1))
+    practiced = draw(st.lists(st.booleans(), min_size=days, max_size=days))
+    lessons = [
+        {"day": day, "at": _clock(draw(st.integers(install if day == 0 else 0, 24 * 60 - 1)))}
+        for day, did in enumerate(practiced)
+        if did
+    ]
+    return Scenario.from_dict(
+        {
+            "id": "generated",
+            "title": "a generated user",
+            "platform": draw(platform),
+            "start": "2026-01-05",
+            "days": days,
+            "install_at": _clock(install),
+            "profile": draw(st.fixed_dictionaries({**PROFILE, **profile})),
+            "lessons": lessons,
+        }
+    )
+
+
+def _sent(events: list[Event]) -> list[Event]:
+    return [event for event in events if event.kind != "user"]
+
+
+@PROPERTY
+@given(users(platform=ANY_PLATFORM, push_permission=st.just(False)))
+def test_no_notification_shows_while_notifications_are_off(user: Scenario) -> None:
+    shown = [e for e in simulate(user, RULES) if e.surface in NOTIFICATION_SURFACES]
+    assert shown == []
+
+
+@PROPERTY
+@given(users(push_permission=st.just(True)))
+def test_no_reask_comes_while_notifications_are_on(user: Scenario) -> None:
+    assert [e for e in simulate(user, RULES) if e.emits in REASK_IDS] == []
+
+
+@PROPERTY
+@given(users(max_days=120, push_permission=st.just(False)))
+def test_reasks_keep_to_the_cap_and_the_ladder_of_the_users_arm(user: Scenario) -> None:
+    asks = [e for e in simulate(user, RULES) if e.emits in REASK_IDS]
+    emits, cap, gaps = REASKS[user.profile["reask_arm"]]
+    assert {e.emits for e in asks} <= {emits}
+    assert len(asks) <= cap
+    for shown, (before, after) in enumerate(pairwise(asks), start=1):
+        required = gaps[min(shown, len(gaps)) - 1]
+        assert (after.at.date() - before.at.date()).days >= required
+
+
+@PROPERTY
+@given(users())
+def test_no_streak_alarm_goes_off_after_a_lesson_that_day(user: Scenario) -> None:
+    for alarm in (e for e in simulate(user, RULES) if e.emits == "N-STREAK-ALARM"):
+        same_day = [at for at in user.lessons if at.date() == alarm.at.date()]
+        assert all(at > alarm.at for at in same_day)
+
+
+@PROPERTY
+@given(users(platform=ANY_PLATFORM))
+def test_every_event_carries_its_rule_a_label_and_evidence_ids(user: Scenario) -> None:
+    rule_ids = {rule.id for rule in RULES.rules}
+    channel_ids = {channel.id for channel in RULES.channels}
+    for event in _sent(simulate(user, RULES)):
+        assert event.rule in rule_ids
+        assert event.confidence in LABELS
+        assert event.evidence
+        assert all(EVIDENCE_ID.match(ev) for ev in event.evidence)
+        assert bool(event.channel) == bool(event.channel_rule)
+        assert not event.channel_rule or event.channel_rule in channel_ids
+
+
+@PROPERTY
+@given(users(platform=ANY_PLATFORM))
+def test_the_timeline_is_in_time_order_and_inside_the_scenario(user: Scenario) -> None:
+    events = simulate(user, RULES)
+    assert [e.at for e in events] == sorted(e.at for e in events)
+    assert all(user.installed_at <= e.at < user.end for e in events)
+
+
+@PROPERTY
+@given(users(platform=ANY_PLATFORM))
+def test_the_same_user_always_gets_the_same_transcript(user: Scenario) -> None:
+    first, second = simulate(user, RULES), simulate(user, RULES)
+    assert first == second
+    assert render(user, RULES, first, NAMES) == render(user, RULES, second, NAMES)
+
+
+ANDROID_RULES = (
+    "R-ANDROID-NOTIF-PRIMER",
+    "R-ANDROID-OS-NOTIF-PERMISSION",
+    "R-ANDROID-LOCAL-PRACTICE-REMINDER",
+    "R-ANDROID-RESEND-PRACTICE",
+    "R-ANDROID-RESEND-STREAK-SAVER",
+    "R-ANDROID-LATE-STREAK-SAVER",
+    "R-ANDROID-STREAK-ALARM-PROMO",
+    "R-ANDROID-STREAK-ALARM",
+    "R-ANDROID-ICON-NOON",
+    "R-ANDROID-ICON-EVENING",
+    "R-ANDROID-ICON-NIGHT",
+    "R-ANDROID-REASK-CONTROL",
+    "R-ANDROID-REASK-PARITY",
+    "R-ANDROID-REASK-SPREAD-OUT",
+    "R-ANDROID-REASK-SHOW-MORE",
+    "R-ANDROID-HAPTIC-LOW-RATE",
+    "R-ANDROID-HAPTIC-AR-WAU",
+)
+
+
+def _fired(user: Scenario) -> set[str]:
+    events = _sent(simulate(user, RULES))
+    return {e.rule for e in events} | {e.channel_rule for e in events if e.channel_rule}
+
+
+@pytest.mark.parametrize("rule_id", ANDROID_RULES)
+def test_the_generated_users_reach_every_android_rule(rule_id: str) -> None:
+    find(users(), lambda user: rule_id in _fired(user), settings=SEARCH)
+
+
+@pytest.mark.parametrize("arm", ["SPREAD_OUT", "SHOW_MORE"])
+def test_the_generated_users_reach_the_cap_of_each_global_arm(arm: str) -> None:
+    emits, cap, _ = REASKS[arm]
+    strategy = users(max_days=120, push_permission=st.just(False), reask_arm=st.just(arm))
+    find(
+        strategy,
+        lambda user: sum(e.emits == emits for e in simulate(user, RULES)) == cap,
+        settings=SEARCH,
+    )

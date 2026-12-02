@@ -129,12 +129,22 @@ def mermaid(found: Sequence[Firing]) -> str:
     lines += [f"    {source} --> {target}: {label}" for source, target, label in TRANSITIONS]
     for state in STATES:
         here = [f for f in found if f.state == state]
-        if not here:
-            continue
-        lines.append(f"    note right of {state}")
-        lines += [f"        {f.emits} {f.when}" for f in _one_per_id(here)]
-        lines.append("    end note")
+        if here:
+            lines.append(f"    note right of {state}: {_note(here)}")
     return "\n".join(lines) + "\n"
+
+
+def _note(here: Sequence[Firing], per_line: int = 3) -> str:
+    """What fires in a state as one line of the diagram. Ids that fire on the same days share a
+    group, and Mermaid breaks the text at each <br/>, so the source stays one line per state."""
+    groups: dict[str, list[str]] = defaultdict(list)
+    for firing in _one_per_id(here):
+        groups[firing.when].append(firing.emits)
+    return "<br/>".join(
+        ",<br/>".join(", ".join(ids[i : i + per_line]) for i in range(0, len(ids), per_line))
+        + f" {when}"
+        for when, ids in groups.items()
+    )
 
 
 def _one_per_id(here: Sequence[Firing]) -> list[Firing]:

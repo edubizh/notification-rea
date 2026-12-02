@@ -40,6 +40,7 @@ def render(
         "",
     ]
     out += _assumptions(ruleset, sent)
+    out += _channels(ruleset, sent)
     out += ["## Timeline", ""]
     out += _timeline(scenario, events, names)
     out += _totals(sent, names)
@@ -76,6 +77,29 @@ def _assumptions(ruleset: RuleSet, sent: Sequence[Event]) -> list[str]:
         param = ruleset.params[name]
         evidence = ", ".join(param.evidence)
         out.append(f"| {name} | {param.value} | {param.confidence} | {evidence} | {param.note} |")
+    return [*out, ""]
+
+
+def _channels(ruleset: RuleSet, sent: Sequence[Event]) -> list[str]:
+    used = dict.fromkeys(event.channel_rule for event in sent if event.channel_rule)
+    if not used:
+        return []
+    by_id = {channel.id: channel for channel in ruleset.channels}
+    out = [
+        "## Channels",
+        "",
+        "Some events below are on another channel, named after a plus sign in their Rule column. "
+        "The label and evidence of that choice are these:",
+        "",
+        "| Channel rule | Channel | Applies to | Decided by | Label | Evidence |",
+        "|---|---|---|---|---|---|",
+    ]
+    for rule_id in used:
+        channel = by_id[rule_id]
+        out.append(
+            f"| {channel.id} | {channel.channel} | {', '.join(channel.applies_to)} "
+            f"| {channel.decided_by} | {channel.confidence} | {', '.join(channel.evidence)} |"
+        )
     return [*out, ""]
 
 
@@ -126,9 +150,11 @@ def _busy_day(
             out.append(f"| {event.at:%H:%M} | user: {event.emits} | | | | | | |")
             continue
         assumes = ", ".join(f"{name} ({label})" for name, label in event.assumes)
+        label = _label(event, names) + (f", {event.channel} channel" if event.channel else "")
+        rule = event.rule + (f" + {event.channel_rule}" if event.channel_rule else "")
         out.append(
-            f"| {event.at:%H:%M} | {_label(event, names)} | {event.surface} | {event.decided_by} "
-            f"| {event.confidence} | {', '.join(event.evidence)} | {assumes} | {event.rule} |"
+            f"| {event.at:%H:%M} | {label} | {event.surface} | {event.decided_by} "
+            f"| {event.confidence} | {', '.join(event.evidence)} | {assumes} | {rule} |"
         )
     return [*out, ""]
 

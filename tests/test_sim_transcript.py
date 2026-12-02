@@ -6,32 +6,31 @@ from nrea.sim.engine import simulate
 from nrea.sim.model import RuleSet, Scenario
 from nrea.sim.transcript import render
 
-RULES = RuleSet.from_dict(
-    {
-        "version": 1,
-        "params": {
-            "streak_saver_time": {
-                "value": "22:00",
-                "confidence": "inferred",
-                "evidence": ["EV-0013"],
-                "note": "Late at night; the hour is not published.",
-            },
-            "unused": {"value": 1, "confidence": "inferred", "evidence": ["EV-0001"]},
+DOC: dict[str, Any] = {
+    "version": 1,
+    "params": {
+        "streak_saver_time": {
+            "value": "22:00",
+            "confidence": "inferred",
+            "evidence": ["EV-0013"],
+            "note": "Late at night; the hour is not published.",
         },
-        "rules": [
-            {
-                "id": "R-SAVER",
-                "emits": "N-STREAK-SAVER",
-                "surface": "push",
-                "decided_by": "unknown",
-                "at": {"daily_at": "$streak_saver_time"},
-                "when": {"push_permission": True, "lesson_today": False, "streak_min": 1},
-                "confidence": "published",
-                "evidence": ["EV-0013", "EV-0022"],
-            }
-        ],
-    }
-)
+        "unused": {"value": 1, "confidence": "inferred", "evidence": ["EV-0001"]},
+    },
+    "rules": [
+        {
+            "id": "R-SAVER",
+            "emits": "N-STREAK-SAVER",
+            "surface": "push",
+            "decided_by": "unknown",
+            "at": {"daily_at": "$streak_saver_time"},
+            "when": {"push_permission": True, "lesson_today": False, "streak_min": 1},
+            "confidence": "published",
+            "evidence": ["EV-0013", "EV-0022"],
+        }
+    ],
+}
+RULES = RuleSet.from_dict(DOC)
 NAMES = {"N-STREAK-SAVER": "Streak saver"}
 
 
@@ -118,6 +117,53 @@ def test_quiet_days_collapse_into_one_block_that_names_the_state_changes() -> No
     assert "### Days 3 to 11: nothing is sent" in text
     assert "State: at_risk_wau from day 3, at_risk_mau from day 9." in text
     assert "### Day 4" not in text
+
+
+HAPTIC: dict[str, Any] = {
+    "id": "R-HAPTIC",
+    "channel": "haptic",
+    "applies_to": ["R-SAVER"],
+    "when": {"profile": {"response_rate_2h": {"max": 0.3}}},
+    "decided_by": "client",
+    "confidence": "confirmed",
+    "evidence": ["EV-0106"],
+}
+
+
+def channel_transcript(rate: float) -> str:
+    rules = RuleSet.from_dict({**DOC, "channels": [HAPTIC]})
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "One lesson, then a streak at risk",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 2,
+            "install_at": "09:00",
+            "profile": {"push_permission": True, "response_rate_2h": rate},
+            "lessons": [{"day": 0, "at": "09:10"}],
+        }
+    )
+    return render(scenario, rules, simulate(scenario, rules), names=NAMES)
+
+
+def test_an_event_on_a_channel_names_the_channel_and_the_channel_rule() -> None:
+    row = (
+        "| 22:00 | N-STREAK-SAVER Streak saver, haptic channel | push | unknown | published "
+        "| EV-0013, EV-0022 | streak_saver_time (inferred) | R-SAVER + R-HAPTIC |"
+    )
+    assert row in channel_transcript(0.2)
+
+
+def test_the_channels_table_gives_each_channel_rule_its_label_and_evidence() -> None:
+    text = channel_transcript(0.2)
+    assert "## Channels" in text
+    assert "| R-HAPTIC | haptic | R-SAVER | client | confirmed | EV-0106 |" in text
+
+
+def test_a_transcript_without_channel_events_has_no_channels_table() -> None:
+    assert "## Channels" not in channel_transcript(0.5)
+    assert "haptic" not in channel_transcript(0.5)
 
 
 def test_the_assumptions_table_lists_only_the_parameters_that_were_used() -> None:

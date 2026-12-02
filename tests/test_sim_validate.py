@@ -46,7 +46,12 @@ def param(**overrides: Any) -> dict[str, Any]:
     return param
 
 
-def write_rules(repo: RepoPaths, rules: list[dict[str, Any]], params: dict[str, Any]) -> None:
+def write_rules(
+    repo: RepoPaths,
+    rules: list[dict[str, Any]],
+    params: dict[str, Any],
+    channels: list[dict[str, Any]] | None = None,
+) -> None:
     repo.evidence_index.write_text(
         yaml.safe_dump({"version": 1, "evidence": [_ev("EV-0001", "publication")]})
     )
@@ -69,7 +74,10 @@ def write_rules(repo: RepoPaths, rules: list[dict[str, Any]], params: dict[str, 
         )
     )
     repo.sim_rules.parent.mkdir(parents=True)
-    repo.sim_rules.write_text(yaml.safe_dump({"version": 1, "params": params, "rules": rules}))
+    doc: dict[str, Any] = {"version": 1, "params": params, "rules": rules}
+    if channels is not None:
+        doc["channels"] = channels
+    repo.sim_rules.write_text(yaml.safe_dump(doc))
 
 
 def scenario(repo: RepoPaths, **overrides: Any) -> None:
@@ -175,3 +183,65 @@ def test_a_scenario_id_must_match_its_file_name(repo: RepoPaths) -> None:
     write_rules(repo, [rule()], {"streak_saver_time": param()})
     scenario(repo, id="other")
     assert any("id 'other' does not match the file name" in e for e in validate(repo).errors)
+
+
+def channel(**overrides: Any) -> dict[str, Any]:
+    doc: dict[str, Any] = {
+        "id": "R-HAPTIC",
+        "channel": "haptic",
+        "applies_to": ["R-SAVER"],
+        "platforms": ["android"],
+        "when": {"profile": {"response_rate_2h": {"max": 0.3}}},
+        "decided_by": "client",
+        "confidence": "published",
+        "evidence": ["EV-0001"],
+        "reasoning": "A low response rate moves the push to the channel that vibrates.",
+    }
+    doc.update(overrides)
+    return doc
+
+
+def test_the_schema_takes_the_timings_conditions_and_limits_of_the_android_rules(
+    repo: RepoPaths,
+) -> None:
+    rules = [
+        rule(),
+        rule(
+            id="R-END",
+            surface="in_app",
+            at={"after_each_lesson_minutes": 1},
+            when={"after_rule": {"rule": "R-SAVER", "days_min": 3}, "streak_max": 0},
+            limit={"max": 8, "gaps_days": [2, 2, 2, 7, 7, 14]},
+        ),
+        rule(
+            id="R-OPEN",
+            surface="app_icon",
+            at={"before_each_lesson_minutes": 1},
+            when={"last_lesson_within_hours": 144, "profile": {"maker": ["google"]}},
+        ),
+        rule(id="R-COPY", surface="local", at={"follows": {"rules": ["R-SAVER"], "minutes": 60}}),
+        rule(
+            id="R-LATE", surface="local", at={"follows": {"rules": ["R-SAVER"], "clock": "23:50"}}
+        ),
+    ]
+    write_rules(repo, rules, {"streak_saver_time": param(setting=True)}, [channel()])
+    report = validate(repo)
+    assert report.ok, report.errors
+
+
+def test_a_follow_on_timing_takes_minutes_or_a_clock_but_not_both(repo: RepoPaths) -> None:
+    both = rule(
+        id="R-COPY", at={"follows": {"rules": ["R-SAVER"], "minutes": 60, "clock": "23:50"}}
+    )
+    write_rules(repo, [rule(), both], {"streak_saver_time": param()})
+    assert any(e.startswith("sim rules:") for e in validate(repo).errors)
+
+
+def test_a_channel_rule_citing_unknown_evidence_fails(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {"streak_saver_time": param()}, [channel(evidence=["EV-0099"])])
+    assert any("R-HAPTIC cites unknown evidence EV-0099" in e for e in validate(repo).errors)
+
+
+def test_a_channel_rule_may_not_reuse_the_id_of_a_rule(repo: RepoPaths) -> None:
+    write_rules(repo, [rule()], {"streak_saver_time": param()}, [channel(id="R-SAVER")])
+    assert any("duplicate id R-SAVER" in e for e in validate(repo).errors)

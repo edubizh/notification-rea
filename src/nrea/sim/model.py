@@ -3,15 +3,22 @@
 Everything loads from plain dicts, which come from ``findings/sim/rules.yaml`` and
 ``findings/sim/scenarios/*.yaml``. A value in a rule is either a literal or a reference to a named
 parameter, written ``$name`` or ``$name-1``. Parameters hold the values the evidence leaves open
-(the stop day, the streak-saver hour), each with its own confidence label and evidence.
+(the stop day, the streak-saver hour), each with its own confidence label and evidence. A parameter
+marked as a setting is the user's own choice (the reminder time): a scenario's profile may set it.
+
+A rule may read another rule's events: it can follow them (the phone's one-hour copy of a push) or
+wait until one has happened (the streak alarm after its opt-in). Rules therefore run in dependency
+order, and a circle is refused when the rules load. A channel rule moves the events of the rules it
+applies to onto another channel, such as the form of a channel that vibrates.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from functools import cached_property
 from typing import Any
 
 TIMING_KINDS = (
@@ -19,13 +26,19 @@ TIMING_KINDS = (
     "after_last_session_hours",
     "after_install_minutes",
     "after_first_lesson_minutes",
+    "after_each_lesson_minutes",
+    "before_each_lesson_minutes",
+    "follows",
 )
 CONDITIONS = (
     "push_permission",
     "lesson_today",
     "streak_min",
+    "streak_max",
     "inactive_days_min",
     "inactive_days_max",
+    "last_lesson_within_hours",
+    "after_rule",
     "profile",
 )
 _PARAM_REF = re.compile(r"^\$([a-z_][a-z0-9_]*)([+-]\d+)?$")
@@ -41,6 +54,24 @@ class Param:
     confidence: str
     evidence: tuple[str, ...]
     note: str = ""
+    setting: bool = False
+
+
+@dataclass(frozen=True)
+class Limit:
+    """What a rule remembers of its own events: at most ``max`` of them, and a gap after each.
+
+    ``gaps_days[n - 1]`` is the number of calendar days required after the n-th event before the
+    next one. The last value repeats. The first event needs no gap.
+    """
+
+    max: Any = None
+    gaps_days: tuple[Any, ...] = ()
+
+    def gap_after(self, shown: int) -> Any:
+        if not self.gaps_days:
+            return 0
+        return self.gaps_days[min(shown, len(self.gaps_days)) - 1]
 
 
 @dataclass(frozen=True)
@@ -56,12 +87,36 @@ class Rule:
     confidence: str
     evidence: tuple[str, ...]
     reasoning: str = ""
+    limit: Limit | None = None
+
+    @property
+    def needs(self) -> tuple[str, ...]:
+        """The rules whose events this rule reads: the ones it follows or waits for."""
+        follows = tuple(self.timing_value["rules"]) if self.timing == "follows" else ()
+        waits = (self.when["after_rule"]["rule"],) if "after_rule" in self.when else ()
+        return follows + waits
+
+
+@dataclass(frozen=True)
+class Channel:
+    """Moves the events of the rules it applies to onto a channel, while its conditions hold."""
+
+    id: str
+    channel: str
+    applies_to: tuple[str, ...]
+    when: Mapping[str, Any]
+    platforms: tuple[str, ...]
+    decided_by: str
+    confidence: str
+    evidence: tuple[str, ...]
+    reasoning: str = ""
 
 
 @dataclass(frozen=True)
 class RuleSet:
     params: Mapping[str, Param]
     rules: tuple[Rule, ...]
+    channels: tuple[Channel, ...] = ()
 
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> RuleSet:
@@ -72,17 +127,50 @@ class RuleSet:
                 confidence=spec["confidence"],
                 evidence=tuple(spec.get("evidence", ())),
                 note=spec.get("note", ""),
+                setting=bool(spec.get("setting", False)),
             )
             for name, spec in (doc.get("params") or {}).items()
         }
-        ruleset = cls(params=params, rules=tuple(_rule(r) for r in doc.get("rules") or ()))
+        ruleset = cls(
+            params=params,
+            rules=tuple(_rule(r) for r in doc.get("rules") or ()),
+            channels=tuple(_channel(c) for c in doc.get("channels") or ()),
+        )
+        known = {rule.id for rule in ruleset.rules}
+        for owner, wanted in [
+            *((rule.id, rule.needs) for rule in ruleset.rules),
+            *((channel.id, channel.applies_to) for channel in ruleset.channels),
+        ]:
+            for rule_id in wanted:
+                if rule_id not in known:
+                    raise ValueError(f"{owner}: unknown rule {rule_id}")
         for rule in ruleset.rules:
-            for raw in (rule.timing_value, *rule.when.values()):
+            for raw in _references(rule):
                 ruleset.resolve(raw)  # raises on an unknown parameter
+        ruleset.in_order  # raises on a circle  # noqa: B018
         return ruleset
 
-    def resolve(self, raw: Any) -> tuple[Any, Assumed]:
-        """Value of a literal or of a ``$name[+-n]`` reference, plus the parameters it used."""
+    @cached_property
+    def in_order(self) -> tuple[Rule, ...]:
+        """The rules in file order, except that a rule comes after the rules it reads."""
+        done: set[str] = set()
+        order: list[Rule] = []
+        pending = list(self.rules)
+        while pending:
+            ready = [rule for rule in pending if set(rule.needs) <= done]
+            if not ready:
+                circle = ", ".join(rule.id for rule in pending)
+                raise ValueError(f"rules that wait for each other in a circle: {circle}")
+            order += ready
+            done |= {rule.id for rule in ready}
+            pending = [rule for rule in pending if rule.id not in done]
+        return tuple(order)
+
+    def resolve(self, raw: Any, profile: Mapping[str, Any] | None = None) -> tuple[Any, Assumed]:
+        """Value of a literal or of a ``$name[+-n]`` reference, plus the parameters it used.
+
+        A setting that the profile states takes the profile's value and is no assumption.
+        """
         match = _PARAM_REF.match(raw) if isinstance(raw, str) else None
         if match is None:
             return raw, ()
@@ -90,8 +178,38 @@ class RuleSet:
         if name not in self.params:
             raise ValueError(f"unknown parameter ${name}")
         param = self.params[name]
-        value = param.value + int(offset) if offset else param.value
-        return value, ((name, param.confidence),)
+        assumed: Assumed
+        if param.setting and profile is not None and name in profile:
+            value, assumed = profile[name], ()
+        else:
+            value, assumed = param.value, ((name, param.confidence),)
+        return (value + int(offset) if offset else value), assumed
+
+
+def _references(rule: Rule) -> Iterator[Any]:
+    """Every value of a rule that may name a parameter. Profile conditions name settings."""
+    conditions = {name: value for name, value in rule.when.items() if name != "profile"}
+    limit = (rule.limit.max, rule.limit.gaps_days) if rule.limit else ()
+    yield from _leaves((rule.timing_value, conditions, limit))
+
+
+def _leaves(value: Any) -> Iterator[Any]:
+    if isinstance(value, Mapping):
+        for item in value.values():
+            yield from _leaves(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _leaves(item)
+    else:
+        yield value
+
+
+def _conditions(owner: str, doc: Mapping[str, Any]) -> dict[str, Any]:
+    when = dict(doc.get("when") or {})
+    for name in when:
+        if name not in CONDITIONS:
+            raise ValueError(f"{owner}: unknown condition {name!r}")
+    return when
 
 
 def _rule(doc: Mapping[str, Any]) -> Rule:
@@ -102,10 +220,7 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
     ((timing, timing_value),) = at.items()
     if timing not in TIMING_KINDS:
         raise ValueError(f"{rule_id}: unknown timing kind {timing!r}")
-    when = dict(doc.get("when") or {})
-    for name in when:
-        if name not in CONDITIONS:
-            raise ValueError(f"{rule_id}: unknown condition {name!r}")
+    limit = doc.get("limit")
     return Rule(
         id=rule_id,
         emits=doc["emits"],
@@ -113,8 +228,25 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
         decided_by=doc["decided_by"],
         timing=timing,
         timing_value=timing_value,
-        when=when,
+        when=_conditions(rule_id, doc),
         platforms=tuple(doc.get("platforms", ())),
+        confidence=doc["confidence"],
+        evidence=tuple(doc.get("evidence", ())),
+        reasoning=doc.get("reasoning", ""),
+        limit=Limit(max=limit.get("max"), gaps_days=tuple(limit.get("gaps_days", ())))
+        if limit
+        else None,
+    )
+
+
+def _channel(doc: Mapping[str, Any]) -> Channel:
+    return Channel(
+        id=doc["id"],
+        channel=doc["channel"],
+        applies_to=tuple(doc["applies_to"]),
+        when=_conditions(doc["id"], doc),
+        platforms=tuple(doc.get("platforms", ())),
+        decided_by=doc["decided_by"],
         confidence=doc["confidence"],
         evidence=tuple(doc.get("evidence", ())),
         reasoning=doc.get("reasoning", ""),
@@ -179,3 +311,5 @@ class Event:
     confidence: str = ""
     evidence: tuple[str, ...] = ()
     assumes: Assumed = ()
+    channel: str = ""  # set by a channel rule, such as the form of a channel that vibrates
+    channel_rule: str = ""

@@ -1,0 +1,31 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: android-everything-on
+title: An Android user with every phone-side extra on, through a missed day and a lapse
+description: >-
+  The user practices in the morning for five days, misses day 5, practices once at 20:00 on day 6
+  and stops. Every extra the Android code holds is on: the streak alarm, set for 22:00 on a Google
+  phone; the one-hour re-send; the last streak saver at 23:50; and the phone's own practice
+  reminder. The 2-hour response rate is above 0.3. It shows what one missed day adds up to on
+  Android, and that the phone's own reminder stops the day before the server's stop notice (Q-056).
+platform: android
+start: '2026-01-05'
+days: 16
+install_at: '08:00'
+profile:
+  push_permission: true
+  smart_scheduling: true
+  primer_answer: accept
+  android_13_plus: true
+  maker: google
+  streak_alarm_arm: EXPERIMENT
+  streak_alarm_answer: accept
+  streak_alarm_time: '22:00'
+  exact_alarm: true
+  targeted_local_resend: true
+  streak_saver_window_resend: true
+  local_practice_reminder: true
+  response_rate_2h: 0.8
+lessons:
+- {day: 0, at: '08:10'}
+- {days: [1, 4], at: '08:30'}
+- {day: 6, at: '20:00'}
