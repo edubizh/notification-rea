@@ -53,6 +53,7 @@ scripts/harvest-watch.sh emulator-5554 workspace/<dir>/watch 16
 
 - `harvest-watch.sh` ends with code 0 when the app posts a notification, 2 at its deadline, 3 when the battery guard powered the emulator off, 4 when adb lost the device, 5 when the disk guard powered it off (under 400 MB free on the emulator's disk; `HARVEST_MIN_DISK_MB`). Its `watch.log` notes clock skew and any gap in which the Mac slept.
 - `frida-events.jsonl` holds raw payloads. It stays in `workspace/`.
+- The three tasks belong to the session that started them. A `/clear`, a compaction into a new session or the session's end stops them within a minute or two, and the battery and disk guards with them. The emulator and frida-server stay up. After any of these, start the three tasks again in a new folder, and check them with `ps`, not with the log.
 - To stop: interrupt the three tasks, then `adb shell reboot -p` for a clean power-off. Do not open the app, and never `am force-stop` it.
 - The phone drops a `practice` push meant for another day and a `streak_saver` before 20:00 (`findings/android/README.md`), so a push that Firebase delivers late may never show. The emulator has to be online when the server sends.
 

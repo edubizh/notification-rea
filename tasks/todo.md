@@ -11,6 +11,7 @@ Budget decision for Q-043 (at 2 of 2): no third slice. It ends inside this one, 
 ## Track 1: the harvest (Q-043, Q-055)
 
 - [x] Rig running into `workspace/android/6.106.7-2508/q043-harvest-20261202b/` (see STATUS → Handoff)
+- [x] Found at 14:13 that the rig's three tasks had died at about 13:18, with the `/clear`; the emulator stayed online. The phone's log for the gap shows no push and no notification. Rig started again at 14:18 into `…/q043-harvest-20261202c/`, checked with `ps`; lessons and `docs/03-environment.md` corrected
 - [ ] 17:00 to 17:35 today: did anything come? (a waiter from before the `/clear` ends at the first push or at 17:35)
 - [ ] When the watcher ends with code 0: the payload from `frida-events.jsonl` (keys against "Push pipeline"), the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
 - [ ] Register the evidence (also the state at the start of the watch), write "A received push" in `findings/android/README.md`, update the catalog entry of the type that came, compare with the simulator's first event in `findings/longitudinal/README.md`
