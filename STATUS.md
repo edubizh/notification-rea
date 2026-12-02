@@ -73,7 +73,7 @@ Updated 2026-12-02, about 13:55 local, in the thirteenth session (the twelfth af
 - `findings/playbook.md`, version 1. Principles 18 to 22 from Android, and eleven practices under "would not copy" (four before). Q-073 answered (inferred).
 - Two `claim-audit` runs, one file each, three votes per claim: 50 claims, 13 upheld, 25 fixed, 12 reviewed, all applied. Raw results: `workspace/audits/psychology-v1-claim-audit-20261202.json` and `playbook-v1-claim-audit-20261202.json`.
 - What the audits changed in the model, for the report's third slice and for Q-045 and Q-050:
-  - **A copy may replace, not add.** The code's own name for the follow-ups is "remove and resend". So the simulator's counts are alerts (each time the phone posts), not notifications showing at once. The report's summary says so now; `findings/longitudinal/README.md` does not yet.
+  - **A copy may replace, not add.** The code's own name for the follow-ups is "remove and resend". So the simulator's counts are alerts (each time the phone posts), not notifications showing at once. The report's summary and `findings/longitudinal/README.md` say so now.
   - **The multiplier is 2.3 to 3.75,** with every phone extra on against the server's rules alone, on the timelines with a missed day. "Two to four times" was a rounding of that.
   - **"Control" on our installs means stored as control and not eligible** at the end of onboarding. Whether they would enter an experiment later is not known.
   - **The icon's return to standard after a lesson is inferred,** not confirmed: the method decompiled incorrectly (`findings/android/README.md`, corrected).
