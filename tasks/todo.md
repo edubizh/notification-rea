@@ -2,10 +2,11 @@
 
 - [ ] (no slice in progress)
 
-Last finished (2026-12-01): P3 batch 2. The asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the server's per-user values (Q-034 to Q-039 answered from the code, Q-044 added). EV-0081 to EV-0109; the skeptics' corrections and the chief's spot checks are in EV-0109.
+Last finished (2026-12-01): the P3 gate, and the plan reordered for mobile first. The gate passed with gaps. Three skeptics judged each of 50 claims in the Android notes and the copy templates, and all 37 flagged claims were fixed (EV-0110). Hypothesis was added for property tests. Q-045 and Q-056 were registered.
 
 Review:
-- Two workflow runs were needed. The first ran by name and got the version of `apk-topic-sweep` cached at session start, so the `icons` topic and the per-topic leads were lost (`tasks/lessons.md`).
-- The skeptics upheld 38 of 81 facts and corrected 43. Every correction that the findings use was checked against the code. The key facts were re-checked by the chief: the 2/7/14-day cadence, the "Turn On" route to settings, the icon hours, the 0.5 threshold, the 6-day local window, and the button-to-type map.
+- The audit waited for AC power, as the rule says. A background check started it as soon as the Mac was plugged in.
+- Every claim had three votes, and no claim was left unjudged. Eleven corrections were spot-checked in the code by the chief. The twelfth, the link from the push builder to the delete intent, rests on two skeptics' fallback decompiles.
+- The fixes reached every file that repeated a claim: the catalogs, the question answers, the hypotheses and a lesson. The session log keeps its older wording as history.
 
-Next up is in `STATUS.md` → Now / Next, item 1: the P3 gate.
+Next up is in `STATUS.md` → Handoff: `/kickoff Q-056`.

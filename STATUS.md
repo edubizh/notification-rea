@@ -4,21 +4,23 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1 and P2 have passed their gates, both with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. The P3 static sweep is done: Q-030 to Q-039 are answered from the code, in two batches. Batch 2 covered the asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the values the server computes per user. Its gate is next. P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. D1 to D10 all exist as version 0. D5's Android part is now version 1, from the code. The traffic notes of D5 and the clock-run part of D6 wait on P4.
+- **Phase:** P1, P2 and P3 have passed their gates, all with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. The P3 static sweep is done: Q-030 to Q-039 are answered from the code, in two batches. Batch 2 covered the asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the values the server computes per user. The P3 gate audit had three skeptics judge each of 50 claims. They flagged 37, and all 37 were fixed (EV-0110). P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. D1 to D10 all exist as version 0. D5's Android part is now version 1, from the code. The traffic notes of D5 and the clock-run part of D6 wait on P4.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
+- **Focus: mobile first** (Eli's call, 2026-12-01). The main work is the timing on Android across its many combinations: permission, experiment arm, phone maker, streak state, time of day, days away, and the values the server computes per user. Web and iOS stay at version 0 until a short finish at the end. Nothing in the Definition of Done is dropped.
 - **Next slices:**
-  1. **P3 gate, then the report.**
-     - Run `/phase-gate P3`: `claim-audit` on `findings/android/README.md` and `findings/android/copy-templates.md`. That is two files, the limit. Check that every claim got three votes.
-     - Then bring `findings/REPORT.md` up to date with the Android findings (Q-074). It still says 20 types and has no Android.
-  2. **P4, onboarding on Android** (Q-040, Q-044). From a fresh install (uninstall, then `adb install-multiple` the four verified files), walk onboarding twice with a screenshot at every ask: once accepting everything, once declining everything.
-     - The code says what to look for: the primer's imitation dialog, "MAYBE LATER", and the denied-for-good variant. On the decline run, the end-of-lesson asks come back 2 or 3 days apart, offline on the clock.
-     - Q-044 asks which experiment arms the install gets (the re-asks, the streak alarm, the free streak freeze). That needs the experiments payload: traffic (`scripts/bootstrap.sh traffic` raises an install prompt) or the app's own stored state.
-  3. **Other tracks, in this order:**
-     - **Rules for what follows the stop** (Q-051, 2 of 3 slices spent; this is the last). The facts are in `findings/flows/decision-logic.md` section 3.1. Add to the simulator, test first: an `email` setting in every scenario's profile, a `weekday` condition, a weekly progress email (weekday and hour are placeholders, labeled inferred), and the reminder email with its stop. Then the lifecycle file stops saying "nothing fires" for the lapsed states.
-     - **Audit the synthesis.** `claim-audit` on `findings/psychology.md` and `findings/playbook.md`, then on `findings/REPORT.md` and `findings/flows/decision-logic.md`. Two files per run. Check that every claim got three votes.
-     - **iOS, second slice** (Q-060, 1 of 2 spent): fold in the web and iOS primer match (EV-0040, EV-0022) and the open reading of the capture's screen 26 (`A-IOS-OS-NOTIF-PERMISSION`), then answer Q-060.
-     - **Real sends** (Q-055, not started): on the trial user's profile, a second walk that allows the permission would subscribe the browser and show the real dialog and the home message. A test inbox would need a project test account with an email address, which is a decision of its own (ADR 0004 allows the account).
-  4. **P7.** `findings/psychology.md`, `findings/playbook.md` and `findings/REPORT.md` are version 0 (Q-072, Q-073 and Q-074, each 1 of 2 slices spent). Version 1 waits for the app and for the audit above. The report's counts and its unknowns table need a refresh whenever the catalogs or the evidence change. Batch 2 gave them new chains, listed under Handoff.
+  1. **The Android rules and a combination matrix in the simulator** (Q-056, new, budget 3). The plan is under Handoff.
+  2. **On the emulator** (Q-040 and Q-044, then Q-042 and Q-050).
+     - From a fresh install (uninstall, then `adb install-multiple` the four verified files), walk the sign-up twice with a screenshot at every ask: once accepting everything, once declining everything. The code says what to look for: the primer's imitation dialog, "MAYBE LATER", and the denied-for-good variant.
+     - Then the clock runs, offline from a snapshot, to check the phone-side timings against the simulator: the local practice reminder and its 6-day stop, the icon ladder, the streak alarm, and on the decline run the end-of-lesson re-asks 2 or 3 days apart.
+     - Q-044 (which experiment arms the install gets) needs the experiments payload: traffic (`scripts/bootstrap.sh traffic` raises an install prompt) or the app's own stored state.
+  3. **The report** (Q-074). Bring `findings/REPORT.md` up to date with Android and with what the matrix shows. It still says 20 types and has no Android. Its counts and unknowns table need a refresh whenever the catalogs or the evidence change.
+  4. **Later, each short:**
+     - **The undecompiled timing code** (Q-045, new, budget 1): read as smali the one-hour follow-up workers, the free-freeze arm dispatch (`yp7.c`) and the control-arm re-ask branch, to turn those simulator rules from inferred to confirmed. The clock run may settle the one-hour copy first.
+     - **What follows the stop** (Q-051, 2 of 3 slices spent): the emails in `findings/flows/decision-logic.md` section 3.1, as rules (an `email` setting, a `weekday` condition, the weekly progress email with placeholder day and hour labeled inferred, the reminder email with its stop).
+     - **Audit the synthesis:** `claim-audit` on `findings/psychology.md` and `findings/playbook.md`, then on `findings/REPORT.md` and `findings/flows/decision-logic.md`. Two files per run, three votes per claim.
+     - **iOS, second slice** (Q-060, 1 of 2 spent): the web and iOS primer match (EV-0040, EV-0022) and the open reading of the capture's screen 26 (`A-IOS-OS-NOTIF-PERMISSION`).
+     - **Real sends** (Q-055, not started): a walk that allows the web permission on the trial user's profile; a test inbox needs a project test account with an email address (ADR 0004 allows it).
+     - **P7 version 1** of `findings/psychology.md`, `findings/playbook.md` and `findings/REPORT.md` (Q-072 to Q-074, each 1 of 2 slices spent), with the chains listed under Handoff.
 - **Restart point.** rea's MCP tools are loaded when Claude Code starts from a shell that ran `source scripts/env.sh`, as in the second session. Chrome with CDP on the profile that holds the web trial user: `NREA_CHROME_PROFILE="$PWD/workspace/web/chrome-profile-onb1-20261130" scripts/chrome-cdp.sh`.
 
 ## Waiting on Eli
@@ -34,8 +36,8 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Constraints to watch
 
-- **Disk:** 6.3 GiB free at the end of the fourth session (2026-12-01), with the jadx tree (764 MB) and eleven P3 bundles (about 50 MB) in place. In use: the Android SDK and image (9.6 GB), the `duo-root` AVD with one snapshot (3.9 GB), the dataset file (1.3 GB), the APK bundle and its unpacked splits (about 360 MB, `workspace/android/6.106.7-2508/`), web scripts and a throwaway Chrome profile (185 MB, deletable: `workspace/web/chrome-profile-loggedout-20261130`). Still to fit: the jadx tree.
-- **Power:** the Mac was on battery for both sessions (37% near the end of the second). The chief checks power and lid state before any long unattended run.
+- **Disk:** 6.0 GiB free at the end of the fifth session (2026-12-01), with the jadx tree (764 MB) and eleven P3 bundles (about 50 MB) in place. In use: the Android SDK and image (9.6 GB), the `duo-root` AVD with one snapshot (3.9 GB), the dataset file (1.3 GB), the APK bundle and its unpacked splits (about 360 MB, `workspace/android/6.106.7-2508/`), web scripts and a throwaway Chrome profile (185 MB, deletable: `workspace/web/chrome-profile-loggedout-20261130`). Still to fit: the jadx tree.
+- **Power:** the Mac is often on battery (37% near the end of the second session; the fifth started at 93%, and the audit waited until it was plugged in). The chief checks power and lid state before any long unattended run.
 
 ## Phase gates
 
@@ -44,7 +46,7 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 | P0 | open (toolchain, emulator, parser and the verified APK done; a first received Duolingo notification remains: Q-043, Q-055) |
 | P1 | PASSED-WITH-GAPS (2026-11-30). Audit: 65 claims, 41 upheld, 24 flagged, 9 real fixes applied. Gaps: the shareholder letters are unread (seed 5); EV-0004 has no saved transcript artifact; every iOS ask rests on Duolingo's own screenshots plus one third-party capture. |
 | P2 | PASSED-WITH-GAPS (2026-11-30). Audit of `findings/web/README.md` and `findings/catalog/asks.yaml`: 47 claims, 20 upheld by all three skeptics, 6 flagged by one, 21 flagged by two or more. All 21 fixed: scopes narrowed to the one walk and to the loaded scripts, the click behavior, the primer's third condition (no username), the API paths, and the count of email switches (18, not 19). Gaps, all inside answered questions: the ALLOW path and the browser's real dialog; the home message and the streak nudge on screen; a received web push; the account's settings page and a write (these need a subscribed browser or a test account, Q-055); EV-0037's artifact lacks three values that are only in the analyst's notes. |
-| P3 | open. The static sweep is done: Q-030 to Q-039 are answered, with 49 facts in batch 1 and 81 in batch 2, each checked by a skeptic. The gate audit is next. |
+| P3 | PASSED-WITH-GAPS (2026-12-01). Audit of `findings/android/README.md` and `copy-templates.md`: 50 claims, each with three votes, 13 upheld, 29 to fix and 8 to review. All 37 applied, in the two files and wherever the same statement was repeated (catalogs, questions, prior-art, lessons, STATUS). The main fixes: the one-hour re-send is probable for 15 types, not shown for every push; the streak alarm has no sound and vibrates; a swipe-away is logged; re-ask caps are 9 or 13 with the exception; and two of the four hook headlines are loss-framed, not three (EV-0110). Gaps: the timing methods that did not decompile (Q-045); the one-hour copy at work (Q-050); what a device shows: the button pair, the picker range, downloaded words and the arms (Q-040, Q-044); the catalog entries were corrected but not audited on their own (Q-080). |
 | P4 | open (the app is installed on `duo-root`) |
 | P5 | open (simulator v0, lifecycle model and dataset done; clock run and server reconstruction remain) |
 | P6 | open (version 0 written from public sources; Q-061 needs Android) |
@@ -53,19 +55,85 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
+Updated 2026-12-01, at the end of the fifth session. Nothing is running: no agent, no workflow, and the emulator is stopped.
+
+**The fifth session, in short.**
+- Eli set the focus to mobile first: the timing on Android across its combinations (Now / Next).
+- The P3 gate passed with gaps: three skeptics per claim, 37 of 50 claims fixed (EV-0110).
+- Hypothesis was added as a dev-only dependency for property tests. Temporal and ARTEX were weighed and dropped (below).
+- Q-045 and Q-056 were registered.
+
+**What the next session needs:**
+- **Next command:** `/kickoff Q-056`. Start Claude Code from a shell that ran `source scripts/env.sh`. The simulator work itself needs no rea, but the emulator slice after it does.
+- **The model changed at the gate.** Use these numbers in the rules, not the older ones in the session log:
+  - the one-hour re-send is probable only for the 15 types of the targeted re-send, under `notif_android_targeted_local_resend`
+  - the re-ask caps are 9 or 13 with the friend-streak exception
+  - the local practice reminder re-arms 24 hours after it fires, inexactly, so it drifts
+  - the streak alarm vibrates and has no sound
+- **Raw material of the gate:** `workspace/android/6.106.7-2508/p3-gate-20261201/` holds the audit output and the chief's spot checks.
+
+**The plan for Q-056, the next slice** (the Android rules and a combination matrix in the simulator; budget 3 slices; test first, as in `tests/test_sim_*.py`):
+- **Read first:**
+  - `findings/sim/README.md`
+  - in `findings/android/README.md`, the sections "What the phone schedules by itself", "The home-screen icon", "Asks" and "Values the server computes for each user"
+  - the local reminder in `findings/android/copy-templates.md`
+
+  The engine is small (`src/nrea/sim/engine.py`, 97 lines). For each rule it lists the moments when the rule could fire, then keeps the ones where its conditions hold. Rules don't depend on each other, and nothing remembers what already fired. The scenario profile accepts extra keys. The rule schema does not (`additionalProperties: false`), so each new timing kind or condition needs a schema change too.
+- **Slice 1: the engine and the rules.** The Android rules need five things the engine lacks:
+  - a profile value as a time, for the alarm the user picks between 20:00 and 23:00
+  - timing at each lesson (the end-of-lesson asks) and at each app open (the free streak freeze)
+  - memory per rule: a gap that grows (2, then 7, then 14 days) and a cap (8 or 12, or 9 or 13 with the friend-streak exception), for the re-asks
+  - a rule that follows another rule's event: the one-hour re-send (probably only the 15 types of the targeted re-send, so a profile switch for it), and the 23:50 last streak saver
+  - a channel on an event: the vibrating `_haptic` form, from the response-rate value, or from the AR-WAU group, which the timeline itself gives (streak 0, last XP 3 to 6 days ago)
+
+  Then the rules, each with its EV ids and `decided_by: client` where the code shows the phone decides:
+  - the local practice reminder and its 6-day stop
+  - the one-hour re-send, and the 23:50 copy
+  - the streak alarm
+  - the icon ladder: 12:00, 18:00 and 21:00, then 00:00 to 00:59
+  - the Android primer and the system dialog
+  - the re-ask ladder
+  - the free streak freeze
+- **Property tests with Hypothesis** (agreed with Eli, 2026-12-01). It is already installed as a dev-only dependency (6.170.27, with `sortedcontainers` as its only dependency). Write its tests first in slice 1. They generate random combinations and timelines and check what must always hold:
+  - no push while notifications are off
+  - never more re-asks than the arm allows, and never closer together than the ladder
+  - no streak alarm after a lesson that day
+  - a label and evidence ids on every event
+  - the same inputs always give the same transcript
+
+  Two other options were weighed and dropped:
+  - **Temporal:** the simulator computes the moments directly, at 0.2 ms per scenario run, so a workflow engine would add a server and limits without solving anything.
+  - **ARTEX:** it is a penetration-testing system, outside the scope rules.
+- **Slice 2: the matrix.** A new file (for example `findings/sim/matrix.yaml`) holds three things:
+  - the dimensions and their values
+  - the combinations that cannot exist: the streak alarm needs notifications on, a supported maker and its arm
+  - the timelines to run, taken from the Android scenarios' lessons
+
+  A command (for example `nrea sim matrix --write`) expands the matrix and runs every combination. It groups the combinations that give the same transcript and writes one generated file (for example `findings/longitudinal/matrix.md`). `make check` keeps that file in sync, as it does the transcripts. The dimensions:
+  - notifications on or off
+  - the arm of `notif_android_contextual_se_opt_in_v2`
+  - the streak alarm: arm, maker, opted in, time
+  - the exact-alarm permission
+  - the re-send experiments
+  - smart scheduling
+  - the local reminder's flags
+  - the 2-hour response rate (0.3 or less, or above)
+  - the return probability (above 0.5 or not), and the free-freeze arm
+- **Slice 3: the reading.** For each timeline, which dimensions change what a user gets, and when. Write it into `findings/longitudinal/README.md` and `findings/flows/decision-logic.md`, and regenerate the transcripts and `findings/flows/lifecycle.md`. Timings the server decides stay `inferred`, and every event keeps its rule's label. The clock runs (Next, item 2) then check the phone-side rows.
+
 Updated 2026-12-01, at the end of the fourth session. Nothing is running: no agent, no workflow, and the emulator is stopped.
 
 **The fourth session, in short.** P3 batch 2 answered Q-034 to Q-039 from the code (`e8765e6`). It took two workflow runs with 14 Opus agents. The skeptics upheld 38 of 81 facts and corrected 43. The corrections and the chief's spot checks are EV-0109.
 
 **What the next session needs:**
-- **Next command:** `/phase-gate P3` (Now / Next, item 1).
+- **Next command:** done in the fifth session (the P3 gate).
 - **The saved workflow changed.** `apk-topic-sweep` now takes `notes` (leads per topic), `extra` (one-off topics) and at most 4 topics. After editing a saved workflow in a session, run it by `scriptPath`: by name it runs the version cached when the session started (`tasks/lessons.md`).
 - **Raw material.**
   - Both runs' results: `workspace/android/6.106.7-2508/p3-batch2-20261201/workflow-results.json`
   - The agents' excerpts: `workspace/android/6.106.7-2508/excerpts-*`
   - The bundles: `workspace/rea-bundles/p3-*-20261201.bundle.json`
 - **The chains that try to bring a user back.** Batch 2 added these, and none is in the psychology, the playbook or the report yet (Q-072 to Q-074):
-  - the re-ask ladder: up to 8 or 12 asks while notifications stay off, 2, then 7, then 14 days apart, with four hooks taking turns, in two arms of one experiment (H-22)
+  - the re-ask ladder: up to 8 or 12 asks while notifications stay off (9 or 13 with a friend-streak exception), 2, then 7, then 14 days apart, with four hooks taking turns, in two arms of one experiment (H-22)
   - the icon ladder: on a day without a lesson, the icon grows more alarmed at 12:00, 18:00 and 21:00 (H-19)
   - the streak alarm: offered only to users who already allow notifications; it asks for exact alarms and full-screen alerts
   - values the server computes for each user (H-23): a low 2-hour response rate makes practice reminders vibrate, and the return probability or a predicted 7-day lift decides a free streak freeze at app open
@@ -134,3 +202,4 @@ Written 2026-11-30, at the end of the second session. The Chrome window on the t
 | 2026-12-01 | P0: the APK | Q-001, Q-002, Q-003 | Eli downloaded the Play split set of 6.106.7 (2508) from APKMirror. Its certificate matches duolingo.com's `assetlinks.json`, Android verified and installed it on `duo-root`, and the app started to its welcome screen with no ask and no notification channels yet (EV-0062, EV-0063). First manifest leads: 216 activity aliases, and permissions for exact alarms, full-screen intents, the calendar and launcher badges. The stale mirror route is out of the plan and the environment docs. | 4f2d884 |
 | 2026-12-01 | P3, batch 1 | Q-030 to Q-033 | jadx tree built (764 MB). `apk-topic-sweep` ran on four topics: 8 Opus agents, each topic checked by a skeptic. 49 facts came back, and the skeptics corrected 22 of them in code (EV-0080; the chief spot-checked the key ones). The results:<br>- 65 push types, with what the phone drops and the server's silent re-post<br>- 13 channels, created late<br>- a one-hour re-send of unopened pushes and a 23:50 last streak saver<br>- a user-set streak alarm that rings like an alarm clock<br>- 212 home-screen icon variants<br>- a local practice reminder behind flags<br>Two new types in the catalog (22 in all), five updated, H-06 and H-19 to H-21 supported in code, Q-038 and Q-039 added. EV-0064 to EV-0080. | af7b112 |
 | 2026-12-01 | P3, batch 2 | Q-034 to Q-039 | Two `apk-topic-sweep` runs with 14 Opus agents. The first went by name and ran a stale script, so a second run covered the icons and the leads. The skeptics upheld 38 of 81 facts and corrected 43 (EV-0109). The results:<br>- the onboarding primer and the system dialog<br>- the re-asks: up to 8 or 12 at 2, 7 and 14 days in two experiment arms (H-22 supported)<br>- the streak alarm's opt-in, which needs notifications on and offers 20:00 to 23:00<br>- the icon ladder at 12:00, 18:00 and 21:00 (H-19 supported, with corrections)<br>- the server's per-user response rate and return probability (H-23 supported)<br>- all push words written by the server<br>`copy-templates.md` is new, with seven Android asks, two types updated, and Q-044 added. EV-0081 to EV-0109. | e8765e6 |
+| 2026-12-01 | Mobile-first plan; P3 gate | Q-030 to Q-039, Q-045, Q-056 | Eli set the focus to mobile first: the timing on Android across its combinations. Q-056 was registered for the Android rules and a combination matrix in the simulator, with a three-slice plan under Handoff. Hypothesis was added for property tests; Temporal and ARTEX were weighed and dropped. The P3 gate audit had three skeptics judge each of 50 claims and flagged 37, all fixed (EV-0110). The main fixes:<br>- the one-hour re-send is probable for 15 types only<br>- the streak alarm vibrates with no sound<br>- a swipe-away is logged<br>- the re-ask caps are 9 or 13 with the exception<br>- two of the four hook headlines are loss-framed, not three<br>Gate: PASSED-WITH-GAPS. Q-045 added for the undecompiled timing code. | f3adb5c, 898c6e1 |
