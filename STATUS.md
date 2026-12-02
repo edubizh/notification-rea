@@ -4,11 +4,11 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1, P2 and P3 have passed their gates, all with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. The P3 static sweep is done: Q-030 to Q-039 are answered from the code, in two batches. Batch 2 covered the asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the values the server computes per user. The P3 gate audit had three skeptics judge each of 50 claims. They flagged 37, and all 37 were fixed (EV-0110). P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. D1 to D10 all exist as version 0. D5's Android part is now version 1, from the code. The traffic notes of D5 and the clock-run part of D6 wait on P4.
+- **Phase:** P1, P2 and P3 have passed their gates, all with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. The P3 static sweep is done: Q-030 to Q-039 are answered from the code, in two batches. Batch 2 covered the asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the values the server computes per user. The P3 gate audit had three skeptics judge each of 50 claims. They flagged 37, and all 37 were fixed (EV-0110). P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. Since Q-056's first slice the simulator also replays the Android rules read in the code, checked by property tests over generated users. D1 to D10 all exist as version 0. D5's Android part is now version 1, from the code. The traffic notes of D5 and the clock-run part of D6 wait on P4.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Focus: mobile first** (Eli's call, 2026-12-01). The main work is the timing on Android across its many combinations: permission, experiment arm, phone maker, streak state, time of day, days away, and the values the server computes per user. Web and iOS stay at version 0 until a short finish at the end. Nothing in the Definition of Done is dropped.
 - **Next slices:**
-  1. **The Android rules and a combination matrix in the simulator** (Q-056, new, budget 3). The plan is under Handoff.
+  1. **The combination matrix** (Q-056, slice 2 of 3). Slice 1 landed on 2026-12-01 (`9a255f0`): the Android rules from the code run in the simulator, with Hypothesis property tests. The plan for slices 2 and 3 is under Handoff. Then **streak freezes** (Q-057, new, budget 1), which bring the free-freeze arms and the return probability into the matrix.
   2. **On the emulator** (Q-040 and Q-044, then Q-042 and Q-050).
      - From a fresh install (uninstall, then `adb install-multiple` the four verified files), walk the sign-up twice with a screenshot at every ask: once accepting everything, once declining everything. The code says what to look for: the primer's imitation dialog, "MAYBE LATER", and the denied-for-good variant.
      - Then the clock runs, offline from a snapshot, to check the phone-side timings against the simulator: the local practice reminder and its 6-day stop, the icon ladder, the streak alarm, and on the decline run the end-of-lesson re-asks 2 or 3 days apart.
@@ -55,6 +55,31 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
+Updated 2026-12-01, at the end of the sixth session. Nothing is running: no agent, no workflow, and the emulator is stopped.
+
+**The sixth session, in short.** Q-056 slice 1 landed in `9a255f0`. The simulator replays 15 Android rules and 2 channel rules from the code, and Hypothesis checks seven properties over generated users and timelines. The tests were checked against two bugs planted in a scratch copy of the rules: a reminder without the permission check, and a ladder of 1-day gaps. Both were caught.
+
+**What the next session needs:**
+- **Next command:** `/kickoff Q-056` for slice 2, the matrix. It needs no rea.
+- **What the engine can now express** (`findings/sim/README.md`): timing at the end of each lesson and as the app opens for it; `follows`, minutes or a clock time after another rule's events; `after_rule`, which waits for another rule; `limit`, a cap and growing gaps; `streak_max`; `last_lesson_within_hours`; lists and bounds in profile conditions; parameters marked `setting: true`, which a profile may state; and `channels:`. The README tables the Android profile keys, which are the matrix's dimensions.
+- **Slice 2, concretely:**
+  - `findings/sim/matrix.yaml` holds the dimensions (the README's profile keys), the combinations that cannot exist, and the timelines (from the Android scenarios). Impossible combinations include: the streak alarm without notifications on or a supported maker, and a re-ask arm that matters only while notifications are off.
+  - Then `nrea sim matrix --write`, which groups the combinations by identical transcript into `findings/longitudinal/matrix.md`, kept in sync by `make check`.
+  - `PROFILE` in `tests/test_sim_properties.py` lists the same keys. Keep one list of dimensions for both.
+- **Deferred to Q-057** (new, budget 1): streak freezes and the free freeze at app open. They need a freeze inventory that changes the streak itself. Until then the matrix has no free-freeze or return-probability dimension.
+- **Not modeled yet on Android** (README):
+  - which hooks apply to a user, so the caps of 8 and 12 are parameters labeled inferred
+  - the friend-streak asks
+  - the home message and the home banner
+  - the icon's check after midnight, and the zero-streak icons
+  - taps and swipes on a notification
+  - a second offer of the streak alarm after a no
+- **Gotchas:**
+  - `nrea guard` refuses any fenced block over 40 lines, generated ones too. The lifecycle diagram now keeps one note line per state, and a test holds it there.
+  - The reachability tests in `tests/test_sim_properties.py` list every Android rule by id. Add each new rule's id there.
+  - Hypothesis keeps its example database in `.hypothesis/`, which is gitignored.
+- **For the reading in slice 3:** an evening learner's icon changes at 12:00 and 18:00 on nearly every day before the lesson, whether or not notifications are on. `android-notifications-off` has 66 icon changes in 61 days.
+
 Updated 2026-12-01, at the end of the fifth session. Nothing is running: no agent, no workflow, and the emulator is stopped.
 
 **The fifth session, in short.**
@@ -72,7 +97,7 @@ Updated 2026-12-01, at the end of the fifth session. Nothing is running: no agen
   - the streak alarm vibrates and has no sound
 - **Raw material of the gate:** `workspace/android/6.106.7-2508/p3-gate-20261201/` holds the audit output and the chief's spot checks.
 
-**The plan for Q-056, the next slice** (the Android rules and a combination matrix in the simulator; budget 3 slices; test first, as in `tests/test_sim_*.py`):
+**The plan for Q-056** (the Android rules and a combination matrix in the simulator; budget 3 slices; test first, as in `tests/test_sim_*.py`). Slice 1 was done in the sixth session (`9a255f0`), except the free streak freeze, which moved to Q-057:
 - **Read first:**
   - `findings/sim/README.md`
   - in `findings/android/README.md`, the sections "What the phone schedules by itself", "The home-screen icon", "Asks" and "Values the server computes for each user"
@@ -203,3 +228,4 @@ Written 2026-11-30, at the end of the second session. The Chrome window on the t
 | 2026-12-01 | P3, batch 1 | Q-030 to Q-033 | jadx tree built (764 MB). `apk-topic-sweep` ran on four topics: 8 Opus agents, each topic checked by a skeptic. 49 facts came back, and the skeptics corrected 22 of them in code (EV-0080; the chief spot-checked the key ones). The results:<br>- 65 push types, with what the phone drops and the server's silent re-post<br>- 13 channels, created late<br>- a one-hour re-send of unopened pushes and a 23:50 last streak saver<br>- a user-set streak alarm that rings like an alarm clock<br>- 212 home-screen icon variants<br>- a local practice reminder behind flags<br>Two new types in the catalog (22 in all), five updated, H-06 and H-19 to H-21 supported in code, Q-038 and Q-039 added. EV-0064 to EV-0080. | af7b112 |
 | 2026-12-01 | P3, batch 2 | Q-034 to Q-039 | Two `apk-topic-sweep` runs with 14 Opus agents. The first went by name and ran a stale script, so a second run covered the icons and the leads. The skeptics upheld 38 of 81 facts and corrected 43 (EV-0109). The results:<br>- the onboarding primer and the system dialog<br>- the re-asks: up to 8 or 12 at 2, 7 and 14 days in two experiment arms (H-22 supported)<br>- the streak alarm's opt-in, which needs notifications on and offers 20:00 to 23:00<br>- the icon ladder at 12:00, 18:00 and 21:00 (H-19 supported, with corrections)<br>- the server's per-user response rate and return probability (H-23 supported)<br>- all push words written by the server<br>`copy-templates.md` is new, with seven Android asks, two types updated, and Q-044 added. EV-0081 to EV-0109. | e8765e6 |
 | 2026-12-01 | Mobile-first plan; P3 gate | Q-030 to Q-039, Q-045, Q-056 | Eli set the focus to mobile first: the timing on Android across its combinations. Q-056 was registered for the Android rules and a combination matrix in the simulator, with a three-slice plan under Handoff. Hypothesis was added for property tests; Temporal and ARTEX were weighed and dropped. The P3 gate audit had three skeptics judge each of 50 claims and flagged 37, all fixed (EV-0110). The main fixes:<br>- the one-hour re-send is probable for 15 types only<br>- the streak alarm vibrates with no sound<br>- a swipe-away is logged<br>- the re-ask caps are 9 or 13 with the exception<br>- two of the four hook headlines are loss-framed, not three<br>Gate: PASSED-WITH-GAPS. Q-045 added for the undecompiled timing code. | f3adb5c, 898c6e1 |
+| 2026-12-01 | Q-056 slice 1: the Android rules in the simulator | Q-056, Q-057 | Property tests first: Hypothesis draws Android users (settings, phone, arms, per-user values) and timelines, and checks seven properties over the repo's rules; reachability tests make sure every Android rule and both re-ask caps are met. Then five engine features (timing at each lesson and app open, rules that follow or wait for another, a limit per rule, settings a profile may state, channel rules), and 15 Android rules and 2 channel rules with their EV ids. Two new scenarios: one missed day with every extra on brings ten events from 08:00 to 23:50, and a user who says no gets 8 re-asks between days 0 and 48 and no notification. The free freeze moved to Q-057 (new). 198 tests pass. | 9a255f0 |
