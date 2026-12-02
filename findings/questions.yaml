@@ -871,7 +871,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-073
   question: What transferable, evidence-backed principles for designing a notification system follow from
     all of this?
@@ -880,7 +880,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-074
   question: 'Is there a report that can be read on its own (D9): an executive summary, the flow diagrams,
     the key findings with their confidence, and an explicit list of unknowns?'

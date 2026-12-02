@@ -235,7 +235,7 @@ The simulator replays six timelines for every combination of 19 dimensions that 
 
 ## 8. Why it is built this way
 
-`psychology.md` takes thirteen levers one by one. It was written before the Android work and does not have the Android chains yet. Reasons are marked `published` only where Duolingo states them. The five that carry most of the design:
+`psychology.md` takes the levers one by one. Since its version 1 (2026-12-02) it has the Android chains: twelve levers from public sources and the web, each with what Android adds, and seven more that come from the Android work (its sections 2.13 to 2.19). Reasons are marked `published` only where Duolingo states them. The five that carry most of the design:
 
 - **A cue at the user's own time.** Stated: yesterday's practice time is the best predictor of today's, and the aim is a habit "like brushing your teeth" [published: EV-0042, EV-0043].
 - **Loss, once there is something to lose.** Stated: "once you get to seven days, loss aversion kicks in" [published: EV-0042]. Before that the product works with goals and next steps [inferred from EV-0042, EV-0014, EV-0049].
@@ -255,9 +255,9 @@ The restraint Duolingo describes is about what the server sends. The phone's lay
 
 ## 9. What transfers
 
-`playbook.md` has seventeen principles, each with its limits, and four practices it advises against copying without a decision. It also predates the Android work. In build order: give the user an asset; ask after a commitment, on your own screen, in the user's terms; send the cue when the user was free yesterday; one late deadline for those with something to lose; a budget and a stop rule before the volume grows; a voice and a rotating pool of copy; forgiveness; surfaces that do not spend the push budget; measurement against a holdout.
+`playbook.md` has twenty-two principles, each with its limits, and eleven practices it advises against copying without a decision. Since its version 1 (2026-12-02) it has the Android work. In build order: give the user an asset; ask after a commitment, on your own screen, in the user's terms; send the cue when the user was free yesterday; one late deadline for those with something to lose; a budget and a stop rule before the volume grows, with one budget for server and client; a voice and a rotating pool of copy; forgiveness; surfaces that do not spend the push budget; measurement against a holdout.
 
-What Android will add in its next version: keep the system's one real ask unspent until the user says yes on your own screen; put variable behavior behind per-user flags so that each add-on can be measured alone; and decide on purpose whether a client may repeat a message the server already limited.
+What Android added, as principles 18 to 22: after a no, ask again with another reason, further apart, up to a cap; let the urgency rise on a quiet surface before it rises in messages; offer the committed user an alarm of their own; decide in one place what the client may add to what the server sends; and put each add-on behind its own switch. Principle 4 now also says to keep the system's one real ask unspent until the user says yes on your own screen.
 
 ## 10. The evidence, and how far it goes
 

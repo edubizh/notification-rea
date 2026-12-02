@@ -1,27 +1,47 @@
 # Current slice
 
-**Q-043, slice 2 of 2, with Q-055 (slice 1 of 2): the harvest.** Catch one real push on the yes install, online on the real clock, and read it end to end.
+**Q-043, slice 2 of 2, with Q-055 (slice 1 of 2): the harvest, still running.** Catch one real push on the yes install, online on the real clock, and read it end to end. This is the same slice as before the `/clear` at 13:15 on 2026-12-02; nothing is spent anew on Q-043 or Q-055.
 
-Deliverable: `findings/android/README.md` ("A received push"), and `findings/longitudinal/README.md` for what came and when against the simulator (Q-055).
+**While it waits: Q-072, slice 2 of 2: `findings/psychology.md`, version 1,** with the Android chains.
 
-State at the start (2026-12-02, 12:32 local): the Mac is on AC power with the lid open, 52%. Disk is at 1.1 GiB, so the watcher gets a disk guard before the emulator runs for hours.
+State at 13:17 local on 2026-12-02: AC power, lid open, 93%. The emulator, the hooks, the poller and the watcher are up since 12:34. The hooks followed a restart of the app's process at 13:07. No push yet; the first send the simulator expects is at 17:00. Disk 3.3 GiB.
 
-- [x] Add a disk guard to `scripts/harvest-watch.sh` (clean power-off below a free-space floor) and exercise it without a device (exit 5 seen; commit `0f0cf9a`)
-- [x] Boot `duo-root`, wait for `BOOT_COMPLETED` to finish, start frida-server, the spawn-gating hooks, the poller and the watcher in a new folder `workspace/android/6.106.7-2508/q043-harvest-20261202b/` (up since 12:34 local, 36-hour deadline)
-- [x] Read the state at the start (alarms, jobs, channels, posted): one icon alarm for 00:00:30, five jobs, no channel, nothing posted
-- [x] Read that state a second time (about 12:45: the same one alarm)
-- [x] While the rig waits for the 17:00 window, the second track: **Q-074, slice 2: the report, version 1** (`findings/REPORT.md`), with Android, the two walks and the matrix (commit `370cb5b`)
-  - [x] written from `findings/android/README.md`, `findings/longitudinal/README.md` and `findings/flows/decision-logic.md`; citations validate
-  - [x] `R-STREAK-SAVER` is `decided_by: server` (EV-0068, EV-0069); transcripts and lifecycle regenerated
-  - [x] the push kind `passive_aggressive` read in the code (EV-0121): a lead on who sends the stop notice
-  - [x] `claim-audit` on the report (three skeptics per claim): 25 claims, 5 upheld, 16 corrected, 4 reviewed; all applied; committed
-- [x] A third track while the rig waits: **Q-051, slice 3 of 3: email after the stop, as rules.** Two engine conditions and three rules, tests first; `email` as a matrix dimension; the reading in `findings/longitudinal/README.md` ("What email adds"); Q-051 answered (inferred)
+Budget decision for Q-043 (at 2 of 2): no third slice. It ends inside this one, with a push read end to end, or with the absence written up after the windows below.
+
+## Track 1: the harvest (Q-043, Q-055)
+
+- [x] Rig running into `workspace/android/6.106.7-2508/q043-harvest-20261202b/` (see STATUS → Handoff)
+- [ ] 17:00 to 17:35 today: did anything come? (a waiter from before the `/clear` ends at the first push or at 17:35)
 - [ ] When the watcher ends with code 0: the payload from `frida-events.jsonl` (keys against "Push pipeline"), the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
-- [ ] Register the evidence, write the findings, update the catalog entry of the type that came, compare with the simulator's first event
-- [ ] `/handoff`
-
-Agents: none for the rig (the background tasks must belong to the main session, which their exit wakes). A `device-analyst` only if the tap needs a longer walk.
-
-Done when: one received push is described from payload to opened screen with its evidence ids, and Q-043 is answered; or, if no push comes in the windows the simulator names, that absence is written as an observation with the hours online, and Q-043 is answered or parked with the reason.
+- [ ] Register the evidence (also the state at the start of the watch), write "A received push" in `findings/android/README.md`, update the catalog entry of the type that came, compare with the simulator's first event in `findings/longitudinal/README.md`
+- [ ] If nothing came by 17:35: write the hours online as an observation, leave the rig up for about 02:37 and 22:00 tomorrow, and hand off with the slice still open
 
 Do not open the app or do a lesson before the first push has come.
+
+## Track 2: psychology, version 1 (Q-072)
+
+Deliverable: `findings/psychology.md`.
+
+- [ ] Read what the Android work established, with its ids: the report's sections 2 and 8, `findings/android/copy-templates.md`, the asks in the catalog, the readings in `findings/longitudinal/README.md`
+- [ ] Rewrite section 1 as the design by chain, not as the daily loop (`tasks/lessons.md`, 2026-12-01)
+- [ ] Add to the levers what Android changes: commitment before each ask, the cheap no and the re-ask ladder, asks without a refusal, urgency that rises through the day, surfaces that need no permission, treatment fitted to the user, repetition by the phone, email as the chain without a gate
+- [ ] Bring section 3 (the lifecycle), section 4 (holds back, presses), and sections 5 and 6 up to date
+- [ ] Check every scope word and label against its source (`tasks/lessons.md`, 2026-12-02); `make check`
+- [ ] `claim-audit` on `findings/psychology.md` alone (one file, three votes per claim); apply the corrections
+- [ ] Answer Q-072 with its honest label
+
+## Track 3: the playbook, version 1 (Q-073, slice 2 of 2)
+
+Added at 13:25, while the audit of track 2 ran. Deliverable: `findings/playbook.md`.
+
+- [x] What Android adds to principles 1 to 17, each with its ids
+- [x] Five new principles (18 to 22): the ladder of asks after a no, the rising state on a quiet surface, the user's own alarm, one budget for server and client, a switch per add-on
+- [x] "What we would not copy" from 4 to 11 practices; the build order and the limits brought up to date
+- [ ] `claim-audit` on `findings/playbook.md` once track 2's audit is applied; apply the corrections
+- [ ] Answer Q-073 with its honest label
+
+Not now, and why: Q-045 (the undecompiled timing code) needs jadx or rea's JADX worker, which can take most of the Mac's memory while the emulator must stay up for the harvest. It goes after the harvest.
+
+Agents: none for the rig (its background tasks must belong to the main session). The `claim-audit` workflow for the audit (Opus, under 10 agents).
+
+Done when: `findings/psychology.md` is version 1 with the Android chains, audited, and Q-072 is answered; and the harvest has either given a push that is written up, or its first window is recorded and the rig is still running at the handoff.
