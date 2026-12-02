@@ -237,5 +237,5 @@ So the reminder exists on two channels, and the email one has its own stop, whic
 ### Still open
 
 - The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). The APK is installed on `duo-root`; the run is the next emulator slice.
-- Real sends to a browser or an install of ours (Q-055).
+- Real sends to a browser or an install of ours (Q-055). The first window on the yes install was about 10 minutes on 2026-12-02, from 12:07 to 12:17 local, nine hours after its lesson: nothing arrived [observed: EV-0120]. The windows that matter are still ahead: 17:00, about 02:37, and 22:00 on a day without a lesson.
 - Rules for what follows the stop (Q-051).

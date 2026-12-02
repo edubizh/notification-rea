@@ -1,9 +1,15 @@
 // Observe-only hooks for the Duolingo app on the rooted duo-root emulator.
-// Logs notifications as they are posted, FCM data payloads, alarm schedules and WorkManager
-// enqueues. It changes no behavior and bypasses nothing. Load it through rea:
+// Logs notifications as they are posted, channels as they are created, FCM data payloads, alarm
+// schedules and WorkManager enqueues. It changes no behavior and bypasses nothing.
+// A push usually wakes a new process, so run it through the runner, which hooks every process
+// of the app before its first line of code:
+//   scripts/frida/observe-spawn.py com.duolingo workspace/<dir>/frida-events.jsonl
+// For a process that is already running, rea also works:
 //   start_frida_session {mode:"attach", device_id, pid}
 //   load_frida_script {source_kind:"file", path:"<abs>/scripts/frida/notify-observe.js"}
-// Or with the standalone CLI:  frida -U -p <pid> -l scripts/frida/notify-observe.js
+// Or the standalone CLI:  frida -U -p <pid> -l scripts/frida/notify-observe.js
+// Frida 17 no longer ships the Java bridge to scripts loaded through its API; the runner
+// bundles it. The CLI still has it built in.
 'use strict';
 
 function safe(fn) { try { return fn(); } catch (e) { return '<' + e + '>'; } }
@@ -30,14 +36,34 @@ Java.perform(function () {
     };
 
   try {
-    const FMS = Java.use('com.google.firebase.messaging.FirebaseMessagingService');
-    // Hook the dispatcher, not the obfuscated override: handleIntent sees every message.
-    FMS.handleIntent.implementation = function (intent) {
-      send({ hook: 'fcm', action: safe(() => String(intent.getAction())),
-             extras: safe(() => bundleToObject(intent.getExtras())), t: Date.now() });
-      return this.handleIntent(intent);
+    NM.createNotificationChannel.implementation = function (ch) {
+      send({ hook: 'channel', id: safe(() => String(ch.getId())), name: safe(() => String(ch.getName())),
+             importance: safe(() => ch.getImportance()), sound: safe(() => String(ch.getSound())),
+             vibrates: safe(() => ch.shouldVibrate()), t: Date.now() });
+      return this.createNotificationChannel(ch);
     };
-  } catch (e) { send({ hook: 'fcm', error: String(e) }); }
+  } catch (e) { send({ hook: 'channel', error: String(e) }); }
+
+  // The build renames Firebase's own methods (handleIntent and onMessageReceived are `a`, `b`
+  // and `c` in 6.106.7), so hook the two points whose names cannot change: the manifest's
+  // receiver for the delivery broadcast, and the constructor of the message, which takes the
+  // delivery's extras (the data keys and the google.* fields).
+  try {
+    const R = Java.use('com.google.firebase.iid.FirebaseInstanceIdReceiver');
+    R.onReceive.overload('android.content.Context', 'android.content.Intent').implementation =
+      function (ctx, intent) {
+        send({ hook: 'fcm-broadcast', action: safe(() => String(intent.getAction())),
+               extras: safe(() => bundleToObject(intent.getExtras())), t: Date.now() });
+        return this.onReceive(ctx, intent);
+      };
+  } catch (e) { send({ hook: 'fcm-broadcast', error: String(e) }); }
+  try {
+    const RM = Java.use('com.google.firebase.messaging.RemoteMessage');
+    RM.$init.overload('android.os.Bundle').implementation = function (bundle) {
+      send({ hook: 'fcm-message', extras: safe(() => bundleToObject(bundle)), t: Date.now() });
+      return this.$init(bundle);
+    };
+  } catch (e) { send({ hook: 'fcm-message', error: String(e) }); }
 
   const AM = Java.use('android.app.AlarmManager');
   ['set', 'setExact', 'setExactAndAllowWhileIdle', 'setAndAllowWhileIdle', 'setWindow']
@@ -54,13 +80,19 @@ Java.perform(function () {
       });
     });
 
+  // The build renames androidx.work.WorkManager, so watch the framework call beneath it:
+  // WorkManager hands each delayed or constrained piece of work to JobScheduler.
   try {
-    const WM = Java.use('androidx.work.WorkManager');
-    WM.enqueue.overloads.forEach(function (ov) {
-      ov.implementation = function (req) {
-        send({ hook: 'work', request: safe(() => String(req)), t: Date.now() });
-        return ov.call(this, req);
-      };
-    });
-  } catch (e) { send({ hook: 'work', error: String(e) }); }
+    const JS = Java.use('android.app.JobSchedulerImpl');
+    JS.schedule.overload('android.app.job.JobInfo').implementation = function (job) {
+      send({ hook: 'job', id: safe(() => job.getId()),
+             service: safe(() => String(job.getService().flattenToShortString())),
+             minLatencyMs: safe(() => String(job.getMinLatencyMillis())),
+             periodic: safe(() => job.isPeriodic()),
+             extras: safe(() => String(job.getExtras())), t: Date.now() });
+      return this.schedule(job);
+    };
+  } catch (e) { send({ hook: 'job', error: String(e) }); }
+
+  send({ hook: 'ready', pid: Process.id, t: Date.now() });
 });

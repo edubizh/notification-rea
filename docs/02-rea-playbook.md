@@ -160,6 +160,13 @@ Three traps found on the `duo-root` image (API 33) on 2026-11-30:
   - `ActivityResultLauncher.launch`, for permission asks
 - **Policy:** these hooks only *observe* our own app instance. There is no TLS-pinning bypass (the ADR 0002 default stands).
 
+Found on 2026-12-02 with frida 17.30.0 and Duolingo 6.106.7 (EV-0120):
+- **Gap: attach-by-PID misses a push.** A push usually wakes a new process, and it handles the message before anything can attach. Fallback: `scripts/frida/observe-spawn.py`, which holds each new process of the app at its start (spawn gating), loads `scripts/frida/notify-observe.js` and lets it go. Run it with the Python of the frida-tools install: `"$(uv tool dir)/frida-tools/bin/python" scripts/frida/observe-spawn.py com.duolingo workspace/<dir>/frida-events.jsonl`.
+- **Frida 17 gives a script loaded through its API no `Java` object.** Only the `frida` CLI still has it built in. The runner bundles `frida-java-bridge` itself; its build folder `workspace/tools/frida-agent` needs `npm install frida-java-bridge` once.
+- **frida-server** must have the version of `frida --version`, for `android-arm64`. It is at `workspace/tools/frida-server-<version>/`. After each boot: `adb push … /data/local/tmp/frida-server`, then `adb shell "su 0 chmod 755 /data/local/tmp/frida-server && su 0 /data/local/tmp/frida-server -D"`. `su 0` avoids `adb root`, which restarts adbd and breaks `cmd notification post`.
+- **Firebase's and WorkManager's own names are obfuscated** in this build (`handleIntent` and `onMessageReceived` are `a`, `b` and `c`; `androidx.work.WorkManager` is not found). Hook what cannot be renamed: `com.google.firebase.iid.FirebaseInstanceIdReceiver.onReceive`, the `RemoteMessage(Bundle)` constructor, `android.app.JobSchedulerImpl.schedule`, and the framework classes.
+- **Never `am force-stop` a test install.** It puts the app in Android's stopped state, which blocks pushes and clears its alarms and jobs until it is opened again. To test a fresh process, `am kill` drops a cached one the way Android does under memory pressure.
+
 ## 7. Web (Chrome over CDP via rea)
 
 1. Start Chrome with a dedicated profile, using `scripts/chrome-cdp.sh`. Chrome 136+ ignores the debug port on the default profile. The chief drives that window: logged out first, then on a project test account (ADR 0004).

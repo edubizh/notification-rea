@@ -38,6 +38,24 @@ Every download is checked against a sha256 from its publisher, GitHub or Homebre
 
 There is no phone and no personal inbox in this project (ADR 0004).
 
+## The harvest rig (Q-043, Q-055)
+
+To catch a real push on `duo-root`, online and on the real clock. The Mac must be on AC power with the lid open. Start each of the three long commands as its own background task, from the repo root:
+
+```bash
+scripts/emulator.sh start duo-root
+adb push workspace/tools/frida-server-"$(frida --version)"/frida-server /data/local/tmp/frida-server
+adb shell "su 0 chmod 755 /data/local/tmp/frida-server && su 0 /data/local/tmp/frida-server -D"
+"$(uv tool dir)/frida-tools/bin/python" scripts/frida/observe-spawn.py com.duolingo workspace/<dir>/frida-events.jsonl
+scripts/notif-poller.sh emulator-5554 300
+scripts/harvest-watch.sh emulator-5554 workspace/<dir>/watch 16
+```
+
+- `harvest-watch.sh` ends with code 0 when the app posts a notification, 2 at its deadline, 3 when the battery guard powered the emulator off, 4 when adb lost the device. Its `watch.log` notes clock skew and any gap in which the Mac slept.
+- `frida-events.jsonl` holds raw payloads. It stays in `workspace/`.
+- To stop: interrupt the three tasks, then `adb shell reboot -p` for a clean power-off. Do not open the app, and never `am force-stop` it.
+- The phone drops a `practice` push meant for another day and a `streak_saver` before 20:00 (`findings/android/README.md`), so a push that Firebase delivers late may never show. The emulator has to be online when the server sends.
+
 `duo-root` as first booted on 2026-11-30 [observed: EV-0032]: Android 13 (API 33), a userdebug build, arm64 only, 1080x2400 at 420 dpi, Google Play services 23.18.18 present, `adb root` works, cold boot in about 21 seconds. Nothing seen would stop Firebase Cloud Messaging, but no app has received a push on it yet. `scripts/emulator.sh start` sets the device to the Mac's timezone after boot (or to `EMU_TZ`), because the image otherwise runs on GMT. A snapshot named `p0-clean` holds the state before any app was installed.
 
 ## What Eli does

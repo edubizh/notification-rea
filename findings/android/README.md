@@ -381,9 +381,25 @@ The app fetches per-user values from a features endpoint, `/v1/features` [confir
 
 Both values are computed on Duolingo's side. Whether the server also uses them to choose what to send and when cannot be seen from the app [inferred from EV-0106, EV-0107]. This checks H-23 (`findings/prior-art.md`).
 
+## A received push, end to end (Q-043)
+
+No push has been received yet. What exists is the state of one install before its first push, and the rig that will record that push.
+
+- **Nine hours after the sign-up, nothing had come.** The yes install's lesson ended about 03:07 on 2026-12-02, and the emulator was off from about 03:30 [observed: EV-0117]. It was booted at 12:06:53, online and on the real clock, and stayed up for about 10 minutes. In that time nothing was posted, nothing that Firebase might have queued was delivered, and the app still had no channel [observed: EV-0120]. This is one install watched for 10 minutes. It says nothing yet about the first reminder, which the simulator expects at 17:00 or at about 02:37 (Q-055).
+- **The restart cost the install six of its seven alarms.** At the end of the walk it held seven [observed: EV-0117]. About eight minutes after the boot broadcast had been delivered it held one, the `UNEXTENDED_STREAK_APP_ICON_UPDATE` alarm, set again for another minute after midnight: 00:43:30, where the walk had 00:16:30. The five `UNHINGED_APP_ICON_UPDATE` alarms and the widget's refresh alarm were not set again [observed: EV-0120]. Whether the next app open sets them again was not tried. For the clock run it means: advance the clock from a snapshot, never across a restart (Q-042).
+- **The app runs after a boot without being opened.** Android started its process five seconds after the boot, to deliver a broadcast to the streak widget [observed: EV-0120].
+- **Still no reminder of the phone's own.** The pending WorkManager work was the same five workers as right after the sign-up: two clean-ups, the calendar events, the recommendation hints and the speech upload [observed: EV-0117, EV-0120].
+
+**The rig** [observed: EV-0120 for what was tested]. Each part only reads:
+- `scripts/harvest-watch.sh` checks the posted notifications once a minute, records a filtered logcat, and ends when the app posts one. It powers the emulator off cleanly when the Mac's battery runs low. It was tested with a notification posted from the shell.
+- `scripts/frida/observe-spawn.py` keeps the observe-only hooks of `notify-observe.js` on every process of the app, including one that a push wakes. The hooks log the delivery's extras (the payload), each channel as it is created, each notification as it is posted, and each alarm and job as it is set. They were seen to load, without an error, in a process held at its start.
+- The build renames Firebase's own methods, so the hooks sit on the names that cannot change: the manifest's receiver for the delivery, and the message's constructor [observed: EV-0120].
+
+Still to do when a push is up: the payload against the keys read in the code (above), the channel being created, a screenshot of the shade, one tap and the intent it opens.
+
 ## Open questions and limits of what we could see
 
-- One build: everything here is 6.106.7 (2508). On a device, only the first launch and two walks of the sign-up have been seen, on one emulator. No notification has been received.
+- One build: everything here is 6.106.7 (2508). On a device, only the first launch, two walks of the sign-up and 10 minutes online nine hours later have been seen, on one emulator. No notification has been received.
 - Which pushes get the one-hour re-send, and when, is decided in a method that did not decompile. The clock run (Q-050) will show it at work. Both test installs are control for the targeted re-send, so it may not show on them.
 - The cadence of 8 or 12 asks (9 or 13) is live only in two arms, and both test installs are control (Q-044). What "not eligible" means for a new user is read from the field's name.
 - Which arm of the free-freeze experiment applies which threshold, and whether CONTROL ever gives a freeze. The installs' stored arm is named `cooldown` (EV-0119).
