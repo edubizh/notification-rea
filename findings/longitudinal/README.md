@@ -116,7 +116,7 @@ This is the reading of `matrix.md`, chain by chain. Every number in it is simula
 Since Q-057 the matrix also varies the streak freezes a user holds. The numbers in this section are those of a user without any (`streak_freezes` 0, `free_freeze_arm` CONTROL). For that user the matrix gives exactly what it gave before, which was checked. What freezes change is in the next section.
 
 Four things to keep in mind:
-- **Combinations, not users.** Every value weighs the same. Nothing here says how many users are in an arm, or whether two arms ever hold for the same user (Q-044).
+- **Combinations, not users.** Every value weighs the same. Nothing here says how many users are in an arm, or whether two arms ever hold for the same user. Two test installs were read since: both are control and not eligible for the contextual re-asks, the streak alarm and the targeted one-hour copy [EV-0119]. That is two draws, not a rate, but it points to the quiet end of the matrix for a new user today (Q-044).
 - **Open parameters.** The phone's reminder minute at 17:00 [inferred from EV-0085, EV-0047], the default reminder time at 17:00 [confirmed: EV-0047], the streak saver at 22:00 [published: EV-0042], the stop after 7 days [published: EV-0050, EV-0004] and the re-ask caps of 8 and 12 [inferred from EV-0094, EV-0095].
 - **No taps, no swipes.** A notification that is tapped or swiped away gets no copy [inferred from EV-0080, EV-0110]. The simulated user does neither, so the copies are counted at their most.
 - **No cap across rules.** Strings in the follow-up worker, which did not decompile, name a limit on follow-up requests [inferred from EV-0080, EV-0110]. Its size is unknown, so the simulator applies no cap (Q-045).

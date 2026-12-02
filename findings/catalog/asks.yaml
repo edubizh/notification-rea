@@ -6,7 +6,9 @@
 # are Duolingo's own iOS screenshots and one third-party capture that is probably iOS. The web entries
 # are `confirmed` from the site's scripts or `observed` in a logged-out walk through onboarding; the
 # primer was seen on screen, the browser's own dialog and the home message were not. The Android
-# entries (2026-12-01) are `confirmed` from the code of 6.106.7 and were not seen on a device (P4). A 2021 reminder opt-in screen whose platform is not stated is described in
+# entries (2026-12-01) are `confirmed` from the code of 6.106.7. On 2026-12-02 the sign-up was walked
+# twice on an emulator, logged out, each time on a fresh install: once saying no (EV-0112) and once
+# saying yes (EV-0116). The entries those walks met say so; the others were still not seen on a device. A 2021 reminder opt-in screen whose platform is not stated is described in
 # findings/prior-art.md section 1.6 and has no entry here.
 version: 1
 asks:
@@ -243,58 +245,214 @@ asks:
   platform: android
   asks_for: pre_permission_primer
   moment: >-
-    A step of the welcome flow, NotificationOptInFragment. Its place in the order of onboarding screens
-    is not traced. A returning user meets the same machinery in the resurrection onboarding.
+    A step of the welcome flow, NotificationOptInFragment. In both walks it was the 12th screen, about
+    two minutes after the first launch (1 min 57 s and 2 min 22 s): right after the daily goal
+    (A-ANDROID-DAILY-GOAL) and its "That's 25 words in your first week!" screen, and before the widget
+    ask (A-ANDROID-ONBOARDING-WIDGET) and the first lesson. No account exists yet at that point. A
+    returning user meets the same machinery in the resurrection onboarding (code only).
   preconditions:
   - The system dialog behind it is used only on Android 13 or later, while notifications are off and the permission has not been denied for good. A check that fails counts as off.
-  - After a denial for good, the screen becomes a variant named notification_re_opt_in, whose content was not traced.
+  - After a denial for good, the screen becomes a variant named notification_re_opt_in, whose content was not traced and was not seen.
   ui_copy:
   - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble)"
-  - "Allow Duolingo to send you notifications? / Allow / Don't allow (an in-app imitation of the system dialog)"
-  - Remind me to practice (the main button)
-  - MAYBE LATER
+  - "Allow Duolingo to send you notifications? / Allow / Don't allow (an in-app imitation of the system dialog, word for word; Allow is blue with a blue arrow pointing at it, Don't allow is grey)"
+  - REMIND ME TO PRACTICE (the main button, green, full width)
+  - "No MAYBE LATER in either walk: the back arrow aside, the grey Don't allow on the card was the only way to say no. The code holds a MAYBE LATER for this machinery; where it shows was not resolved."
   on_accept: >-
-    Requests the system's POST_NOTIFICATIONS dialog (A-ANDROID-OS-NOTIF-PERMISSION) when the conditions
-    above hold.
+    In the yes walk, the main button brought Android's own dialog (A-ANDROID-OS-NOTIF-PERMISSION) on top
+    within 0.6 seconds. The card's Allow was not tapped in either walk; in the code it requests the same
+    dialog.
   on_decline: >-
-    Don't allow and MAYBE LATER move on without the system dialog, so the system's own ask is not used up.
+    In the no walk, Don't allow on the card moved straight to the widget ask. Android's dialog never
+    came, and the permission's flags stayed as they were at install (not granted, no USER_SET). So the
+    system's own ask was not used up.
   reask_policy: >-
-    While notifications stay off, later asks come at the end of lessons and on the home screen:
-    A-ANDROID-SESSION-END-TURN-ON, A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
-  leads_to: [A-ANDROID-OS-NOTIF-PERMISSION]
-  psych_levers: [habit framing, the same sentence as the web and iOS primers, a mock of the system dialog before the real one, a decline on the mock does not use up the system dialog]
+    The next ask came 5 minutes 12 seconds after the no, at the end of the first lesson
+    (A-ANDROID-FIRST-LESSON-NOTIF-ASK). After that, while notifications stay off, the code holds asks at
+    the end of later lessons and on the home screen: A-ANDROID-SESSION-END-TURN-ON,
+    A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
+  leads_to: [A-ANDROID-OS-NOTIF-PERMISSION, A-ANDROID-FIRST-LESSON-NOTIF-ASK]
+  psych_levers: [habit framing, the same sentence as the web and iOS primers, a mock of the system dialog before the real one, an arrow at Allow and a grey Don't allow, the full-width button is the yes and no button of equal weight exists, the ask follows a commitment the user has just made (the daily goal), a decline on the mock does not use up the system dialog]
   confidence: confirmed
-  evidence: [EV-0081, EV-0083, EV-0109]
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0112, EV-0116]
   open_questions: [Q-040]
   notes: >-
-    Read in the code of 6.106.7 (2508), not seen on a device. Tracking: custom_notification_dialog_tap
-    with the button, notification_primer_tap (continue or dismiss) in onboarding, and
-    resurrection_onboarding_tap (remind_me_to_practice or maybe_later) for a returning user (EV-0109).
+    Read in the code of 6.106.7 (2508), then seen in two walks on 2026-12-02, each on a fresh install of
+    that build on one emulator (Android 13), logged out. The two installs showed the same primer. Still
+    open for Q-040's second slice: a no on Android's own dialog, and the denied-for-good variant.
+    Tracking: custom_notification_dialog_tap with the button, notification_primer_tap (continue or
+    dismiss) in onboarding, and resurrection_onboarding_tap (remind_me_to_practice or maybe_later) for a
+    returning user (EV-0109).
 - id: A-ANDROID-OS-NOTIF-PERMISSION
   platform: android
   asks_for: os_notification_permission
   moment: >-
     Android's POST_NOTIFICATIONS dialog on Android 13 or later, requested through the app's
-    activity-level permission launcher. In onboarding it follows the primer.
+    activity-level permission launcher. In the yes walk it was on top 0.6 seconds after the tap on the
+    primer's main button, 2 min 29 s after the first launch, drawn over the primer.
   preconditions:
   - Android 13 or later, notifications off, and the permission not denied for good.
+  ui_copy:
+  - "Allow Duolingo to send you notifications? / Allow / Don't allow (Android's wording; the primer's card copies it)"
   on_accept: >-
-    Notifications are allowed. Each channel is created later, when the first notification of its kind is
-    built (findings/android/README.md).
+    In the yes walk, Allow set the permission to granted with the flag USER_SET, and the flow went on to
+    the widget ask. Two seconds later, and still at the end of the walk 11 minutes later, the app had no
+    notification channel and had posted nothing: each channel is created when the first notification of
+    its kind is built (findings/android/README.md).
   on_decline: >-
-    Logged as denied or denied for good, with whether a rationale was due. After a denial for good,
-    Android shows no more dialogs; the app's contextual re-asks open the system's notification settings
-    instead.
+    Not seen yet (Q-040, second slice). In the code it is logged as denied or denied for good, with
+    whether a rationale was due. After a denial for good, Android shows no more dialogs; the app's
+    contextual re-asks open the system's notification settings instead.
   reask_policy: >-
-    Through the app's own screens while notifications stay off: A-ANDROID-SESSION-END-TURN-ON,
-    A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
+    Through the app's own screens while notifications stay off: A-ANDROID-FIRST-LESSON-NOTIF-ASK,
+    A-ANDROID-SESSION-END-TURN-ON, A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
   leads_to: [N-PRACTICE-REMINDER]
   confidence: confirmed
-  evidence: [EV-0081, EV-0090, EV-0109]
+  evidence: [EV-0081, EV-0090, EV-0109, EV-0116, EV-0117]
   open_questions: [Q-040]
   notes: >-
-    The dialog itself is Android's and has not been seen yet. The app logs permission_request before it
+    Seen once, in the yes walk of 2026-12-02 (one fresh install, one emulator, Android 13). The 0.6
+    seconds come from one poll of the top activity. The app logs permission_request before the dialog
     and permission_result after it (EV-0090).
+- id: A-ANDROID-DAILY-GOAL
+  platform: android
+  asks_for: daily_goal
+  moment: >-
+    The 10th screen of the welcome flow in both walks, after "Let's set up a learning routine!" and two
+    screens before the notification primer.
+  ui_copy:
+  - "What's your daily learning goal? (3, 10, 15 or 30 minutes a day)"
+  - "I'M COMMITTED (the button that moves on)"
+  - "The four goals carried the labels Curious, Casual, Consistent and Dedicated on one install, and Casual, Regular, Serious and Intense on the other."
+  on_accept: >-
+    The next screen answers with a result ("That's 25 words in your first week!" for 3 minutes), and
+    the screen after that is the notification primer.
+  on_decline: There is no skip. A goal must be chosen to go on.
+  leads_to: [A-ANDROID-NOTIF-PRIMER]
+  psych_levers: [commitment (the button says I'M COMMITTED), the reminder is then offered as help with the goal just set]
+  confidence: observed
+  evidence: [EV-0112, EV-0116, EV-0118]
+  notes: >-
+    Two walks on 2026-12-02, both choosing 3 minutes. The two sets of labels match the two arms of an
+    experiment named android_onboarding_goal_labels in the installs' stored assignments (EV-0118); that
+    the experiment causes the labels is our reading of the name. No screen in either walk asked for a
+    reminder time: the new user's stored settings already held 17:00 with smart scheduling on (EV-0118).
+- id: A-ANDROID-ONBOARDING-WIDGET
+  platform: android
+  asks_for: other
+  moment: >-
+    The screen right after the notification primer in both walks, whether the answer there was no or
+    yes, and before the first lesson.
+  ui_copy:
+  - "And I'll cheer you on from your home screen! (with a picture of the widget)"
+  - "One button and no other control: I'M IN on one install, GIVE DUO A HOME on the other."
+  - "The launcher's own dialog follows: Duolingo widget 2 × 1 / Keep your streak safe with Duo on your home screen! / Cancel / Add to home screen"
+  on_accept: >-
+    Add to home screen put the 2 × 1 widget on the launcher and the flow went on with no confirmation
+    screen. At the end of that walk the widget showed the streak (1) and "Come back soon!".
+  on_decline: >-
+    The app's screen has no way to say no. The no is Cancel in the launcher's dialog, after which the
+    flow went on. A-ANDROID-SESSION-END-WIDGET then asked again after the lesson.
+  reask_policy: Asked again 5 to 6 minutes later, at the end of the first lesson, in the walk that cancelled.
+  leads_to: [N-WIDGET-STREAK, A-ANDROID-SESSION-END-WIDGET]
+  psych_levers: [a second reminder surface asked for right after the first, a screen with a yes and no visible no, the widget is presented as keeping the streak safe]
+  confidence: observed
+  evidence: [EV-0112, EV-0116, EV-0118]
+  notes: >-
+    Two walks on 2026-12-02. The two button texts match two arms of an experiment named
+    reng_android_widget_primary_cta_commitment_v2 in the stored assignments (control with I'M IN, arm_2
+    with GIVE DUO A HOME); that the experiment causes the text is our reading of the name. The primer's
+    sentence and this one read as one: "I'll remind you to practice so it becomes a habit!" "And I'll
+    cheer you on from your home screen!".
+- id: A-ANDROID-FIRST-LESSON-NOTIF-ASK
+  platform: android
+  asks_for: os_notification_permission
+  moment: >-
+    The end of the onboarding lesson, for a user whose notifications are off: after "A streak is born!"
+    and before the streak goal. In the no walk it came 5 min 12 s after the no on the primer. In the yes
+    walk it did not come.
+  preconditions:
+  - The lesson was started from onboarding (the code's flag for the first lesson).
+  - No other notification opt-in screen is already queued for this lesson's end.
+  - A stored value named canShowNativeNotificationPermissionsModal is true. What computes it was not traced.
+  ui_copy:
+  - "Protect your 1 day streak with daily reminders! (the streak's length in orange)"
+  - "Allow Duolingo to send you notifications? / Allow / Don't allow (the primer's imitation card again)"
+  - TURN ON REMINDERS / NOT NOW
+  on_accept: >-
+    Not tapped. In the code, Allow and TURN ON REMINDERS share one branch that splits in two on a stored
+    value; the system dialog and the system settings page are the candidates, and which was not traced.
+  on_decline: >-
+    NOT NOW moved on to the streak goal. Android's dialog did not come and the permission's flags did
+    not change.
+  reask_policy: >-
+    Once, by its condition: only the lesson started from onboarding. Afterwards the install held a
+    stored count named notification_session_end_num_shows with the value 1, which suggests this ask
+    counts toward the limits of the later end-of-lesson asks. That is a reading of the name.
+  leads_to: [A-ANDROID-OS-NOTIF-PERMISSION]
+  psych_levers: [loss framing (protect the streak that is one minute old), the ask is repeated minutes after a no with a new reason, the same imitation card, the yes is the filled button]
+  confidence: confirmed
+  evidence: [EV-0112, EV-0115, EV-0118]
+  open_questions: [Q-040]
+  notes: >-
+    Seen once, in the no walk of 2026-12-02; its absence in the yes walk is one observation too. The
+    static sweep had missed this screen (NativeNotificationOptIn); the walk found it and the code was
+    read afterwards (EV-0115). No experiment name appears in its three conditions, and the install's
+    stored arm for the contextual re-asks was control, not eligible (EV-0114).
+- id: A-ANDROID-STREAK-GOAL
+  platform: android
+  asks_for: other
+  moment: >-
+    The end of the first lesson, in both walks: first "A streak is born!", then the streak goal. In the
+    no walk the notification ask (A-ANDROID-FIRST-LESSON-NOTIF-ASK) sat between the two.
+  ui_copy:
+  - "A streak is born! Practice every day to build a habit. (or: …to help it grow.) / I'M COMMITTED"
+  - "Reach a Streak Goal to evolve your flame! / 7 days (earn 35 gems), 14 (140), 30 (210), 50 (350) / COMMIT TO MY GOAL"
+  on_accept: Both walks chose 7 days and went on.
+  on_decline: >-
+    Neither screen has a way to say no. The goal's button stays disabled until a goal is chosen, there
+    is no skip, and the system's Back key did nothing (tried once).
+  leads_to: [N-STREAK-SAVER]
+  psych_levers: [commitment (two buttons in a row say commit), goal setting, a reward that grows with the goal, no opt-out]
+  confidence: observed
+  evidence: [EV-0112, EV-0116]
+  notes: >-
+    Two walks on 2026-12-02. This is a commitment ask, not a permission. It is listed because the
+    streak it starts is what the notification ask beside it, and the streak notifications later, refer
+    to. Its iOS counterpart is A-IOS-STREAK-GOAL.
+- id: A-ANDROID-SESSION-END-WIDGET
+  platform: android
+  asks_for: other
+  moment: >-
+    The end of the first lesson, after the streak goal, in the walk that had cancelled the widget
+    during onboarding. In the walk that had added the widget it did not come.
+  ui_copy:
+  - "See your streak right on your home screen! / ADD WIDGET / MAYBE LATER"
+  on_decline: MAYBE LATER moved on to the profile screen.
+  leads_to: [N-WIDGET-STREAK]
+  psych_levers: [the second ask for the same surface within six minutes, this time with a way to say no]
+  confidence: observed
+  evidence: [EV-0112, EV-0116]
+  notes: Seen once, on 2026-12-02. ADD WIDGET was not tapped.
+- id: A-ANDROID-CREATE-PROFILE
+  platform: android
+  asks_for: other
+  moment: >-
+    The last screen before the home screen in both walks, about 8 to 11 minutes after the first launch:
+    after the first lesson and its end screens.
+  ui_copy:
+  - "Let's create a profile so you can keep learning! / CREATE PROFILE / an X at the top left"
+  on_decline: >-
+    The X led to the home screen in both walks. The app went on working without an account: the lesson,
+    the streak, the settings on the server and, in the yes walk, the granted permission all belong to a
+    user without a profile.
+  psych_levers: [the account is asked for after the first lesson and the first streak (something to lose), every notification ask comes before any account exists]
+  confidence: observed
+  evidence: [EV-0112, EV-0116, EV-0118]
+  notes: >-
+    Two walks on 2026-12-02; neither created a profile, so an email address was never asked for and no
+    email opt-in was seen. The web's counterpart is the sign-up that follows its onboarding
+    (findings/web/README.md).
 - id: A-ANDROID-SESSION-END-TURN-ON
   platform: android
   asks_for: notification_settings_reenable

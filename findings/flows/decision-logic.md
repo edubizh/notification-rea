@@ -135,7 +135,7 @@ What this adds to the model:
 
 ## 7. Unknowns
 
-- On Android: which arms and flags real users get, and whether they ever all hold at once (Q-044); whether the phone's own reminder runs, and beside the server's push or instead of it (Q-050); which pushes get the one-hour copy, and the limit on copies (Q-045).
+- On Android: which arms and flags real users get, and whether they ever all hold at once (two test installs were both control and not eligible for the contextual re-asks, the streak alarm and the targeted one-hour copy [EV-0119]; that is two draws, Q-044); whether the phone's own reminder runs, and beside the server's push or instead of it (Q-050); which pushes get the one-hour copy, and the limit on copies (Q-045).
 - Whether any of the 2020 behavior holds in 2026. The data is six years old.
 - What restarts the push reminders after the stop, other than a lesson. Section 3.1 lists what public sources say is sent to a lapsed user; none of it has been received by us (Q-051, Q-052, Q-055).
 - The cadence of everything in section 3.1 beyond "weekly" and "every few weeks".

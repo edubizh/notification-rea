@@ -6,10 +6,10 @@ This version covers the whole static sweep of the code:
 - batch 1 (Q-030 to Q-033): the build, the manifest, the channels, the push pipeline, and what the phone schedules by itself
 - batch 2 (Q-034 to Q-039): the asks and re-asks, the streak alarm's opt-in, the home-screen icon, the flags, the telemetry, and the values the server computes per user
 
-The words of the notifications are in `copy-templates.md` (Q-035). Nothing here has been seen on a device yet, except the first launch.
+The words of the notifications are in `copy-templates.md` (Q-035). On a device, only the first launch and the sign-up have been seen: the sign-up was walked twice on 2026-12-02 (Q-040, in the asks section below). No notification has been received yet.
 
 How to read the labels:
-- `confirmed` means read in the decompiled code of 6.106.7 (2508). It does not mean seen on a device. The one exception is the first launch [observed: EV-0063].
+- `confirmed` means read in the decompiled code of 6.106.7 (2508). It does not mean seen on a device. What was seen on a device is labeled `observed`, or says "in the walk" (EV-0063, EV-0112 to EV-0114, EV-0116 to EV-0119).
 - A second agent checked every fact against the code. Where its check corrected the first reading, the correction is what is written here, citing EV-0080 (batch 1) or EV-0109 (batch 2).
 - The P3 gate audit then judged 25 claims of this file again, three skeptics each. Its corrections are folded in and cite EV-0110.
 
@@ -209,12 +209,57 @@ At the first launch, logged out, nothing was asked. The app opened its welcome s
 ### The onboarding primer
 
 - **The screen.** It is a step of the welcome flow, `NotificationOptInFragment` [confirmed: EV-0109]. Duo says "I'll remind you to practice so it becomes a habit!", the sentence of the web primer (A-WEB-NOTIF-PRIMER) [confirmed: EV-0083].
-- **The card.** Under Duo, a card imitates the system dialog: "Allow **Duolingo** to send you notifications?" with "Allow" and "Don't allow". The main button reads "Remind me to practice", and "MAYBE LATER" is the way out [confirmed: EV-0083, EV-0109].
+- **The card.** Under Duo, a card imitates the system dialog: "Allow **Duolingo** to send you notifications?" with "Allow" and "Don't allow". The main button reads "Remind me to practice", and the code holds a "MAYBE LATER" for this machinery [confirmed: EV-0083, EV-0109]. In the two walks the onboarding primer showed no "MAYBE LATER" (below).
 - **When the system dialog comes.** Only on Android 13 or later, while notifications are off and the permission has not been denied for good [confirmed: EV-0081]. A check that fails counts as off [confirmed: EV-0109].
-- **Decline.** "Don't allow" and "MAYBE LATER" move on without launching the system dialog [confirmed: EV-0109, EV-0110]. So a no on the imitation does not use up the system's own ask, which is the web's design too [inferred from EV-0081, EV-0109].
-- **After a denial for good,** the primer becomes a variant that the code names `notification_re_opt_in` [confirmed: EV-0109]. What it shows was not traced.
+- **Decline.** "Don't allow" and "MAYBE LATER" move on without launching the system dialog [confirmed: EV-0109, EV-0110]. So a no on the imitation does not use up the system's own ask, which is the web's design too [inferred from EV-0081, EV-0109]. The no walk saw exactly this for "Don't allow" [observed: EV-0112].
+- **After a denial for good,** the primer becomes a variant that the code names `notification_re_opt_in` [confirmed: EV-0109]. What it shows was not traced and not seen.
 - **For a returning user,** the resurrection onboarding uses the same machinery, with "remind me to practice" and "maybe later" [confirmed: EV-0109].
-- **Not traced:** where the primer sits in the welcome flow. The onboarding walk (Q-040) will show it.
+
+### The sign-up on a device: two walks (Q-040)
+
+On 2026-12-02 the sign-up was walked twice on the `duo-root` emulator (Android 13, a Google phone to the app), each time on a fresh install of 6.106.7, logged out, with the real clock and the network on. The first walk said no to every ask, the second said yes to every ask but the account [observed: EV-0112, EV-0116]. Everything in this subsection is from those two walks, so from two installs on one device.
+
+**The order.** Both walks met the same screens in the same order, apart from the asks that an earlier answer removed:
+
+| # | Screen | No walk | Yes walk |
+|---|---|---|---|
+| 1 to 9 | Welcome, Duo's greeting, "9 quick questions", course, how you heard, level, why, "Let's set up a learning routine!" | | |
+| 10 | Daily goal, 3 to 30 minutes, button "I'M COMMITTED" | 3 min | 3 min |
+| 11 | "That's 25 words in your first week!" | | |
+| 12 | **The notification primer**, 1 min 57 s and 2 min 22 s after the first launch | "Don't allow" on the card | "REMIND ME TO PRACTICE" |
+| | **Android's own dialog** | did not come | 0.6 s later; Allow |
+| 13 | **Widget:** "And I'll cheer you on from your home screen!", one button | then Cancel in the launcher's dialog | then "Add to home screen" |
+| 14 to 16 | What you can achieve, where to start, "your first 2 minute lesson" | | |
+| | The first lesson, 11 or 12 exercises, 3.5 to 5.5 minutes | | |
+| | "You're a learner!", "let's build a habit", then "A streak is born!" with "I'M COMMITTED" | | |
+| | **"Protect your 1 day streak with daily reminders!"** | shown; NOT NOW | not shown |
+| | **Streak goal:** 7, 14, 30 or 50 days, "COMMIT TO MY GOAL" | 7 days | 7 days |
+| | **"See your streak right on your home screen!"** | shown; MAYBE LATER | not shown |
+| | **"Let's create a profile so you can keep learning!"** | X | X |
+| | Home, 8.5 and 11 minutes after the first launch | | |
+
+What the walks add to the code's reading [observed: EV-0112, EV-0116, unless another label is given]:
+
+- **The primer's place.** It is the 12th screen, about two minutes in: right after the user has committed to a daily goal, and before the first lesson and before any account.
+- **The primer has one way to say no.** There was no "MAYBE LATER" on either install. The yes is the full-width green button. The no is the grey "Don't allow" on the imitation card, where a blue arrow points at "Allow". The card copies Android's dialog word for word.
+- **Yes.** The main button put Android's dialog on top within 0.6 seconds (one poll). Allow set the permission to granted with the flag USER_SET.
+- **No.** "Don't allow" on the card went straight on. Android's dialog never came in the whole walk, and the permission's flags stayed as at install. So the system's ask was still unused at the end.
+- **The second ask, five minutes after the no.** At the end of the first lesson, right after "A streak is born!", the no walk met "Protect your **1 day streak** with daily reminders!", with the same imitation card, "TURN ON REMINDERS" and "NOT NOW". It came 5 min 12 s after the no. The static sweep had missed this screen. In the code it is `NativeNotificationOptIn`, a slide added to a lesson's end when three things hold: the lesson was started from onboarding, no other notification opt-in screen is queued, and a stored value named `canShowNativeNotificationPermissionsModal` is true [confirmed: EV-0115]. No experiment name appears in those conditions, and what computes the stored value was not traced [confirmed: EV-0115]. "NOT NOW" changed nothing in the permission. The yes walk did not meet the screen.
+- **Three asks had no way to say no:** the widget screen in onboarding (the no is Cancel in the launcher's own dialog), "A streak is born!" with its one button "I'M COMMITTED", and the streak goal, where Back did nothing.
+- **The widget is asked for twice.** After a Cancel in onboarding, the lesson's end asked again, this time with "MAYBE LATER". After an add, it did not.
+- **No reminder time is asked for.** Neither walk met a screen with a time of day, a calendar or an alarm, and the streak alarm was not offered. The new user's stored settings already held a reminder time of 17:00 with smart scheduling on, and practice reminders by push and by email on, the same on both installs [observed: EV-0118]. They are the defaults of the web's new user too (EV-0047). The permission granted on the phone did not change them [observed: EV-0118].
+- **The account comes last.** Every ask above comes before the profile screen, and its X leads to the home screen. A user without a profile had a streak, settings on the server and, in the yes walk, a granted permission.
+- **Texts that differed between the two installs:** the daily goal's four labels, and the widget screen's one button ("I'M IN" or "GIVE DUO A HOME"). Each matches an experiment in which the two installs had different arms, `android_onboarding_goal_labels` and `reng_android_widget_primary_cta_commitment_v2` [observed: EV-0118 for the arms; inferred from the names for the cause].
+
+**What the phone held at the end of each walk**, 11 and 13 minutes after the first launch [observed: EV-0113, EV-0117]:
+
+- **No channel, no notification.** With the permission granted, the app still had no notification channel and had posted nothing. This fits the code, where each channel is created when the first notification of its kind is built.
+- **Alarms for the icon, in both walks:** five `UNHINGED_APP_ICON_UPDATE` alarms (the next two midnights at 00:00:30, and 1, 3 and 7 days after the first launch, within a minute) and one `UNEXTENDED_STREAK_APP_ICON_UPDATE` in the first hour of the next day. So the icon chain is armed whether or not notifications are allowed.
+- **One alarm more in the yes walk,** for the widget (`APPWIDGET_UPDATE_REQUESTED`).
+- **No alarm for a practice reminder or a streak alarm** in either walk, and no job for one in the yes walk, where the five WorkManager jobs were read by name: housekeeping and uploads, and one, `CalendarEventOTAWorker`, that runs every hour. The no walk had five jobs of the same shape, not read by name. So right after the sign-up, the phone itself had scheduled no reminder. Whether it schedules one later (after a push arrives, at the next start, or under a flag these installs lack) is for the clock run (Q-050).
+- **On the launcher** after the yes walk: the 2 × 1 widget with the streak (1) and "Come back soon!", and the default app icon (one screenshot).
+
+Not walked yet, for Q-040's second slice: a no on Android's own dialog, the primer's variant after a denial for good, and a yes on the second ask.
 
 ### Asks while notifications stay off
 
@@ -290,6 +335,23 @@ So the alarm goes only to users who already allow notifications. It asks for the
   - Not traced: `notif_android_targeted_local_resend`, `notif_android_fallback_communication_assets_v2` and `_v3`, `notif_android_notification_preferences_link`, `notif_android_pokemon_onboarding_hook`, `momentum_android_sticky_notif_ungate_low_streak`, `tsl_android_leagues_notifications_deeplink_to_lesson`, and `tsl_targeted_energy_full_notifications_v2` (CONTROL, OPT_IN, ENGAGED_LEARNERS) [confirmed: EV-0087].
 - **Elsewhere.** The streak alarm (`momentum_android_streak_alarms` and four more), the icons (`reng_android_*`), streak freezes from notifications (`retention_android_more_sf_from_duo_notifications`), the streak nudge, and the free streak freeze below [confirmed: EV-0093, EV-0104, EV-0108].
 
+### The arms of two installs (Q-044)
+
+The app keeps the server's experiment assignments as readable JSON in its own files. After each walk of Q-040 they were read by name [observed: EV-0114, EV-0118, EV-0119]. Each install held 554 entries, each with a `condition`, a `destiny`, and the flags `eligible` and `treated`. By the names, `destiny` is the arm drawn for the user and `condition` the arm that applies; where a user is not eligible the two can differ [inferred from EV-0119]. Two installs are two draws, not a rate.
+
+- **The same on both installs, all "not eligible":**
+  - `notif_android_contextual_se_opt_in_v2`: control. So neither install would get the 8 or 12 contextual re-asks; the control arm's "Turn on reminders" ask is what the code leaves them.
+  - `momentum_android_streak_alarms`: control. This fits the yes walk, where no streak alarm was offered on a Google phone with notifications on.
+  - `notif_android_targeted_local_resend`: control. By our reading of the code this flag sits over the one-hour copy of the 15 targeted types, so that copy would be off for both [inferred from EV-0110, EV-0119].
+  - The free streak freeze: `retention_android_sf_app_open_cooldown_v8` has the condition `cooldown` on both, with destinies `model_0_threshold` and `model_1_threshold`; its versions 5 and 7 are control. `retention_android_sf_app_open_refactor` is control, eligible and treated on both.
+- **Different between the two installs,** eligible on both and not yet treated:
+  - `notif_remove_and_resend_streak_saver_window_android_v2` and `notif_resend_expire_past_midnight_v2`: experiment on one, control on the other. In the code these are among the flags of the follow-up re-sends, the 23:50 copy of the streak saver among them [confirmed: EV-0080, EV-0092].
+  - `notif_android_crying_duo_practice_reminder_v2`: experiment on one, control on the other.
+  - `notif_port_android_remove_resend_to_backend_v2`: `backend_targeted` on one, `backend` on the other. By its name this experiment moves the remove-and-resend from the phone to the server. That would make the one-hour copy a server send for some users. It is a lead from a name, not a finding [inferred from EV-0119].
+- **Not found:** no entry's name contains `local_practice`, so the flag behind the phone's own practice reminder is not among the 554 under that name.
+- **What this does to the matrix** (`findings/longitudinal/README.md`): it treats every arm as independent and equally likely. On these two installs the three arms that add the most notifications are all control and not eligible. That is two draws, but "not eligible" on both suggests those experiments are closed to new users for now [inferred from EV-0119].
+- **Not shown on a device:** the cadence of the re-asks. Both installs are control, where the code allows two asks at least 3 days apart, so it takes days. The clock run can show the phone's side of it (Q-050).
+
 ### Telemetry
 
 The app's event registry holds 1,281 events [confirmed: EV-0109].
@@ -321,11 +383,11 @@ Both values are computed on Duolingo's side. Whether the server also uses them t
 
 ## Open questions and limits of what we could see
 
-- One build: everything here is 6.106.7 (2508). Nothing beyond the first launch has been seen on a device.
-- Which pushes get the one-hour re-send, and when, is decided in a method that did not decompile. The clock run (Q-050) will show it at work.
-- Which experiment arms a device gets: the re-asks, the streak alarm and the free streak freeze (Q-044). The cadence of 8 or 12 asks (9 or 13) is live only in two arms.
-- Which arm of the free-freeze experiment applies which threshold, and whether CONTROL ever gives a freeze.
-- Where the onboarding primer sits in the welcome flow, and what its variant after a denial for good shows (Q-040).
+- One build: everything here is 6.106.7 (2508). On a device, only the first launch and two walks of the sign-up have been seen, on one emulator. No notification has been received.
+- Which pushes get the one-hour re-send, and when, is decided in a method that did not decompile. The clock run (Q-050) will show it at work. Both test installs are control for the targeted re-send, so it may not show on them.
+- The cadence of 8 or 12 asks (9 or 13) is live only in two arms, and both test installs are control (Q-044). What "not eligible" means for a new user is read from the field's name.
+- Which arm of the free-freeze experiment applies which threshold, and whether CONTROL ever gives a freeze. The installs' stored arm is named `cooldown` (EV-0119).
+- From the sign-up (Q-040): a no on Android's own dialog, the primer's variant after a denial for good, what a yes on the second ask does (the dialog or the settings page), what computes `canShowNativeNotificationPermissionsModal`, and where the code's "MAYBE LATER" shows.
 - What triggers the home banner and the widget promotion for users with notifications off, and where the control arm's "Turn on reminders" screen sends the user.
 - Whether the local practice reminder runs (Q-050). In code, it stops 6 days after the last XP (`copy-templates.md`).
 - What the calendar and usage-stats permissions are for.

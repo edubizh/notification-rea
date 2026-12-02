@@ -53,8 +53,8 @@ stateDiagram-v2
 
 | State | Event | When | Label | Evidence | Rule | Scenarios |
 |---|---|---|---|---|---|---|
-| new | A-ANDROID-NOTIF-PRIMER | on the first day | inferred | EV-0081, EV-0083, EV-0109 | R-ANDROID-NOTIF-PRIMER | active, android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
-| new | A-ANDROID-OS-NOTIF-PERMISSION | on the first day | confirmed | EV-0081, EV-0109, EV-0110 | R-ANDROID-OS-NOTIF-PERMISSION | active, android-everything-on, at-risk, clock-run, fixed-time, lapsed, returning |
+| new | A-ANDROID-NOTIF-PRIMER | on the first day | observed | EV-0081, EV-0083, EV-0109, EV-0112, EV-0116 | R-ANDROID-NOTIF-PRIMER | active, android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
+| new | A-ANDROID-OS-NOTIF-PERMISSION | on the first day | confirmed | EV-0081, EV-0109, EV-0110, EV-0112, EV-0116 | R-ANDROID-OS-NOTIF-PERMISSION | active, android-everything-on, at-risk, clock-run, fixed-time, lapsed, returning |
 | new | A-ANDROID-STREAK-ALARM-PROMO | on the first day | confirmed | EV-0097, EV-0098, EV-0109, EV-0110 | R-ANDROID-STREAK-ALARM-PROMO | android-everything-on |
 | new | A-ANDROID-SESSION-END-CONTEXTUAL | on the first day | confirmed | EV-0086, EV-0094, EV-0095, EV-0109, EV-0110 | R-ANDROID-REASK-SPREAD-OUT | android-notifications-off |
 | new | A-IOS-MOTIVATION-QUESTION | on the first day | published | EV-0022, EV-0023 | R-IOS-MOTIVATION-QUESTION | new-user-ios |

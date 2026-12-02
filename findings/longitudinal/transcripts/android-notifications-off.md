@@ -23,7 +23,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 18:50 | user: install | | | | | | |
-| 18:53 | A-ANDROID-NOTIF-PRIMER | in_app | client | inferred | EV-0081, EV-0083, EV-0109 |  | R-ANDROID-NOTIF-PRIMER |
+| 18:52 | A-ANDROID-NOTIF-PRIMER | in_app | client | observed | EV-0081, EV-0083, EV-0109, EV-0112, EV-0116 |  | R-ANDROID-NOTIF-PRIMER |
 | 19:00 | user: lesson | | | | | | |
 | 19:01 | A-ANDROID-SESSION-END-CONTEXTUAL | in_app | client | confirmed | EV-0086, EV-0094, EV-0095, EV-0109, EV-0110 | reask_cap_spread_out (inferred) | R-ANDROID-REASK-SPREAD-OUT |
 

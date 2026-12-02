@@ -548,9 +548,9 @@ questions:
   phase: P4
   deliverable: findings/catalog/asks.yaml
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-041
   question: Which API calls register the device for push (token upload endpoint and fields) and change
     notification settings?
@@ -586,9 +586,28 @@ questions:
   phase: P4
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Read on two fresh installs of 6.106.7 on one emulator (Android 13), 2026-12-02, logged out:
+    two draws, not a rate. The app stores the server''s assignments as readable JSON, 554 entries each,
+    with condition, destiny, eligible and treated. On both installs notif_android_contextual_se_opt_in_v2,
+    momentum_android_streak_alarms and notif_android_targeted_local_resend are control and not eligible,
+    and the free freeze''s retention_android_sf_app_open_cooldown_v8 is "cooldown", not eligible. So
+    neither install gets the 8 or 12 contextual re-asks, the streak alarm offer or the targeted one-hour
+    copy; the yes walk on a Google phone was indeed not offered the alarm. The installs differ in four
+    re-send and copy experiments, among them notif_port_android_remove_resend_to_backend_v2 (backend
+    against backend_targeted), whose name suggests the one-hour re-send is moving to the server (a
+    lead, not a finding). The cadence of 8 or 12 cannot show on these installs. The control arm''s two
+    asks, 3 days apart, need days, so the phone''s side of them goes to the clock run (Q-050). The
+    matrix treats the arms as independent and equally likely; these two draws suggest the three
+    busiest arms are closed to new users for now. Reading: findings/android/README.md, "The arms of
+    two installs".'
+  confidence: observed
+  evidence:
+  - EV-0114
+  - EV-0118
+  - EV-0119
 - id: Q-045
   question: What do the timing methods that jadx could not decompile say when read as bytecode (smali)?
     Which pushes get the one-hour copy and what chains the 23:50 copy (FollowUpNotificationScheduleWorker

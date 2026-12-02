@@ -96,7 +96,7 @@ Version 0 holds what public sources say (`findings/prior-art.md` section 5), wha
 
 ## What the Android rules model (P3, Q-056)
 
-These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [EV-0110]. None has been seen on a device yet (Q-040, Q-050). Each is `decided_by: client`, because the code shows that the phone decides.
+These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [EV-0110]. Of these, only the primer and Android's dialog have been seen on a device, in two walks of the sign-up [EV-0112, EV-0116]; the rest wait for the clock run (Q-050). Each is `decided_by: client`, because the code shows that the phone decides.
 
 | Rule | Label | Open parameters and switches |
 |---|---|---|
@@ -119,7 +119,7 @@ Each item names the question that will supply it.
 
 - **More of the streak freezes** (Q-057 modeled the count, its use on a missed day, the free freeze at app open and the frozen icon): freezes bought with gems, freezes given when a later streak starts, Earn Back and repair, the free freeze at the end of a lesson (award source `session_end`), whether a freeze the user holds keeps the streak saver back (H-14), and the `streak_frozen` flag that gives a practice push another sound [EV-0073].
 - **Pushes to a web user.** The reminder rules have no platform condition, so a web scenario with the permission granted would receive them. Which types Duolingo sends as web push is unknown (Q-055), so the one web scenario declines the permission, as the walk did.
-- **On Android:** which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the icon's check at a random minute after midnight, and the lost-streak, broken-heart and zero-streak icons; taps and swipes on a notification, which skip the one-hour copy; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
+- **On Android:** the second notification ask at the end of the onboarding lesson for a user who said no, seen in one walk [EV-0112, EV-0115], and whether it counts toward the limits of the later asks; the widget, streak-goal and profile asks of the sign-up [EV-0112, EV-0116]; which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the icon's check at a random minute after midnight, and the lost-streak, broken-heart and zero-streak icons; taps and swipes on a notification, which skip the one-hour copy; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
 - **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).
 - **Which copy is sent.** The bandit of the 2020 paper needs the template pool (Q-035, Q-053).
 - **Email**: the weekly progress email, and any re-engagement emails after the push reminders stop (Q-052).

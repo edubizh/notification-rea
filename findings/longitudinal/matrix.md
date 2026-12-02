@@ -91,8 +91,8 @@ No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE
 | R-PRACTICE-REMINDER | push | 12 | 07:40 on day 1; 07:30 on days 2-5, 7-13 | push_permission on; smart_scheduling on; response_rate_2h 0.8 |
 | R-PRACTICE-REMINDER-FIXED | push | 1 | haptic (R-ANDROID-HAPTIC-LOW-RATE): 17:00 on day 5 | push_permission on; smart_scheduling off; response_rate_2h 0.2 |
 | R-PRACTICE-REMINDER-FIXED | push | 1 | 17:00 on day 5 | push_permission on; smart_scheduling off; response_rate_2h 0.8 |
-| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 08:03 on day 0 | every combination |
-| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 08:04 on day 0 | primer_answer accept; android_13_plus on |
+| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 08:02 on day 0 | every combination |
+| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 08:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 1 | 17:00 on day 5 | push_permission on; local_practice_reminder on |
 | R-ANDROID-RESEND-PRACTICE | local | 1 | 08:30 on day 5 | push_permission on; smart_scheduling on; targeted_local_resend on |
 | R-ANDROID-RESEND-PRACTICE | local | 1 | 18:00 on day 5 | push_permission on; smart_scheduling off; targeted_local_resend on |
@@ -160,8 +160,8 @@ No combination gets anything from R-REMINDER-STOP-NOTICE or R-REMINDER-STOP-NOTI
 | R-STREAK-SAVER | push | 2 | 22:00 on days 6, 10 | push_permission on; streak_freezes 0; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-SAVER | push | 3 | 22:00 on days 6, 10-11 | push_permission on; streak_freezes 2<br>or push_permission on; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
 | R-STREAK-FREEZE-USED | push | 2 | 00:00 on days 7, 11 | push_permission on; streak_freezes 2<br>or push_permission on; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
-| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 21:03 on day 0 | every combination |
-| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 21:04 on day 0 | primer_answer accept; android_13_plus on |
+| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 21:02 on day 0 | every combination |
+| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 21:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 10 | 17:00 on days 1-6, 8-11 | push_permission on; local_practice_reminder on |
 | R-ANDROID-RESEND-PRACTICE | local | 4 | 22:00 on days 6, 10-11; 07:40 on day 8 | push_permission on; smart_scheduling on; targeted_local_resend on |
 | R-ANDROID-RESEND-PRACTICE | local | 10 | 18:00 on days 1-6, 8-11 | push_permission on; smart_scheduling off; targeted_local_resend on |
@@ -252,8 +252,8 @@ Each row is one list of events that a rule gives, and the combinations that get 
 | R-STREAK-FREEZE-USED | push | 2 | 00:00 on days 6, 8 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3<br>or push_permission on; streak_freezes 0; free_freeze_arm COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-FREEZE-USED | push | 1 | 00:00 on day 6 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL; return_probability 0.7<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
 | R-STREAK-FREEZE-USED | push | 3 | 00:00 on days 6, 8-9 | push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
-| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 08:03 on day 0 | every combination |
-| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 08:04 on day 0 | primer_answer accept; android_13_plus on |
+| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 08:02 on day 0 | every combination |
+| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 08:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 8 | 17:00 on days 5-12 | push_permission on; local_practice_reminder on |
 | R-ANDROID-RESEND-PRACTICE | local | 8 | 09:00 on days 5-6; 20:30 on days 7-12 | push_permission on; smart_scheduling on; targeted_local_resend on |
 | R-ANDROID-RESEND-PRACTICE | local | 8 | 18:00 on days 5-12 | push_permission on; smart_scheduling off; targeted_local_resend on |
@@ -352,8 +352,8 @@ Each row is one list of events that a rule gives, and the combinations that get 
 | R-STREAK-SAVER | push | 2 | 22:00 on days 7-8 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL; return_probability 0.7<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
 | R-STREAK-FREEZE-USED | push | 2 | 00:00 on days 8-9 | push_permission on; streak_freezes 2<br>or push_permission on; free_freeze_arm COOLDOWN; return_probability 0.7 |
 | R-STREAK-FREEZE-USED | push | 1 | 00:00 on day 8 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL; return_probability 0.7<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
-| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 18:03 on day 0 | every combination |
-| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 18:04 on day 0 | primer_answer accept; android_13_plus on |
+| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 18:02 on day 0 | every combination |
+| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 18:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 12 | 17:00 on days 1-12 | push_permission on; local_practice_reminder on |
 | R-ANDROID-RESEND-PRACTICE | local | 6 | 18:30 on days 7-12 | push_permission on; smart_scheduling on; targeted_local_resend on |
 | R-ANDROID-RESEND-PRACTICE | local | 6 | 18:00 on days 7-12 | push_permission on; smart_scheduling off; targeted_local_resend on |
@@ -449,8 +449,8 @@ Each row is one list of events that a rule gives, and the combinations that get 
 | R-STREAK-FREEZE-USED | push | 2 | 00:00 on days 5-6 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-FREEZE-USED | push | 2 | 00:00 on days 5, 24 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
 | R-STREAK-FREEZE-USED | push | 3 | 00:00 on days 5-6, 24 | push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
-| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 12:03 on day 0 | every combination |
-| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 12:04 on day 0 | primer_answer accept; android_13_plus on |
+| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 12:02 on day 0 | every combination |
+| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 12:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 10 | 17:00 on days 4-8, 23-27 | push_permission on; local_practice_reminder on |
 | R-ANDROID-RESEND-PRACTICE | local | 12 | 13:00 on days 4-9; 09:45 on days 23-28 | push_permission on; smart_scheduling on; targeted_local_resend on |
 | R-ANDROID-RESEND-PRACTICE | local | 12 | 18:00 on days 4-9, 23-28 | push_permission on; smart_scheduling off; targeted_local_resend on |
@@ -560,8 +560,8 @@ Each row is one list of events that a rule gives, and the combinations that get 
 | R-STREAK-FREEZE-USED | push | 2 | 00:00 on days 15-16 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-FREEZE-USED | push | 5 | 00:00 on days 15-16, 24, 37, 52 | push_permission on; free_freeze_arm OLD_CONTROL; return_probability 0.7<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
 | R-STREAK-FREEZE-USED | push | 8 | 00:00 on days 15-16, 24-25, 37-38, 52-53 | push_permission on; free_freeze_arm COOLDOWN; return_probability 0.7 |
-| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 18:53 on day 0 | every combination |
-| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 18:54 on day 0 | primer_answer accept; android_13_plus on |
+| R-ANDROID-NOTIF-PRIMER | in_app | 1 | 18:52 on day 0 | every combination |
+| R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 18:53 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 50 | 17:00 on days 1-28, 31-41, 46-56 | push_permission on; local_practice_reminder on |
 | R-ANDROID-RESEND-PRACTICE | local | 22 | 19:30 on days 14-17, 23-28, 36-41, 51-56 | push_permission on; smart_scheduling on; targeted_local_resend on |
 | R-ANDROID-RESEND-PRACTICE | local | 50 | 18:00 on days 1-28, 31-41, 46-56 | push_permission on; smart_scheduling off; targeted_local_resend on |

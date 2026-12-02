@@ -3101,3 +3101,156 @@ evidence:
 
     '
   collected_by: chief
+- id: EV-0112
+  kind: device-observation
+  title: 'Android onboarding walk, decline everything: primer after daily goal, card Don''t allow skips
+    OS dialog, post-lesson re-ask (Q-040 run B)'
+  collected: '2026-12-02'
+  source: duo-root emulator-5554 (Android 13, Google), fresh install, logged out, adb screencap + uiautomator
+    dumps
+  summary: 'ONE walk on ONE fresh install, 2026-12-02, logged out, duo-root emulator (Android 13, Google),
+    real clock, network on; first launch 02:41:43 EST. Sequence: welcome, 9-question flow (course, source,
+    level, motivation, routine, daily goal), then the notification primer ''I''ll remind you to practice
+    so it becomes a habit!'' with an imitation system card (Allow / Don''t allow) and REMIND ME TO PRACTICE,
+    no MAYBE LATER. Card ''Don''t allow'' moved on without Android''s permission dialog (flags unchanged).
+    Then a widget ask with only I''M IN, which opened the launcher pin-widget dialog (Cancel). After the
+    first lesson: streak start (I''M COMMITTED only), re-ask ''Protect your 1 day streak with daily reminders!''
+    (NOT NOW, no OS dialog), Streak Goal with no decline, widget re-ask (MAYBE LATER), create-profile
+    (X), home at 02:50:12. No reminder-time screen; no home-screen notification nudge in 2 min.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-runB-decline-20261202/observation.md
+  sha256: 20fee7ea2ecc9c7a4077964620a9c5403594616489d2663473efc2c9398d29a2
+  collected_by: device-analyst
+- id: EV-0113
+  kind: device-observation
+  title: 'Android end state after decline-everything onboarding: no channels, no notifications, 6 app-icon
+    alarms, 5 WorkManager jobs (Q-040 run B)'
+  collected: '2026-12-02'
+  source: adb dumpsys package/notification --noredact/alarm/jobscheduler, cmd appops, duo-root emulator-5554
+  summary: 'ONE walk on ONE fresh install, 2026-12-02, logged out, duo-root emulator (Android 13, Google),
+    real clock, network on; first launch 02:41:43 EST, dumps 02:52:32 EST, no force-stop. POST_NOTIFICATIONS
+    granted=false without USER_SET; appop POST_NOTIFICATION ignore. com.duolingo has 0 notification channels
+    and 0 notifications. Alarms: 5x RTC_WAKEUP com.duolingo.action.UNHINGED_APP_ICON_UPDATE (12-03 00:00:30,
+    12-03 02:42:29, 12-04 00:00:30, 12-05 02:42:29, 12-09 02:42:29) and 1x UNEXTENDED_STREAK_APP_ICON_UPDATE
+    (12-03 00:46:30). Jobs: WorkManager SystemJobService ids 1, 4 (24h, ~12-03 02:41), 13 (12h, ~12-02
+    14:43), 73, 74 (55m, ~03:45), plus Google datatransport (15m). Worker classes not resolved (WorkManager
+    DB is in no_backup, not pulled).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-runB-decline-20261202/state/summary.md
+  sha256: c5a392c56d707da1aed7884de86f01c2dc51523cc9cedd78568598df878f22ad
+  collected_by: device-analyst
+- id: EV-0114
+  kind: device-observation
+  title: 'Stored experiment arms for one fresh Android install: contextual SE opt-in, streak alarms, targeted
+    local resend all control (Q-044)'
+  collected: '2026-12-02'
+  source: experiments.json cached under the app's files dir, pulled as root from duo-root after the run
+    B walk; redacted note
+  summary: 'ONE fresh install, 2026-12-02, logged out, duo-root emulator (Android 13, Google), real clock,
+    network on; first launch 02:41:43 EST. The app caches its experiment assignments as readable JSON
+    (554 entries; condition, destiny, eligible, treated). notif_android_contextual_se_opt_in_v2 = control
+    (not eligible), momentum_android_streak_alarms = control (not eligible), notif_android_targeted_local_resend
+    = control (not eligible). No entries named AppOpenSf or local_practice; retention_android_sf_app_open_refactor
+    = control, treated. 10 experiments treated, 187 eligible. One install only: arms are per-user assignments,
+    not population rates.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-runB-decline-20261202/appdata-arms.md
+  sha256: 42d5bd40fbf25f6a34c4b6d315735410dd266fba042c9bd53554b7a42989030f
+  collected_by: device-analyst
+- id: EV-0115
+  kind: apk-static
+  title: 'Native notification opt-in: a session-end slide queued after the onboarding lesson (p730.x,
+    NativeNotificationOptInViewModel)'
+  collected: '2026-12-02'
+  source: 'jadx tree of base.apk: defpackage/p730.java:537,2223,2456-2469; pqr.java:143-148; lds.java;
+    f430.java:67,144; u7f.java:393-408; plurals.xml'
+  summary: 'The headline ''Protect your {n} day streak with daily reminders!'' (plural protect_your_num_day_streak_with_daily_reminders)
+    belongs to NativeNotificationOptInViewModel (lds), whose four tap targets are ALLOW, DONT_ALLOW, NOT_NOW
+    and TURN_ON. Its slide, NativeNotificationOptIn (SessionEndMessageType NATIVE_NOTIFICATION_OPT_IN),
+    is added to a lesson''s end screens when three things hold: no other NotificationOptInScreen is already
+    queued, the lesson was started from onboarding (onboardingVia == OnboardingVia.ONBOARDING, the flag
+    that also adds FrameFirstLesson), and SessionEndPreferences.canShowNativeNotificationPermissionsModal
+    is true. It is added just before the streak goal picker. No experiment name appears at the call site.
+    Not traced: what computes canShowNativeNotificationPermissionsModal, and what the ALLOW/TURN_ON branch
+    does on each side of its boolean.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/excerpts-reasks/native-optin-first-lesson-20261202.md
+  sha256: 5c30d098f136a2d7a455311686c42d884e02e9fb1042fd780bdc6735059f9e21
+  collected_by: chief
+- id: EV-0116
+  kind: device-observation
+  title: 'Android onboarding walk, accept every ask: primer button opens the system dialog, no reminder-time
+    ask (Q-040 run A)'
+  collected: '2026-12-02'
+  source: duo-root emulator-5554, UI walk with adb input, screenshots and uiautomator dumps
+  summary: 'ONE walk on ONE fresh install, 2026-12-02, logged out, duo-root emulator (Android 13, Google),
+    real clock, network on, first launch 02:57:44 EST. Primer ''I''ll remind you to practice so it becomes
+    a habit!'' (after daily goal, before first lesson): main button REMIND ME TO PRACTICE opened Android''s
+    POST_NOTIFICATIONS dialog (''Allow Duolingo to send you notifications?'' Allow/Don''t allow) 0.6 s
+    after the tap; Allow -> granted=true USER_SET. Widget ask button ''GIVE DUO A HOME'' (run B: I''M
+    IN), launcher pin dialog, Add to home screen. Post-lesson notification re-ask and widget re-ask did
+    not appear. No reminder-time, calendar, alarm or streak-alarm ask. Zero channels 3 s after Allow.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-runA-accept-20261202/observation.md
+  sha256: 62d1c9f335818d1e9b1108ddd327a375f011c501a2e65b9bde40dea8fed3431d
+  collected_by: device-analyst
+- id: EV-0117
+  kind: device-observation
+  title: 'Android end state after accept-all onboarding: permission granted, zero channels, icon and widget
+    alarms, named WorkManager workers (Q-040 run A)'
+  collected: '2026-12-02'
+  source: adb dumpsys package/notification/alarm/jobscheduler, cmd appops, workdb SystemIdInfo
+  summary: 'ONE walk on ONE fresh install, 2026-12-02, logged out, duo-root emulator (Android 13, Google),
+    real clock, network on, first launch 02:57:44 EST. End state 03:11 EST: POST_NOTIFICATIONS granted
+    (USER_SET); zero channels, nothing posted. Alarms: 5 UNHINGED_APP_ICON_UPDATE, 1 UNEXTENDED_STREAK_APP_ICON_UPDATE,
+    plus APPWIDGET_UPDATE_REQUESTED (new vs run B). Jobs 1 OldFilesCleanup, 4 LearnerSpeechUpload 24h,
+    14 RecommendationHintsUpload 12h, 73 SessionResourcesCleanup 7d, 74 CalendarEventOTAWorker 1h; no
+    notification worker.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-runA-accept-20261202/state/summary.md
+  sha256: 2a96f5ceb88bd7a904d9d955159652949226e2f9be5817ae0eaa9b371b591dae
+  collected_by: device-analyst
+- id: EV-0118
+  kind: device-observation
+  title: Stored experiment arms and notification settings of the run A install vs run B (Q-040, Q-044)
+  collected: '2026-12-02'
+  source: pulled app data (experiments.json, cached user JSON, shared_prefs), redacted notes
+  summary: 'ONE walk on ONE fresh install, 2026-12-02, logged out, duo-root emulator (Android 13, Google),
+    real clock, network on, first launch 02:57:44 EST. Arms differ between the two installs on widget
+    CTA (arm_2 ''GIVE DUO A HOME'', treated), onboarding goal labels, streak-alarm sub-tests, calendar
+    opt-in copy and four notif resend/copy tests. Server notification settings identical in A and B: practice
+    reminder push+email on, notify time 1020 (17:00), smart reminder time on, streak saver on.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-runA-accept-20261202/appdata-notes.md
+  sha256: 87dec94af897a111f502881bf831416e393e6ad6424c6aa17004cd00a9cc90e2
+  collected_by: device-analyst
+- id: EV-0119
+  kind: device-observation
+  title: 'Notification-related experiment arms stored on the two Q-040 installs: condition, destiny, eligible,
+    treated (Q-044)'
+  collected: '2026-12-02'
+  source: experiments.json in the app's files dir on each install, pulled as root after each walk; read
+    by name, arm fields only
+  summary: 'TWO fresh installs of one build on one emulator (duo-root, Android 13, Google), 2026-12-02,
+    logged out, real clock, network on; first launches 02:41:43 and 02:57:44 EST. Each stores 554 experiment
+    entries with condition, destiny, eligible and treated. On both installs: notif_android_contextual_se_opt_in_v2,
+    momentum_android_streak_alarms and notif_android_targeted_local_resend are control, not eligible,
+    not treated; retention_android_sf_app_open_cooldown_v8 is cooldown, not eligible (destiny model_0_threshold
+    on one install, model_1_threshold on the other; v5 and v7 are control, not eligible); retention_android_sf_app_open_refactor
+    is control, treated. They differ on: notif_port_android_remove_resend_to_backend_v2 (backend_targeted
+    vs backend, both eligible, not treated), notif_remove_and_resend_streak_saver_window_android_v2, notif_resend_expire_past_midnight_v2
+    and notif_android_crying_duo_practice_reminder_v2 (experiment vs control, eligible, not treated).
+    No entry name contains ''local_practice''. Arms are per-user assignments, not population rates; what
+    eligible and destiny mean is read from the field names.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q044-arms-both-installs-20261202.md
+  sha256: 332a1778a7a656d3fef97c5071aa4c90b59bc55503627a82be96ccc47e50ca64
+  collected_by: chief

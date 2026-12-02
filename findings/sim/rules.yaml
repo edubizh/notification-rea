@@ -346,32 +346,35 @@ rules:
   surface: in_app
   decided_by: client
   platforms: [android]
-  at: {after_install_minutes: 3}
+  at: {after_install_minutes: 2}
   when: {}
-  confidence: inferred
-  evidence: [EV-0081, EV-0083, EV-0109]
+  confidence: observed
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0112, EV-0116]
   reasoning: >-
     In the code the primer is a step of the welcome flow, NotificationOptInFragment: Duo's sentence,
-    a card that imitates the system dialog, "Remind me to practice" and "MAYBE LATER" (EV-0083,
-    EV-0109). Where it sits in the welcome flow, and whether every new user meets it, was not traced
-    (Q-040), so the rule is inferred. The minute only says that it comes during onboarding, before
-    the system dialog.
+    a card that imitates the system dialog, and the button "Remind me to practice" (EV-0083,
+    EV-0109). Two walks of the sign-up on fresh installs met it as the 12th screen, right after the
+    daily goal and before the first lesson, 1 min 57 s and 2 min 22 s after the first launch
+    (EV-0112, EV-0116). The minute is from those two walks, where the first launch stands for the
+    install. That every new user meets it is not shown: these are two installs on one emulator.
 - id: R-ANDROID-OS-NOTIF-PERMISSION
   emits: A-ANDROID-OS-NOTIF-PERMISSION
   surface: os_dialog
   decided_by: client
   platforms: [android]
-  at: {after_install_minutes: 4}
+  at: {after_install_minutes: 3}
   when:
     profile: {primer_answer: accept, android_13_plus: true}
   confidence: confirmed
-  evidence: [EV-0081, EV-0109, EV-0110]
+  evidence: [EV-0081, EV-0109, EV-0110, EV-0112, EV-0116]
   reasoning: >-
     The primer requests Android's notification dialog only on Android 13 or later, while
     notifications are off and the permission has not been denied for good (EV-0081). "Don't allow"
     and "MAYBE LATER" move on without it, so a no on the primer leaves the system's own ask unused
     (EV-0109, EV-0110). The scenario's primer_answer and android_13_plus settings say which way the
-    synthetic user went. The dialog itself has not been seen on a device (Q-040).
+    synthetic user went. Both ways were walked once on Android 13: after a yes the dialog was on
+    top within a second (EV-0116), and after "Don't allow" on the card it never came (EV-0112). The
+    simulator's clock counts minutes, so the dialog sits one minute after the primer.
 - id: R-ANDROID-LOCAL-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
   surface: local
