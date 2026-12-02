@@ -22,4 +22,4 @@ description: End-of-slice and end-of-session protocol for notification-rea. It r
    git push
    ```
    The author is Eli Dubizh only. No co-author trailers and no AI attribution. The hooks enforce this, so if a hook blocks you, fix the cause. Never use `--no-verify`.
-8. Give Eli a short progress note: what landed, what's next, and anything that needs him.
+8. Give Eli a short progress note: what landed, what's next, and anything that needs him. End it, always, with the exact commands for the next session in a code block, as the last thing in the note: `/clear`, then the next `/kickoff Q-xxx`. If that slice needs rea, say to start Claude Code from a shell that ran `source scripts/env.sh` instead.
