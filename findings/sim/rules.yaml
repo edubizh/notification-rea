@@ -80,6 +80,36 @@ params:
     confidence: inferred
     evidence: [EV-0015, EV-0022, EV-0069, EV-0111]
     note: 'A placeholder: the moment the missed day ends and its freeze is used (EV-0015). The push type streak_freeze_used exists in the app and in its settings (EV-0069, EV-0111), and as an iOS settings row (EV-0022), but no source gives the time it is sent.'
+  email_reminder_time:
+    value: '17:00'
+    confidence: inferred
+    evidence: [EV-0047, EV-0049]
+    note: 'A placeholder. No record gives the hour at which a reminder email arrives. The web settings page puts the reminder time under the email reminder (EV-0049), and that time is 17:00 for a new user (EV-0047), so it stands in.'
+  email_stop_after_days:
+    value: 7
+    confidence: published
+    evidence: [EV-0052, EV-0053]
+    note: 'The day of the "last reminder" email: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). Both signups did no lessons.'
+  weekly_email_weekday:
+    value: 0
+    confidence: inferred
+    evidence: [EV-0050]
+    note: 'A placeholder: Monday. The retention lead calls the progress email weekly (EV-0050). No source gives its day.'
+  weekly_email_time:
+    value: '12:00'
+    confidence: inferred
+    evidence: [EV-0050]
+    note: 'A placeholder: noon. No source gives the hour of the weekly progress email.'
+  weekly_email_first_after_days:
+    value: 7
+    confidence: inferred
+    evidence: [EV-0050]
+    note: 'Our reading: the email compares this week with the last (EV-0050), so the first is taken to come once seven days have passed since the install. No source says when the first one comes.'
+  weekly_email_stop_after_days:
+    value: 21
+    confidence: inferred
+    evidence: [EV-0050]
+    note: 'The retention lead says the weekly email keeps going "in the first few weeks" after a user is lost (EV-0050). Three weeks is our reading of "a few"; no source gives the number.'
 # A streak freeze covers one missed day while the streak is alive, and the streak lives on without
 # growing (EV-0015). The simulator keeps the count a user holds: `start` at install, one more for each
 # event of a rule that `gives: streak_freeze`, one less at the end of each missed day it covers. With
@@ -211,6 +241,70 @@ rules:
     iOS settings list the same row (EV-0022). So the push is taken to tell the user once for each
     covered day, on the day after it. The app does not decide its time, and no source gives it, so
     the time is a placeholder: the end of the covered day.
+# Email (Q-051, Q-052). These three rules need `email: true` in the profile: an account with an
+# email address, and the email switches as a new user has them, all on (EV-0047). None of our test
+# installs has an account, and no email has reached an inbox of ours.
+- id: R-EMAIL-PRACTICE-REMINDER
+  emits: N-PRACTICE-REMINDER
+  surface: email
+  decided_by: server
+  at: {daily_at: $email_reminder_time}
+  when:
+    lesson_today: false
+    inactive_days_min: 1
+    inactive_days_max: $email_stop_after_days-1
+    profile: {email: true}
+  confidence: inferred
+  evidence: [EV-0052, EV-0053, EV-0047, EV-0049]
+  reasoning: >-
+    Two third-party records of real inboxes show a reminder email in the owl's voice on most days of
+    a new signup's first week: on days 1, 2, 3, 5 and 6 in a 2026 archive (EV-0052), and 12 emails in
+    the first six days of a 2024 log (EV-0053). A new user has the email practice reminder switched
+    on (EV-0047), and the web settings page puts the reminder time under it (EV-0049). The rule is
+    inferred for three reasons. Both signups did no lessons at all, and the rule applies their
+    pattern to any user on a day without a lesson: for a learner who practices later than the
+    email's hour that means an email on every day, which no record covers. The rule sends one on
+    every day, where the archive skips day 4. And the hour is a placeholder. The email does not
+    need the notification permission.
+- id: R-EMAIL-LAST-REMINDER
+  emits: N-REMINDER-STOP-NOTICE
+  surface: email
+  decided_by: server
+  at: {daily_at: $email_reminder_time}
+  when:
+    inactive_days_min: $email_stop_after_days
+    inactive_days_max: $email_stop_after_days
+    profile: {email: true}
+  confidence: inferred
+  evidence: [EV-0052, EV-0053]
+  reasoning: >-
+    Both inbox records end the first week with a stop email: "Your last reminder from me", with the
+    preview "At least for now", on day 7 (EV-0052), and "These reminders don't seem to be working"
+    on day 8 (EV-0053). It is inferred because both signups did no lessons, and the rule applies
+    the same count of days to a learner who stops. In the 2024 log the reminder emails came back
+    three days after the stop email, a second stop email came on day 18, and the reminders came
+    back again after one day (EV-0053). That is one log, and it is not modeled: here the reminder
+    emails end with this one.
+- id: R-EMAIL-WEEKLY-PROGRESS
+  emits: N-WEEKLY-PROGRESS-EMAIL
+  surface: email
+  decided_by: server
+  at: {daily_at: $weekly_email_time}
+  when:
+    weekday: $weekly_email_weekday
+    days_since_install_min: $weekly_email_first_after_days
+    inactive_days_max: $weekly_email_stop_after_days
+    profile: {email: true}
+  confidence: published
+  evidence: [EV-0050, EV-0047, EV-0049]
+  reasoning: >-
+    Duolingo's retention lead describes a weekly "progress report type email" that compares this
+    week with the last, and says it keeps going in the first few weeks after a user is lost, with
+    copy written for a slow week (EV-0050). The email is a settings switch, on for the one new web
+    user we created (EV-0047, EV-0049). Its day, its hour and the number of weeks it goes on after
+    the last lesson are parameters, each a placeholder labeled inferred. The first one is taken to
+    come once a week has passed since the install, because it compares two weeks. No source states
+    that.
 - id: R-IOS-MOTIVATION-QUESTION
   emits: A-IOS-MOTIVATION-QUESTION
   surface: in_app

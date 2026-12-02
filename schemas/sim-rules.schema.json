@@ -72,6 +72,11 @@
         "inactive_days_min": { "$ref": "#/$defs/number" },
         "inactive_days_max": { "$ref": "#/$defs/number" },
         "last_lesson_within_hours": { "$ref": "#/$defs/hours", "description": "There is a lesson, and the latest one was at most this many hours ago." },
+        "weekday": {
+          "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 6 }, { "$ref": "#/$defs/param_ref" }],
+          "description": "The day of the week at the moment of firing: 0 is Monday, 6 is Sunday."
+        },
+        "days_since_install_min": { "$ref": "#/$defs/number", "description": "At least this many calendar days have passed since the install." },
         "after_rule": {
           "type": "object",
           "description": "The named rule has fired before this moment, at least days_min calendar days earlier.",

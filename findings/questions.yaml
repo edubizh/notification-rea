@@ -636,9 +636,41 @@ questions:
   phase: P5
   deliverable: findings/sim/rules.yaml
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
+  answer: 'Reconstructed as rules in findings/sim/rules.yaml, from public sources, the Android code
+    and one new web user''s settings. Nothing was received by us, so no rule is checked against a send
+    (Q-055). (1) The practice reminder: a push 23.5 hours after the last session, or at the reminder
+    time (17:00) with smart scheduling off; daily until the stop. (2) The stop: a notice on the seventh
+    day without practice (five in 2022), then no practice reminders. Its sender is not stated; the Android
+    app knows a push kind passive_aggressive, treats it as a second practice reminder and holds none of
+    the notice''s words, so the server probably sends it (inferred from a name). (3) The streak saver:
+    a push at 22:00 while the streak is alive and not extended; the server sends it, and the phone ignores
+    one that arrives before 20:00. (4) A freeze-used push on the day after a covered day, at a placeholder
+    time. (5) Email, for a user with an account: a reminder email on a day without a lesson on the first
+    to sixth day since the last active day, a last-reminder email on the seventh, and a weekly progress
+    email until three weeks after the last active day. The hours, the weekday and the three weeks are
+    placeholders, and the two inbox records behind the reminder emails are of signups who did no lessons.
+    In the simulator email needs neither the permission nor a streak, and it outlasts the last push by
+    about a week. Not reconstructed: which words are sent (the server writes every push''s title and body,
+    and the 2020 paper describes a bandit over templates), when the server sends the lapse, friend, quest,
+    league and sales kinds the app names (65 kinds in all), the seasonal campaigns, the prompts to a lapsed
+    user''s friends, and what restarts the reminders. Those need real sends.'
+  confidence: inferred
+  evidence:
+  - EV-0042
+  - EV-0043
+  - EV-0047
+  - EV-0004
+  - EV-0020
+  - EV-0050
+  - EV-0052
+  - EV-0053
+  - EV-0068
+  - EV-0069
+  - EV-0121
+  - EV-0003
 - id: Q-052
   question: Which emails are sent (types, timing, relation to push), as far as the email settings, published
     sources, public email archives and our own test inbox show?

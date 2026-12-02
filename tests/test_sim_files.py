@@ -71,19 +71,26 @@ def test_transcripts_use_the_catalog_names() -> None:
     assert "N-PRACTICE-REMINDER Daily practice reminder" in files.render_scenario(PATHS, "lapsed")
 
 
-def test_a_lapsed_user_gets_daily_reminders_then_the_stop_notice_then_nothing() -> None:
+def pushed_at(scenario_id: str, emits: str) -> list[tuple[int, str]]:
+    """(day, HH:MM) of every event with this catalog id that is not an email."""
+    _, _, events = files.simulate_scenario(PATHS, scenario_id)
+    return [(e.day, f"{e.at:%H:%M}") for e in events if e.emits == emits and e.surface != "email"]
+
+
+def test_a_lapsed_user_gets_daily_reminders_then_the_stop_notice_then_no_push() -> None:
     # The scenario's last lesson is on day 6, so day 7 is the first inactive day.
     stop = files.load_ruleset(PATHS).params["stop_after_days"].value
-    reminders = [day for day, _ in sent_at("lapsed", "N-PRACTICE-REMINDER") if day > 6]
-    notices = [day for day, emits in sent("lapsed") if emits == "N-REMINDER-STOP-NOTICE"]
+    _, _, events = files.simulate_scenario(PATHS, "lapsed")
+    reminders = [day for day, _ in pushed_at("lapsed", "N-PRACTICE-REMINDER") if day > 6]
+    notices = [day for day, _ in pushed_at("lapsed", "N-REMINDER-STOP-NOTICE")]
     assert reminders == list(range(7, 6 + stop))
     assert notices == [6 + stop]
-    assert max(day for day, _ in sent("lapsed")) == 6 + stop
+    assert max(e.day for e in events if e.kind != "user" and e.surface != "email") == 6 + stop
 
 
 def test_with_smart_scheduling_on_the_reminder_comes_half_an_hour_before_the_last_lesson() -> None:
     # The lapsed user's last lesson is on day 6 at 18:00, and the published delay is 23.5 hours.
-    during_the_lapse = {at for day, at in sent_at("lapsed", "N-PRACTICE-REMINDER") if day > 6}
+    during_the_lapse = {at for day, at in pushed_at("lapsed", "N-PRACTICE-REMINDER") if day > 6}
     assert during_the_lapse == {"17:30"}
 
 
@@ -112,14 +119,23 @@ def test_with_smart_scheduling_off_the_reminders_end_with_a_stop_notice_at_that_
 def test_a_user_with_a_steady_hour_is_reminded_half_an_hour_before_it() -> None:
     # The active user practices at 08:00 from day 1 on, with one late day. Day 1's reminder still
     # follows the first lesson, which was at 08:10.
-    reminders = sent_at("active", "N-PRACTICE-REMINDER")
+    reminders = pushed_at("active", "N-PRACTICE-REMINDER")
     assert {at for day, at in reminders if day > 1} == {"07:30"}
     assert len(reminders) == 12
 
 
+def test_a_steady_morning_learner_gets_a_reminder_email_only_on_the_day_of_the_late_lesson() -> (
+    None
+):
+    # The email comes at 17:00 on a day without a lesson by then. Only day 5's lesson is later.
+    assert [(d, r) for d, r in emails("active") if r == "R-EMAIL-PRACTICE-REMINDER"] == [
+        (5, "R-EMAIL-PRACTICE-REMINDER")
+    ]
+
+
 def test_a_lesson_earlier_than_the_moved_reminder_prevents_it() -> None:
     # Day 5's lesson is at 21:00, so day 6's reminder would be due at 20:30. The lesson is at 08:00.
-    assert 6 not in {day for day, _ in sent_at("active", "N-PRACTICE-REMINDER")}
+    assert 6 not in {day for day, _ in pushed_at("active", "N-PRACTICE-REMINDER")}
 
 
 def test_the_streak_saver_comes_at_the_published_hour() -> None:
@@ -182,3 +198,39 @@ def test_with_notifications_off_the_spread_out_arm_asks_eight_times_on_its_ladde
 def test_with_notifications_off_only_the_icon_and_the_asks_remain() -> None:
     _, _, events = files.simulate_scenario(PATHS, "android-notifications-off")
     assert {e.surface for e in events if e.kind != "user"} == {"in_app", "app_icon"}
+
+
+def emails(scenario_id: str) -> list[tuple[int, str]]:
+    """(day, rule) of every email."""
+    _, _, events = files.simulate_scenario(PATHS, scenario_id)
+    return [(e.day, e.rule) for e in events if e.surface == "email"]
+
+
+def test_a_learner_who_stops_gets_reminder_emails_for_six_days_and_then_a_last_one() -> None:
+    # Lessons at 18:00 through day 6. The email comes at 17:00 on a day without a lesson by then.
+    reminders = [(d, r) for d, r in emails("lapsed") if r != "R-EMAIL-WEEKLY-PROGRESS"]
+    assert reminders == [(day, "R-EMAIL-PRACTICE-REMINDER") for day in range(1, 13)] + [
+        (13, "R-EMAIL-LAST-REMINDER")
+    ]
+
+
+def test_the_weekly_progress_email_goes_on_for_three_weeks_after_the_last_lesson() -> None:
+    # The scenario starts on a Monday at 18:00, after that day's noon.
+    assert sent_at("lapsed", "N-WEEKLY-PROGRESS-EMAIL") == [
+        (7, "12:00"),
+        (14, "12:00"),
+        (21, "12:00"),
+    ]
+
+
+def test_email_outlasts_the_push_reminders_after_a_stop() -> None:
+    _, _, events = files.simulate_scenario(PATHS, "lapsed")
+    (stop,) = [e.day for e in events if e.emits == "N-REMINDER-STOP-NOTICE" and e.surface == "push"]
+    last_push = max(e.day for e in events if e.surface in ("push", "local"))
+    last_email = max(e.day for e in events if e.surface == "email")
+    assert (stop, last_push, last_email) == (13, 13, 21)
+
+
+def test_a_user_without_an_email_address_gets_no_email() -> None:
+    assert emails("android-everything-on") == []
+    assert emails("clock-run") == []

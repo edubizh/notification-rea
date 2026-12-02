@@ -239,6 +239,10 @@ def _holds(
             ok = days_inactive(active_days, today) <= want
         elif name == "last_lesson_within_hours":
             ok = bool(past_lessons) and at - max(past_lessons) <= timedelta(hours=want)
+        elif name == "weekday":
+            ok = today.weekday() == want  # Monday is 0
+        elif name == "days_since_install_min":
+            ok = (today - scenario.installed_at.date()).days >= want
         elif name == "after_rule":
             days_min, used = ruleset.resolve(want.get("days_min", 0), scenario.profile)
             assumed += used

@@ -50,6 +50,8 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 | `freezes_max: N` | The user holds at most N streak freezes. |
 | `inactive_days_min`, `inactive_days_max` | The number of calendar days since the last active day is inside the range. |
 | `last_lesson_within_hours: N` | There is a lesson, and the latest one was at most N hours ago. |
+| `weekday: N` | The day of the week is N, where 0 is Monday and 6 is Sunday. |
+| `days_since_install_min: N` | At least N calendar days have passed since the install. |
 | `after_rule: {rule: R-…, days_min: N}` | The named rule fired earlier, at least N calendar days before (0 if left out). |
 | `profile: {key: value}` | The scenario's profile has these settings. A list means any one of its values; `{min: x}`, `{max: x}` or `{above: x}` compares a number. |
 
@@ -113,6 +115,18 @@ These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [
 
 The property tests in `tests/test_sim_properties.py` draw random combinations of these keys and random timelines, and check what must hold for every user: no notification while notifications are off, no re-ask while they are on, the cap and the ladder of each re-ask arm, no streak alarm after a lesson that day, a label and evidence ids on every event, events in time order and inside the scenario, and the same transcript for the same inputs. Further tests check that the generated users reach every Android rule and both caps.
 
+## What the email rules model (Q-051)
+
+Three rules, all `decided_by: server`, all behind the profile key `email`: an account with an email address, and the email switches as a new user has them, all on [confirmed: EV-0047]. A scenario without the key gets no email, which is the state of our test installs. No email has reached an inbox of ours.
+
+| Rule | Label | Open parameters |
+|---|---|---|
+| Reminder email at a fixed hour on a day without a lesson by then, on the first to sixth day since the last active day | inferred [EV-0052, EV-0053, EV-0047, EV-0049]: the two inbox records are of signups who did no lessons | `email_reminder_time` (17:00, a placeholder), `email_stop_after_days` (7, published: day 7 and day 8 in the two records) |
+| "Last reminder" email on the seventh such day | inferred [EV-0052, EV-0053] | the same two |
+| Weekly progress email | published [EV-0050, EV-0047, EV-0049] | `weekly_email_weekday` (Monday), `weekly_email_time` (12:00), `weekly_email_first_after_days` (7) and `weekly_email_stop_after_days` (21): all placeholders, inferred |
+
+`email` is a dimension of the matrix. It changes these three rules and no other, and no other dimension changes them. The matrix's "notifications shown" counts the push and local surfaces only, so emails do not move those numbers.
+
 ## What it does not model yet
 
 Each item names the question that will supply it.
@@ -122,7 +136,7 @@ Each item names the question that will supply it.
 - **On Android:** the second notification ask at the end of the onboarding lesson for a user who said no, seen in one walk [EV-0112, EV-0115], and whether it counts toward the limits of the later asks; the widget, streak-goal and profile asks of the sign-up [EV-0112, EV-0116]; which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the icon's check at a random minute after midnight, and the lost-streak, broken-heart and zero-streak icons; taps and swipes on a notification, which skip the one-hour copy; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
 - **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).
 - **Which copy is sent.** The bandit of the 2020 paper needs the template pool (Q-035, Q-053).
-- **Email**: the weekly progress email, and any re-engagement emails after the push reminders stop (Q-052).
+- **More of email** (Q-051's third slice modeled the reminder email, its "last reminder" and the weekly progress email, below): the reminder emails that came back after the stop email in one log, the email an hour after onboarding, the seasonal campaigns, the Year in Review and the prompts to a lapsed user's friends (Q-055).
 - **Social and league notifications** (Q-032).
 - **The widget**, which is a surface with a state and not an event (Q-033).
 - **A daily cap** across types (Q-055).

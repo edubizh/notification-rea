@@ -15,6 +15,7 @@ State at the start (2026-12-02, 12:32 local): the Mac is on AC power with the li
   - [x] `R-STREAK-SAVER` is `decided_by: server` (EV-0068, EV-0069); transcripts and lifecycle regenerated
   - [x] the push kind `passive_aggressive` read in the code (EV-0121): a lead on who sends the stop notice
   - [x] `claim-audit` on the report (three skeptics per claim): 25 claims, 5 upheld, 16 corrected, 4 reviewed; all applied; committed
+- [x] A third track while the rig waits: **Q-051, slice 3 of 3: email after the stop, as rules.** Two engine conditions and three rules, tests first; `email` as a matrix dimension; the reading in `findings/longitudinal/README.md` ("What email adds"); Q-051 answered (inferred)
 - [ ] When the watcher ends with code 0: the payload from `frida-events.jsonl` (keys against "Push pipeline"), the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
 - [ ] Register the evidence, write the findings, update the catalog entry of the type that came, compare with the simulator's first event
 - [ ] `/handoff`

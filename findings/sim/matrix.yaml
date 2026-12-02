@@ -72,6 +72,11 @@ dimensions:
     means: >-
       The 7-day lift of a free freeze that the server predicts for each user. MODEL_0_THRESHOLD gives
       one at 0.0 or more, MODEL_1_THRESHOLD at 0.01 or more.
+  email:
+    values: [true, false]
+    means: >-
+      An account with an email address, and the email switches as a new user has them, all on.
+      Without an account, as on our test installs, there is no address to write to.
 excluded:
   - when: {push_permission: true, primer_answer: decline, android_13_plus: true}
     why: >-

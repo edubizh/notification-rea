@@ -95,7 +95,7 @@ Eight transcripts are in `transcripts/`. They replay version 0 of the rules, whi
 Four things stand out, and each is a question for the phases to come:
 - **An active user is reminded every day.** The delay is 23.5 hours and not 24 [published: EV-0042, EV-0043], so the reminder lands half an hour before the time of yesterday's lesson. A learner with a steady hour therefore gets one push a day, just before they would have practiced anyway [inferred from EV-0042]. Version 0 of these transcripts used 24 hours, and showed such a user almost no pushes. The half hour changes the whole picture.
 - **At most two pushes a day come from the streak.** The reminder, and at 22:00 the streak saver if the day has no lesson yet. Duolingo's retention PM describes exactly these two [published: EV-0042]. For an evening learner they arrive an hour apart.
-- **The lapsed user's silence is a gap in the rules, not in the product.** After the stop notice the rules send nothing at all, from day 14 to day 39. Public sources now say what Duolingo does send: a weekly progress email in the first few weeks, reminder emails that by one log resume after their own stop, seasonal and year-end campaigns, and prompts that ask the user's friends to bring them back [published: EV-0050, EV-0052, EV-0053]. The table is in `flows/decision-logic.md` section 3.1. These are not rules yet, because their timing is known only as "weekly" and "every few weeks" (Q-051, Q-052).
+- **The lapsed user's silence is a gap in the rules, not in the product.** After the stop notice the rules send nothing at all, from day 14 to day 39. Public sources now say what Duolingo does send: a weekly progress email in the first few weeks, reminder emails that by one log resume after their own stop, seasonal and year-end campaigns, and prompts that ask the user's friends to bring them back [published: EV-0050, EV-0052, EV-0053]. The table is in `flows/decision-logic.md` section 3.1. These were not rules then, because their timing is known only as "weekly" and "every few weeks". Since 2026-12-02 the reminder emails and the weekly progress email are rules, with their open timing as parameters ("What email adds" below).
 - **The stop day is a parameter.** The transcripts use 7 days. With 5, the stop notice in `lapsed` moves from day 13 to day 11 (Q-051).
 
 ### Transcripts with the Android rules (2026-12-01, Q-056)
@@ -113,7 +113,7 @@ Which of these settings change what a user gets, and when, is the question of th
 
 This is the reading of `matrix.md`, chain by chain. Every number in it is simulated, and each was checked again with plain runs of single combinations. Each event keeps the label and the evidence of its rule, so the reading as a whole is inferred. Its rules range from `confirmed` (read in the code) to `inferred`, and none has been seen on a device yet (Q-040, Q-050).
 
-Since Q-057 the matrix also varies the streak freezes a user holds. The numbers in this section are those of a user without any (`streak_freezes` 0, `free_freeze_arm` CONTROL). For that user the matrix gives exactly what it gave before, which was checked. What freezes change is in the next section.
+Since Q-057 the matrix also varies the streak freezes a user holds. The numbers in this section are those of a user without any (`streak_freezes` 0, `free_freeze_arm` CONTROL). For that user the matrix gives exactly what it gave before, which was checked. What freezes change is in the next section. Since Q-051's third slice the matrix also varies whether the user can be reached by email. The numbers here are those of a user who cannot (`email` false), and the counts of notifications shown never include emails. What email adds is in the section after that.
 
 Four things to keep in mind:
 - **Combinations, not users.** Every value weighs the same. Nothing here says how many users are in an arm, or whether two arms ever hold for the same user. Two test installs were read since: both are control and not eligible for the contextual re-asks, the streak alarm and the targeted one-hour copy [EV-0119]. That is two draws, not a rate, but it points to the quiet end of the matrix for a new user today (Q-044).
@@ -185,7 +185,7 @@ So once every rule fires on a timeline, the switches set the count, not the time
 - **The arm decides how many.** CONTROL and PARITY ask twice. Over 61 days SPREAD_OUT asks 8 times, its cap, and SHOW_MORE 9 times, on its way to 12. The two ask on the same days up to the sixth ask (days 0, 2, 4, 6, 13 and 20 there), and part from the seventh.
 - **Each ask follows a lesson, so a user who stops practicing stops being asked.** In SPREAD_OUT and SHOW_MORE the returning learner is asked on days 0 and 2, then not until the return on day 20.
 
-**Put together: from the day the streak is lost, none of these rules reaches a user who has notifications off and stops practicing.** No push, no ask, no change of the icon. What could still reach them is email and the prompts sent to their friends, and neither is a rule yet (Q-051). Of the Android paths not modeled yet, the zero-streak icons and the widget could (`findings/sim/README.md`).
+**Put together: from the day the streak is lost, none of these rules reaches a user who has notifications off and stops practicing.** No push, no ask, no change of the icon. What can still reach them is email, if they have an account ("What email adds" below), and the prompts sent to their friends, which are not a rule. Of the Android paths not modeled yet, the zero-streak icons and the widget could (`findings/sim/README.md`).
 
 #### What the matrix leaves open
 
@@ -222,6 +222,28 @@ The simulator now keeps the streak freezes a user holds. A freeze covers one mis
 
 Also open: the freeze-used push's hour (only its day is modeled), which arm runs which decision and whether the model arms wait 7 days (Q-045), and whether the app gives a freeze to a user who has no streak yet. The simulator gives it at the first app open.
 
+### What email adds (2026-12-02, Q-051)
+
+Three email rules are in the simulator since Q-051's third slice. All three are simulated from public sources: no email has reached an inbox of ours, and none of our test installs has an account to write to.
+
+| Rule | When, in the simulator | Label |
+|---|---|---|
+| Reminder email | 17:00 on a day without a lesson by then, on the first to sixth day since the last active day | inferred from EV-0052, EV-0053, EV-0047, EV-0049 |
+| "Last reminder" email | 17:00 on the seventh such day | inferred from EV-0052, EV-0053 |
+| Weekly progress email | Monday at 12:00, from a week after the install, until 21 days after the last active day | published: EV-0050; the day, the hour and the 21 days are placeholders, inferred |
+
+The hours, the weekday and the three weeks are parameters that no source gives. The two inbox records behind the reminder emails are of signups who did no lessons at all [published: EV-0052, EV-0053], so applying their pattern to a learner who stops is our reading.
+
+What the rules imply, with those caveats:
+
+- **Email is the one chain that needs neither the permission nor a streak.** In the matrix the new dimension `email` changes these three rules and nothing else, and no other dimension changes them: not the permission, not smart scheduling, not an arm. So the user of the paragraph above, who has notifications off and stops practicing, is still written to for three weeks if they have an account.
+- **Email outlasts the pushes by about a week.** For the evening learner who stops after day 6 (`lapsed`), the last push is the stop notice on day 13. The "last reminder" email comes the same day, and the weekly email comes again on days 14 and 21. After day 21 the rules send nothing. Over the 40 days that learner gets 16 emails: 12 reminders, the last reminder and 3 weekly ones.
+- **A lapse doubles the daily reminder.** On each of the six days after a stop, the push reminder and the reminder email both come, half an hour apart for this learner (17:00 and 17:30), and both end with a stop message on the seventh day.
+- **A learner who practices after the email's hour gets it every day.** The rule sends the email at 17:00 on any day without a lesson by then, so the 18:00 learner gets one on each active day too (days 1 to 6). The steady morning learner gets one in 14 days, on the day of the late lesson. No record covers a user who practices, so this is the weakest part of the rule.
+- **The count of distinct transcripts doubles** on every timeline: from 3,920 to 7,840 on four of them, from 2,352 to 4,704 for the evening lapse, and from 520 to 1,040 for the steady learner. The email rules are independent of everything else. The notifications shown do not change: emails are counted apart.
+
+Not modeled: the reminder emails that came back three days after the stop email in the one log that ran 20 days [published: EV-0053], the email one hour after onboarding from a vendor's gallery [published: EV-0055], the seasonal campaigns, the Year in Review, and the prompts to a lapsed user's friends [published: EV-0050, EV-0058]. Their timing is not known well enough to write a rule.
+
 ### Email, as far as public sources show (Q-052)
 
 No email has reached an inbox of ours. Two third-party records of real inboxes exist, both of new signups who did no lessons.
@@ -238,4 +260,4 @@ So the reminder exists on two channels, and the email one has its own stop, whic
 
 - The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). The APK is installed on `duo-root`; the run is the next emulator slice.
 - Real sends to a browser or an install of ours (Q-055). The first window on the yes install was about 10 minutes on 2026-12-02, from 12:07 to 12:17 local, nine hours after its lesson: nothing arrived [observed: EV-0120]. The windows that matter are still ahead: 17:00, about 02:37, and 22:00 on a day without a lesson.
-- Rules for what follows the stop (Q-051).
+- What follows the stop beyond three weeks of email: the seasonal campaigns, the prompts to friends, and whatever restarts the reminders (Q-055).

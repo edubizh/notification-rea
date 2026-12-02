@@ -503,6 +503,33 @@ def test_last_lesson_within_hours_counts_from_the_last_lesson() -> None:
     assert _days_fired({"last_lesson_within_hours": 48}, lessons, days=4) == [1, 2]
 
 
+def test_weekday_holds_on_that_day_of_the_week_only() -> None:
+    # The test scenario starts on Monday 2026-01-05, and Monday is weekday 0.
+    assert _days_fired({"weekday": 0}, [], days=15) == [0, 7, 14]
+    assert _days_fired({"weekday": 6}, [], days=15) == [6, 13]
+
+
+def test_weekday_can_be_a_parameter() -> None:
+    user = scenario([], days=8)
+    weekly = {**DAILY_17, "when": {"weekday": "$weekly_day"}}
+    params = {"weekly_day": {"value": 2, "confidence": "inferred", "note": "a placeholder day"}}
+    events = simulate(user, rules(weekly, params=params))
+    assert [day for day, _, _ in sent(events)] == [2]
+    assert [event.assumes for event in events if event.kind != "user"] == [
+        (("weekly_day", "inferred"),)
+    ]
+
+
+def test_days_since_install_min_holds_from_that_many_calendar_days_after_the_install() -> None:
+    assert _days_fired({"days_since_install_min": 3}, [], days=6) == [3, 4, 5]
+    assert _days_fired({"days_since_install_min": 0}, [], days=2) == [0, 1]
+
+
+def test_a_weekday_outside_the_week_is_rejected_when_rules_load() -> None:
+    with pytest.raises(ValueError, match="weekday"):
+        rules({**DAILY_17, "when": {"weekday": 7}})
+
+
 def test_a_profile_condition_with_a_list_accepts_any_of_its_values() -> None:
     when = {"profile": {"maker": ["samsung", "google", "motorola"]}}
     assert _days_fired(when, [], days=1, maker="google") == [0]

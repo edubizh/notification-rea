@@ -35,7 +35,7 @@ So the timing of the server's pushes is what Duolingo says it does. The phone's 
    - change the home-screen icon and the app's name through a day without a lesson; no gate was found on this path [confirmed: EV-0102, EV-0103]
    - post a practice reminder of its own, behind local flags [confirmed: EV-0080, EV-0085]
 4. **In the simulator, on every timeline with a missed day, that layer brings two to four times what the server's rules send** [inferred, section 7, from rules that rest on EV-0042, EV-0078, EV-0079, EV-0085, EV-0099, EV-0110]. A missed day can bring seven notifications, against the two that Duolingo describes [published: EV-0042 for the two]. Seven need every arm at once and a user who never taps. The day after a day covered by a streak freeze can bring eight, which also needs two freezes and one open question to fall one way (H-14). The two installs we read, at the end of their onboarding, were control and not eligible for three of the experiments behind these numbers: the contextual re-asks, the streak alarm and the targeted one-hour copy. One of them was in the experiment arm of the 23:50 copy [observed: EV-0119].
-5. **The permission gates every notification, but not every chain.** In the no walk the icon alarms were armed all the same, and no permission check was found on the icon's path [observed: EV-0113; confirmed: EV-0102]. The asks go on up to the cap of the user's arm [confirmed: EV-0094, EV-0109]. In the rules, a user with notifications off who stops practicing is reached by nothing once the streak is lost [inferred, section 7].
+5. **The permission gates every notification, but not every chain.** In the no walk the icon alarms were armed all the same, and no permission check was found on the icon's path [observed: EV-0113; confirmed: EV-0102]. The asks go on up to the cap of the user's arm [confirmed: EV-0094, EV-0109]. In the rules, a user with notifications off who stops practicing is reached by nothing on the phone once the streak is lost, and for three weeks by email if they have an account [inferred, section 7].
 6. **The permission is asked on Duolingo's own screen first, just after a commitment.** In the two Android walks the primer was the 12th screen, about two minutes in. It came two screens after the daily goal with its button "I'M COMMITTED", with "That's 25 words in your first week!" between them, and before the first lesson and any account [observed: EV-0112, EV-0116]. Its sentence is "I'll remind you to practice so it becomes a habit!". The same sentence is in the Android app's resources [confirmed: EV-0083], was on the web primer in our one walk [observed: EV-0040], and is in Duolingo's 2024 walkthrough of iOS [published: EV-0022].
 7. **A no on that screen did not spend the system's dialog, and it was not the last ask.** In the one no walk, after "Don't allow" on the card, Android's own dialog never came, and the app asked again 5 minutes 12 seconds later, at the end of the first lesson [observed: EV-0112; confirmed: EV-0115]. After that the code has four arms of one experiment [confirmed: EV-0094, EV-0095, EV-0109; the control arm's cap inferred from EV-0109, EV-0110]:
    - control: 2 asks at the end of lessons
@@ -123,7 +123,7 @@ The user's whole lifecycle, with what fires in each of Duolingo's own growth sta
 What the transcripts show for the server's rules alone:
 - A learner with a steady hour is reminded every day, half an hour before that hour [inferred from EV-0042].
 - A missed day brings two pushes, the reminder and the streak saver [inferred from EV-0042].
-- A user who goes silent gets six more reminders and the stop notice. What follows is not in the rules yet (Q-051).
+- A user who goes silent gets six more reminders and the stop notice. With an account they also get a reminder email on each of those days, and a weekly progress email for three weeks (section 7).
 
 ## 4. What is sent
 
@@ -212,7 +212,7 @@ In short: the server decides the two pushes Duolingo talks about, and writes eve
 
 ## 7. What the combinations show
 
-The simulator replays six timelines for every combination of 18 dimensions that can exist: settings, phone, experiment arms, per-user values and the streak freezes held. That is 6,881,280 combinations, grouped exactly by the transcript they give (`longitudinal/matrix.md`; the reading is in `longitudinal/README.md`). Everything in this section is inferred: it is computed from rules whose own labels run from confirmed to inferred, and none of the phone's rules has been seen at work on a device.
+The simulator replays six timelines for every combination of 19 dimensions that can exist: settings, phone, experiment arms, per-user values, the streak freezes held, and whether the user can be reached by email. That is 13,762,560 combinations, grouped exactly by the transcript they give (`longitudinal/matrix.md`; the reading is in `longitudinal/README.md`). Everything in this section is inferred: it is computed from rules whose own labels run from confirmed to inferred, and none of the phone's rules has been seen at work on a device.
 
 - **On a timeline with a missed day, the phone multiplies what the server sends.** For a steady learner who misses none it adds little. For a user without freezes:
 
@@ -224,11 +224,12 @@ The simulator replays six timelines for every combination of 18 dimensions that 
   | Evening learner in five runs | 61 | 57 / 57 | 141 / 169 | 7 |
 
   Each pair is with smart scheduling on, then off. The phone's extras are its own reminder, the one-hour copies, the 23:50 copy and a streak alarm at 20:00.
-- **The count comes from independent switches.** Once every rule fires on a timeline, the switches set the number of distinct transcripts, not the timeline: 392 on each timeline with a missed day, for a user without freezes. The Android layer is a set of add-ons, each behind its own flag or arm.
+- **The count comes from independent switches.** Once every rule fires on a timeline, the switches set the number of distinct transcripts, not the timeline: 392 on each timeline with a missed day, for a user without freezes and without email. The Android layer is a set of add-ons, each behind its own flag or arm.
 - **Smart scheduling decides who is reminded every day.** On, a steady learner is reminded half an hour before the usual time, on lesson days too. Off, the reminder comes at 17:00 on a day without a lesson by then: once in 14 days for a morning learner, nearly every day for an evening learner.
 - **The streak alarm's time, against the learner's hour, decides how often it goes off.** Picked before the usual lesson, nearly every day. Picked after, on missed days only.
 - **A streak freeze forgives the day and extends the chain.** A covered day keeps the streak alive, so the streak saver, its copies, the alarm and the 21:00 icon all come again the next night. After a stop, a learner with no freeze gets that chain for one night, and one with two freezes for three. This turns on one unknown: whether a freeze the user holds keeps the streak saver back (H-14). If it does, freezes take streak savers away instead of adding them.
-- **With notifications off, the chains thin out to two:** the asks and the icon. Both need a lesson or a live streak. Once the streak is lost and the user stops opening the app, no rule reaches them. Email and the prompts to friends could, and they are not rules yet (Q-051).
+- **With notifications off, the chains thin out to two:** the asks and the icon. Both need a lesson or a live streak. Once the streak is lost and the user stops opening the app, no rule on the phone reaches them.
+- **Email needs neither the permission nor a streak.** For a user with an account, the rules send a reminder email on each of the first six days away, a "last reminder" on the seventh, and a weekly progress email for three weeks. So email outlasts the last push by about a week, and it is the one chain that still reaches a user who said no to notifications and stopped. These rules come from two inbox records of signups who did no lessons and from one statement by Duolingo; the hours, the weekday and the three weeks are placeholders [inferred from EV-0050, EV-0052, EV-0053]. After that the rules send nothing: the seasonal campaigns and the prompts to friends are not rules.
 
 **What limits this reading.** The counts weigh every value equally, so they are not shares of users. The simulated user never taps or swipes, so copies are counted at their most. The simulator stacks every arm and flag, and Duolingo may keep some apart: with smart scheduling off, the phone's own reminder lands at the same minute as the server's, which looks like a stand-in and not an extra. The two installs we read were control and not eligible for the contextual re-asks, the streak alarm and the targeted one-hour copy [observed: EV-0119]. That is two draws, not a rate.
 
@@ -289,7 +290,7 @@ What Android will add in its next version: keep the system's one real ask unspen
 | 8 | The second half of the Android permission flow: a no on Android's own dialog, the denial for good, a yes on the second ask | Q-040 | A third walk |
 | 9 | The push-token registration and the settings traffic on Android | Q-041 | A capture through the proxy |
 | 10 | When the server sends the lapse, friend, quest, league and sales kinds | Q-051, Q-055 | Real sends; the app holds only their names |
-| 11 | What follows the stop beyond "weekly" and "every few weeks", and what restarts the reminders | Q-051 | Real sends, a test inbox |
+| 11 | What follows the stop beyond "weekly" and "every few weeks", the hours and days of the emails, and what restarts the reminders | Q-055 | Real sends, a test inbox |
 | 12 | Whether the stop comes after 5 days or 7 | Q-051 | Real sends |
 | 13 | On the web: the browser's real dialog, what follows a grant, which types are sent as web push | Q-055 | A second walk that allows, and a subscribed browser |
 | 14 | Anything first-hand about iOS | Q-060, Q-061 | Out of scope: no device, no decryption |

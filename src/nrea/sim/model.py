@@ -47,6 +47,8 @@ CONDITIONS = (
     "profile",
     "streak_frozen",
     "freezes_max",
+    "weekday",
+    "days_since_install_min",
 )
 # The conditions that read the streak or the freezes held, and so the rules that give freezes.
 STREAK_CONDITIONS = frozenset({"streak_min", "streak_max", "streak_frozen", "freezes_max"})
@@ -264,6 +266,9 @@ def _conditions(owner: str, doc: Mapping[str, Any]) -> dict[str, Any]:
     for name in when:
         if name not in CONDITIONS:
             raise ValueError(f"{owner}: unknown condition {name!r}")
+    weekday = when.get("weekday")
+    if isinstance(weekday, int) and not 0 <= weekday <= 6:
+        raise ValueError(f"{owner}: weekday is 0 (Monday) to 6 (Sunday), not {weekday}")
     return when
 
 

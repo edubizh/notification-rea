@@ -97,7 +97,7 @@ A third-party reading of the Android app's code, published on 2026-11-28, claims
 
 ## 5. Android: who decides each chain, and on what (Q-056, Q-057)
 
-This section comes from the code of 6.106.7 (P3) and from the combination matrix (`findings/longitudinal/matrix.md`). The matrix replays the rules read in the code for every combination of 18 dimensions: settings, phone, experiment arms, per-user values and, since Q-057, the streak freezes a user holds. Its numbers, chain by chain, are in `findings/longitudinal/README.md`. The matrix is simulated, so the table cites the evidence of the rules.
+This section comes from the code of 6.106.7 (P3) and from the combination matrix (`findings/longitudinal/matrix.md`). The matrix replays the rules read in the code for every combination of 19 dimensions: settings, phone, experiment arms, per-user values, since Q-057 the streak freezes a user holds, and since Q-051's third slice whether the user can be reached by email. The email dimension changes only the email rules (section 6), so "the 18 dimensions" below are the others. Its numbers, chain by chain, are in `findings/longitudinal/README.md`. The matrix is simulated, so the table cites the evidence of the rules.
 
 | Chain | Who decides | What decides it | Label |
 |---|---|---|---|
@@ -127,7 +127,9 @@ What this adds to the model:
 |---|---|---|
 | `reminder_delay_hours` | 23.5 | Stated in 2017 and 2024; the CEO's 24 hours is a rounding [published: EV-0042, EV-0043, EV-0004] |
 | `stop_after_days` | 7 | Stated in 2023 and 2025, and runs of daily reminders end after six in 2020 [EV-0004, EV-0050, EV-0033] |
-| After the stop | not modeled yet | The weekly progress email, the reminder emails and the friend prompt of section 3.1 are not rules yet (Q-051, Q-052) |
+| Reminder email | 17:00 on a day without a lesson by then, on the first to sixth day since the last active day; a "last reminder" on the seventh | Two inbox records of signups who did no lessons [published: EV-0052, EV-0053]. Applied to any user with an email address, which is our reading; the hour is a placeholder [inferred from EV-0047, EV-0049] |
+| Weekly progress email | Monday at 12:00, from a week after the install until 21 days after the last active day | Weekly, and "in the first few weeks" after a user is lost [published: EV-0050]. The day, the hour and the 21 days are placeholders [inferred] |
+| The rest after the stop | not modeled | The reminder emails that returned in one log, the seasonal campaigns and the friend prompt of section 3.1: their timing is not known well enough for a rule (Q-055) |
 | `streak_saver_time` | 22:00 | Stated in 2024 [published: EV-0042] |
 | `reminder_time` | 17:00 | The default reminder time, used by `R-PRACTICE-REMINDER-FIXED` when smart scheduling is off [confirmed: EV-0047] |
 | Smart scheduling | a profile switch, on for a new user [confirmed: EV-0047] | On: the 23.5-hour rule. Off: the fixed time. That the switch is the 23.5-hour timing is our reading [inferred from EV-0022, EV-0042, EV-0047] |
