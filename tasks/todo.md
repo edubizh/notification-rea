@@ -2,19 +2,18 @@
 
 - [ ] (no slice in progress)
 
-Last finished (2026-12-02): Q-056 slice 3 of 3, in `53f5bed`. The reading of the combination matrix: `findings/longitudinal/README.md` ("What the combination matrix shows") and `findings/flows/decision-logic.md` section 5 (D4 version 1). Q-056 answered as inferred.
+Last finished (2026-12-02): Q-057, 1 of 1: streak freezes in the simulator. Answered as inferred.
 
 Review:
-- No agents. The reading is the chief's D4 work, and the numbers came from scripts, never by eye.
-- Every lead from the seventh session's handoff held when checked against `matrix.md`.
-- Verified outside the grouping code with plain `simulate()` runs, two throwaway scripts in the session scratchpad:
-  - the server-only and all-extras counts per timeline
-  - what each extra adds
-  - the busiest single day (7)
-  - the share of vibrating pushes
-  - the same-minute doubles of the phone's own reminder
-  - the split of 392 into 8 transcripts with notifications off and 384 with them on (104 = 8 + 96 for the steady learner)
-- Caught in the read-through before commit: two sentences that overreached. "The alarm adds one per missed day" is wrong when it is set before the learner's hour. "The icon is the one chain that reaches users with notifications off" forgot the re-asks. A third, "the only chain whose time the user picks", was dropped, because the reminder time is a setting too.
-- The audit of the new sections stays with the planned `claim-audit` of `findings/flows/decision-logic.md` (STATUS → Next).
+- No agents. The chief read four code facts in the jadx tree and registered them as EV-0111: the frozen icon's condition (`pb70.j`), the free freeze's screen, the cooldown's calendar days (`de9.f`), and the model arms' fallback.
+- Tests came first for the ledger, the engine, the ordering and the transcript header. Four properties were added. Two bugs planted in a scratch run were caught: freezes the user does not hold, and the frozen icon without its check.
+- The matrix went from 1 s to 58 s with the four new dimensions. `transcripts()` now intersects only on the dimensions a rule tells apart, and merges after each rule, which brought it to 7 s. A scratch script showed the same groups as the old code on all six timelines.
+- Checked with plain runs, outside the grouping code:
+  - the slice without freezes gives exactly the Q-056 numbers (104 and 392; 15 to 169 at most)
+  - each covered day adds 5 with every extra on (35, 40, 45 for the lapse)
+  - the busiest day is now 8
+  - the covered days per arm on the 61-day timeline (8 for COOLDOWN, 5 for OLD_CONTROL)
+- Caught before commit: transcript headers said "streak 0" on covered days. They now show the streak a freeze kept, with a test.
+- One slip: the engine tests were first appended with a shell heredoc, against the lesson. Edit was used from then on.
 
-Next up is in `STATUS.md` → Handoff: `/kickoff Q-057`, streak freezes.
+Next up is in `STATUS.md` → Handoff: `/kickoff Q-040`, the emulator slice.
