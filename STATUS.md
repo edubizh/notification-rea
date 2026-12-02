@@ -4,11 +4,11 @@ This is the live board. The chief engineer updates it at the end of every slice 
 
 ## Now / Next
 
-- **Phase:** P1, P2 and P3 have passed their gates, all with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. The P3 static sweep is done: Q-030 to Q-039 are answered from the code, in two batches. Batch 2 covered the asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the values the server computes per user. The P3 gate audit had three skeptics judge each of 50 claims. They flagged 37, and all 37 were fixed (EV-0110). P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. Since Q-056's first slice the simulator also replays the Android rules read in the code, checked by property tests over generated users. D1 to D10 all exist as version 0. D5's Android part is now version 1, from the code. The traffic notes of D5 and the clock-run part of D6 wait on P4.
+- **Phase:** P1, P2 and P3 have passed their gates, all with gaps. P0 has its toolchain, a working emulator and, since 2026-12-01, the APK: verified, installed, and started once (Q-002, Q-003). A first received notification remains. The P3 static sweep is done: Q-030 to Q-039 are answered from the code, in two batches. Batch 2 covered the asks and re-asks, the copy, flags and telemetry, the streak alarm's opt-in, the icon, and the values the server computes per user. The P3 gate audit had three skeptics judge each of 50 claims. They flagged 37, and all 37 were fixed (EV-0110). P5 has a simulator with sourced timing, a generated lifecycle model, the public dataset's results, and a first account of what follows the stop. Since Q-056's first slice the simulator also replays the Android rules read in the code, checked by property tests over generated users. Its second slice added the combination matrix: six timelines replayed for all 114,688 possible combinations of settings, phone, experiment arms and per-user values, grouped exactly by transcript (`findings/longitudinal/matrix.md`). D1 to D10 all exist as version 0. D5's Android part is now version 1, from the code. The traffic notes of D5 and the clock-run part of D6 wait on P4.
 - **Plan (ADR 0004):** the chief completes the project end to end. P5 is a simulation track. There is no diary, no login by Eli and no waiting on calendar time.
 - **Focus: mobile first** (Eli's call, 2026-12-01). The main work is the timing on Android across its many combinations: permission, experiment arm, phone maker, streak state, time of day, days away, and the values the server computes per user. Web and iOS stay at version 0 until a short finish at the end. Nothing in the Definition of Done is dropped.
 - **Next slices:**
-  1. **The combination matrix** (Q-056, slice 2 of 3). Slice 1 landed on 2026-12-01 (`9a255f0`): the Android rules from the code run in the simulator, with Hypothesis property tests. The plan for slices 2 and 3 is under Handoff. Then **streak freezes** (Q-057, new, budget 1), which bring the free-freeze arms and the return probability into the matrix.
+  1. **The reading of the matrix** (Q-056, slice 3 of 3). The matrix landed on 2026-12-02 (`7668e71`). Write what it shows, chain by chain, into `findings/longitudinal/README.md` and `findings/flows/decision-logic.md`, and answer Q-056. The leads are under Handoff. Then **streak freezes** (Q-057, budget 1), which add the free-freeze arm and the return probability to the matrix as two more dimensions.
   2. **On the emulator** (Q-040 and Q-044, then Q-042 and Q-050).
      - From a fresh install (uninstall, then `adb install-multiple` the four verified files), walk the sign-up twice with a screenshot at every ask: once accepting everything, once declining everything. The code says what to look for: the primer's imitation dialog, "MAYBE LATER", and the denied-for-good variant.
      - Then the clock runs, offline from a snapshot, to check the phone-side timings against the simulator: the local practice reminder and its 6-day stop, the icon ladder, the streak alarm, and on the decline run the end-of-lesson re-asks 2 or 3 days apart.
@@ -55,17 +55,32 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
-Updated 2026-12-01, at the end of the sixth session. Nothing is running: no agent, no workflow, and the emulator is stopped.
+Updated 2026-12-02, at the end of the seventh session. Nothing is running: no agent, no workflow, and the emulator is stopped.
+
+**The seventh session, in short.** Q-056 slice 2 landed in `7668e71`: the combination matrix. `findings/sim/matrix.yaml` holds 14 dimensions, the one combination that cannot exist, and six timelines taken from the scenarios. `uv run nrea sim matrix --write` writes `findings/longitudinal/matrix.md` in about a second. The counts are exact. Tests hold them to plain runs of every combination on small matrices. A property holds them to plain runs of random combinations on random timelines, and it caught both bugs planted to test it. A one-off run of all 114,688 combinations on two timelines gave the same groups.
+
+**What the next session needs:**
+- **Next command:** `/kickoff Q-056` for slice 3, the reading. It needs no rea.
+- **Slice 3, concretely:** read `findings/longitudinal/matrix.md`. Write the reading chain by chain (`tasks/lessons.md`) into `findings/longitudinal/README.md` and `findings/flows/decision-logic.md`: the daily reminder, the streak saver and its copies, the streak alarm, the phone's own reminder, the icon and the re-asks. For each, say which dimensions change it and what they add. Then answer Q-056 as `inferred`. It is simulated from rules whose labels run from confirmed to inferred, so cite the rules' EV ids, never the matrix as evidence.
+- **What the matrix already shows.** These are leads; check each in the file before writing it:
+  - 392 distinct transcripts on five timelines, and 104 for the steady learner. Once every rule fires somewhere, the switches set the count, not the timeline.
+  - With notifications off a user is shown nothing on any timeline. At most: 15 for the steady learner (14 days), 45 for the late-evening learner (12 days), 37 and 35 for the two lapses (16 and 40 days), 49 for the return (30 days), and 169 for the evening learner over 61 days.
+  - The 169 needs smart scheduling off. Then the server's reminder at 17:00, the phone's own at 17:00 and its one-hour copy at 18:00 each fire on 50 days, because the lesson comes at 19:00, after all three. With smart scheduling on, the reminder moves to 18:30 and its copy to 19:30, after the lesson, so the copy fires on 22 days, not 50.
+  - The late-evening learner (lessons at 21:30) gets the most with smart scheduling off and the streak alarm at 20:00 or 21:00, the two times before the lesson.
+  - The re-ask arm changes only the re-asks, and no dimension changes the icon (tests hold both).
+- **Caveats for the reading:** the counts weigh every value equally, so they are not shares of users. They inherit the open parameters: `local_reminder_time` 17:00 (inferred), `reminder_time` 17:00, `streak_saver_time` 22:00, the caps of 8 and 12 (inferred) and the stop at 7 days.
+- **Gotchas:**
+  - Change `rules.yaml`, `matrix.yaml` or a timeline's scenario, then run `uv run nrea sim matrix --write`; `make check` fails until you do.
+  - A profile key that a rule's condition reads must be a dimension, and each dimension must be read by a rule or be a setting (tests). The property tests draw from the same list.
+  - `excluded` holds only combinations that cannot exist, each with evidence (`tasks/lessons.md`).
+  - The matrix's profile cannot be listed. If the engine ever lists the profile, the matrix raises `TypeError`, by design.
+
+Updated 2026-12-01, at the end of the sixth session.
 
 **The sixth session, in short.** Q-056 slice 1 landed in `9a255f0`. The simulator replays 15 Android rules and 2 channel rules from the code, and Hypothesis checks seven properties over generated users and timelines. The tests were checked against two bugs planted in a scratch copy of the rules: a reminder without the permission check, and a ladder of 1-day gaps. Both were caught.
 
-**What the next session needs:**
-- **Next command:** `/kickoff Q-056` for slice 2, the matrix. It needs no rea.
-- **What the engine can now express** (`findings/sim/README.md`): timing at the end of each lesson and as the app opens for it; `follows`, minutes or a clock time after another rule's events; `after_rule`, which waits for another rule; `limit`, a cap and growing gaps; `streak_max`; `last_lesson_within_hours`; lists and bounds in profile conditions; parameters marked `setting: true`, which a profile may state; and `channels:`. The README tables the Android profile keys, which are the matrix's dimensions.
-- **Slice 2, concretely:**
-  - `findings/sim/matrix.yaml` holds the dimensions (the README's profile keys), the combinations that cannot exist, and the timelines (from the Android scenarios). Impossible combinations include: the streak alarm without notifications on or a supported maker, and a re-ask arm that matters only while notifications are off.
-  - Then `nrea sim matrix --write`, which groups the combinations by identical transcript into `findings/longitudinal/matrix.md`, kept in sync by `make check`.
-  - `PROFILE` in `tests/test_sim_properties.py` lists the same keys. Keep one list of dimensions for both.
+**Still useful from it:**
+- **What the engine can express** (`findings/sim/README.md`): timing at the end of each lesson and as the app opens for it; `follows`, minutes or a clock time after another rule's events; `after_rule`, which waits for another rule; `limit`, a cap and growing gaps; `streak_max`; `last_lesson_within_hours`; lists and bounds in profile conditions; parameters marked `setting: true`, which a profile may state; and `channels:`.
 - **Deferred to Q-057** (new, budget 1): streak freezes and the free freeze at app open. They need a freeze inventory that changes the streak itself. Until then the matrix has no free-freeze or return-probability dimension.
 - **Not modeled yet on Android** (README):
   - which hooks apply to a user, so the caps of 8 and 12 are parameters labeled inferred
@@ -97,54 +112,7 @@ Updated 2026-12-01, at the end of the fifth session. Nothing is running: no agen
   - the streak alarm vibrates and has no sound
 - **Raw material of the gate:** `workspace/android/6.106.7-2508/p3-gate-20261201/` holds the audit output and the chief's spot checks.
 
-**The plan for Q-056** (the Android rules and a combination matrix in the simulator; budget 3 slices; test first, as in `tests/test_sim_*.py`). Slice 1 was done in the sixth session (`9a255f0`), except the free streak freeze, which moved to Q-057:
-- **Read first:**
-  - `findings/sim/README.md`
-  - in `findings/android/README.md`, the sections "What the phone schedules by itself", "The home-screen icon", "Asks" and "Values the server computes for each user"
-  - the local reminder in `findings/android/copy-templates.md`
-
-  The engine is small (`src/nrea/sim/engine.py`, 97 lines). For each rule it lists the moments when the rule could fire, then keeps the ones where its conditions hold. Rules don't depend on each other, and nothing remembers what already fired. The scenario profile accepts extra keys. The rule schema does not (`additionalProperties: false`), so each new timing kind or condition needs a schema change too.
-- **Slice 1: the engine and the rules.** The Android rules need five things the engine lacks:
-  - a profile value as a time, for the alarm the user picks between 20:00 and 23:00
-  - timing at each lesson (the end-of-lesson asks) and at each app open (the free streak freeze)
-  - memory per rule: a gap that grows (2, then 7, then 14 days) and a cap (8 or 12, or 9 or 13 with the friend-streak exception), for the re-asks
-  - a rule that follows another rule's event: the one-hour re-send (probably only the 15 types of the targeted re-send, so a profile switch for it), and the 23:50 last streak saver
-  - a channel on an event: the vibrating `_haptic` form, from the response-rate value, or from the AR-WAU group, which the timeline itself gives (streak 0, last XP 3 to 6 days ago)
-
-  Then the rules, each with its EV ids and `decided_by: client` where the code shows the phone decides:
-  - the local practice reminder and its 6-day stop
-  - the one-hour re-send, and the 23:50 copy
-  - the streak alarm
-  - the icon ladder: 12:00, 18:00 and 21:00, then 00:00 to 00:59
-  - the Android primer and the system dialog
-  - the re-ask ladder
-  - the free streak freeze
-- **Property tests with Hypothesis** (agreed with Eli, 2026-12-01). It is already installed as a dev-only dependency (6.170.27, with `sortedcontainers` as its only dependency). Write its tests first in slice 1. They generate random combinations and timelines and check what must always hold:
-  - no push while notifications are off
-  - never more re-asks than the arm allows, and never closer together than the ladder
-  - no streak alarm after a lesson that day
-  - a label and evidence ids on every event
-  - the same inputs always give the same transcript
-
-  Two other options were weighed and dropped:
-  - **Temporal:** the simulator computes the moments directly, at 0.2 ms per scenario run, so a workflow engine would add a server and limits without solving anything.
-  - **ARTEX:** it is a penetration-testing system, outside the scope rules.
-- **Slice 2: the matrix.** A new file (for example `findings/sim/matrix.yaml`) holds three things:
-  - the dimensions and their values
-  - the combinations that cannot exist: the streak alarm needs notifications on, a supported maker and its arm
-  - the timelines to run, taken from the Android scenarios' lessons
-
-  A command (for example `nrea sim matrix --write`) expands the matrix and runs every combination. It groups the combinations that give the same transcript and writes one generated file (for example `findings/longitudinal/matrix.md`). `make check` keeps that file in sync, as it does the transcripts. The dimensions:
-  - notifications on or off
-  - the arm of `notif_android_contextual_se_opt_in_v2`
-  - the streak alarm: arm, maker, opted in, time
-  - the exact-alarm permission
-  - the re-send experiments
-  - smart scheduling
-  - the local reminder's flags
-  - the 2-hour response rate (0.3 or less, or above)
-  - the return probability (above 0.5 or not), and the free-freeze arm
-- **Slice 3: the reading.** For each timeline, which dimensions change what a user gets, and when. Write it into `findings/longitudinal/README.md` and `findings/flows/decision-logic.md`, and regenerate the transcripts and `findings/flows/lifecycle.md`. Timings the server decides stay `inferred`, and every event keeps its rule's label. The clock runs (Next, item 2) then check the phone-side rows.
+**The plan for Q-056** (budget 3 slices, test first) was carried out in slices 1 and 2 (`9a255f0`, `7668e71`). The free streak freeze moved to Q-057. Two tools were weighed for it and dropped. Temporal would add a server and limits without solving anything, because the simulator computes the moments directly. ARTEX is a penetration-testing system, outside the scope rules. Slice 3, the reading, is under the seventh session's handoff. Timings the server decides stay `inferred` in it, every event keeps its rule's label, and the clock runs (Next, item 2) then check the phone-side rows.
 
 Updated 2026-12-01, at the end of the fourth session. Nothing is running: no agent, no workflow, and the emulator is stopped.
 
@@ -229,3 +197,4 @@ Written 2026-11-30, at the end of the second session. The Chrome window on the t
 | 2026-12-01 | P3, batch 2 | Q-034 to Q-039 | Two `apk-topic-sweep` runs with 14 Opus agents. The first went by name and ran a stale script, so a second run covered the icons and the leads. The skeptics upheld 38 of 81 facts and corrected 43 (EV-0109). The results:<br>- the onboarding primer and the system dialog<br>- the re-asks: up to 8 or 12 at 2, 7 and 14 days in two experiment arms (H-22 supported)<br>- the streak alarm's opt-in, which needs notifications on and offers 20:00 to 23:00<br>- the icon ladder at 12:00, 18:00 and 21:00 (H-19 supported, with corrections)<br>- the server's per-user response rate and return probability (H-23 supported)<br>- all push words written by the server<br>`copy-templates.md` is new, with seven Android asks, two types updated, and Q-044 added. EV-0081 to EV-0109. | e8765e6 |
 | 2026-12-01 | Mobile-first plan; P3 gate | Q-030 to Q-039, Q-045, Q-056 | Eli set the focus to mobile first: the timing on Android across its combinations. Q-056 was registered for the Android rules and a combination matrix in the simulator, with a three-slice plan under Handoff. Hypothesis was added for property tests; Temporal and ARTEX were weighed and dropped. The P3 gate audit had three skeptics judge each of 50 claims and flagged 37, all fixed (EV-0110). The main fixes:<br>- the one-hour re-send is probable for 15 types only<br>- the streak alarm vibrates with no sound<br>- a swipe-away is logged<br>- the re-ask caps are 9 or 13 with the exception<br>- two of the four hook headlines are loss-framed, not three<br>Gate: PASSED-WITH-GAPS. Q-045 added for the undecompiled timing code. | f3adb5c, 898c6e1 |
 | 2026-12-01 | Q-056 slice 1: the Android rules in the simulator | Q-056, Q-057 | Property tests first: Hypothesis draws Android users (settings, phone, arms, per-user values) and timelines, and checks seven properties over the repo's rules; reachability tests make sure every Android rule and both re-ask caps are met. Then five engine features (timing at each lesson and app open, rules that follow or wait for another, a limit per rule, settings a profile may state, channel rules), and 15 Android rules and 2 channel rules with their EV ids. Two new scenarios: one missed day with every extra on brings ten events from 08:00 to 23:50, and a user who says no gets 8 re-asks between days 0 and 48 and no notification. The free freeze moved to Q-057 (new). 198 tests pass. | 9a255f0 |
+| 2026-12-02 | Q-056 slice 2: the combination matrix | Q-056 | `findings/sim/matrix.yaml`: 14 dimensions (settings, phone, experiment arms, per-user values), one combination that cannot exist (Android 13 or later, a no on the primer, notifications on), six timelines. `nrea sim matrix --write` replays each for all 114,688 possible combinations and writes `findings/longitudinal/matrix.md`: distinct transcripts (392 on five timelines, 104 for the steady learner), which dimensions change which rules, each rule's variants with their conditions, and the most and fewest notifications (0 to 169 over 61 days). Exact without running each combination: a run stops when it reads a dimension with no value, and each rule runs alone. Tests first; the property tests now draw from the matrix's dimensions; plain runs of every combination on two timelines gave the same groups. 227 tests pass. | 7668e71 |
