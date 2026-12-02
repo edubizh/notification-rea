@@ -53,8 +53,19 @@ scripts/harvest-watch.sh emulator-5554 workspace/<dir>/watch 16
 
 - `harvest-watch.sh` ends with code 0 when the app posts a notification, 2 at its deadline, 3 when the battery guard powered the emulator off, 4 when adb lost the device, 5 when the disk guard powered it off (under 400 MB free on the emulator's disk; `HARVEST_MIN_DISK_MB`). Its `watch.log` notes clock skew and any gap in which the Mac slept.
 - `frida-events.jsonl` holds raw payloads. It stays in `workspace/`.
-- The three tasks belong to the session that started them. A `/clear`, a compaction into a new session or the session's end stops them within a minute or two, and the battery and disk guards with them. The emulator and frida-server stay up. After any of these, start the three tasks again in a new folder, and check them with `ps`, not with the log.
-- To stop: interrupt the three tasks, then `adb shell reboot -p` for a clean power-off. Do not open the app, and never `am force-stop` it.
+- **Run the three tasks detached, with `scripts/harvest-rig.sh`** (since 2026-12-02, 17:44). Started as background tasks of a session, they die within a minute or two of a `/clear`, a compaction into a new session or the session's end, and the battery and disk guards with them. Detached, they outlive all three:
+
+  ```bash
+  scripts/harvest-rig.sh start workspace/<dir> 36   # the same three tasks, with nohup and pid files
+  scripts/harvest-rig.sh status                     # processes, last writes, pushes seen, clock, power
+  scripts/harvest-rig.sh stop                       # the emulator stays up
+  ```
+
+  `status` ends with code 1 when a task is down or adb cannot reach the device. A new session only needs `status`: the run's folder is kept in `workspace/harvest-current`.
+- When the hooks are stopped while attached, the next attach to the same process can time out (seen once, 17:44 on 2026-12-02). `adb shell am kill com.duolingo` lets Android drop the idle process, and its next start comes up under the spawn gate with the hooks on.
+- **A closed lid still pauses everything,** on AC power too. Only Eli can change that, with `sudo pmset -a disablesleep 1` while plugged in (and `0` to undo). `status` shows whether it is set.
+- After the Mac has slept, the emulator's clock runs behind. Set it with `adb shell su 0 date @$(date +%s)`.
+- To stop: `scripts/harvest-rig.sh stop`, then `adb shell reboot -p` for a clean power-off. Do not open the app, and never `am force-stop` it.
 - The phone drops a `practice` push meant for another day and a `streak_saver` before 20:00 (`findings/android/README.md`), so a push that Firebase delivers late may never show. The emulator has to be online when the server sends.
 
 `duo-root` as first booted on 2026-11-30 [observed: EV-0032]: Android 13 (API 33), a userdebug build, arm64 only, 1080x2400 at 420 dpi, Google Play services 23.18.18 present, `adb root` works, cold boot in about 21 seconds. Nothing seen would stop Firebase Cloud Messaging, but no app has received a push on it yet. `scripts/emulator.sh start` sets the device to the Mac's timezone after boot (or to `EMU_TZ`), because the image otherwise runs on GMT. A snapshot named `p0-clean` holds the state before any app was installed.
