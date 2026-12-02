@@ -2991,3 +2991,69 @@ evidence:
 
     '
   collected_by: claim-auditor, chief
+- id: EV-0110
+  kind: apk-static
+  title: 'P3 gate audit of the Android notes and copy templates: three skeptics per claim, with the chief''s
+    spot checks in the 6.106.7 code'
+  collected: '2026-12-01'
+  source: claim-audit run wf_f0b93242-8ba on 2026-12-01 (2 extractors, 6 claim-auditor agents) over findings/android/README.md
+    and findings/android/copy-templates.md at commit 1e1a28a, reading the jadx tree at workspace/android/6.106.7-2508/jadx;
+    the chief's rg checks in the excerpt
+  summary: '50 claims, each judged by three skeptics: 13 upheld, 37 flagged. Corrections the skeptics
+    verified in code, spot-checked by the chief: (1) 1,275 is jadx''s error count; 1,598 method bodies
+    are stubs. (2) The one-hour copy is decided in an undecompiled worker; a targeted local re-send (yg90)
+    covers 15 types within 14 days under notif_android_targeted_local_resend, and its streak-extension
+    skip applies to those copies. (3) ''notification deleted'' is logged through a delete intent (ybt,
+    dyr), which two skeptics found the push builder sets. (4) The streak alarm''s channels have no sound:
+    the alert vibrates by strength, full screen when Android allows, and an inexact timeout ends it after
+    about 5 minutes. (5) The channel enum has 13 entries, among them Leaderboards, News + promotions,
+    Download and the chess channel; no channel is named Following; three more belong to the streak alarm;
+    only the streak-saver and practice types can take _haptic. (6) The local practice reminder re-arms
+    at now plus 24 hours (inexact RTC). (7) Downloaded LiveStrings can replace mapped app strings at run
+    time. (8) The app name has 22 labels; the 7 urgency marks are the 21:00 streak-saver pick. (9) The
+    alarm opt-in drops permission steps already granted. (10) CONTROL of the free-freeze experiment does
+    not fetch the return probability. (11) Re-ask caps are 8 or 12, and 9 or 13 with the friend-streak
+    exception.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/p3-gate-20261201/claim-audit-output.txt
+  sha256: 7e71e75933f3cad1f879f8868f0ed124d6b73aa96342d5852ee36b0a52f19ac2
+  excerpt: 'P3 gate: the chief''s rg checks, jadx tree of 6.106.7 (2508), 2026-12-01.
+
+    (1) jadx-build.log: ''finished with errors, count: 1275'' (errors, not methods); the tree holds 1,598
+    ''Method not decompiled'' stubs.
+
+    (2) yg90.java:17-18: Duration.ofDays(14) and 15 types (PRACTICE, STREAK_SAVER, FRIEND_STREAK_NUDGE,
+    two freeze-used, PASSIVE_AGGRESSIVE, REACTIVATION, two resurrection, STREAK_EARNBACK, three friends-quest,
+    STREAK_FREEZE_GIFT, FRIEND_STREAK_REPAIR). Line 35 tags copies is_targeted_local_resend=true. xbt.java:111
+    declares notif_android_targeted_local_resend.
+
+    (3) ybt.java:12-13 logs lga0.D6 ''notification deleted'' when the intent extra handle_delete is true;
+    dyr.java:53 sets that extra. That the push builder tjt.l (a stub) attaches this delete intent rests
+    on two skeptics'' fallback decompiles.
+
+    (4) StreakAlarmReceiver.java:325-341: channels streak_alarm_v2, _gentle_v1, _silent_v1; setSound(null,
+    null) at 338; vibration pattern at 341.
+
+    (5) eyr.java:285-291: only some branches pass the haptic flag; the default builds y9t(base, false,
+    z5).
+
+    (6) NotificationChannel$BaseNotificationChannel has 13 entries: CHESS_FRIEND_PVP (General), DOWNLOAD_PROGRESS_SYNC
+    (Download), FOLLOWERS, FRIEND_LEADERBOARD, GENERAL, LEADERBOARDS, PRACTICE_REMINDER_DA_DING, PRACTICE_REMINDER_WOBBLE_DING,
+    PROMOTIONS (News + promotions), RESURRECTION, RESURRECTION_RIGHT_ANSWER_DING, STREAK_SAVER, STREAK_SAVER_WOBBLE_DING.
+    None uses android_channel_following.
+
+    (7) lfo.java:258: the local practice reminder re-arms with set(RTC, now + 86400000 ms).
+
+    (8) aio.java:89: LiveStrings download from localization-duostrings.duolingo.com/duostrings/<locale>/latest.zip.
+
+    (9) AppDisplayName.java: 22 labels; besides the 7 urgency marks, 🧊 🥶 ❄️ 💔 🌡 💧 💡 😱 🐔 🦴 🗿 and plain
+    Duolingo.
+
+    (10) c970.java:174-183: steps TIME_PICKER, EXACT_ALARM_PERMISSION, FULL_SCREEN_INTENT_PERMISSION,
+    SUCCESS; a permission step is left out when granted.
+
+    (11) yp7.java:93: the return-probability fetch runs only when the arm is not CONTROL.
+
+    '
+  collected_by: chief

@@ -10,7 +10,8 @@ The words of the notifications are in `copy-templates.md` (Q-035). Nothing here 
 
 How to read the labels:
 - `confirmed` means read in the decompiled code of 6.106.7 (2508). It does not mean seen on a device. The one exception is the first launch [observed: EV-0063].
-- A second agent checked every fact against the code. Where its check corrected the first reading, the correction is what is written here, citing EV-0080.
+- A second agent checked every fact against the code. Where its check corrected the first reading, the correction is what is written here, citing EV-0080 (batch 1) or EV-0109 (batch 2).
+- The P3 gate audit then judged 25 claims of this file again, three skeptics each. Its corrections are folded in and cite EV-0110.
 
 ## The build under study
 
@@ -18,22 +19,23 @@ Duolingo for Android: `com.duolingo`, versionName 6.106.7, versionCode 2508, min
 
 - **Where it comes from.** The Play split set of that release, posted on APKMirror on 2026-11-24 and downloaded by Eli on 2026-12-01 (Q-002, ADR 0004). It is `base.apk` with config splits for arm64-v8a, xxhdpi and xxxhdpi [confirmed: EV-0062].
 - **Why we trust it.** Every split declares the signing certificate `12:33:FF:6D:…:17:31`. That is the first fingerprint duolingo.com publishes for `com.duolingo` [confirmed: EV-0062]. Android 13 installed the set on `duo-root`, which it does only when the signatures verify [observed: EV-0063].
-- **Size.** 78,144 classes and 17,995 resources [confirmed: EV-0062]. 1,275 methods did not decompile, so a search that finds nothing does not prove that something is absent [confirmed: EV-0080].
+- **Size.** 78,144 classes and 17,995 resources [confirmed: EV-0062].
+- **Gaps in the decompiled code.** jadx reported 1,275 errors, and 1,598 method bodies did not decompile, among them the push builder and the follow-up workers. So a search that finds nothing does not prove that something is absent [confirmed: EV-0110].
 
 ## In one paragraph
 
 The server decides what to send, and the phone wraps a layer of its own around it.
-- **The pushes.** Every push reaches Duolingo's own push service as data, and its `type` names one of 65 kinds [confirmed: EV-0066, EV-0069].
-- **What the phone holds back.** It drops a streak saver that arrives before 20:00, a push meant for another day, and a repeat. Under some conditions it drops a push while the app is open [confirmed: EV-0068, EV-0080].
-- **What it adds.** It re-posts a push that is still sitting unopened an hour later. When that re-post is a streak saver, it can add a last call at 23:50 [confirmed: EV-0078, EV-0080].
-- **Besides pushes.** It rings a streak alarm that the user sets, like an alarm clock [confirmed: EV-0077]. It has 212 alternative home-screen icons and names for the states of the streak [confirmed: EV-0065, EV-0080]. In code, it can also post a practice reminder of its own [confirmed: EV-0080].
-- **The asks.** A primer in onboarding, then, while notifications stay off, up to 8 or 12 more asks at the end of lessons in two experiment arms, spaced 2, then 7, then 14 days apart [confirmed: EV-0081, EV-0094, EV-0109]. Users who already allow notifications can be offered the streak alarm [confirmed: EV-0097].
-- **The icon.** On a day without a lesson, the icon grows more alarmed at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103].
-- **Values from the server.** For each user, the server computes a 2-hour response rate to notifications and a probability of returning tomorrow. The app fetches both: the first decides whether a practice reminder vibrates, and the second decides a free streak freeze in an experiment [confirmed: EV-0106, EV-0107, EV-0108].
+- **The pushes.** Duolingo's own push service reads each data push, and its `type` names one of the 65 kinds this build knows [confirmed: EV-0066, EV-0069]. That the server sends only data pushes is our reading: the manifest names no default channel, but Firebase's own display path for other pushes still ships [inferred from EV-0064, EV-0110].
+- **What the phone holds back.** It skips a streak saver that arrives before 20:00 and a push meant for another day. It does not show a repeat, or most types while the app is open [confirmed: EV-0068, EV-0080, EV-0110].
+- **What it adds.** It can post a push again an hour later if it is still showing. The code that decides which pushes get this copy did not decompile, and its one readable helper covers 15 types [inferred from EV-0079, EV-0110]. For a streak saver, an experiment adds a last call at 23:50 [confirmed: EV-0078].
+- **Besides pushes.** It sets a streak alarm at a time the user picks, with Android's alarm-clock call. The alarm's channels have no sound: it vibrates, full screen when Android allows [confirmed: EV-0077, EV-0110]. It has 212 alternative home-screen icons and names for the states of the streak [confirmed: EV-0065, EV-0080]. In code, it can also post a practice reminder of its own [confirmed: EV-0080].
+- **The asks.** A primer in onboarding. Then, while notifications stay off, two experiment arms add up to 8 or 12 more asks at the end of lessons (9 or 13 with a friend-streak exception), spaced 2, then 7, then 14 days apart [confirmed: EV-0081, EV-0094, EV-0109]. Users who already allow notifications can be offered the streak alarm [confirmed: EV-0097].
+- **The icon.** On a day without a lesson, the icon changes at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103]. That each step looks more alarmed is our reading of the code's names [inferred from EV-0103, EV-0110].
+- **Values from the server.** For each user, the server computes a 2-hour response rate to notifications and a probability of returning tomorrow. The app fetches both. The first can make a practice reminder vibrate, and the second feeds an experiment that gives a free streak freeze [confirmed: EV-0106, EV-0107, EV-0108].
 
 ## Manifest surface: services, receivers, permissions
 
-- **Push.** `com.duolingo.notifications.FcmIntentService` handles Firebase messages, in place of the SDK's default service [confirmed: EV-0064, EV-0080]. Firebase's automatic token setup and its analytics collection are both switched off. The manifest names no default notification channel, icon or color [confirmed: EV-0064].
+- **Push.** `com.duolingo.notifications.FcmIntentService` handles Firebase messages. It extends the SDK's service and overrides its message handler, and the SDK's own service stays declared at a lower priority [confirmed: EV-0064, EV-0080, EV-0110]. Firebase's automatic token setup and its analytics collection are both switched off. The manifest names no default notification channel, icon or color [confirmed: EV-0064].
 - **Local notification parts.**
   - `NotificationIntentService` handles the actions `FOLLOW_BACK` (a follow-back button), `REMIND_LATER` (a "practice later" button) and `PRACTICE_ALARM` (the local practice reminder below). Code also sends it `FOLLOW_CONTACT` [confirmed: EV-0064, EV-0080].
   - Two receivers show "delayed triggered" and "follow-up" notifications.
@@ -53,7 +55,7 @@ The server decides what to send, and the phone wraps a layer of its own around i
 
 ## Notification channels and groups
 
-The app defines 13 base channels [confirmed: EV-0071]. Each can exist in up to four forms, because the suffixes `_haptic` and `_high_priority` can each be added [confirmed: EV-0071, EV-0072].
+The app's list of channels for pushes and its own notifications has 13 base channels, and the streak alarm has 3 more of its own (below) [confirmed: EV-0071, EV-0110]. Any base channel can take the suffix `_high_priority`. Only pushes of the streak-saver, practice and passive-aggressive types can also take `_haptic`, so those channels can exist in up to four forms [confirmed: EV-0071, EV-0072, EV-0110].
 
 | Base channel id | Types that use it, from the code's map of types to channels |
 |---|---|
@@ -69,15 +71,21 @@ The app defines 13 base channels [confirmed: EV-0071]. Each can exist in up to f
 
 The map is in code [confirmed: EV-0069, EV-0072, EV-0073, EV-0080].
 
-- **Created late.** A channel is created the first time a notification of that kind is built, not when the app starts [confirmed: EV-0072]. That matches the first launch, after which the app had no channel at all [observed: EV-0063]. So a new user cannot switch off a category before receiving one [inferred from EV-0072].
+- **Created late.** A channel is created the first time, in each run of the app, that a notification on it is built, not when the app starts [confirmed: EV-0072, EV-0110]. After the one first launch, logged out and without the permission, the app had no channel at all [observed: EV-0063]. That one launch fits, but it cannot tell this apart from creation at login. So a new user cannot switch off a category before receiving one [inferred from EV-0072].
 - **Importance.** A channel gets high importance (4) when:
   - the type is `streak_saver` or `chess_friend_pvp_invite_sent`, or
   - the payload sets `is_high_priority` and notifications are enabled.
 
   Otherwise it gets default importance (3) [confirmed: EV-0072, EV-0080].
-- **Sound is chosen by the server.** The payload flag `streak_earnback_eligible` selects the da-ding practice channel. `is_churn_prevention_extra` or `streak_frozen` selects the wobble-ding one [confirmed: EV-0073]. A custom sound and vibration are attached only if notifications were enabled when the channel was created [confirmed: EV-0072].
+- **For practice pushes, payload flags pick the sound** [confirmed: EV-0073, EV-0110]:
+  - `streak_earnback_eligible` selects the da-ding channel and overrides the other two flags.
+  - `is_churn_prevention_extra` or `streak_frozen` selects the wobble-ding one.
+  - With no flag, it is da-ding.
+  - The flags count only while notifications are enabled.
+
+  For every other type, the code's map of types to channels picks the channel. A custom sound and vibration are attached only if notifications were enabled when the channel was created [confirmed: EV-0072].
 - **The streak alarm has channels of its own.** They are `streak_alarm_v2`, `streak_alarm_gentle_v1` and `streak_alarm_silent_v1`, named "Streak Alarm" and described as "Rings when your streak is about to expire." They have high importance, no sound, and vibration by strength [confirmed: EV-0074, EV-0077, EV-0080].
-- **Other channels.** Firebase's fallback channel ("Miscellaneous"), Google Play services and AdMob each have one [confirmed: EV-0070]. There are no channel groups [confirmed: EV-0080].
+- **Other channels.** Firebase's fallback channel ("Miscellaneous"), Google Play services and AdMob each have one [confirmed: EV-0070]. The app creates no channel groups; it only reads them [confirmed: EV-0080, EV-0110].
 - **Cleanup.** A task deletes 36 older channel ids in all four forms [confirmed: EV-0075, EV-0080]. Their names suggest older channels per type and per sound, for example one for passive-aggressive messages and two Friend Streak nudge sounds. That these were folded into today's 13 is our reading of the names [inferred from EV-0075].
 
 ## Push pipeline: payload keys, then type dispatch, then display
@@ -92,13 +100,13 @@ The map is in code [confirmed: EV-0069, EV-0072, EV-0073, EV-0080].
   - control keys: `notification_id`, `is_locally_resent`, `should_drop_notification` and `intendedReceiveDate`
 - **The words come from the server.** Title and body are taken from the payload. A practice or resurrection push with an empty title gets a local title instead, and several button labels are local strings [confirmed: EV-0067, EV-0080]. Which words the server sends is the copy topic of batch 2 (Q-035).
 - **Buttons.** A link button opens the app at that link. A "remind" button adds "practice later", which the app handles without opening [confirmed: EV-0080].
-- **What the phone drops** [confirmed: EV-0068, EV-0080]:
-  - Nothing that the phone re-sends itself.
-  - While the app is open, every type except 21 of the 66. The 21 are almost all social, plus one Plus upsell.
-  - A push whose `notification_id` repeats the last one, or that carries `should_drop_notification`.
-  - A `streak_saver` before 20:00 local time.
-  - A push whose `intendedReceiveDate` is not today's local date.
-- **The server can re-post.** The type `remove_and_resend_silent` makes the phone cancel and re-post a notification that is still showing, so it comes back to the top [confirmed: EV-0080].
+- **What the phone holds back** [confirmed: EV-0068, EV-0080, EV-0110]:
+  - It skips all handling of a `streak_saver` that arrives before 20:00 local time.
+  - It also skips all handling of a push whose `intendedReceiveDate` is not today's local date, earlier or later.
+  - It shows nothing for a push whose `notification_id` repeats the last one, or that carries `should_drop_notification`. The type's handler still runs: a chess push can still raise an in-app message.
+  - The same holds while the app is open, for every type except 21 of the 66. The 21 are mostly social and quest types, plus a few streak and league items and one subscription upsell (`max_fp_upgrade`).
+  - A debug flag bypasses the 20:00 and app-open checks. Copies that the phone re-sends itself are not held back again.
+- **The server can re-post.** The type `remove_and_resend_silent` makes the phone cancel a notification that is still showing and post it again as new. A payload flag decides whether the new post alerts again [confirmed: EV-0080, EV-0110]. That this brings it back to the top of the shade is our reading, since Android orders by importance first [inferred from EV-0080].
 - **What the phone reports at receipt** [confirmed: EV-0080]:
   - the type, whether notifications are on, whether the push was dropped or re-sent
   - the ringer mode
@@ -133,26 +141,32 @@ The grouping is ours, from the names [inferred from EV-0069]. Six groups bear di
 
 `AlarmManager` has at least five owners in the app [confirmed: EV-0076, EV-0080]:
 
-1. **The streak alarm** [confirmed: EV-0077, EV-0080].
+1. **The streak alarm** [confirmed: EV-0077, EV-0080, EV-0110].
    - It is set with Android's alarm-clock call, at a minute of the day that the app stores, in the device's time zone.
-   - It needs the exact-alarm permission. Without it, the app logs the gap and sets nothing.
-   - It rings as an alarm: insistent, over the lock screen and full screen when Android allows it (otherwise as a heads-up), and it stops itself after five minutes.
-2. **The follow-up re-sends** [confirmed: EV-0078, EV-0079, EV-0080].
-   - **One hour.** After the phone shows a push (a real push that was not dropped and is not itself a re-send), it schedules a copy of it for one hour later. A newer push with the same tag replaces the pending copy.
-   - **23:50.** When the one-hour copy of a `streak_saver` fires before 23:00, and the experiment `notif_remove_and_resend_streak_saver_window_android_v2` is on, the phone schedules a last copy for 23:50 local time.
-   - **Skips.** A copy is skipped if the original was dismissed, if the streak was extended meanwhile, or if the streak-freeze data is stale.
+   - On Android 12 and later it needs the exact-alarm permission. Without it, the app logs the gap and sets nothing.
+   - It goes off as an insistent notification over the lock screen. It shows full screen when Android allows it, which from Android 14 takes the user's grant; otherwise it shows as a heads-up.
+   - Its channels have no sound. It vibrates by the strength chosen, and the silent form does not vibrate at all.
+   - An inexact timeout stops it after about five minutes.
+2. **The follow-up re-sends** [confirmed: EV-0078, EV-0079, EV-0080, EV-0110, except where marked].
+   - **One hour.** For each push it shows, the phone queues a follow-up scheduler under the push's tag, and a newer push with the same tag replaces it [confirmed: EV-0079]. The method that decides whether a copy follows an hour later did not decompile. Its one readable helper is a targeted re-send under the experiment `notif_android_targeted_local_resend`: 15 types (practice, streak saver, friend streak nudge, resurrection and others) within 14 days of activity. So the one-hour copy probably covers those types only, not every push [inferred from EV-0110].
+   - **23:50.** For a `streak_saver` before 23:00, under the experiment `notif_remove_and_resend_streak_saver_window_android_v2`, the phone schedules a last copy for 23:50 local time [confirmed: EV-0078]. The two readings differ on whether the push or its one-hour copy triggers it. The worker that chains them did not decompile [inferred from EV-0078, EV-0080].
+   - **Skips.** Strings in the undecompiled worker name three skips: the original is no longer showing (tapped, swiped or cleared), a targeted copy finds the streak extended, or the streak-freeze data is stale. A copy past its expiry is skipped too, and there is a limit on follow-up requests [inferred from EV-0080, EV-0110: strings, not readable code].
    - **Expiry.** The 23:50 copy expires at midnight. The one-hour copy expires at midnight only under the experiment `notif_resend_expire_past_midnight_v2`.
    - **Exact timing** needs the exact-alarm permission, and for the one-hour copy also the experiment `notif_resend_use_exact_alarm_v2`.
 3. **The app icon updater**, which sends to `AppIconUpdateBroadcastReceiver` [confirmed: EV-0076]. See "The home-screen icon" below.
 4. **The streak widget's refresh,** at the next local midnight plus up to 59 minutes [confirmed: EV-0076, EV-0080].
-5. **A local practice reminder** [confirmed: EV-0080 for the code]. For each course language, it is set for local midnight plus a stored minute, posted as a practice notification, and set again for the next day. Local flags gate it. Whether it runs for ordinary users is open (Q-050).
+5. **A local practice reminder** [confirmed: EV-0080, EV-0085, EV-0110 for the code].
+   - For each course language, it is first set for local midnight plus a stored minute.
+   - Each time it fires, it posts a practice notification, but only within 6 days of the latest XP and on a day without XP yet.
+   - It then sets itself again for 24 hours later. That alarm is inexact and does not wake the phone, so the time drifts.
+   - Local flags gate it. Whether it runs for ordinary users is open (Q-050).
 
 WorkManager runs a daily job that expires stale pushes, first at the next 04:00 local, and the per-tag scheduling of the follow-ups [confirmed: EV-0079].
 
 A worker for a practice reminder triggered by Wi-Fi marks its own payload to be dropped, and only a debug screen starts it. So it looks like measurement, not delivery [inferred from EV-0080].
 
 **What this settles** [inferred from EV-0068, EV-0078, EV-0080]. The daily practice reminder and the streak saver arrive as pushes. Around them, the phone adds:
-- the one-hour re-send
+- the one-hour re-send, probably for 15 types only
 - the 23:50 last call
 - the alarm the user sets
 - the icon
@@ -163,16 +177,18 @@ That is hypothesis H-06 in a mixed form. The offline clock run (Q-050) will show
 
 ## The home-screen icon (Q-039)
 
-- **When it changes.** While a streak above 0 is not yet extended that day, alarms re-check the icon at 12:00, 18:00 and 21:00, 30 seconds past the hour, and once at a random minute between 00:00 and 00:59 [confirmed: EV-0102]. In the release build these alarms are inexact, so Android may run them late [confirmed: EV-0109].
-- **What each check picks,** by local time [confirmed: EV-0103, EV-0109]:
+- **When it changes.** While a streak above 0 is not yet extended that day, alarms re-check the icon at 12:00, 18:00 and 21:00, 30 seconds past the hour, and once at a random minute between 00:00 and 00:59 [confirmed: EV-0102]. Each check sets the next alarm, one at a time. In the release build these alarms are inexact, so Android may run them late [confirmed: EV-0109, EV-0110].
+- **What each check picks,** by local time [confirmed: EV-0103, EV-0109, EV-0110]:
 
   | Local time | Icon | Name under it |
   |---|---|---|
   | before 12:00 | back to a standard icon | Duolingo |
-  | 12:00 to 18:00 | one of 2 subtle pre-streak-saver icons | Duolingo |
-  | 18:00 to 21:00 | one of 5 stronger pre-streak-saver icons | Duolingo |
+  | 12:00 to 18:00 | one of 2 pre-streak-saver icons (`PRE_STREAK_SAVER_3` and `_4`) | Duolingo |
+  | 18:00 to 21:00 | one of 5 later pre-streak-saver icons (`_5` to `_9`) | Duolingo |
   | 21:00 to midnight | one of 7 streak-saver icons, drawn by weight | Duolingo plus one of ⁉️ 👀 ❓ 🚨 ‼️ ⏰ ⏳ |
-  | before 21:00, with the streak frozen | a streak-frozen icon | Duolingo with a frozen-themed mark |
+  | before 21:00, with the streak frozen | a streak-frozen icon, and the next check is at 21:00 | Duolingo with a frozen-themed mark |
+
+  That the later icons look stronger than the earlier ones is our reading of the numbering. The pictures themselves were not compared [inferred from EV-0103, EV-0110].
 
   The emoji names appear only on Google phones and on Samsung phones past a version check. Everywhere else the name stays "Duolingo" [confirmed: EV-0103].
 - **Why 121 streak-saver variants.** Each one pairs one of 11 icon designs with one of 11 names: the plain name, 7 emoji endings and 3 emoji beginnings. There is no variant per hour or per streak length [confirmed: EV-0103].
@@ -195,33 +211,34 @@ At the first launch, logged out, nothing was asked. The app opened its welcome s
 - **The screen.** It is a step of the welcome flow, `NotificationOptInFragment` [confirmed: EV-0109]. Duo says "I'll remind you to practice so it becomes a habit!", the sentence of the web primer (A-WEB-NOTIF-PRIMER) [confirmed: EV-0083].
 - **The card.** Under Duo, a card imitates the system dialog: "Allow **Duolingo** to send you notifications?" with "Allow" and "Don't allow". The main button reads "Remind me to practice", and "MAYBE LATER" is the way out [confirmed: EV-0083, EV-0109].
 - **When the system dialog comes.** Only on Android 13 or later, while notifications are off and the permission has not been denied for good [confirmed: EV-0081]. A check that fails counts as off [confirmed: EV-0109].
-- **Decline.** "Don't allow" and "MAYBE LATER" move on without the system dialog [confirmed: EV-0109]. So a no on the imitation does not use up the system's own ask, which is the web's design too [inferred from EV-0081, EV-0109].
+- **Decline.** "Don't allow" and "MAYBE LATER" move on without launching the system dialog [confirmed: EV-0109, EV-0110]. So a no on the imitation does not use up the system's own ask, which is the web's design too [inferred from EV-0081, EV-0109].
 - **After a denial for good,** the primer becomes a variant that the code names `notification_re_opt_in` [confirmed: EV-0109]. What it shows was not traced.
 - **For a returning user,** the resurrection onboarding uses the same machinery, with "remind me to practice" and "maybe later" [confirmed: EV-0109].
 - **Not traced:** where the primer sits in the welcome flow. The onboarding walk (Q-040) will show it.
 
 ### Asks while notifications stay off
 
-The code asks only whether notifications are off now. It never checks whether the user once turned them off [confirmed: EV-0094].
+The re-ask checks we read test only whether notifications are off now [confirmed: EV-0094, EV-0109]. None of them reads whether the user once turned them off. The app does report a block of all its notifications to Duolingo, though, so the server could use that history [confirmed: EV-0110 for the report; inferred for its use].
 
 - **End of a lesson, control arm.** "Turn on reminders for when your streak is in danger!" [confirmed: EV-0083].
-  - At most twice [confirmed: EV-0109].
   - Only 3 calendar days after both the onboarding primer and the last ask at a lesson's end, and 72 hours after a stored moment [confirmed: EV-0081, EV-0109].
-  - Only in the CONTROL arm of `notif_android_contextual_se_opt_in_v2` [confirmed: EV-0109].
-- **End of a lesson, the other arms.** A screen with a mock push for one of four hooks [confirmed: EV-0086, EV-0095, EV-0096]:
+  - At most twice, and only in the CONTROL arm of `notif_android_contextual_se_opt_in_v2`, among other gates that were not resolved. The branch that holds these decompiled badly [inferred from EV-0109, EV-0110].
+- **End of a lesson, the other arms.** A screen with a mock push for one of four hooks [confirmed: EV-0086, EV-0095, EV-0096, EV-0110]:
 
   | Hook | Headline | Mock push |
   |---|---|---|
-  | Friend streak | "Don't miss Friend Streak Reminders from {name}!" | Friend Streaks |
+  | Friend streak | "Don't miss Friend Streak Reminders from {name}!" | "Friend Streaks" / "I'm carrying this streak, {name}" |
   | Streak freeze | "Let Duo warn you when you're out of Streak Freezes!" | "Zero freezes left!" / "Come back today to protect your streak…" |
   | Streak extended | "Build a stronger habit with practice reminders" | "Hey, it's Duo!" / "I'm ready to practice {course}. How about you?" |
   | Leaderboard | "Get reminders to stay on top of your leaderboard!" | "You fell to #5!" / "Practice now to catch up in the {league}." |
 
   - The "#5" is fixed text, not the user's rank [confirmed: EV-0109].
-  - The buttons are "Turn On" and "Not now" [confirmed: EV-0096].
-  - "Turn On" opens the system's notification settings for the app, not the permission dialog [confirmed: EV-0109].
-- **The cadence by arm** [confirmed: EV-0094, EV-0095, EV-0109]:
-  - SPREAD_OUT allows up to 8 asks, 2 per hook, and SHOW_MORE up to 12, 3 per hook. In both, the hooks take turns in the order friend streak, streak freeze, streak extended, leaderboard, skipping one that does not apply. The gap before an ask is 2 days for the first four, then 7 days up to the 6th (or the 8th), then 14. A friend-streak exception allows one more.
+  - The buttons differ between two readings. The hook screens carry "Turn on notifications" and "NOT NOW" (EV-0086), and the pager that shows them carries "Turn On" and "NOT NOW" (EV-0096). Both are in the code, and which pair a user sees was not resolved [confirmed: EV-0086, EV-0096, EV-0110].
+  - The turn-on button opens the system's notification settings for the app, not the permission dialog [confirmed: EV-0109].
+- **The cadence by arm** [confirmed: EV-0094, EV-0095, EV-0109, EV-0110]:
+  - SPREAD_OUT allows up to 8 asks, 2 per hook, and SHOW_MORE up to 12, 3 per hook. A friend-streak exception allows one more, so 9 or 13.
+  - In both, the hooks take turns in the order friend streak, streak freeze, streak extended, leaderboard, skipping one that does not apply.
+  - The first ask needs no gap. Before each later one, the gap is 2 days up to the 4th ask, then 7 days up to the 6th (or the 8th), then 14.
   - PARITY shows the one hook that the user's state picks, with caps of its own: leaderboard 2, streak freeze 1, streak extended 2, each 2 days apart. If that hook is used up, nothing shows.
   - Outside the two global arms, a friend-streak ask stays: at most 3, at least 7 days apart.
   - The server assigns the arm, and the app does not show which one a user has (Q-044).
@@ -232,7 +249,7 @@ The code asks only whether notifications are off now. It never checks whether th
 - **The widget instead.** The widget promotion has a variant for users with notifications off: "Don't like notifications? Try our widget instead!". What triggers it was not traced [confirmed: EV-0086, EV-0096].
 - **The settings route.** One method builds the intent to the app's notification settings, falling back to the app's details page, and 12 places call it [confirmed: EV-0082].
 
-This checks H-22: the 8 or 12 asks at 2, 7 and 14 days are in the code, but only in two arms of one experiment. Three of the four reasons are a loss or a warning, and the fourth is a habit (`findings/prior-art.md`).
+This checks H-22: the 8 or 12 asks (9 or 13 with the exception) at 2, 7 and 14 days are in the code, but only in two arms of one experiment. By headline, two of the four hooks are a loss or a warning, one a habit and one about status. The mock pushes lean to loss, as in "You fell to #5!" (`copy-templates.md`, `findings/prior-art.md`).
 
 ### The streak alarm's opt-in (Q-038)
 
@@ -243,22 +260,23 @@ This checks H-22: the 8 or 12 asks at 2, 7 and 14 days are in the code, but only
   - The user must be in the EXPERIMENT arm of `momentum_android_streak_alarms`.
   - The alarm must not be set already.
 
-  The code checks no streak length and no limit on how often the slide shows [inferred from EV-0097: absence in the check].
-- **The steps** [confirmed: EV-0098, EV-0101]:
+  These are the checks found, so they are necessary, not proven sufficient. The code checks no streak length and no limit on how often the slide shows [inferred from EV-0097, EV-0110: absence in the check].
+- **The steps** [confirmed: EV-0098, EV-0101, EV-0110]:
   1. "Set a Streak Alarm in case you forget to practice!" (SET UP ALARM / MAYBE LATER)
   2. "First, pick a time for your Streak Alarm."
   3. "Next, allow alarms and reminders." This opens the system page for exact alarms. It is skipped below Android 12, or when exact alarms are already allowed.
   4. "Final step! Allow full screen alerts." This opens the system page for full-screen alerts. It is skipped below Android 14, or when they are already allowed.
   5. "Your Streak Alarm is all set!"
-- **The time.** The picker offers 20:00, 21:00, 22:00 and 23:00. In one arm of `momentum_android_streak_alarm_scroll_time_picker`, a scrolling picker starts at 21:00 [confirmed: EV-0098, EV-0109].
-- **When it rings.** At the set time every day, it rings only if all of these hold: the user is logged in, the streak is known, above 0 and not yet extended today, and notifications are allowed. Otherwise it skips and logs why [confirmed: EV-0099]. It sets itself again for the next day while it stays on and exact alarms stay allowed [confirmed: EV-0109].
-- **The ring** [confirmed: EV-0100, EV-0109]:
+- **The time.** The default picker offers 20:00, 21:00, 22:00 and 23:00 [confirmed: EV-0098]. In one arm of `momentum_android_streak_alarm_scroll_time_picker`, a scrolling picker starts at 21:00 [confirmed: EV-0109]. Its range, and the range of the picker in Settings, were not traced (EV-0110).
+- **When it goes off.** At the set time every day, it goes off only if all of these hold: the user is logged in, the streak is known, above 0 and not yet extended today, and notifications are allowed. Otherwise it skips and logs why [confirmed: EV-0099]. It sets itself again for the next day while it stays on and exact alarms stay allowed [confirmed: EV-0109].
+- **The alert** [confirmed: EV-0100, EV-0109, EV-0110]:
   - A notification titled "Do my Duolingo", after an emoji that the decoded text lost. It is insistent and shows over the lock screen.
+  - Its channel has no sound. It vibrates by the strength chosen.
   - Its buttons: "Save Duolingo Streak", which opens the app, and "Close".
-  - The ring screen offers "Save Duolingo Streak" and "slide to stop". There is no snooze.
+  - The alarm screen offers "Save Duolingo Streak" and "slide to stop". There is no snooze.
   - It stops by itself after about five minutes.
 
-So the alarm goes only to users who already allow notifications. It asks for the two permissions that let it ring like a clock [inferred from EV-0097, EV-0098].
+So the alarm goes only to users who already allow notifications. It asks for the two permissions that let it go off on time and full screen, like an alarm clock [inferred from EV-0097, EV-0098].
 
 ## Experiment flags and telemetry (Q-036, Q-037)
 
@@ -278,24 +296,25 @@ The app's event registry holds 1,281 events [confirmed: EV-0109].
 - **Per push.**
   - "notification received" carries whether notifications and the type's channel are on [confirmed: EV-0089].
   - "notification click" carries the type, the seconds from display to click, the streak, the template, and the campaign, sample and project ids of the sending system [confirmed: EV-0088].
-  - A delivery receipt also goes to the backend at `/users/{id}/notification-received/{type}`, with the phone's model, carrier and Wi-Fi state [confirmed: EV-0109].
-  - "notification deleted" is defined, but nothing in this build logs it, so a swipe-away is not reported [confirmed: EV-0109].
+  - Under some arms of an experiment, a delivery receipt also goes to the backend at `/users/{id}/notification-received/{type}`, with the phone's model, carrier and Wi-Fi state [confirmed: EV-0109, EV-0110].
+  - "notification deleted" is logged through a delete intent [confirmed: EV-0110]. Two skeptics decompiled the push builder in jadx's fallback mode and found that it attaches this intent to every push it builds, so a swipe-away is reported [confirmed: EV-0110, from that fallback decompile]. This corrects batch 2, which read the event as never logged.
 - **Per ask.** The permission request, and its result: granted, denied, or denied for good, and whether a rationale was due. Each primer, banner and opt-in screen is logged when shown and when tapped [confirmed: EV-0090, EV-0091, EV-0109].
-- **Per channel.** When a channel's importance changes, the app logs which channel was turned on or off [confirmed: EV-0090]. A block of the whole app does not show up this way [confirmed: EV-0109].
+- **Per channel, and for the whole app.** When a channel's importance changes, the app logs which channel was turned on or off [confirmed: EV-0090]. A block of all the app's notifications is logged too, with `is_all_notifications` set [confirmed: EV-0110]. This corrects batch 2's reading that an app-wide block does not show up.
 - **The streak alarm.** The whole funnel, from the promotion to ring, stop and skip [confirmed: EV-0091].
 - **Re-sends.** `notification_removed_and_resent` and `remove_and_resend_skipped` [confirmed: EV-0091].
 - **Never logged.** Five events for local and remote practice notifications are defined but never logged [confirmed: EV-0091].
 
-So Duolingo measures each push from arrival to click, and each ask from showing to answer. It sees opt-outs one channel at a time [inferred from EV-0088 to EV-0091].
+So Duolingo measures each push from arrival to click or swipe-away, and each ask from showing to answer. It sees opt-outs per channel and for the whole app [inferred from EV-0088 to EV-0091, EV-0110].
 
 ## Values the server computes for each user (H-23)
 
 The app fetches per-user values from a features endpoint, `/v1/features` [confirmed: EV-0106, EV-0107]. Two bear on getting a user back.
-- **`notification_response_rate_2h`.** For practice pushes on a phone that can vibrate, a rate of 0.3 or less puts the push on the `_haptic` form of its channel, which vibrates [confirmed: EV-0106]. A group that the code calls AR-WAU (streak 0, last XP 3 to 6 days ago) gets the haptic channel regardless of the rate [confirmed: EV-0109].
+- **`notification_response_rate_2h`.** For practice pushes, on a phone that supports haptics and while notifications are enabled, a rate of 0.3 or less puts the push on the `_haptic` form of its channel, which vibrates [confirmed: EV-0106, EV-0110]. A group that the code calls AR-WAU (streak 0, last XP 3 to 6 days ago) gets the haptic form for practice and passive-aggressive pushes regardless of the rate, and its rate is not fetched [confirmed: EV-0109, EV-0110]. One more flag gates the fetch and was not resolved [confirmed: EV-0109].
 - **The probability of returning tomorrow,** and a predicted 7-day lift from a streak freeze [confirmed: EV-0107, EV-0108, EV-0109].
-  - At app open, a five-arm experiment uses them to decide whether to give a free streak freeze.
-  - In three arms the rule is a probability above 0.5 and enough days since the last decision. In two arms it is a predicted lift of at least 0, or at least 0.01.
-  - The user must have a streak of at least 1, fewer than 2 freezes equipped, and no decision yet that day.
+  - At app open, a five-arm experiment uses them in deciding whether to give a free streak freeze.
+  - The thresholds are in the code: a probability above 0.5 with enough days since the last decision, or a predicted lift of at least 0, or at least 0.01 [confirmed: EV-0108, EV-0110].
+  - The user must have a streak of at least 1, fewer than 2 freezes equipped, and no decision yet that day [confirmed: EV-0108, EV-0110].
+  - Which arm applies which threshold sits in a method that did not decompile. The CONTROL arm does not fetch the probability itself, and it may only log what it would have given. So the three arms with the 0.5 rule, and the lift in the other two, are our reading [inferred from EV-0108, EV-0110].
   - The probability goes back to Duolingo in sampled events.
 
 Both values are computed on Duolingo's side. Whether the server also uses them to choose what to send and when cannot be seen from the app [inferred from EV-0106, EV-0107]. This checks H-23 (`findings/prior-art.md`).
@@ -303,8 +322,9 @@ Both values are computed on Duolingo's side. Whether the server also uses them t
 ## Open questions and limits of what we could see
 
 - One build: everything here is 6.106.7 (2508). Nothing beyond the first launch has been seen on a device.
-- What decides the one-hour re-send, beyond the skips above, is in a method that did not decompile (Q-050 will show it at work).
-- Which experiment arms a device gets: the re-asks, the streak alarm and the free streak freeze (Q-044). The cadence of 8 or 12 asks is live only in two arms.
+- Which pushes get the one-hour re-send, and when, is decided in a method that did not decompile. The clock run (Q-050) will show it at work.
+- Which experiment arms a device gets: the re-asks, the streak alarm and the free streak freeze (Q-044). The cadence of 8 or 12 asks (9 or 13) is live only in two arms.
+- Which arm of the free-freeze experiment applies which threshold, and whether CONTROL ever gives a freeze.
 - Where the onboarding primer sits in the welcome flow, and what its variant after a denial for good shows (Q-040).
 - What triggers the home banner and the widget promotion for users with notifications off, and where the control arm's "Turn on reminders" screen sends the user.
 - Whether the local practice reminder runs (Q-050). In code, it stops 6 days after the last XP (`copy-templates.md`).

@@ -322,25 +322,25 @@ asks:
     friend-streak variant shows as well.
   preconditions:
   - Notifications are off now.
-  - "SPREAD_OUT: at most 8 asks, 2 per hook. SHOW_MORE: at most 12, 3 per hook. The hooks take turns (friend streak, streak freeze, streak extended, leaderboard), skipping one that does not apply. The gap before an ask is 2 days for the first four, then 7 days up to the 6th (or the 8th), then 14 days. A friend-streak exception allows one more."
+  - "SPREAD_OUT: at most 8 asks, 2 per hook. SHOW_MORE: at most 12, 3 per hook. A friend-streak exception allows one more, so 9 or 13. The hooks take turns (friend streak, streak freeze, streak extended, leaderboard), skipping one that does not apply. The first ask needs no gap; before each later one the gap is 2 days up to the 4th ask, then 7 days up to the 6th (or the 8th), then 14 days."
   - "PARITY: the one hook that the user's state picks, with caps of leaderboard 2, streak freeze 1 and streak extended 2, each 2 days apart. If that hook is used up, nothing shows."
   - "The friend-streak variant outside the global arms: at most 3, at least 7 days apart."
   ui_copy:
-  - "Don't miss Friend Streak Reminders from {name}!"
+  - "Don't miss Friend Streak Reminders from {name}! (mock push: Friend Streaks / I'm carrying this streak, {name})"
   - "Let Duo warn you when you're out of Streak Freezes! (mock push: Zero freezes left! / Come back today to protect your streak…)"
   - "Build a stronger habit with practice reminders (mock push: Hey, it's Duo! / I'm ready to practice {course}. How about you?)"
   - "Get reminders to stay on top of your leaderboard! (mock push: You fell to #5! / Practice now to catch up in the {league}.)"
-  - Turn On / Not now
+  - Turn on notifications / NOT NOW (the hook screens), or Turn On / NOT NOW (the pager); which pair shows was not resolved
   on_accept: >-
-    Turn On opens the system's notification settings for the app (APP_NOTIFICATION_SETTINGS, with the
-    app's details page as a fallback). It does not show the permission dialog.
-  on_decline: Not now moves on.
+    The turn-on button opens the system's notification settings for the app (APP_NOTIFICATION_SETTINGS,
+    with the app's details page as a fallback). It does not show the permission dialog.
+  on_decline: NOT NOW moves on.
   reask_policy: >-
     As in the preconditions. The server assigns the arm, so the cadence a user meets cannot be seen from
     the app.
-  psych_levers: [loss or warning framing in three of the four hooks, a mock push that previews the notification, obligation to a named friend, rank loss, reasons that take turns]
+  psych_levers: [loss or warning framing in two of the four headlines and in the mock pushes, a mock push that previews the notification, obligation to a named friend, rank loss, reasons that take turns]
   confidence: confirmed
-  evidence: [EV-0086, EV-0094, EV-0095, EV-0096, EV-0109]
+  evidence: [EV-0086, EV-0094, EV-0095, EV-0096, EV-0109, EV-0110]
   open_questions: [Q-044]
   notes: >-
     This is H-22, supported in the code with corrections (findings/prior-art.md). The "#5" in the
@@ -382,7 +382,7 @@ asks:
   - The check reads no streak length and has no limit on how often it shows (an absence in the code).
   ui_copy:
   - Set a Streak Alarm in case you forget to practice! / SET UP ALARM / MAYBE LATER
-  - First, pick a time for your Streak Alarm. (20:00, 21:00, 22:00 or 23:00; in one arm of a picker experiment, a scrolling picker that starts at 21:00)
+  - First, pick a time for your Streak Alarm. (the default picker offers 20:00, 21:00, 22:00 or 23:00; in one arm of a picker experiment, a scrolling picker starts at 21:00, and its range was not traced)
   - Next, allow alarms and reminders. (opens the system page for exact alarms; skipped below Android 12 or when already allowed)
   - Final step! Allow full screen alerts. / Allow permission (opens the system page for full-screen alerts; skipped below Android 14 or when already allowed)
   - Your Streak Alarm is all set!
@@ -395,11 +395,13 @@ asks:
   leads_to: [N-STREAK-ALARM]
   psych_levers: [loss framing (in case you forget), commitment to a self-chosen time, the salience of an alarm clock]
   confidence: confirmed
-  evidence: [EV-0097, EV-0098, EV-0101, EV-0109]
+  evidence: [EV-0097, EV-0098, EV-0101, EV-0109, EV-0110]
   open_questions: [Q-044]
   notes: >-
     Read in the code of 6.106.7 (2508), not seen on a device. Offered only to users who already allow
-    notifications. It asks for the two permissions that let the alarm ring like a clock.
+    notifications. It asks for the two permissions that let the alarm go off on time and full screen,
+    like an alarm clock. The flow is an intro slide and up to four steps; a permission step is left out
+    when it is already granted.
 - id: A-ANDROID-WIDGET-PROMO-NOTIF-OFF
   platform: android
   asks_for: other

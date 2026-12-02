@@ -296,9 +296,10 @@ questions:
   status: answered
   budget_slices: 1
   spent_slices: 1
-  answer: 'The code has 13 base channels, each in up to four forms (_haptic, _high_priority).
-    - When: a channel is created the first time a notification of that kind is built, not at startup.
-    So a new user has none, which the first launch also showed.
+  answer: 'The code''s channel list has 13 base channels. Any can take _high_priority; only streak-saver,
+    practice and passive-aggressive pushes can take _haptic.
+    - When: a channel is created the first time a notification on it is built, not at startup. The one
+    logged-out first launch had none.
     - Which: practice reminders use id_practice_reminders_v2, or id_practice_wobble_ding when the payload
     flags churn prevention or a frozen streak. The streak saver uses id_streak_saver_wobble_ding.
     Resurrection, leaderboards, followers and chess invites have their own. Most other types use the
@@ -306,7 +307,7 @@ questions:
     - Importance: high for the streak saver, chess invites and payloads marked high priority while
     notifications are on; default otherwise.
     - The streak alarm has three channels of its own, named "Streak Alarm".
-    - There are no channel groups, and a cleanup task deletes 36 older ids.
+    - The app creates no channel groups, and a cleanup task deletes 36 older ids.
     Five base channels were not traced to a type.'
   confidence: confirmed
   evidence:
@@ -318,6 +319,7 @@ questions:
   - EV-0074
   - EV-0075
   - EV-0080
+  - EV-0110
 - id: Q-032
   question: 'How does an incoming FCM message become a notification: payload keys, type dispatch, copy
     source, deep links, images, actions, suppression checks?'
@@ -332,11 +334,11 @@ questions:
     - Words: title and body come from the payload. Practice and resurrection fall back to a local title.
     - Other keys: media, layout and button keys are parsed.
     - Channel: it follows from the type and the payload flags.
-    - Drops: the phone drops a push that repeats the last id or asks to be dropped, a push meant for another
-    day, a streak saver before 20:00 local, and, while the app is open, every type except 21, which are mostly
-    social.
+    - Holds back: the phone skips all handling of a streak saver before 20:00 local and of a push meant for
+    another day. It shows nothing for a push that repeats the last id or asks to be dropped, and, while the
+    app is open, for every type except 21, mostly social and quest types.
     - Re-posts: remove_and_resend_silent makes the phone re-post a notification that is still showing, and a
-    displayed push gets a follow-up copy an hour later (Q-033).
+    displayed push of 15 types probably gets a follow-up copy an hour later (Q-033).
     Not covered: what the server puts in each type (Q-035, Q-055), and the inner schemas of communication,
     timer and the custom layouts.'
   confidence: confirmed
@@ -347,6 +349,7 @@ questions:
   - EV-0069
   - EV-0073
   - EV-0080
+  - EV-0110
 - id: Q-033
   question: Which notifications are scheduled locally on the device (WorkManager or AlarmManager), with
     what timing logic and inputs?
@@ -357,14 +360,17 @@ questions:
   budget_slices: 2
   spent_slices: 1
   answer: 'Five local schedulers in 6.106.7:
-    - The streak alarm the user sets. It uses the alarm-clock call, needs exact alarms, rings full screen
-    and times out after 5 minutes.
-    - The follow-up copies of displayed pushes. One comes an hour later. Another comes at 23:50 after the
-    one-hour copy of a streak saver, under an experiment. Both are skipped when the original was dismissed
-    or the streak was extended.
+    - The streak alarm the user sets. It uses the alarm-clock call, needs exact alarms on Android 12 and
+    later, alerts full screen where Android allows, vibrates with no sound, and times out after about 5
+    minutes.
+    - The follow-up copies of displayed pushes. One probably comes an hour later, for 15 types; the code
+    that decides it did not decompile. Another comes at 23:50 for a streak saver, under an experiment.
+    Copies are skipped when the original is no longer showing, and targeted copies when the streak was
+    extended.
     - The app-icon updater.
     - The streak widget''s refresh after midnight.
-    - A local practice reminder behind flags, at a stored minute per course language, whose reach is open.
+    - A local practice reminder behind flags, first at a stored minute per course language, then every 24
+    hours (drifting) within 6 days of the latest XP, whose reach is open.
     WorkManager also expires stale pushes daily, starting at 04:00. The daily reminder and the streak saver
     themselves arrive as pushes. Which local paths fire in practice is for the clock run (Q-050).'
   confidence: confirmed
@@ -374,6 +380,7 @@ questions:
   - EV-0078
   - EV-0079
   - EV-0080
+  - EV-0110
 - id: Q-034
   question: 'What does the code say about the Android permission-ask flow: pre-permission primer, placement
     in onboarding, re-asks, and the settings deep link?'
@@ -389,10 +396,11 @@ questions:
     "MAYBE LATER". The system dialog comes only on Android 13 or later, with notifications off and the
     permission not denied for good; a no on the imitation leaves the system dialog unused. While
     notifications stay off, the app asks again at the end of lessons. In the CONTROL arm of
-    notif_android_contextual_se_opt_in_v2 that is at most twice, 3 days apart. In two other arms it is up
-    to 8 or 12 times, 2, then 7, then 14 days apart, with four hooks taking turns (H-22). In PARITY one hook
-    has caps of its own. A home message asks at least 5 days apart. The contextual screens' Turn On opens
-    the system's notification settings, an intent with 12 callers. Where the primer sits in onboarding,
+    notif_android_contextual_se_opt_in_v2 that is at least 3 days apart, and at most twice by our reading of
+    a branch that decompiled badly. In two other arms it is up to 8 or 12 times (9 or 13 with a
+    friend-streak exception), 2, then 7, then 14 days apart, with four hooks taking turns (H-22). In PARITY
+    one hook has caps of its own. A home message asks at least 5 days apart. The contextual screens'
+    turn-on button opens the system's notification settings, an intent with 12 callers. Where the primer sits in onboarding,
     and which arm a device gets, are left to Q-040 and Q-044.
   confidence: confirmed
   evidence:
@@ -403,6 +411,7 @@ questions:
   - EV-0095
   - EV-0096
   - EV-0109
+  - EV-0110
 - id: Q-035
   question: Which notification copy templates exist in resources or payload handling, grouped by type
     and tone?
@@ -413,20 +422,24 @@ questions:
   budget_slices: 2
   spent_slices: 1
   answer: >-
-    The APK holds almost none of the words of its pushes: every type takes its title and body from the
-    server. The app adds only a fallback title ("Practice Time") for practice and resurrection, and a few
-    buttons: "Save Streak" on streak_saver, "Follow back" on follow, "Follow" on contact, and "Remind me
-    later". It writes its own words for the local practice reminder, the streak alarm and every ask, and
-    the asks lean on loss and warning. The details are in findings/android/copy-templates.md. The server's
-    words wait for a received push (Q-055).
+    The APK holds almost none of the words of its pushes: every visible type reads its title and body from
+    the server's payload. The app adds only a fallback title ("Practice Time") for practice and
+    resurrection, and a few buttons: "Save Streak" on streak_saver, "Follow back" on follow, "Follow" on
+    contact, and "Remind me later". It writes its own words for the local practice reminder, the streak
+    alarm and every ask, and downloaded LiveStrings can replace them at run time. By headline, 4 of the 10
+    asks are framed as a loss or a warning and 4 as help or habit; the mock pushes inside the asks lean to
+    loss. The details are in findings/android/copy-templates.md. The server's words wait for a received
+    push (Q-055).
   confidence: confirmed
   evidence:
+  - EV-0067
   - EV-0084
   - EV-0085
   - EV-0086
   - EV-0096
   - EV-0101
   - EV-0109
+  - EV-0110
 - id: Q-036
   question: Which client-side experiment or flag names reference notifications or reminders?
   phase: P3
@@ -461,9 +474,11 @@ questions:
   answer: >-
     Per push: "notification received" (whether notifications and the channel are on) and "notification
     click" (the type, the seconds to the click, the streak, the template, the campaign ids), plus a delivery
-    receipt to /users/{id}/notification-received/{type}. "notification deleted" exists but is never logged,
-    so a swipe-away is not reported. Per ask: the permission request and its result, and every primer,
-    banner and opt-in shown and tapped. Per channel: a channel turned on or off. The streak alarm has a full
+    receipt to /users/{id}/notification-received/{type} under some experiment arms. "notification deleted"
+    is logged through a delete intent that the push builder attaches, so a swipe-away is reported (the P3
+    gate corrected batch 2 here). Per ask: the permission request and its result, and every primer, banner
+    and opt-in shown and tapped. Per channel: a channel turned on or off; a block of the whole app is
+    logged too. The streak alarm has a full
     funnel, and the re-sends have events of their own. The app also sends the server's return probability
     back, in sampled events.
   confidence: confirmed
@@ -474,6 +489,7 @@ questions:
   - EV-0091
   - EV-0107
   - EV-0109
+  - EV-0110
 - id: Q-038
   question: Where does a user turn on the streak alarm, what is its default time, who is offered it (everyone,
     an experiment, a streak length), and does it ring only while the streak is not yet extended?
@@ -486,10 +502,12 @@ questions:
   answer: >-
     From the code. The streak alarm is offered as an end-of-lesson slide, only on Samsung, Google and
     Motorola phones with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms, with no
-    check on streak length. The user picks 20:00, 21:00, 22:00 or 23:00 (one arm has a scrolling picker
-    that starts at 21:00), then allows exact alarms and full-screen alerts on system pages. Every day at
-    that time it rings only if the streak is above 0 and not yet extended that day, and notifications are
-    allowed; otherwise it skips. Not yet seen on a device (P4).
+    check on streak length. The default picker offers 20:00, 21:00, 22:00 or 23:00 (one arm has a
+    scrolling picker that starts at 21:00, its range not traced), then the user allows exact alarms and
+    full-screen alerts on system pages where still needed. Every day at that time it goes off only if the
+    streak is above 0 and not yet extended that day, and notifications are allowed; otherwise it skips. It
+    alerts as an insistent notification that vibrates, with no sound on its channel. Not yet seen on a
+    device (P4).
   confidence: confirmed
   evidence:
   - EV-0097
@@ -498,6 +516,7 @@ questions:
   - EV-0100
   - EV-0101
   - EV-0109
+  - EV-0110
 - id: Q-039
   question: Which state and which hour select each of the 212 launcher-icon variants (streak saver, frozen,
     inactive, seasonal, unhinged), and is the swap driven by local alarms, by the app_icon_update push,
@@ -510,9 +529,10 @@ questions:
   spent_slices: 1
   answer: >-
     While a streak above 0 is not yet extended, alarms re-check the icon at 12:00, 18:00, 21:00 and between
-    00:00 and 00:59, inexactly in the release build. Each check moves the icon by local time: subtle icons
-    from 12:00, stronger ones from 18:00, streak-saver icons with urgent emoji names from 21:00, and a
-    standard icon again after midnight or a lesson. The 121 streak-saver variants are 11 designs times 11
+    00:00 and 00:59, inexactly in the release build. Each check moves the icon by local time:
+    pre-streak-saver icons from 12:00, later-numbered ones from 18:00 (that they look stronger is our
+    reading), streak-saver icons with urgent emoji names from 21:00, and a standard icon again after
+    midnight or a lesson. The 121 streak-saver variants are 11 designs times 11
     names. Zero-streak icons run on 1-, 3- and 7-day timers. The app_icon_update push can name an icon to
     apply. So the swap is driven by local alarms and by the push. H-19 is supported, with corrections.
   confidence: confirmed
@@ -521,6 +541,7 @@ questions:
   - EV-0103
   - EV-0104
   - EV-0109
+  - EV-0110
 - id: Q-040
   question: For a brand-new user on Android 13+, what is the exact sequence and timing of the reminder-time,
     primer and OS permission asks, and what happens on decline?
@@ -563,6 +584,17 @@ questions:
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the
     free streak freeze), and does the re-ask cadence of 8 or 12 asks show on a device?
   phase: P4
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-045
+  question: What do the timing methods that jadx could not decompile say when read as bytecode (smali)?
+    Which pushes get the one-hour copy and what chains the 23:50 copy (FollowUpNotificationScheduleWorker
+    and FollowUpNotificationWorker), which arm of the free-freeze experiment applies which threshold (yp7.c),
+    and does the control-arm re-ask stop after two (the garbled p730 branch)?
+  phase: P3
   deliverable: findings/android/README.md
   priority: should
   status: open
@@ -657,6 +689,16 @@ questions:
   priority: should
   status: open
   budget_slices: 2
+  spent_slices: 0
+- id: Q-056
+  question: Which combinations of Android settings, device, experiment arms and values the server computes
+    per user change what a user gets and when? Does the simulator run the rules found in the APK (P3) over
+    a generated matrix of those combinations, and group the combinations that give the same transcript?
+  phase: P5
+  deliverable: src/nrea/sim
+  priority: must
+  status: open
+  budget_slices: 3
   spent_slices: 0
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata

@@ -57,8 +57,10 @@ notifications:
     the user has practiced that day. The clock run tests it (Q-050). In the Android code of 6.106.7
     (2508) it is the push type practice, on the Practice Reminder channel, or on a wobble-ding channel
     when the payload flags churn prevention or a frozen streak. A "practice later" button can be attached.
-    The phone re-posts a reminder that is still unopened an hour later. The code also holds a local practice
-    reminder behind flags, whose reach is open (EV-0069, EV-0073, EV-0078, EV-0080).
+    The phone probably posts a reminder again an hour later while it is still showing: practice is one of
+    the 15 types of a targeted local re-send, but the code that decides it did not decompile (EV-0110).
+    The code also holds a local practice reminder behind flags, whose reach is open (EV-0069, EV-0073,
+    EV-0078, EV-0080).
 - id: N-REMINDER-STOP-NOTICE
   name: The "we'll stop sending these" notice
   surfaces: [android_push, ios_push, email]
@@ -114,8 +116,10 @@ notifications:
     It is the second of the two notifications the streak sends in a day. Whether an equipped streak
     freeze suppresses it is unknown (H-14). In the Android code of 6.106.7 (2508) it is a push of type
     streak_saver, on a channel of high importance with a wobble-ding sound. The phone processes it only
-    from 20:00 local time. It re-posts it an hour later if it is still unopened and the streak is not
-    extended. Under an experiment it adds a last copy at 23:50 (EV-0068, EV-0072, EV-0078, EV-0080).
+    from 20:00 local time. It probably posts it again an hour later while it is still showing and the
+    streak is not extended; streak_saver is one of the 15 types of a targeted local re-send, but the code
+    that decides it did not decompile (EV-0110). Under an experiment it adds a last copy at 23:50
+    (EV-0068, EV-0072, EV-0078, EV-0080).
 - id: N-STREAK-FREEZE-USED
   name: Streak freeze used
   surfaces: [ios_push, android_push]
@@ -402,14 +406,15 @@ notifications:
   delivery: local_scheduled
   lifecycle_stages: [active, streak_at_risk]
   trigger: >-
-    An alarm the user sets for a minute of the day. The phone schedules it with Android's alarm-clock call
-    and rings it like an alarm. Its channel describes it as ringing "when your streak is about to expire".
+    An alarm the user sets for a minute of the day. The phone schedules it with Android's alarm-clock call,
+    and it goes off as an insistent notification. Its channel describes it as ringing "when your streak is
+    about to expire", but the channel has no sound: it vibrates.
   timing: >-
-    Every day at the stored minute, in the device's time zone. The promotion offers 20:00, 21:00, 22:00
-    and 23:00.
+    Every day at the stored minute, in the device's time zone. The promotion's default picker offers 20:00,
+    21:00, 22:00 and 23:00; the range of the scrolling picker in one arm was not traced.
   conditions:
   - The user set it up through the end-of-lesson promotion A-ANDROID-STREAK-ALARM-PROMO, which is offered on Samsung, Google and Motorola phones with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms.
-  - Android lets the app schedule exact alarms. Without that, the app logs the gap and schedules nothing.
+  - On Android 12 and later, Android lets the app schedule exact alarms. Without that, the app logs the gap and schedules nothing.
   suppression:
   - It skips, and logs why, when the user is logged out, the streak is unknown or 0, the streak was already extended today, or notifications are blocked.
   copy_examples:
@@ -422,12 +427,13 @@ notifications:
   experiments: [momentum_android_streak_alarms, momentum_android_streak_alarm_scroll_time_picker, momentum_android_duo_on_streak_alarm, momentum_android_streak_alarm_deeplink, momentum_android_streak_alarm_pleasant_haptics]
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: confirmed
-  evidence: [EV-0064, EV-0074, EV-0077, EV-0080, EV-0097, EV-0099, EV-0100, EV-0109]
+  evidence: [EV-0064, EV-0074, EV-0077, EV-0080, EV-0097, EV-0099, EV-0100, EV-0109, EV-0110]
   open_questions: [Q-044, Q-050]
   notes: >-
-    Read in the Android code of 6.106.7 (2508), not seen on a device. It rings as an alarm: insistent,
-    over the lock screen and full screen when Android permits it, otherwise as a heads-up, with no snooze,
-    and it stops by itself after about five minutes. It is set again for the next day while it stays on and
+    Read in the Android code of 6.106.7 (2508), not seen on a device. It goes off as an insistent
+    notification over the lock screen, full screen when Android permits it (from Android 14 that takes the
+    user's grant), otherwise as a heads-up. Its channels have no sound and vibrate by strength, the silent
+    form not at all. There is no snooze, and an inexact timeout stops it after about five minutes. It is set again for the next day while it stays on and
     exact alarms stay allowed, and after a reboot, an app update and a change of time or time zone. No public
     source we read mentions it.
 - id: N-APP-ICON-STREAK
@@ -438,9 +444,10 @@ notifications:
   trigger: >-
     The app enables one of 212 disabled launcher aliases, which swaps its icon and its name on the home
     screen. While a streak above 0 is not yet extended that day, each check picks by local time: before
-    12:00 a standard icon, 12:00 to 18:00 a subtle pre-streak-saver icon, 18:00 to 21:00 a stronger one,
-    and from 21:00 a streak-saver icon with an urgent emoji in its name; a frozen streak gets a frozen icon
-    before 21:00. The push type app_icon_update can name an icon to apply, for example a seasonal one.
+    12:00 a standard icon, 12:00 to 18:00 one of 2 pre-streak-saver icons, 18:00 to 21:00 one of 5 later
+    ones (that they look stronger is our reading of the numbering), and from 21:00 a streak-saver icon with
+    an urgent emoji in its name. A frozen streak gets a frozen icon before 21:00, and its next check is at
+    21:00. The push type app_icon_update can name an icon to apply, for example a seasonal one.
   timing: >-
     Checks at 12:00, 18:00 and 21:00 (30 seconds past the hour) and at a random minute between 00:00 and
     00:59, local time. The release build schedules them inexactly.
@@ -453,7 +460,7 @@ notifications:
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109]
+  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110]
   open_questions: [Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. The variants: 121 streak saver,
