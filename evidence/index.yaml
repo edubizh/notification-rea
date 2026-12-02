@@ -656,7 +656,10 @@ evidence:
     at 17:00 local (ja 21.7%, tr 16.2%; European languages one hour earlier under standard offsets) with
     a cliff after it. Rows have 9 or 10 eligible templates (98.5%) or only template C (1.45%, never co-eligible
     with any other); template I never appears; no template follows a day-of-week pattern; overall 2-hour
-    reward 9.55%, 5.9% after an exact 24h gap and 23% after an irregular gap.
+    reward 9.55%, 5.9% after an exact 24h gap and 23% after an irregular gap. By position in a strict
+    chain of sends 24h apart within 29 minutes (c2_strict_chain_hist), the 2-hour reward is 17.4%, 9.4%,
+    5.2%, 3.3%, 3.7% and 3.1% at positions 0 to 5, and higher again from position 6 on few rows; position
+    0 includes rows with no chain behind them.
   artifact: workspace/datasets/kdd2020/analysis/results.json
   sha256: 2399f842ef41a70f39bd5f5525e8ad8e1ab08d785fdee11986bdd2f7667e8acf
   collected_by: data-analyst

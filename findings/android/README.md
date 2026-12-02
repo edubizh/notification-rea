@@ -194,7 +194,7 @@ That is hypothesis H-06 in a mixed form. The offline clock run (Q-050) will show
 
   The emoji names appear only on Google phones and on Samsung phones past a version check. Everywhere else the name stays "Duolingo" [confirmed: EV-0103].
 - **Why 121 streak-saver variants.** Each one pairs one of 11 icon designs with one of 11 names: the plain name, 7 emoji endings and 3 emoji beginnings. There is no variant per hour or per streak length [confirmed: EV-0103].
-- **After a lesson** the icon goes back to a standard one, and only the midnight check stays set. The "extended" variant is switched off in this build [confirmed: EV-0109].
+- **After a lesson** the icon probably goes back to a standard one, and only the midnight check stays set. The method that does this decompiled incorrectly, so this is a reading; three skeptics marked it down in the playbook's audit of 2026-12-02 [inferred from EV-0109]. The "extended" variant is switched off in this build [confirmed: EV-0109].
 - **Other states** [confirmed: EV-0102, EV-0104, EV-0109]:
   - A broken heart ("Duolingo💔" where emoji names apply) when the streak state changes before noon, reset at midnight.
   - For a streak of 0: "unhinged" icons on timers of 1, 3 and 7 days, which start at onboarding and restart whenever an inactive icon is set. Inactive icons are drawn from pools within day windows, whose exact meaning is our reading [inferred from EV-0109].

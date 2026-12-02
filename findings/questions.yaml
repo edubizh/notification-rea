@@ -869,18 +869,95 @@ questions:
   phase: P7
   deliverable: findings/psychology.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 2
+  answer: 'Answered in findings/psychology.md, version 1 (2026-12-02), as inferred: the reasons are
+    published only where Duolingo states them (EV-0042, EV-0043, EV-0014, EV-0044, EV-0013, EV-0020,
+    EV-0050), and every reading of the Android code and walks is ours. Nineteen levers, each with mechanism,
+    where it is used, the stated reason, our reading and the known effect. Twelve come from public sources
+    and the web, each now with what Android adds: the cue at the user''s own time, the streak as something
+    to lose, building the asset in the first week, the habit-framed ask, the character and guilt, fresh
+    copy, restraint, forgiveness, other people, cues that are not pushes, defaults, a new start. Seven
+    come from the Android work (EV-0078 to EV-0121): asking again with another reason each time, asks
+    without a no, urgency that rises through the day (icon checks at 12:00, 18:00 and 21:00, then the
+    streak saver and its copies), the streak alarm as the user''s own plan, the phone posting again what
+    was not opened, treatment fitted to the user (a vibration for the least responsive, a free freeze by
+    predicted return), and measurement behind a flag per add-on. Two patterns: for what Duolingo says it
+    sends, few messages, well timed, in the strongest frame it has; around that on Android, what the
+    user declined or did not open is offered again through another door (another ask, a surface that
+    needs no permission, a copy, an email). claim-audit judged 25 claims with three votes each: 7 upheld,
+    13 fixed, 5 reviewed, all applied. Limits: no notification has been received, the phone-side paths
+    have not been seen at work (Q-050), both installs read were control in the loudest experiments
+    (Q-044), and no effect size exists for anything known only from the code. A refresh after the first
+    received push and the clock run goes with the report''s third slice (Q-074).'
+  confidence: inferred
+  evidence:
+  - EV-0042
+  - EV-0043
+  - EV-0014
+  - EV-0044
+  - EV-0013
+  - EV-0020
+  - EV-0050
+  - EV-0033
+  - EV-0046
+  - EV-0047
+  - EV-0078
+  - EV-0094
+  - EV-0099
+  - EV-0102
+  - EV-0106
+  - EV-0108
+  - EV-0112
+  - EV-0116
+  - EV-0119
+  - EV-0121
 - id: Q-073
   question: What transferable, evidence-backed principles for designing a notification system follow from
     all of this?
   phase: P7
   deliverable: findings/playbook.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 2
+  answer: 'Answered in findings/playbook.md, version 1 (2026-12-02), as inferred: each principle has
+    a finding with its own label and ids, and the advice is ours. Twenty-two principles with their limits.
+    Seventeen come from public sources and the web, now with what Android adds: give the user an asset
+    and build it before defending it; ask on your own screen, after a commitment, with one reason, and
+    keep a no cheap; send the cue when the user was free yesterday; do not remind a user who has done
+    it; one late deadline message for those with something to lose; a sender and a rotating pool of
+    copy; a budget that is hard to raise; measure the decay, stop, and say so; forgive; cues that do
+    not spend the budget; let users remind each other; measure against a holdout and test the words.
+    Five come from the Android work: after a no, ask again with another reason, further apart, up to
+    a cap (18); let the urgency rise on a quiet surface before it rises in messages (19); offer the
+    committed user an alarm of their own (20); decide in one place what the client may add to what the
+    server sends (21); put each add-on behind its own switch and report every step (22). Eleven practices
+    are listed as not to copy without a decision, among them asks with no way to say no, a second ask
+    five minutes after a no, an invented loss in a mock push, a surface that changes without permission,
+    and more intensity for those who respond least. claim-audit judged 25 claims with three votes each:
+    6 upheld, 12 fixed, 7 reviewed, all applied. Limits: no principle has been tried on a product of
+    ours, no notification has been received, the Android principles rest on one build, two walks and
+    an unverified simulator (Q-050), and nothing known only from the code has an effect size.'
+  confidence: inferred
+  evidence:
+  - EV-0042
+  - EV-0043
+  - EV-0014
+  - EV-0044
+  - EV-0013
+  - EV-0003
+  - EV-0033
+  - EV-0047
+  - EV-0068
+  - EV-0078
+  - EV-0094
+  - EV-0099
+  - EV-0102
+  - EV-0112
+  - EV-0116
+  - EV-0119
 - id: Q-074
   question: 'Is there a report that can be read on its own (D9): an executive summary, the flow diagrams,
     the key findings with their confidence, and an explicit list of unknowns?'

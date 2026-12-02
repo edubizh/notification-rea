@@ -22,13 +22,13 @@ Do not open the app or do a lesson before the first push has come.
 
 Deliverable: `findings/psychology.md`.
 
-- [ ] Read what the Android work established, with its ids: the report's sections 2 and 8, `findings/android/copy-templates.md`, the asks in the catalog, the readings in `findings/longitudinal/README.md`
-- [ ] Rewrite section 1 as the design by chain, not as the daily loop (`tasks/lessons.md`, 2026-12-01)
-- [ ] Add to the levers what Android changes: commitment before each ask, the cheap no and the re-ask ladder, asks without a refusal, urgency that rises through the day, surfaces that need no permission, treatment fitted to the user, repetition by the phone, email as the chain without a gate
-- [ ] Bring section 3 (the lifecycle), section 4 (holds back, presses), and sections 5 and 6 up to date
-- [ ] Check every scope word and label against its source (`tasks/lessons.md`, 2026-12-02); `make check`
-- [ ] `claim-audit` on `findings/psychology.md` alone (one file, three votes per claim); apply the corrections
-- [ ] Answer Q-072 with its honest label
+- [x] Read what the Android work established, with its ids: the report's sections 2 and 8, `findings/android/copy-templates.md`, the asks in the catalog, the readings in `findings/longitudinal/README.md`
+- [x] Rewrite section 1 as the design by chain, not as the daily loop (`tasks/lessons.md`, 2026-12-01): thirteen sentences
+- [x] Add to the levers what Android changes: twelve levers extended, seven new ones (2.13 to 2.19)
+- [x] Bring section 3 (the lifecycle), section 4 (holds back, presses), and sections 5 and 6 up to date
+- [x] Check every scope word and label against its source; `make check` green; checkpoint commit `c7984b0`
+- [x] `claim-audit` on `findings/psychology.md`: 25 claims, three votes each, 7 upheld, 13 fixed, 5 reviewed; all applied, also where the playbook and the report repeat them (`workspace/audits/psychology-v1-claim-audit-20261202.json`)
+- [x] Q-072 answered (inferred)
 
 ## Track 3: the playbook, version 1 (Q-073, slice 2 of 2)
 
@@ -37,8 +37,8 @@ Added at 13:25, while the audit of track 2 ran. Deliverable: `findings/playbook.
 - [x] What Android adds to principles 1 to 17, each with its ids
 - [x] Five new principles (18 to 22): the ladder of asks after a no, the rising state on a quiet surface, the user's own alarm, one budget for server and client, a switch per add-on
 - [x] "What we would not copy" from 4 to 11 practices; the build order and the limits brought up to date
-- [ ] `claim-audit` on `findings/playbook.md` once track 2's audit is applied; apply the corrections
-- [ ] Answer Q-073 with its honest label
+- [x] `claim-audit` on `findings/playbook.md`: 25 claims, three votes each, 6 upheld, 12 fixed, 7 reviewed; all applied, also in the psychology file, the report and one line of the Android notes (`workspace/audits/playbook-v1-claim-audit-20261202.json`)
+- [x] Q-073 answered (inferred)
 
 Not now, and why: Q-045 (the undecompiled timing code) needs jadx or rea's JADX worker, which can take most of the Mac's memory while the emulator must stay up for the harvest. It goes after the harvest.
 
