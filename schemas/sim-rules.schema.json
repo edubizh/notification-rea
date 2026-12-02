@@ -14,7 +14,14 @@
       "additionalProperties": { "$ref": "#/$defs/param" }
     },
     "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
-    "channels": { "type": "array", "items": { "$ref": "#/$defs/channel" } }
+    "channels": { "type": "array", "items": { "$ref": "#/$defs/channel" } },
+    "freezes": {
+      "type": "object",
+      "description": "Streak freezes. The streak runs through the missed days they cover, one freeze a day. start is the count held at install; each event of a rule that gives a freeze adds one.",
+      "required": ["start"],
+      "additionalProperties": false,
+      "properties": { "start": { "$ref": "#/$defs/number" } }
+    }
   },
   "$defs": {
     "confidence": { "enum": ["confirmed", "observed", "published", "inferred"] },
@@ -72,7 +79,9 @@
           "additionalProperties": false,
           "properties": { "rule": { "$ref": "#/$defs/rule_id" }, "days_min": { "$ref": "#/$defs/number" } }
         },
-        "profile": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile_value" } }
+        "profile": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile_value" } },
+        "streak_frozen": { "type": "boolean", "description": "Yesterday was a missed day that a streak freeze covered." },
+        "freezes_max": { "$ref": "#/$defs/number", "description": "The user holds at most this many streak freezes." }
       }
     },
     "rule": {
@@ -126,6 +135,7 @@
             "gaps_days": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/number" } }
           }
         },
+        "gives": { "enum": ["streak_freeze"], "description": "Each event adds one streak freeze to the count the user holds." },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "reasoning": { "type": "string", "minLength": 20, "description": "Why the rule has this form, and what it leaves open." }

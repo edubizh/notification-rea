@@ -113,6 +113,8 @@ Which of these settings change what a user gets, and when, is the question of th
 
 This is the reading of `matrix.md`, chain by chain. Every number in it is simulated, and each was checked again with plain runs of single combinations. Each event keeps the label and the evidence of its rule, so the reading as a whole is inferred. Its rules range from `confirmed` (read in the code) to `inferred`, and none has been seen on a device yet (Q-040, Q-050).
 
+Since Q-057 the matrix also varies the streak freezes a user holds. The numbers in this section are those of a user without any (`streak_freezes` 0, `free_freeze_arm` CONTROL). For that user the matrix gives exactly what it gave before, which was checked. What freezes change is in the next section.
+
 Four things to keep in mind:
 - **Combinations, not users.** Every value weighs the same. Nothing here says how many users are in an arm, or whether two arms ever hold for the same user (Q-044).
 - **Open parameters.** The phone's reminder minute at 17:00 [inferred from EV-0085, EV-0047], the default reminder time at 17:00 [confirmed: EV-0047], the streak saver at 22:00 [published: EV-0042], the stop after 7 days [published: EV-0050, EV-0004] and the re-ask caps of 8 and 12 [inferred from EV-0094, EV-0095].
@@ -190,7 +192,35 @@ So once every rule fires on a timeline, the switches set the count, not the time
 - How many users are in each arm, and whether the arms and flags ever all hold for one user (Q-044).
 - Whether the phone's own reminder runs, and whether beside the server's push or instead of it (Q-050).
 - Which pushes get the one-hour copy, and the limit on copies (Q-045).
-- Streak freezes, which change when a streak is at risk, and the free freeze at app open (Q-057).
+- Whether a streak freeze the user holds keeps the streak saver back (H-14). The next section says what turns on it.
+
+### What streak freezes change (2026-12-02, Q-057)
+
+The simulator now keeps the streak freezes a user holds. A freeze covers one missed day while the streak is alive, and the streak lives on without growing. A user holds at most two [published: EV-0015]. A new user starts with two in the simulator, which is our reading of an experiment that Duolingo says won [inferred from EV-0042]. The app can give one more as it opens, in four of the five arms of its free-freeze decision [inferred from EV-0108, EV-0110, EV-0111]. On the day after a covered day, the home-screen icon shows a frozen icon at 12:00 [confirmed: EV-0103, EV-0111], and a push says that a freeze was used, at a placeholder time [inferred from EV-0015, EV-0069, EV-0111]. The matrix has four more dimensions for this: the freezes at install (0 or 2), the free-freeze arm, the return probability and the predicted lift. Every number below was checked again with plain runs of single combinations.
+
+- **A covered day keeps the whole streak chain going for one more day.** Every rule that reads the streak runs through it: the streak saver at 22:00, its copies at 23:00 and 23:50, the streak alarm and the 21:00 icon. So after a stop, a learner with no freeze gets that chain for one night, with one freeze for two nights, and with two for three. With every phone extra on, each covered day adds five notifications: the freeze-used push, the alarm and the three streak savers. The evening learner who lapses gets 35, 40 or 45 with no, one or two freezes.
+- **The day after a covered day is now the busiest: eight.** On that learner's day 8, with two freezes and every extra on, the phone posts:
+  - the freeze-used push at 00:00
+  - the phone's own reminder at 17:00, then the server's at 17:30 and its copy at 18:30
+  - the alarm at 21:00
+  - the streak saver at 22:00, 23:00 and 23:50
+
+  The first missed day still brings seven.
+- **A freeze before a lesson adds only its push.** When the day after the covered one has a lesson, the streak keeps going and nothing else changes that day. The late-evening learner's missed day 6 is like this.
+- **The free freeze refills at a return.** In the arms that give one, the app gives a freeze at app open once the wait is over, while the user holds fewer than two.
+  - COOLDOWN gave the evening learner two freezes by day 4, so that learner's lapse starts as if they held two.
+  - On the 61-day timeline of runs and gaps, with none at install, COOLDOWN covered 8 days and OLD_CONTROL 5. A user who holds two at install and is given none gets 2.
+  - OLD_CONTROL and COOLDOWN give nothing below a return probability of 0.5, the model arms nothing below their lift, and CONTROL never gives one.
+- **The icon now changes with the freezes, and only with them.** On a frozen day the frozen icon at 12:00 takes the place of the 12:00 and 18:00 icons. The 21:00 icon comes as on any other day.
+- **The count rises.**
+  - The busiest combinations: 45 to 51 for the late-evening learner, 37 to 48 for the morning learner who lapses, 35 to 45 for the evening one, 49 to 64 for the return, and 169 to 209 over 61 days.
+  - Distinct transcripts: from 392 to 3,920 on four timelines, and to 2,352 for the evening lapse. The steady learner misses no day and goes from 104 to 520, told apart only by the gifts at app open.
+
+**So the forgiveness is also a longer push.** A freeze spares the streak, and in the simulator it also gives the streak-saving chain one more night. Two things this rests on are not known:
+- **Whether a freeze the user holds keeps the streak saver back,** on the missed day or on the covered ones (H-14). If it does, freezes take streak savers away instead of adding them, and this reading turns over. The clock run can settle the phone's side (Q-050). Only a real send can settle the server's (Q-055).
+- **How many freezes users hold.** Two at install is our reading [inferred from EV-0042]. Freezes bought with gems, and freezes given when a later streak starts, are not modeled.
+
+Also open: the freeze-used push's hour (only its day is modeled), which arm runs which decision and whether the model arms wait 7 days (Q-045), and whether the app gives a freeze to a user who has no streak yet. The simulator gives it at the first app open.
 
 ### Email, as far as public sources show (Q-052)
 

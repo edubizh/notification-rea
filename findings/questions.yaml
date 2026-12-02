@@ -747,9 +747,35 @@ questions:
   phase: P5
   deliverable: src/nrea/sim
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Simulated, from the rules read in the code and published sources; nothing seen on a device
+    yet (Q-040, Q-050). The simulator keeps the freezes a user holds: two at install (inferred from an
+    experiment Duolingo says won), at most two, one used at the end of each missed day while the streak
+    is alive, which keeps the streak alive without growing it. Four rules give a free freeze at app
+    open, one per arm (OLD_CONTROL and COOLDOWN above a return probability of 0.5, at least 8 or 4 days
+    apart; the model arms on a predicted lift of 0.0 or 0.01; nothing in CONTROL). The frozen icon comes
+    at 12:00 on the day after a covered day, and a freeze-used push on that day, at a placeholder time.
+    The matrix gained four dimensions (freezes at install, the arm, the return probability, the lift),
+    with 6,881,280 combinations that can exist. (1) A covered day keeps the whole streak chain going
+    one more day: the streak saver and its two copies, the streak alarm and the 21:00 icon. After a
+    stop a learner gets that chain for one night with no freeze and three with two, five more notifications
+    per covered day with every phone extra on. (2) The day after a covered day can bring 8 notifications,
+    one more than a missed day. (3) The free freeze refills at a return: over 61 days of runs and gaps,
+    COOLDOWN covered 8 days and OLD_CONTROL 5. (4) The busiest combinations rise from 35-169 to 45-209.
+    The reading turns over if a freeze the user holds keeps the streak saver back (H-14), which only
+    the clock run and real sends can show (Q-050, Q-055). Reading: findings/longitudinal/README.md and
+    findings/flows/decision-logic.md section 5.'
+  confidence: inferred
+  evidence:
+  - EV-0015
+  - EV-0042
+  - EV-0069
+  - EV-0103
+  - EV-0108
+  - EV-0110
+  - EV-0111
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata
     and privacy label, published teardowns and recordings): permission prompt timing, provisional authorization,

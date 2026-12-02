@@ -372,17 +372,32 @@ def test_the_reask_arm_changes_only_the_reasks(readings: dict[str, Reading]) -> 
                 assert rule_id.startswith("R-ANDROID-REASK-")
 
 
-def test_the_icon_changes_with_no_dimension(readings: dict[str, Reading]) -> None:
+# The dimensions that decide how many freezes a user holds (Q-057).
+FREEZE_DIMENSIONS = {"streak_freezes", "free_freeze_arm", "return_probability", "freeze_lift"}
+
+
+def test_the_icon_changes_only_with_the_freezes(readings: dict[str, Reading]) -> None:
+    """A frozen day takes the frozen icon at 12:00 in place of the 12:00 and 18:00 ones."""
     for reading in readings.values():
-        for rule_id in ("R-ANDROID-ICON-NOON", "R-ANDROID-ICON-EVENING", "R-ANDROID-ICON-NIGHT"):
+        for rule_id in ("R-ANDROID-ICON-NOON", "R-ANDROID-ICON-EVENING"):
             assert changes(reading.variants[rule_id], MATRIX) == ()
+        for rule_id in ("R-ANDROID-ICON-NIGHT", "R-ANDROID-ICON-FROZEN"):
+            assert set(changes(reading.variants[rule_id], MATRIX)) <= FREEZE_DIMENSIONS
+    lapsed = readings["lapsed"].variants
+    assert set(changes(lapsed["R-ANDROID-ICON-NIGHT"], MATRIX)) == FREEZE_DIMENSIONS
 
 
-def test_the_server_reminder_changes_with_the_permission_the_switch_and_the_response_rate(
+def test_the_server_reminder_changes_with_the_permission_the_switch_the_rate_and_the_freezes(
     readings: dict[str, Reading],
 ) -> None:
+    """The freezes reach it through the haptic channel of AR-WAU, which needs a streak of 0."""
     found = readings["android-everything-on"].variants["R-PRACTICE-REMINDER"]
-    assert changes(found, MATRIX) == ("push_permission", "smart_scheduling", "response_rate_2h")
+    assert changes(found, MATRIX) == (
+        "push_permission",
+        "smart_scheduling",
+        "response_rate_2h",
+        *sorted(FREEZE_DIMENSIONS, key=list(MATRIX.keys).index),
+    )
 
 
 def test_the_committed_matrix_file_matches_the_rules_and_the_matrix() -> None:

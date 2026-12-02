@@ -3057,3 +3057,47 @@ evidence:
 
     '
   collected_by: chief
+- id: EV-0111
+  kind: apk-static
+  title: 'Android 6.106.7: streak-freeze facts for the simulator: the frozen icon''s condition, the free
+    freeze''s screen, the cooldown''s day count'
+  collected: '2026-12-02'
+  source: 'jadx tree of com.duolingo 6.106.7 (2508) base.apk at workspace/android/6.106.7-2508/jadx: defpackage.pb70.j,
+    XpSummary, kym, uh, StreakFreezeAwardSource, de9.f, yp7.a and yp7.b, NotificationType, NotificationSetting;
+    read by the chief with rg and sed on 2026-12-02'
+  summary: '(1) The icon ladder''s frozen check pb70.j is true when yesterday''s XP summary is frozen
+    and its streak was not extended (XpSummary fields c = frozen, e = streakExtended). (2) The free streak
+    freeze has its own screen: ''You found a free Streak Freeze! Use it wisely.'' with the drawable churn_streak_freeze_reward;
+    awards have the sources app_open and session_end. (3) The cooldown of the app-open decision counts
+    calendar days in the device''s zone (de9.f), so ''more than 7'' means at least 8 days. (4) The model
+    arms compare the predicted lift with the threshold, and fall back to the return-probability decision
+    when there is no model value. (5) streak_freeze_used is a push type and a notification settings row;
+    where its time is decided was not found in the app.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/excerpts-freezes/freeze-facts.txt
+  sha256: e9143ee046b9881306784ecfda1efc72f489080330d95d432c1841f53905bf12
+  excerpt: '// defpackage.pb70.j(XpSummaries) -- 6.106.7 (2508); XpSummary fields c = frozen, e = streakExtended
+    (toString)
+
+    XpSummary xpSummary = (XpSummary) g(xpSummaries).get(this.a.h().minusDays(1L));
+
+    return (xpSummary == null || !xpSummary.c || xpSummary.e) ? false : true;
+
+    // strings.xml 6361: "You found a free <strong>Streak Freeze</strong>! Use it wisely."
+
+    // kym 1120-1123: drawable churn_streak_freeze_reward + that string; StreakFreezeAwardSource APP_OPEN,
+    SESSION_END
+
+    // de9.f(Instant): Duration.between(instant truncated to DAYS, now truncated to DAYS) in the device
+    zone, toDays()
+
+    // yp7.a 112/133: d.doubleValue() > 0.5d && this.h.f(instant) > iIntValue
+
+    // yp7.b 304-306: no model value -> return the fallback decision; else lift >= threshold ("_threshold_0"
+    | "_threshold_1")
+
+    // NotificationType 79: STREAK_FREEZE_USED(false, "streak_freeze_used"); NotificationSetting 37: STREAK_FREEZE_USED
+
+    '
+  collected_by: chief

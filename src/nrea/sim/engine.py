@@ -4,18 +4,22 @@ For every rule the engine lists the moments at which the rule could fire (its ti
 the moments at which the rule's conditions hold for the user's state at that moment, and at which
 its limit allows another event. Rules run in dependency order, so a rule can follow another rule's
 events or wait for them. Channel rules then move matching events onto their channel.
+
+The streak runs through the missed days that streak freezes covered. The freezes held at install
+are read only when a missed day needs them, and an event whose streak ran through a frozen day
+lists them among its assumptions.
 """
 
 from __future__ import annotations
 
 import operator
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import replace
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from nrea.sim.model import Assumed, Channel, Event, Limit, Rule, RuleSet, Scenario
-from nrea.sim.state import days_inactive, streak
+from nrea.sim.state import Freezes, days_inactive, freezes, missed_after_a_lesson, streak
 
 # The rules' events so far, by rule id.
 Fired = Mapping[str, list[Event]]
@@ -33,12 +37,14 @@ def simulate(scenario: Scenario, ruleset: RuleSet) -> list[Event]:
     for rule in ruleset.in_order:
         applies = not rule.platforms or scenario.platform in rule.platforms
         fired[rule.id] = _fire(rule, scenario, ruleset, fired) if applies else []
+    ledger = _Ledger(scenario, ruleset, fired)
     for channel in ruleset.channels:
         if channel.platforms and scenario.platform not in channel.platforms:
             continue
         for rule_id in channel.applies_to:
             fired[rule_id] = [
-                _channelled(event, channel, scenario, ruleset, fired) for event in fired[rule_id]
+                _channelled(event, channel, scenario, ruleset, fired, ledger)
+                for event in fired[rule_id]
             ]
     events = [_user_event(scenario, scenario.installed_at, "install")]
     events += [_user_event(scenario, at, "lesson") for at in scenario.lessons]
@@ -47,13 +53,52 @@ def simulate(scenario: Scenario, ruleset: RuleSet) -> list[Event]:
     return sorted(events, key=lambda e: (e.at, e.kind != "user"))
 
 
+class _Ledger:
+    """The streak freezes as one rule sees them, worked out once the freezes held are needed.
+
+    A rule that gives freezes sees its own events so far as well as those of the rules it reads.
+    """
+
+    def __init__(
+        self, scenario: Scenario, ruleset: RuleSet, fired: Fired, own: Sequence[Event] = ()
+    ) -> None:
+        self._scenario, self._ruleset, self._own = scenario, ruleset, own
+        self._others = [event.at for rule_id in ruleset.givers for event in fired.get(rule_id, ())]
+        self._lesson_days = {lesson.date() for lesson in scenario.lessons}
+        self._known: dict[tuple[datetime, ...], tuple[Freezes, Assumed]] = {}
+
+    def freezes(self) -> tuple[Freezes, Assumed]:
+        awards = tuple(sorted([*self._others, *(event.at for event in self._own)]))
+        if awards not in self._known:
+            start, assumed = self._ruleset.resolve(
+                self._ruleset.freezes_start, self._scenario.profile
+            )
+            last = self._scenario.end.date() - timedelta(days=1)
+            self._known[awards] = (freezes(self._lesson_days, awards, start, last), assumed)
+        return self._known[awards]
+
+    def frozen(self, lesson_days: set[date], today: date) -> tuple[frozenset[date], Assumed]:
+        """The frozen days before ``today``, read only if a missed day before it needs them."""
+        if not missed_after_a_lesson(lesson_days, today):
+            return frozenset(), ()
+        ledger, assumed = self.freezes()
+        return frozenset(day for day in ledger.frozen if day < today), assumed
+
+    def streak(self, lesson_days: set[date], today: date) -> tuple[int, Assumed]:
+        """The streak on ``today``, and what it assumed if it ran through a frozen day."""
+        frozen, assumed = self.frozen(lesson_days, today)
+        length = streak(lesson_days, today, frozen)
+        return length, (assumed if length != streak(lesson_days, today) else ())
+
+
 def _fire(rule: Rule, scenario: Scenario, ruleset: RuleSet, fired: Fired) -> list[Event]:
     events: list[Event] = []
+    ledger = _Ledger(scenario, ruleset, fired, own=events if rule.gives else ())
     candidates = sorted(_candidates(rule, scenario, ruleset, fired), key=lambda c: c[0])
     for at, timing_assumed in candidates:
         if not scenario.installed_at <= at < scenario.end:
             continue
-        condition_assumed = _holds(rule.when, at, scenario, ruleset, fired)
+        condition_assumed = _holds(rule.when, at, scenario, ruleset, fired, ledger)
         if condition_assumed is None:
             continue
         limit_assumed = _allows(rule.limit, at, events, ruleset, scenario)
@@ -76,17 +121,30 @@ def _fire(rule: Rule, scenario: Scenario, ruleset: RuleSet, fired: Fired) -> lis
     return events
 
 
+def frozen_days(scenario: Scenario, ruleset: RuleSet, events: Sequence[Event]) -> frozenset[date]:
+    """The missed days that a streak freeze covered, given a run's events."""
+    awards = [event.at for event in events if event.rule in ruleset.givers]
+    start, _ = ruleset.resolve(ruleset.freezes_start, scenario.profile)
+    last = scenario.end.date() - timedelta(days=1)
+    return freezes({lesson.date() for lesson in scenario.lessons}, awards, start, last).frozen
+
+
 def _user_event(scenario: Scenario, at: datetime, action: str) -> Event:
     return Event(at=at, day=scenario.day_of(at), kind="user", emits=action)
 
 
 def _channelled(
-    event: Event, channel: Channel, scenario: Scenario, ruleset: RuleSet, fired: Fired
+    event: Event,
+    channel: Channel,
+    scenario: Scenario,
+    ruleset: RuleSet,
+    fired: Fired,
+    ledger: _Ledger,
 ) -> Event:
     """The event on the channel, unless an earlier channel rule took it or a condition fails."""
     if event.channel:
         return event
-    assumed = _holds(channel.when, event.at, scenario, ruleset, fired)
+    assumed = _holds(channel.when, event.at, scenario, ruleset, fired, ledger)
     if assumed is None:
         return event
     assumes = tuple(dict.fromkeys(event.assumes + assumed))
@@ -141,7 +199,12 @@ def _following(
 
 
 def _holds(
-    when: Mapping[str, Any], at: datetime, scenario: Scenario, ruleset: RuleSet, fired: Fired
+    when: Mapping[str, Any],
+    at: datetime,
+    scenario: Scenario,
+    ruleset: RuleSet,
+    fired: Fired,
+    ledger: _Ledger,
 ) -> Assumed | None:
     """The parameters the conditions relied on, or None if a condition fails at ``at``."""
     today = at.date()
@@ -156,10 +219,20 @@ def _holds(
             ok = bool(scenario.profile.get("push_permission", False)) == want
         elif name == "lesson_today":
             ok = (today in lesson_days) == want
-        elif name == "streak_min":
-            ok = streak(lesson_days, today) >= want
-        elif name == "streak_max":
-            ok = streak(lesson_days, today) <= want
+        elif name in ("streak_min", "streak_max"):
+            length, used = ledger.streak(lesson_days, today)
+            assumed += used
+            ok = length >= want if name == "streak_min" else length <= want
+        elif name == "streak_frozen":
+            # Yesterday was a missed day that a freeze covered, so the streak was not extended.
+            frozen, used = ledger.frozen(lesson_days, today)
+            yesterday_frozen = today - timedelta(days=1) in frozen
+            ok = yesterday_frozen == want
+            assumed += used if yesterday_frozen else ()
+        elif name == "freezes_max":
+            held, used = ledger.freezes()
+            assumed += used
+            ok = held.held(at) <= want
         elif name == "inactive_days_min":
             ok = days_inactive(active_days, today) >= want
         elif name == "inactive_days_max":

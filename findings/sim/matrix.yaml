@@ -54,6 +54,24 @@ dimensions:
     means: >-
       notification_response_rate_2h, which the server computes for each user. At 0.3 or less the
       practice push goes to the channel that vibrates.
+  streak_freezes:
+    values: [0, 2]
+    means: >-
+      The streak freezes the user holds at install. Each covers one missed day while the streak is
+      alive. Two is what the simulator assumes for a new user.
+  free_freeze_arm:
+    values: [CONTROL, OLD_CONTROL, COOLDOWN, MODEL_0_THRESHOLD, MODEL_1_THRESHOLD]
+    means: The arm of the free streak freeze at app open (AppOpenSfCondition), which the server assigns.
+  return_probability:
+    values: [0.3, 0.7]
+    means: >-
+      The probability that the user returns tomorrow, which the server predicts for each user. Above
+      0.5, OLD_CONTROL and COOLDOWN give a free freeze.
+  freeze_lift:
+    values: [-0.01, 0.005, 0.02]
+    means: >-
+      The 7-day lift of a free freeze that the server predicts for each user. MODEL_0_THRESHOLD gives
+      one at 0.0 or more, MODEL_1_THRESHOLD at 0.01 or more.
 excluded:
   - when: {push_permission: true, primer_answer: decline, android_13_plus: true}
     why: >-

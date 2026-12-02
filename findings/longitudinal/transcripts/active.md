@@ -60,8 +60,8 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110 |  | R-ANDROID-ICON-NOON |
-| 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110 |  | R-ANDROID-ICON-EVENING |
+| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-NOON |
+| 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | user: lesson | | | | | | |
 
 ### Day 6: nothing is sent

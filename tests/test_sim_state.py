@@ -1,16 +1,22 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
-from nrea.sim.state import days_inactive, lifecycle_state, streak
+from nrea.sim.state import days_inactive, freezes, lifecycle_state, streak
 
 D0 = date(2026, 1, 5)
 
 
 def day(n: int) -> date:
     return D0 + timedelta(days=n)
+
+
+def moment(n: int, clock: str = "00:00") -> datetime:
+    return datetime.combine(day(n), time.fromisoformat(clock))
 
 
 def test_streak_counts_consecutive_days_ending_today() -> None:
@@ -27,6 +33,85 @@ def test_streak_is_lost_after_a_full_missed_day() -> None:
 
 def test_streak_ignores_days_before_a_gap() -> None:
     assert streak({day(0), day(1), day(3), day(4)}, day(4)) == 2
+
+
+def test_a_frozen_day_keeps_the_streak_alive_and_adds_nothing_to_it() -> None:
+    lessons = {day(0), day(1)}
+    assert streak(lessons, day(3), frozen_days={day(2)}) == 2
+    assert streak(lessons, day(4), frozen_days={day(2), day(3)}) == 2
+    assert streak(lessons, day(4), frozen_days={day(2)}) == 0
+
+
+def test_a_frozen_day_counts_only_once_it_is_over() -> None:
+    assert streak({day(0)}, day(1), frozen_days={day(1)}) == 1
+    assert streak({day(0)}, day(2), frozen_days={day(2)}) == 0
+
+
+def test_a_missed_day_uses_a_freeze_while_the_streak_is_alive() -> None:
+    ledger = freezes({day(0), day(1)}, awards=(), start=1, last=day(5))
+    assert ledger.frozen == {day(2)}  # day 3 is missed with none left: the streak ends
+
+
+def test_each_freeze_covers_one_more_missed_day() -> None:
+    assert freezes({day(0)}, awards=(), start=2, last=day(5)).frozen == {day(1), day(2)}
+
+
+def test_without_a_freeze_no_day_is_frozen() -> None:
+    assert freezes({day(0)}, awards=(), start=0, last=day(5)).frozen == frozenset()
+
+
+def test_no_freeze_is_used_before_the_first_lesson() -> None:
+    ledger = freezes({day(3)}, awards=(), start=2, last=day(3))
+    assert ledger.frozen == frozenset()
+    assert ledger.held(moment(4)) == 2
+
+
+def test_no_freeze_is_used_once_the_streak_has_ended() -> None:
+    # Day 1 is missed with no freeze, so the streak ends. The freeze given on day 3 waits.
+    ledger = freezes({day(0)}, awards=(moment(3, "10:00"),), start=0, last=day(8))
+    assert ledger.frozen == frozenset()
+    assert ledger.held(moment(8, "23:59")) == 1
+
+
+def test_an_award_adds_a_freeze_that_a_later_missed_day_uses() -> None:
+    ledger = freezes({day(0), day(1)}, awards=(moment(1, "08:00"),), start=0, last=day(4))
+    assert ledger.frozen == {day(2)}
+    assert ledger.held(moment(1, "07:59")) == 0
+    assert ledger.held(moment(1, "08:00")) == 1
+    assert ledger.held(moment(3)) == 0  # used up at the end of day 2
+
+
+def test_the_count_held_drops_at_midnight_after_each_covered_day() -> None:
+    ledger = freezes({day(0)}, awards=(), start=2, last=day(4))
+    assert ledger.held(moment(1, "23:59")) == 2
+    assert ledger.held(moment(2)) == 1
+    assert ledger.held(moment(3)) == 0
+
+
+@settings(max_examples=300, deadline=None)
+@given(
+    practiced=st.lists(st.booleans(), min_size=1, max_size=40),
+    start=st.integers(0, 2),
+    award_days=st.lists(st.integers(0, 39), max_size=6),
+)
+def test_the_ledger_never_uses_a_freeze_it_does_not_hold(
+    practiced: list[bool], start: int, award_days: list[int]
+) -> None:
+    lessons = {day(n) for n, did in enumerate(practiced) if did}
+    awards = tuple(sorted(moment(n, "08:00") for n in set(award_days) if day(n) in lessons))
+    last = day(len(practiced) - 1)
+    ledger = freezes(lessons, awards=awards, start=start, last=last)
+    covered = lessons | ledger.frozen
+    for frozen in ledger.frozen:
+        assert frozen not in lessons
+        assert frozen - timedelta(days=1) in covered  # only a live streak is kept
+    for n in range(len(practiced) + 1):
+        assert ledger.held(moment(n)) >= 0
+    for n in range(1, len(practiced)):
+        missed, before = day(n), day(n - 1)
+        if missed not in lessons and before in covered and missed not in ledger.frozen:
+            assert ledger.held(moment(n, "23:59")) == 0  # the streak ended for want of one
+    assert len(ledger.frozen) <= start + len(awards)
 
 
 def test_days_inactive_is_zero_on_an_active_day() -> None:

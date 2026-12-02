@@ -45,8 +45,8 @@ stateDiagram-v2
     resurrected --> current: keeps practicing
     resurrected --> at_risk_wau: misses a day
     note right of new: A-ANDROID-NOTIF-PRIMER, A-ANDROID-OS-NOTIF-PERMISSION, A-ANDROID-STREAK-ALARM-PROMO,<br/>A-ANDROID-SESSION-END-CONTEXTUAL, A-IOS-MOTIVATION-QUESTION, A-IOS-GOAL-COMMITMENT,<br/>A-IOS-NOTIF-PRIMER, A-IOS-OS-NOTIF-PERMISSION, A-IOS-WIDGET-PROMO,<br/>A-IOS-STREAK-GOAL, A-WEB-MOTIVATION-QUESTION, A-WEB-DAILY-GOAL,<br/>A-WEB-NOTIF-PRIMER on the first day
-    note right of current: N-PRACTICE-REMINDER, N-APP-ICON-STREAK, A-ANDROID-SESSION-END-CONTEXTUAL on a day the user practices
-    note right of at_risk_wau: N-PRACTICE-REMINDER on inactive days 1-6<br/>N-APP-ICON-STREAK, N-STREAK-ALARM, N-STREAK-SAVER on inactive day 1<br/>N-REMINDER-STOP-NOTICE on inactive day 7
+    note right of current: N-STREAK-FREEZE-USED, N-PRACTICE-REMINDER, N-APP-ICON-STREAK,<br/>A-ANDROID-SESSION-END-CONTEXTUAL on a day the user practices
+    note right of at_risk_wau: N-PRACTICE-REMINDER on inactive days 1-6<br/>N-APP-ICON-STREAK, N-STREAK-SAVER on inactive days 1-3<br/>N-STREAK-ALARM on inactive days 1-2<br/>N-STREAK-FREEZE-USED on inactive days 2-3<br/>N-REMINDER-STOP-NOTICE on inactive day 7
 ```
 
 ## What fires in each state
@@ -66,25 +66,29 @@ stateDiagram-v2
 | new | A-WEB-MOTIVATION-QUESTION | on the first day | observed | EV-0039 | R-WEB-MOTIVATION-QUESTION | new-user-web |
 | new | A-WEB-DAILY-GOAL | on the first day | observed | EV-0039 | R-WEB-DAILY-GOAL | new-user-web |
 | new | A-WEB-NOTIF-PRIMER | on the first day | observed | EV-0040, EV-0041, EV-0039 | R-WEB-NOTIF-PRIMER | new-user-web |
+| current | N-STREAK-FREEZE-USED Streak freeze used | on a day the user practices | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | R-STREAK-FREEZE-USED | android-everything-on, at-risk, clock-run, fixed-time, new-user-ios |
 | current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | R-PRACTICE-REMINDER | active, android-everything-on, at-risk, clock-run, lapsed, new-user-ios, returning |
 | current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | inferred | EV-0078, EV-0079, EV-0080, EV-0110 | R-ANDROID-RESEND-PRACTICE | android-everything-on |
-| current | N-APP-ICON-STREAK App icon and name that change with the streak | on a day the user practices | confirmed | EV-0102, EV-0103, EV-0109, EV-0110 | R-ANDROID-ICON-NOON | active, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
+| current | N-APP-ICON-STREAK App icon and name that change with the streak | on a day the user practices | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | R-ANDROID-ICON-FROZEN | android-everything-on |
+| current | N-APP-ICON-STREAK App icon and name that change with the streak | on a day the user practices | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | R-ANDROID-ICON-NOON | active, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
 | current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | R-ANDROID-LOCAL-PRACTICE-REMINDER | android-everything-on |
 | current | N-PRACTICE-REMINDER Daily practice reminder | on a day the user practices | inferred | EV-0001, EV-0022, EV-0047, EV-0049, EV-0033, EV-0020, EV-0003 | R-PRACTICE-REMINDER-FIXED | fixed-time |
-| current | N-APP-ICON-STREAK App icon and name that change with the streak | on a day the user practices | confirmed | EV-0102, EV-0103, EV-0109, EV-0110 | R-ANDROID-ICON-EVENING | active, android-notifications-off, at-risk, clock-run, fixed-time |
+| current | N-APP-ICON-STREAK App icon and name that change with the streak | on a day the user practices | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | R-ANDROID-ICON-EVENING | active, android-notifications-off, at-risk, clock-run, fixed-time |
 | current | A-ANDROID-SESSION-END-CONTEXTUAL | on a day the user practices | confirmed | EV-0086, EV-0094, EV-0095, EV-0109, EV-0110 | R-ANDROID-REASK-SPREAD-OUT | android-notifications-off |
 | current | N-APP-ICON-STREAK App icon and name that change with the streak | on a day the user practices | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | R-ANDROID-ICON-NIGHT | at-risk |
 | at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | R-PRACTICE-REMINDER | android-everything-on, at-risk, clock-run, lapsed, new-user-ios, returning |
 | at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | inferred | EV-0078, EV-0079, EV-0080, EV-0110 | R-ANDROID-RESEND-PRACTICE | android-everything-on |
-| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive day 1 | confirmed | EV-0102, EV-0103, EV-0109, EV-0110 | R-ANDROID-ICON-NOON | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
+| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive day 1 | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | R-ANDROID-ICON-NOON | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
 | at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | R-ANDROID-LOCAL-PRACTICE-REMINDER | android-everything-on |
 | at_risk_wau | N-PRACTICE-REMINDER Daily practice reminder | on inactive days 1-6 | inferred | EV-0001, EV-0022, EV-0047, EV-0049, EV-0033, EV-0020, EV-0003 | R-PRACTICE-REMINDER-FIXED | fixed-time |
-| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive day 1 | confirmed | EV-0102, EV-0103, EV-0109, EV-0110 | R-ANDROID-ICON-EVENING | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
-| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive day 1 | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | R-ANDROID-ICON-NIGHT | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
-| at_risk_wau | N-STREAK-ALARM Streak alarm | on inactive day 1 | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 | R-ANDROID-STREAK-ALARM | android-everything-on |
-| at_risk_wau | N-STREAK-SAVER Streak saver | on inactive day 1 | published | EV-0042, EV-0013 | R-STREAK-SAVER | android-everything-on, at-risk, clock-run, fixed-time, lapsed, new-user-ios, returning |
-| at_risk_wau | N-STREAK-SAVER Streak saver | on inactive day 1 | inferred | EV-0078, EV-0079, EV-0080, EV-0110 | R-ANDROID-RESEND-STREAK-SAVER | android-everything-on |
-| at_risk_wau | N-STREAK-SAVER Streak saver | on inactive day 1 | confirmed | EV-0078, EV-0080, EV-0110 | R-ANDROID-LATE-STREAK-SAVER | android-everything-on |
+| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive day 1 | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | R-ANDROID-ICON-EVENING | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
+| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive days 1-3 | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | R-ANDROID-ICON-NIGHT | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
+| at_risk_wau | N-STREAK-ALARM Streak alarm | on inactive days 1-2 | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 | R-ANDROID-STREAK-ALARM | android-everything-on |
+| at_risk_wau | N-STREAK-SAVER Streak saver | on inactive days 1-3 | published | EV-0042, EV-0013 | R-STREAK-SAVER | android-everything-on, at-risk, clock-run, fixed-time, lapsed, new-user-ios, returning |
+| at_risk_wau | N-STREAK-SAVER Streak saver | on inactive days 1-2 | inferred | EV-0078, EV-0079, EV-0080, EV-0110 | R-ANDROID-RESEND-STREAK-SAVER | android-everything-on |
+| at_risk_wau | N-STREAK-SAVER Streak saver | on inactive days 1-2 | confirmed | EV-0078, EV-0080, EV-0110 | R-ANDROID-LATE-STREAK-SAVER | android-everything-on |
+| at_risk_wau | N-STREAK-FREEZE-USED Streak freeze used | on inactive days 2-3 | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | R-STREAK-FREEZE-USED | android-everything-on, at-risk, clock-run, fixed-time, lapsed, returning |
+| at_risk_wau | N-APP-ICON-STREAK App icon and name that change with the streak | on inactive days 2-3 | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | R-ANDROID-ICON-FROZEN | android-everything-on, android-notifications-off, at-risk, clock-run, fixed-time, lapsed, returning |
 | at_risk_wau | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | on inactive day 7 | published | EV-0004, EV-0020 | R-REMINDER-STOP-NOTICE-FIXED | fixed-time |
 | at_risk_wau | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | on inactive day 7 | published | EV-0004, EV-0020 | R-REMINDER-STOP-NOTICE | android-everything-on, clock-run, lapsed, returning |
 | at_risk_mau | nothing fires | | | | | |

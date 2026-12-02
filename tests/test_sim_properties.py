@@ -163,6 +163,61 @@ def test_the_same_user_always_gets_the_same_transcript(user: Scenario) -> None:
     assert render(user, RULES, first, NAMES) == render(user, RULES, second, NAMES)
 
 
+# The free streak freeze by arm (EV-0108, EV-0111): the calendar days required between two gifts.
+FREE_FREEZE_WAIT = {"OLD_CONTROL": 8, "COOLDOWN": 4, "MODEL_0_THRESHOLD": 8, "MODEL_1_THRESHOLD": 8}
+AFTER_A_FROZEN_DAY = {"R-STREAK-FREEZE-USED", "R-ANDROID-ICON-FROZEN"}
+
+
+@PROPERTY
+@given(users(max_days=90))
+def test_free_freezes_come_only_in_the_arms_that_give_them_and_keep_their_wait(
+    user: Scenario,
+) -> None:
+    gifts = [e for e in simulate(user, RULES) if e.emits == "N-FREE-STREAK-FREEZE"]
+    arm = user.profile["free_freeze_arm"]
+    if arm == "CONTROL":
+        assert gifts == []
+    for earlier, later in pairwise(gifts):
+        assert (later.at.date() - earlier.at.date()).days >= FREE_FREEZE_WAIT[arm]
+
+
+@PROPERTY
+@given(users(max_days=90))
+def test_a_frozen_day_follows_a_missed_day_and_no_more_are_frozen_than_held(
+    user: Scenario,
+) -> None:
+    """The freeze-used push and the frozen icon come the day after a frozen day, one freeze each."""
+    events = simulate(user, RULES)
+    lesson_days = {user.day_of(lesson) for lesson in user.lessons}
+    after = sorted({e.day for e in events if e.rule in AFTER_A_FROZEN_DAY})
+    for day in after:
+        assert day - 1 not in lesson_days
+        assert lesson_days and day - 1 > min(lesson_days)
+        gifts = sum(e.emits == "N-FREE-STREAK-FREEZE" and e.day < day for e in events)
+        assert sum(d <= day for d in after) <= user.profile["streak_freezes"] + gifts
+
+
+@PROPERTY
+@given(users(max_days=90, push_permission=st.just(True)))
+def test_a_streak_saver_after_a_missed_day_comes_only_when_a_freeze_covered_it(
+    user: Scenario,
+) -> None:
+    events = simulate(user, RULES)
+    lesson_days = {user.day_of(lesson) for lesson in user.lessons}
+    used = {e.day for e in events if e.rule == "R-STREAK-FREEZE-USED"}
+    for event in events:
+        if event.rule == "R-STREAK-SAVER" and event.day - 1 not in lesson_days:
+            assert event.day in used
+
+
+@PROPERTY
+@given(users(streak_freezes=st.just(0), free_freeze_arm=st.just("CONTROL")))
+def test_without_a_freeze_no_day_is_frozen(user: Scenario) -> None:
+    events = simulate(user, RULES)
+    assert not {e.rule for e in events} & AFTER_A_FROZEN_DAY
+    assert not any(e.emits == "N-FREE-STREAK-FREEZE" for e in events)
+
+
 @settings(max_examples=40, deadline=None)
 @given(users(), st.data())
 def test_the_matrix_gives_each_combination_what_a_plain_run_gives_it(
@@ -197,8 +252,14 @@ ANDROID_RULES = (
     "R-ANDROID-REASK-PARITY",
     "R-ANDROID-REASK-SPREAD-OUT",
     "R-ANDROID-REASK-SHOW-MORE",
+    "R-ANDROID-ICON-FROZEN",
+    "R-ANDROID-FREE-FREEZE-RETURN",
+    "R-ANDROID-FREE-FREEZE-COOLDOWN",
+    "R-ANDROID-FREE-FREEZE-MODEL-0",
+    "R-ANDROID-FREE-FREEZE-MODEL-1",
     "R-ANDROID-HAPTIC-LOW-RATE",
     "R-ANDROID-HAPTIC-AR-WAU",
+    "R-STREAK-FREEZE-USED",
 )
 
 

@@ -50,6 +50,27 @@ def transcript(days: int = 12, lessons: list[dict[str, Any]] | None = None) -> s
     return render(scenario, RULES, simulate(scenario, RULES), names=NAMES)
 
 
+def test_a_day_after_a_frozen_day_shows_the_streak_the_freeze_kept() -> None:
+    scenario = Scenario.from_dict(
+        {
+            "id": "frozen",
+            "title": "One lesson, one freeze",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 4,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"days": [0, 1], "at": "09:10"}],
+        }
+    )
+    ruleset = RuleSet.from_dict({**DOC, "freezes": {"start": 1}})
+    text = render(scenario, ruleset, simulate(scenario, ruleset), names=NAMES)
+    # Day 2 is missed and frozen, so the saver comes on day 3 too, with the streak still at 2.
+    assert "### Day 2 (Wed 2026-01-07): at_risk_wau, inactive 1 day, streak 2\n" in text
+    day_3 = "### Day 3 (Thu 2026-01-08): at_risk_wau, inactive 2 days, streak 2, kept by a freeze\n"
+    assert day_3 in text
+
+
 def test_the_header_names_the_scenario_and_says_it_is_simulated() -> None:
     text = transcript()
     assert text.startswith("# Transcript: demo\n")

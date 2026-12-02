@@ -18,6 +18,8 @@
 # State after P3 (2026-12-01): the rules named R-ANDROID-* and the channel rules come from the code
 # of Duolingo 6.106.7 (2508), as audited at the P3 gate (EV-0110). None has been seen on a device
 # yet (Q-040, Q-050). A setting (`setting: true`) is a value a scenario's profile may state.
+# State after Q-057 (2026-12-02): streak freezes. The streak runs through the missed days a freeze
+# covers, so every rule that reads the streak now sees them; see `freezes` below.
 version: 1
 params:
   reminder_delay_hours:
@@ -62,6 +64,29 @@ params:
     confidence: inferred
     evidence: [EV-0094, EV-0095]
     note: 'The SHOW_MORE arm allows 12 asks in all and 3 per hook (EV-0094). As in SPREAD_OUT, 12 holds for a user to whom all four hooks apply (EV-0095); with fewer, the cap is 3 per hook that applies.'
+  streak_freezes:
+    value: 2
+    confidence: inferred
+    evidence: [EV-0042, EV-0015]
+    setting: true
+    note: 'The streak freezes a user holds at install. Duolingo''s retention PM says that giving two free freezes at the start of a streak was a big win, and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). That a new user starts with two is our reading of an experiment that won. Freezes bought with gems, and freezes given when a later streak starts, are not modeled.'
+  streak_freeze_max:
+    value: 2
+    confidence: published
+    evidence: [EV-0015]
+    note: 'The most freezes a user can hold at once. Duolingo wrote in 2022 that it now allows learners "to equip up to two Freezes at a time" (EV-0015).'
+  freeze_used_time:
+    value: '00:00'
+    confidence: inferred
+    evidence: [EV-0015, EV-0022, EV-0069, EV-0111]
+    note: 'A placeholder: the moment the missed day ends and its freeze is used (EV-0015). The push type streak_freeze_used exists in the app and in its settings (EV-0069, EV-0111), and as an iOS settings row (EV-0022), but no source gives the time it is sent.'
+# A streak freeze covers one missed day while the streak is alive, and the streak lives on without
+# growing (EV-0015). The simulator keeps the count a user holds: `start` at install, one more for each
+# event of a rule that `gives: streak_freeze`, one less at the end of each missed day it covers. With
+# none left, a missed day ends the streak. An event whose streak ran through a frozen day lists
+# `streak_freezes` among its assumptions.
+freezes:
+  start: $streak_freezes
 rules:
 - id: R-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
@@ -164,8 +189,26 @@ rules:
     Duolingo's former CPO describes a late-night notification to users who have a streak and are about
     to lose it (EV-0013). Its retention PM gives the hour and the condition: 10 at night, if the
     streak has not been extended that day (EV-0042). That is modeled as: a streak is alive and there
-    is no lesson yet today. The hour is taken to be the device's local time. Streak freezes are not
-    modeled, so a user with a freeze equipped is treated like any other.
+    is no lesson yet today. The hour is taken to be the device's local time. A streak freeze keeps the
+    streak alive through a missed day it covers (EV-0015), so the saver also comes on the day after.
+    Whether a freeze the user holds keeps the saver back on the missed day itself is not known (H-14);
+    the simulator sends it.
+- id: R-STREAK-FREEZE-USED
+  emits: N-STREAK-FREEZE-USED
+  surface: push
+  decided_by: server
+  at: {daily_at: $freeze_used_time}
+  when:
+    push_permission: true
+    streak_frozen: true
+  confidence: inferred
+  evidence: [EV-0015, EV-0022, EV-0069, EV-0111]
+  reasoning: >-
+    A streak freeze covers a missed day (EV-0015). The Android app knows a push type for it,
+    streak_freeze_used, with a row of its own in the notification settings (EV-0069, EV-0111), and the
+    iOS settings list the same row (EV-0022). So the push is taken to tell the user once for each
+    covered day, on the day after it. The app does not decide its time, and no source gives it, so
+    the time is a placeholder: the end of the covered day.
 - id: R-IOS-MOTIVATION-QUESTION
   emits: A-IOS-MOTIVATION-QUESTION
   surface: in_app
@@ -448,7 +491,8 @@ rules:
     needs the exact-alarm permission, without which the app logs the gap and sets nothing (EV-0077),
     hence the exact_alarm setting. Each day it rings only if the user is logged in, the streak is
     known, above 0 and not yet extended today, and notifications are allowed; otherwise it skips and
-    logs why, and either way it is set again for the next day (EV-0099, EV-0109). It goes off as an
+    logs why, and either way it is set again for the next day (EV-0099, EV-0109). On the day after a
+    missed day that a freeze covered, the streak is still above 0, so the alarm rings. It goes off as an
     insistent notification over the lock screen, titled "Do my Duolingo", which vibrates and has no
     sound, and it stops after about five minutes (EV-0100, EV-0110). A user who accepts the promotion
     is taken to finish its steps.
@@ -458,29 +502,31 @@ rules:
   decided_by: client
   platforms: [android]
   at: {daily_at: '12:00'}
-  when: {lesson_today: false, streak_min: 1}
+  when: {lesson_today: false, streak_min: 1, streak_frozen: false}
   confidence: confirmed
-  evidence: [EV-0102, EV-0103, EV-0109, EV-0110]
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111]
   reasoning: >-
     While a streak above 0 is not yet extended that day, alarms re-check the home-screen icon at
     12:00, 18:00 and 21:00, 30 seconds past the hour (EV-0102). At 12:00 the check picks one of two
     pre-streak-saver icons, and the name stays "Duolingo" (EV-0103). The release build sets these
     alarms inexactly, so Android may run them late (EV-0109, EV-0110). The icon needs no
-    notification permission, and a lesson puts it back to a standard one (EV-0109). Streak freezes
-    and their frozen icon are not modeled.
+    notification permission, and a lesson puts it back to a standard one (EV-0109). On the day after
+    a frozen day the check picks the frozen icon instead (R-ANDROID-ICON-FROZEN, EV-0103, EV-0111).
 - id: R-ANDROID-ICON-EVENING
   emits: N-APP-ICON-STREAK
   surface: app_icon
   decided_by: client
   platforms: [android]
   at: {daily_at: '18:00'}
-  when: {lesson_today: false, streak_min: 1}
+  when: {lesson_today: false, streak_min: 1, streak_frozen: false}
   confidence: confirmed
-  evidence: [EV-0102, EV-0103, EV-0109, EV-0110]
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111]
   reasoning: >-
     The second check of the day (EV-0102). From 18:00 it picks one of five later pre-streak-saver
     icons, and the name stays "Duolingo" (EV-0103). That the later icons look stronger than the
-    earlier ones is our reading of their numbering; the pictures were not compared (EV-0110).
+    earlier ones is our reading of their numbering; the pictures were not compared (EV-0110). On the
+    day after a frozen day there is no check at 18:00: the frozen icon's check sets the next one for
+    21:00 (EV-0103, EV-0111).
 - id: R-ANDROID-ICON-NIGHT
   emits: N-APP-ICON-STREAK
   surface: app_icon
@@ -496,6 +542,23 @@ rules:
     urgent emoji, one of ⁉️ 👀 ❓ 🚨 ‼️ ⏰ ⏳ (EV-0103). Not modeled: the check at a random minute
     between 00:00 and 00:59, the lost-streak and broken-heart icons, and the icons of a streak of 0
     on their 1-, 3- and 7-day timers (EV-0102, EV-0104, EV-0109).
+- id: R-ANDROID-ICON-FROZEN
+  emits: N-APP-ICON-STREAK
+  surface: app_icon
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: '12:00'}
+  when: {lesson_today: false, streak_min: 1, streak_frozen: true}
+  confidence: confirmed
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111]
+  reasoning: >-
+    Before 21:00, a check of the icon picks a streak-frozen icon instead of a pre-streak-saver one
+    when the streak is frozen, and sets the next check for 21:00 (EV-0103). The streak is frozen when
+    yesterday's XP summary shows a freeze and no extension (EV-0111). So on the day after a frozen day
+    the 12:00 check shows the frozen icon, no check comes at 18:00, and 21:00 brings the streak-saver
+    icon as on any other day (R-ANDROID-ICON-NIGHT). The simulator takes the app's XP summaries to
+    show the freeze by 12:00; when the app learns of it was not traced. The check after midnight,
+    which would show the frozen icon earlier, is not modeled.
 - id: R-ANDROID-REASK-CONTROL
   emits: A-ANDROID-SESSION-END-TURN-ON
   surface: in_app
@@ -572,6 +635,84 @@ rules:
     one after the first the code requires 2 days while fewer than 4 were shown, 7 while fewer than
     8, and 14 after that (EV-0094, EV-0109). The cap is a parameter, as in SPREAD_OUT. Not modeled:
     the friend-streak exception, which allows one more ask (EV-0095).
+# The free streak freeze at app open (StreakFreezeAppOpenFeature), one rule per arm. Each gift adds a
+# freeze, which keeps the streak, and every rule that reads it, alive through one more missed day.
+- id: R-ANDROID-FREE-FREEZE-RETURN
+  emits: N-FREE-STREAK-FREEZE
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {before_each_lesson_minutes: 1}
+  when:
+    profile: {free_freeze_arm: OLD_CONTROL, return_probability: {above: 0.5}}
+    freezes_max: $streak_freeze_max-1
+  limit: {gaps_days: [8]}
+  gives: streak_freeze
+  confidence: inferred
+  evidence: [EV-0108, EV-0110, EV-0111, EV-0015]
+  reasoning: >-
+    As the app opens, the decision on the return probability gives a free streak freeze when the
+    server's predicted probability that the user returns tomorrow is above 0.5 and more than 7 days
+    have passed since the last decision (EV-0108). The days are calendar days in the device's time
+    zone, so the next gift needs at least 8 (EV-0111). Which arm runs this decision is set in a
+    method that did not decompile (Q-045). The simulator gives it to OLD_CONTROL, whose name and
+    7-day wait the decision carries, and nothing to CONTROL, which does not fetch the probability
+    (EV-0110). Also inferred: that the wait counts from the last gift, and that no gift comes while
+    the user holds two freezes, the most allowed (EV-0015).
+- id: R-ANDROID-FREE-FREEZE-COOLDOWN
+  emits: N-FREE-STREAK-FREEZE
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {before_each_lesson_minutes: 1}
+  when:
+    profile: {free_freeze_arm: COOLDOWN, return_probability: {above: 0.5}}
+    freezes_max: $streak_freeze_max-1
+  limit: {gaps_days: [4]}
+  gives: streak_freeze
+  confidence: inferred
+  evidence: [EV-0108, EV-0111, EV-0015]
+  reasoning: >-
+    The same decision as R-ANDROID-FREE-FREEZE-RETURN with a shorter wait: the COOLDOWN arm needs more
+    than 3 days since the last decision (EV-0108), so at least 4 calendar days (EV-0111). It is
+    inferred for the same reasons: the dispatch to the arms did not decompile (Q-045), and the start
+    of the wait and the cap of two are our reading.
+- id: R-ANDROID-FREE-FREEZE-MODEL-0
+  emits: N-FREE-STREAK-FREEZE
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {before_each_lesson_minutes: 1}
+  when:
+    profile: {free_freeze_arm: MODEL_0_THRESHOLD, freeze_lift: {min: 0.0}}
+    freezes_max: $streak_freeze_max-1
+  limit: {gaps_days: [8]}
+  gives: streak_freeze
+  confidence: inferred
+  evidence: [EV-0108, EV-0111, EV-0015]
+  reasoning: >-
+    In the MODEL_0_THRESHOLD arm the app reads a predicted 7-day lift of a free freeze, which the
+    server computes for each user and for the number of freezes held, and gives one when it is at
+    least 0.0 (EV-0108). The profile's freeze_lift stands for that value. With no model value the
+    decision falls back to the return probability (EV-0111); the simulator takes the value to be
+    there. Whether these arms also wait 7 days is not readable (Q-045); the simulator assumes they do.
+- id: R-ANDROID-FREE-FREEZE-MODEL-1
+  emits: N-FREE-STREAK-FREEZE
+  surface: in_app
+  decided_by: client
+  platforms: [android]
+  at: {before_each_lesson_minutes: 1}
+  when:
+    profile: {free_freeze_arm: MODEL_1_THRESHOLD, freeze_lift: {min: 0.01}}
+    freezes_max: $streak_freeze_max-1
+  limit: {gaps_days: [8]}
+  gives: streak_freeze
+  confidence: inferred
+  evidence: [EV-0108, EV-0111, EV-0015]
+  reasoning: >-
+    The MODEL_1_THRESHOLD arm is MODEL_0_THRESHOLD with a higher bar: the predicted lift must be at
+    least 0.01 (EV-0108). The same assumptions hold: the model value is there, and the arm waits 7
+    days between gifts (Q-045).
 channels:
 - id: R-ANDROID-HAPTIC-LOW-RATE
   channel: haptic

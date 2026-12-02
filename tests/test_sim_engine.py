@@ -59,15 +59,17 @@ def rules(
     *rule_docs: dict[str, Any],
     params: dict[str, Any] | None = None,
     channels: tuple[dict[str, Any], ...] = (),
+    freezes: dict[str, Any] | None = None,
 ) -> RuleSet:
-    return RuleSet.from_dict(
-        {
-            "version": 1,
-            "params": {**PARAMS, **(params or {})},
-            "rules": list(rule_docs),
-            "channels": list(channels),
-        }
-    )
+    doc: dict[str, Any] = {
+        "version": 1,
+        "params": {**PARAMS, **(params or {})},
+        "rules": list(rule_docs),
+        "channels": list(channels),
+    }
+    if freezes is not None:
+        doc["freezes"] = freezes
+    return RuleSet.from_dict(doc)
 
 
 def scenario(lessons: list[dict[str, Any]], days: int, **overrides: Any) -> Scenario:
@@ -529,3 +531,98 @@ def test_a_profile_condition_with_a_bound_compares_the_profile_number(
 
 def test_a_profile_condition_with_a_bound_fails_when_the_profile_has_no_number() -> None:
     assert _days_fired({"profile": {"rate": {"max": 0.3}}}, [], days=1) == []
+
+
+# --- Streak freezes (Q-057) ---------------------------------------------------------------------
+
+FREE_FREEZE: dict[str, Any] = {
+    "id": "R-FREE-FREEZE",
+    "emits": "N-FREE-STREAK-FREEZE",
+    "surface": "in_app",
+    "decided_by": "client",
+    "at": {"before_each_lesson_minutes": 1},
+    "when": {"freezes_max": 0},
+    "gives": "streak_freeze",
+    "confidence": "confirmed",
+    "evidence": ["EV-0108"],
+}
+
+FREEZES_SETTING: dict[str, Any] = {
+    "streak_freezes": {
+        "value": 1,
+        "confidence": "inferred",
+        "evidence": ["EV-0042"],
+        "setting": True,
+    }
+}
+
+
+def _saver_days(
+    lessons: list[dict[str, Any]], days: int, *extra: dict[str, Any], **kw: Any
+) -> list[int]:
+    events = simulate(scenario(lessons, days=days), rules(STREAK_SAVER, *extra, **kw))
+    return [day for day, _, emits in sent(events) if emits == "N-STREAK-SAVER"]
+
+
+def test_a_freeze_keeps_the_streak_alive_through_the_day_it_covers() -> None:
+    lesson = [{"day": 0, "at": "09:10"}]
+    assert _saver_days(lesson, 4) == [1]
+    # Day 1 is missed and frozen, so the streak is still alive on day 2. Day 2 has none left.
+    assert _saver_days(lesson, 4, freezes={"start": 1}) == [1, 2]
+    assert _saver_days(lesson, 5, freezes={"start": 2}) == [1, 2, 3]
+
+
+def test_streak_frozen_holds_on_the_day_after_a_covered_day() -> None:
+    user = scenario([{"day": 0, "at": "09:10"}], days=5)
+    ruleset = rules({**DAILY_17, "when": {"streak_frozen": True}}, freezes={"start": 2})
+    assert [day for day, _, _ in sent(simulate(user, ruleset))] == [2, 3]
+
+
+def test_an_event_that_relies_on_a_frozen_day_assumes_the_freezes() -> None:
+    lesson = [{"day": 0, "at": "09:10"}]
+    ruleset = rules(STREAK_SAVER, params=FREEZES_SETTING, freezes={"start": "$streak_freezes"})
+    first, second = [e for e in simulate(scenario(lesson, days=4), ruleset) if e.kind != "user"]
+    assert first.assumes == (("streak_saver_time", "inferred"),)
+    assert second.assumes == (("streak_saver_time", "inferred"), ("streak_freezes", "inferred"))
+    stated = scenario(lesson, days=4, profile={"push_permission": True, "streak_freezes": 1})
+    assert all(("streak_freezes", "inferred") not in e.assumes for e in simulate(stated, ruleset))
+
+
+def test_a_rule_that_gives_a_freeze_adds_one_to_the_count() -> None:
+    lesson = [{"day": 0, "at": "09:10"}]
+    assert _saver_days(lesson, 4, FREE_FREEZE, freezes={"start": 0}) == [1, 2]
+
+
+def test_freezes_max_holds_while_the_count_is_at_most_that() -> None:
+    # Day 0 gives one, held on days 1 and 2. Day 3 uses it, day 4 ends the streak, day 5 gives one.
+    lessons = [{"days": [0, 2], "at": "09:10"}, {"day": 5, "at": "09:10"}]
+    events = simulate(scenario(lessons, days=6), rules(FREE_FREEZE, freezes={"start": 0}))
+    assert sent(events) == [
+        (0, "09:09", "N-FREE-STREAK-FREEZE"),
+        (5, "09:09", "N-FREE-STREAK-FREEZE"),
+    ]
+
+
+def test_rules_that_give_freezes_run_before_the_rules_that_read_the_streak() -> None:
+    ruleset = rules(STREAK_SAVER, FREE_FREEZE, freezes={"start": 0})
+    assert [rule.id for rule in ruleset.in_order] == ["R-FREE-FREEZE", "R-SAVER"]
+
+
+def test_a_rule_alone_keeps_the_rules_that_give_freezes_when_it_reads_the_streak() -> None:
+    ruleset = rules(STREAK_SAVER, REMINDER, FREE_FREEZE, freezes={"start": 0})
+    assert {rule.id for rule in ruleset.for_rule("R-SAVER").rules} == {"R-SAVER", "R-FREE-FREEZE"}
+    assert {rule.id for rule in ruleset.for_rule("R-REMINDER").rules} == {"R-REMINDER"}
+
+
+def test_a_channel_that_reads_the_streak_keeps_the_rules_that_give_freezes() -> None:
+    on_streak = {**HAPTIC, "when": {"streak_max": 0}}
+    ruleset = rules(REMINDER, FREE_FREEZE, channels=(on_streak,), freezes={"start": 0})
+    assert {rule.id for rule in ruleset.for_rule("R-REMINDER").rules} == {
+        "R-REMINDER",
+        "R-FREE-FREEZE",
+    }
+
+
+def test_an_unknown_gift_is_rejected_when_rules_load() -> None:
+    with pytest.raises(ValueError, match="gives"):
+        rules({**FREE_FREEZE, "gives": "gems"})

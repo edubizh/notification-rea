@@ -1,13 +1,15 @@
-"""What the simulator knows about the user at a given moment, derived from activity alone.
+"""What the simulator knows about the user at a given moment, derived from their activity.
 
 The lifecycle states are Duolingo's own growth-model states (EV-0019). An "active day" is a
-calendar day on which the user engaged: the install day, or any day with a lesson.
+calendar day on which the user engaged: the install day, or any day with a lesson. A "frozen day"
+is a missed day that a streak freeze covered (EV-0015).
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection
-from datetime import date, timedelta
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
 
 # EV-0019: "Inactive learners remain in the At Risk WAU state for their first 7 days of inactivity",
 # then At Risk MAU for up to 22 further days, then Dormant.
@@ -25,15 +27,86 @@ LIFECYCLE_STATES = (
 )
 
 
-def streak(active_days: Collection[date], today: date) -> int:
-    """Length of the run of consecutive active days that ends today or yesterday, else 0."""
+def streak(active_days: Collection[date], today: date, frozen_days: Collection[date] = ()) -> int:
+    """Length of the run of consecutive days that ends today or yesterday, else 0.
+
+    The run is made of active days and frozen days. A frozen day keeps the run going and adds
+    nothing to its length (EV-0015). It counts only once it is over, so one on or after today is
+    left out.
+    """
     days = set(active_days)
+    covered = days | {d for d in frozen_days if d < today}
     end = today if today in days else today - timedelta(days=1)
     length = 0
-    while end in days:
-        length += 1
+    while end in covered:
+        length += end in days
         end -= timedelta(days=1)
     return length
+
+
+@dataclass(frozen=True)
+class Freezes:
+    """The streak freezes over a timeline: the missed days they covered, and the count held."""
+
+    frozen: frozenset[date]
+    start: int
+    changes: tuple[tuple[datetime, int], ...] = ()  # the count from each moment on, in time order
+
+    def held(self, at: datetime) -> int:
+        """The count held at ``at``, after every change at or before it."""
+        count = self.start
+        for moment, after in self.changes:
+            if moment > at:
+                break
+            count = after
+        return count
+
+
+def freezes(
+    lesson_days: Collection[date], awards: Sequence[datetime], start: int, last: date
+) -> Freezes:
+    """The freezes from the first lesson or award to ``last``, a day at a time.
+
+    Each award adds a freeze. A missed day while the streak is alive uses one up at its end and is
+    frozen, so the streak lives on; with none left, the streak ends. No freeze is used while there
+    is no streak, before the first lesson or after the streak has ended.
+    """
+    lessons = set(lesson_days)
+    ordered = sorted(awards)
+    if not lessons and not ordered:
+        return Freezes(frozen=frozenset(), start=start)
+    day = min([*lessons, *(award.date() for award in ordered)])
+    count, alive, given = start, False, 0
+    frozen: set[date] = set()
+    changes: list[tuple[datetime, int]] = []
+    while day <= last:
+        while given < len(ordered) and ordered[given].date() == day:
+            count += 1
+            changes.append((ordered[given], count))
+            given += 1
+        if day in lessons:
+            alive = True
+        elif alive and count:
+            count -= 1
+            frozen.add(day)
+            changes.append((datetime.combine(day + timedelta(days=1), time.min), count))
+        else:
+            alive = False
+        day += timedelta(days=1)
+    return Freezes(frozen=frozenset(frozen), start=start, changes=tuple(changes))
+
+
+def missed_after_a_lesson(lesson_days: Collection[date], before: date) -> bool:
+    """Whether a day before ``before`` came right after a lesson day without one of its own.
+
+    Such a day is the first a freeze can cover. Without one, no day before ``before`` is frozen,
+    whatever the user holds.
+    """
+    lessons = set(lesson_days)
+    return any(
+        (missed := lesson + timedelta(days=1)) < before and missed not in lessons
+        for lesson in lessons
+    )
 
 
 def days_inactive(active_days: Collection[date], today: date) -> int:

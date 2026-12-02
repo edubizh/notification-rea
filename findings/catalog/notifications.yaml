@@ -129,12 +129,44 @@ notifications:
     streak_freeze_used and duo_streak_freeze_used in the Android code of 6.106.7 (EV-0069).
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Freeze Used row.'
   confidence: published
-  evidence: [EV-0022, EV-0015, EV-0069]
-  open_questions: [Q-032, Q-035]
+  evidence: [EV-0022, EV-0015, EV-0069, EV-0111]
+  open_questions: [Q-032, Q-035, Q-057]
   notes: >-
-    Only the existence of the type is published, and only for iOS. Inferred from the row's name and
-    from how a streak freeze works (EV-0015): it is probably sent after a missed day has consumed a
-    freeze. Whether that is at midnight, the next morning or on the next app open is unknown.
+    Only the existence of the type is published, and only for iOS. On Android it is also a row of the
+    notification settings (EV-0111). Inferred from the row's name and from how a streak freeze works
+    (EV-0015): it is probably sent after a missed day has consumed a freeze. Whether that is at
+    midnight, the next morning or on the next app open is unknown; the simulator puts it at midnight,
+    as a placeholder (R-STREAK-FREEZE-USED).
+- id: N-FREE-STREAK-FREEZE
+  name: A free streak freeze at app open
+  surfaces: [in_app]
+  delivery: in_app_ui
+  lifecycle_stages: [active]
+  trigger: >-
+    As the app opens, it decides whether to give the user a free streak freeze (award source app_open,
+    tracked as churn_reward). In the decision on the return probability, the user qualifies when the
+    server's predicted probability of returning tomorrow is above 0.5 and more than 7 days have passed
+    since the last decision, or more than 3 in the COOLDOWN arm. The MODEL_0_THRESHOLD and
+    MODEL_1_THRESHOLD arms instead need a predicted 7-day lift, read for the number of freezes held, of
+    at least 0.0 or 0.01, and fall back to the return probability when there is no model value
+    (EV-0108, EV-0111).
+  timing: >-
+    At app open. The wait counts calendar days in the device's time zone, so more than 7 means at
+    least 8 (EV-0111).
+  conditions:
+  - CONTROL does not fetch the return probability (EV-0110).
+  - Which arm runs which decision is decided in a method that did not decompile (Q-045).
+  copy_examples:
+  - You found a free Streak Freeze! Use it wisely.
+  psych_levers: [reciprocity_gift, variable_reward, streak_commitment]
+  confidence: confirmed
+  evidence: [EV-0108, EV-0110, EV-0111]
+  open_questions: [Q-045, Q-057]
+  notes: >-
+    Read in the Android code of 6.106.7 (2508), not seen on a device. The screen shows the drawable
+    churn_streak_freeze_reward above its sentence (EV-0111). A freeze covers a missed day, so in the
+    simulator a gift lengthens the days after the user stops on which the streak saver, its copies, the
+    streak alarm and the icon still come (R-ANDROID-FREE-FREEZE-*, Q-057).
 - id: N-EARLY-BIRD-REWARD
   name: Early Bird reward
   surfaces: [ios_push, android_push]
@@ -447,7 +479,8 @@ notifications:
     12:00 a standard icon, 12:00 to 18:00 one of 2 pre-streak-saver icons, 18:00 to 21:00 one of 5 later
     ones (that they look stronger is our reading of the numbering), and from 21:00 a streak-saver icon with
     an urgent emoji in its name. A frozen streak gets a frozen icon before 21:00, and its next check is at
-    21:00. The push type app_icon_update can name an icon to apply, for example a seasonal one.
+    21:00: the streak is frozen when yesterday's XP summary shows a freeze and no extension (EV-0111).
+    The push type app_icon_update can name an icon to apply, for example a seasonal one.
   timing: >-
     Checks at 12:00, 18:00 and 21:00 (30 seconds past the hour) and at a random minute between 00:00 and
     00:59, local time. The release build schedules them inexactly.
@@ -460,7 +493,7 @@ notifications:
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110]
+  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111]
   open_questions: [Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. The variants: 121 streak saver,

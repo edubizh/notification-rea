@@ -148,8 +148,10 @@ def size(cube: Cube) -> int:
 
 def meet(a: Cube, b: Cube) -> Cube | None:
     """The combinations in both cubes, or None when there are none."""
-    both = tuple(x & y for x, y in zip(a, b, strict=True))
-    return both if all(both) else None
+    # Most pairs share nothing in some dimension: find it before building any set.
+    if any(x.isdisjoint(y) for x, y in zip(a, b, strict=True)):
+        return None
+    return tuple(x & y for x, y in zip(a, b, strict=True))
 
 
 def subtract(cube: Cube, hole: Cube) -> list[Cube]:
@@ -315,18 +317,34 @@ def transcripts(reading: Reading, matrix: Matrix) -> dict[tuple[int, ...], list[
 
     A transcript is named by the variant each rule gives it, in the order of ``reading.variants``.
     """
-    cells: list[tuple[Cube, tuple[int, ...]]] = [(cube, ()) for cube in matrix.possible]
+    grouped: dict[tuple[int, ...], list[Cube]] = {(): list(matrix.possible)}
     for found in reading.variants.values():
-        cells = [
-            (piece, (*picked, n))
-            for cube, picked in cells
-            for n, variant in enumerate(found)
-            for other in variant.cubes
-            if (piece := meet(cube, other))
+        # The dimensions the rule's variants tell apart. Elsewhere every variant takes every value,
+        # so a cube splits the same way wherever it agrees on these.
+        read = [
+            i
+            for i, dimension in enumerate(matrix.dimensions)
+            if any(len(c[i]) < len(dimension.values) for v in found for c in v.cubes)
         ]
-    grouped: dict[tuple[int, ...], list[Cube]] = {}
-    for cube, picked in cells:
-        grouped.setdefault(picked, []).append(cube)
+        splits: dict[Cube, list[tuple[int, Cube]]] = {}
+        split: dict[tuple[int, ...], list[Cube]] = {}
+        for picked, cubes in grouped.items():
+            for cube in cubes:
+                key = tuple(cube[i] for i in read)
+                if key not in splits:
+                    splits[key] = [
+                        (n, part)
+                        for n, variant in enumerate(found)
+                        for other in variant.cubes
+                        if (part := meet(key, tuple(other[i] for i in read))) is not None
+                    ]
+                for n, part in splits[key]:
+                    piece = list(cube)
+                    for i, values in zip(read, part, strict=True):
+                        piece[i] = values
+                    split.setdefault((*picked, n), []).append(tuple(piece))
+        # Pieces of one group that differ in one dimension join again, so the pieces stay few.
+        grouped = {picked: merge(cubes) for picked, cubes in split.items()}
     return grouped
 
 

@@ -10,6 +10,11 @@ A rule may read another rule's events: it can follow them (the phone's one-hour 
 wait until one has happened (the streak alarm after its opt-in). Rules therefore run in dependency
 order, and a circle is refused when the rules load. A channel rule moves the events of the rules it
 applies to onto another channel, such as the form of a channel that vibrates.
+
+A rule that ``gives: streak_freeze`` adds a freeze to the user's count with each event. The
+streak runs through the missed days that freezes cover, so a rule or channel that reads the
+streak or the count runs after every rule that gives freezes. A rule that gives freezes reads only
+those above it in the file.
 """
 
 from __future__ import annotations
@@ -40,7 +45,12 @@ CONDITIONS = (
     "last_lesson_within_hours",
     "after_rule",
     "profile",
+    "streak_frozen",
+    "freezes_max",
 )
+# The conditions that read the streak or the freezes held, and so the rules that give freezes.
+STREAK_CONDITIONS = frozenset({"streak_min", "streak_max", "streak_frozen", "freezes_max"})
+GIFTS = ("streak_freeze",)
 _PARAM_REF = re.compile(r"^\$([a-z_][a-z0-9_]*)([+-]\d+)?$")
 
 # (parameter name, its confidence label)
@@ -88,6 +98,11 @@ class Rule:
     evidence: tuple[str, ...]
     reasoning: str = ""
     limit: Limit | None = None
+    gives: str = ""  # "streak_freeze": each event adds one to the freezes held
+
+    @property
+    def reads_streak(self) -> bool:
+        return not STREAK_CONDITIONS.isdisjoint(self.when)
 
     @property
     def needs(self) -> tuple[str, ...]:
@@ -117,6 +132,7 @@ class RuleSet:
     params: Mapping[str, Param]
     rules: tuple[Rule, ...]
     channels: tuple[Channel, ...] = ()
+    freezes_start: Any = 0  # the freezes held at install: a number or a parameter
 
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> RuleSet:
@@ -135,7 +151,9 @@ class RuleSet:
             params=params,
             rules=tuple(_rule(r) for r in doc.get("rules") or ()),
             channels=tuple(_channel(c) for c in doc.get("channels") or ()),
+            freezes_start=(doc.get("freezes") or {}).get("start", 0),
         )
+        ruleset.resolve(ruleset.freezes_start)  # raises on an unknown parameter
         known = {rule.id for rule in ruleset.rules}
         for owner, wanted in [
             *((rule.id, rule.needs) for rule in ruleset.rules),
@@ -151,13 +169,25 @@ class RuleSet:
         return ruleset
 
     @cached_property
+    def givers(self) -> tuple[str, ...]:
+        """The rules that give freezes, in file order."""
+        return tuple(rule.id for rule in self.rules if rule.gives)
+
+    def needs(self, rule: Rule) -> tuple[str, ...]:
+        """The rules whose events ``rule`` reads, among them those that give freezes."""
+        if not rule.reads_streak:
+            return rule.needs
+        givers = self.givers[: self.givers.index(rule.id)] if rule.gives else self.givers
+        return tuple(dict.fromkeys(rule.needs + givers))
+
+    @cached_property
     def in_order(self) -> tuple[Rule, ...]:
         """The rules in file order, except that a rule comes after the rules it reads."""
         done: set[str] = set()
         order: list[Rule] = []
         pending = list(self.rules)
         while pending:
-            ready = [rule for rule in pending if set(rule.needs) <= done]
+            ready = [rule for rule in pending if set(self.needs(rule)) <= done]
             if not ready:
                 circle = ", ".join(rule.id for rule in pending)
                 raise ValueError(f"rules that wait for each other in a circle: {circle}")
@@ -172,20 +202,24 @@ class RuleSet:
         The rule's events here are those it gets among all the rules: nothing else reaches them.
         """
         by_id = {rule.id: rule for rule in self.rules}
-        kept: set[str] = set()
-        pending = [rule_id]
-        while pending:
-            current = pending.pop()
-            if current not in kept:
-                kept.add(current)
-                pending += by_id[current].needs
         channels = tuple(
             replace(channel, applies_to=(rule_id,))
             for channel in self.channels
             if rule_id in channel.applies_to
         )
+        kept: set[str] = set()
+        pending = [rule_id]
+        if any(not STREAK_CONDITIONS.isdisjoint(channel.when) for channel in channels):
+            pending += self.givers
+        while pending:
+            current = pending.pop()
+            if current not in kept:
+                kept.add(current)
+                pending += self.needs(by_id[current])
         rules = tuple(rule for rule in self.rules if rule.id in kept)
-        return RuleSet(params=self.params, rules=rules, channels=channels)
+        return RuleSet(
+            params=self.params, rules=rules, channels=channels, freezes_start=self.freezes_start
+        )
 
     def resolve(self, raw: Any, profile: Mapping[str, Any] | None = None) -> tuple[Any, Assumed]:
         """Value of a literal or of a ``$name[+-n]`` reference, plus the parameters it used.
@@ -242,6 +276,9 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
     if timing not in TIMING_KINDS:
         raise ValueError(f"{rule_id}: unknown timing kind {timing!r}")
     limit = doc.get("limit")
+    gives = doc.get("gives", "")
+    if gives and gives not in GIFTS:
+        raise ValueError(f"{rule_id}: unknown value of gives: {gives!r}")
     return Rule(
         id=rule_id,
         emits=doc["emits"],
@@ -257,6 +294,7 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
         limit=Limit(max=limit.get("max"), gaps_days=tuple(limit.get("gaps_days", ())))
         if limit
         else None,
+        gives=gives,
     )
 
 

@@ -45,13 +45,17 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 |---|---|
 | `push_permission: true` | The scenario's profile has granted the notification permission. |
 | `lesson_today: false` | There is no lesson yet on that calendar day. |
-| `streak_min: N`, `streak_max: N` | The streak is at least, or at most, N. A streak stays alive through the day after the last lesson. |
+| `streak_min: N`, `streak_max: N` | The streak is at least, or at most, N. A streak stays alive through the day after the last lesson, and through each missed day that a freeze covers. |
+| `streak_frozen: true` | Yesterday was a missed day that a streak freeze covered. |
+| `freezes_max: N` | The user holds at most N streak freezes. |
 | `inactive_days_min`, `inactive_days_max` | The number of calendar days since the last active day is inside the range. |
 | `last_lesson_within_hours: N` | There is a lesson, and the latest one was at most N hours ago. |
 | `after_rule: {rule: R-…, days_min: N}` | The named rule fired earlier, at least N calendar days before (0 if left out). |
 | `profile: {key: value}` | The scenario's profile has these settings. A list means any one of its values; `{min: x}`, `{max: x}` or `{above: x}` compares a number. |
 
 A rule can also remember its own events. `limit: {max: N, gaps_days: [a, b, …]}` allows at most N events, and after the n-th event it needs the n-th gap in calendar days before the next one; the last gap repeats. The re-ask ladder of 2, then 7, then 14 days is written this way. Rules that read other rules' events run after them, and rules that wait for each other in a circle are refused when the rules load.
+
+**Streak freezes (Q-057).** `freezes: {start: …}` in `rules.yaml` is the count a user holds at install, and a rule with `gives: streak_freeze` adds one with each event. A missed day while the streak is alive uses one up at its end and is frozen: the streak runs through it without growing. With none left, the streak ends [EV-0015]. Rules and channels that read the streak or the count run after the rules that give freezes. The count at install is read only when a missed day needs it, and an event whose streak ran through a frozen day lists `streak_freezes` among its assumptions.
 
 A **channel rule**, under `channels:` in `rules.yaml`, moves the events of the rules it applies to onto another channel while its conditions hold, for example the `_haptic` form of a channel, which vibrates. The transcript names the channel in the event's row, adds the channel rule's id after a plus sign in the Rule column, and lists its label and evidence in a Channels table.
 
@@ -86,6 +90,7 @@ Version 0 holds what public sources say (`findings/prior-art.md` section 5), wha
 | Daily practice reminder at the fixed reminder time, while smart scheduling is off, unless a lesson came earlier that day | inferred [EV-0001, EV-0022, EV-0047, EV-0033] | `reminder_time` (17:00, confirmed as the default), `stop_after_days` |
 | Stop notice on the stop day, at the time the reminders come, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023); `reminder_time` on the fixed path |
 | Streak saver at 22:00 for a user with a live streak and no lesson yet that day | published [EV-0042, EV-0013] | `streak_saver_time` (22:00, from a third-party transcript of the source) |
+| Streak freeze used: a push on the day after each covered day | inferred [EV-0015, EV-0022, EV-0069, EV-0111] | `freeze_used_time` (00:00, a placeholder); `streak_freezes` (2 at install, inferred) |
 | Six onboarding asks on iOS, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
 | Three onboarding asks on the web, in the order seen on screen, and the browser's dialog if the primer is accepted | observed [EV-0039, EV-0040]; the dialog is confirmed in code and was not seen [EV-0041] | none; the scenario's `primer_answer` setting picks the path |
 
@@ -101,6 +106,8 @@ These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [
 | The last streak saver at 23:50 | confirmed [EV-0078, EV-0080, EV-0110] | `streak_saver_window_resend` |
 | The streak alarm's offer at the end of a lesson, then the alarm daily at the time picked, while the streak is alive and not yet extended | confirmed [EV-0077, EV-0080, EV-0097 to EV-0100, EV-0109, EV-0110] | `streak_alarm_time` (a setting); `maker`, `streak_alarm_arm`, `streak_alarm_answer`, `exact_alarm` |
 | The home-screen icon at 12:00, 18:00 and 21:00 while the streak is alive and not yet extended | confirmed [EV-0102, EV-0103, EV-0104, EV-0109, EV-0110] | none; it needs no permission |
+| The frozen icon at 12:00 on the day after a frozen day, in place of the 12:00 and 18:00 icons | confirmed [EV-0103, EV-0111] | none |
+| The free streak freeze at app open, one rule per arm: OLD_CONTROL and COOLDOWN above a return probability of 0.5, at least 8 or 4 days apart; MODEL_0_THRESHOLD and MODEL_1_THRESHOLD on a predicted lift of 0.0 or 0.01; nothing in CONTROL | inferred [EV-0108, EV-0110, EV-0111, EV-0015] | `free_freeze_arm`, `return_probability`, `freeze_lift`; `streak_freeze_max` (2, published) |
 | The end-of-lesson re-asks while notifications are off: CONTROL at most 2, 3 days apart and 3 days after the primer; PARITY 2, 2 days apart; SPREAD_OUT and SHOW_MORE on the ladder of 2, 7 and 14 days | CONTROL and PARITY inferred; SPREAD_OUT and SHOW_MORE confirmed [EV-0081, EV-0083, EV-0086, EV-0094, EV-0095, EV-0109, EV-0110] | `reask_arm`; `reask_cap_spread_out` (8) and `reask_cap_show_more` (12), inferred, because they hold only when all four hooks apply |
 | Channel rules: the practice push vibrates when the 2-hour response rate is 0.3 or less, or for the AR-WAU group (streak 0, last XP 3 to 6 days ago) | confirmed [EV-0106, EV-0109, EV-0110] | `response_rate_2h` |
 
@@ -110,12 +117,11 @@ The property tests in `tests/test_sim_properties.py` draw random combinations of
 
 Each item names the question that will supply it.
 
-- **The free streak freeze** at app open, from the return probability or a predicted lift [EV-0108]. It needs the streak freezes themselves first, and then joins the matrix as two more dimensions (Q-057).
+- **More of the streak freezes** (Q-057 modeled the count, its use on a missed day, the free freeze at app open and the frozen icon): freezes bought with gems, freezes given when a later streak starts, Earn Back and repair, the free freeze at the end of a lesson (award source `session_end`), whether a freeze the user holds keeps the streak saver back (H-14), and the `streak_frozen` flag that gives a practice push another sound [EV-0073].
 - **Pushes to a web user.** The reminder rules have no platform condition, so a web scenario with the permission granted would receive them. Which types Duolingo sends as web push is unknown (Q-055), so the one web scenario declines the permission, as the walk did.
 - **On Android:** which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the icon's check at a random minute after midnight, and the lost-streak, broken-heart and zero-streak icons; taps and swipes on a notification, which skip the one-hour copy; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
 - **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).
 - **Which copy is sent.** The bandit of the 2020 paper needs the template pool (Q-035, Q-053).
-- **Streak freezes**, which change when a streak is at risk, and the frozen icon (Q-032, Q-035).
 - **Email**: the weekly progress email, and any re-engagement emails after the push reminders stop (Q-052).
 - **Social and league notifications** (Q-032).
 - **The widget**, which is a surface with a state and not an event (Q-033).

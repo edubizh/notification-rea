@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from datetime import timedelta
+from datetime import date, timedelta
 
+from nrea.sim.engine import frozen_days
 from nrea.sim.model import Event, RuleSet, Scenario
 from nrea.sim.state import days_inactive, lifecycle_state, streak
 
@@ -42,7 +43,7 @@ def render(
     out += _assumptions(ruleset, sent)
     out += _channels(ruleset, sent)
     out += ["## Timeline", ""]
-    out += _timeline(scenario, events, names)
+    out += _timeline(scenario, events, names, frozen_days(scenario, ruleset, events))
     out += _totals(sent, names)
     return "\n".join(out).rstrip("\n") + "\n"
 
@@ -103,19 +104,29 @@ def _channels(ruleset: RuleSet, sent: Sequence[Event]) -> list[str]:
     return [*out, ""]
 
 
-def day_state(scenario: Scenario, day: int) -> tuple[str, int, int]:
-    """Lifecycle state, days inactive and streak at the end of the given day."""
+def day_state(
+    scenario: Scenario, day: int, frozen: frozenset[date] = frozenset()
+) -> tuple[str, int, int]:
+    """Lifecycle state, days inactive and streak at the end of the given day.
+
+    ``frozen`` holds the missed days that a streak freeze covered; the streak runs through them.
+    """
     today = scenario.start + timedelta(days=day)
     lesson_days = {lesson.date() for lesson in scenario.lessons if lesson.date() <= today}
     active_days = lesson_days | {scenario.installed_at.date()}
     return (
         lifecycle_state(active_days, today),
         days_inactive(active_days, today),
-        streak(lesson_days, today),
+        streak(lesson_days, today, frozen),
     )
 
 
-def _timeline(scenario: Scenario, events: Sequence[Event], names: Mapping[str, str]) -> list[str]:
+def _timeline(
+    scenario: Scenario,
+    events: Sequence[Event],
+    names: Mapping[str, str],
+    frozen: frozenset[date] = frozenset(),
+) -> list[str]:
     by_day: dict[int, list[Event]] = defaultdict(list)
     for event in events:
         by_day[event.day].append(event)
@@ -125,7 +136,7 @@ def _timeline(scenario: Scenario, events: Sequence[Event], names: Mapping[str, s
     day = 0
     while day < scenario.days:
         if day in busy:
-            out += _busy_day(scenario, day, by_day[day], names)
+            out += _busy_day(scenario, day, by_day[day], names, frozen)
             day += 1
             continue
         last = day
@@ -138,12 +149,17 @@ def _timeline(scenario: Scenario, events: Sequence[Event], names: Mapping[str, s
 
 
 def _busy_day(
-    scenario: Scenario, day: int, events: Sequence[Event], names: Mapping[str, str]
+    scenario: Scenario,
+    day: int,
+    events: Sequence[Event],
+    names: Mapping[str, str],
+    frozen: frozenset[date],
 ) -> list[str]:
-    state, inactive, run = day_state(scenario, day)
+    state, inactive, run = day_state(scenario, day, frozen)
     date = scenario.start + timedelta(days=day)
     away = f", inactive {inactive} day{'s' if inactive != 1 else ''}" if inactive else ""
-    out = [f"### Day {day} ({date:%a %Y-%m-%d}): {state}{away}, streak {run}", "", _COLUMNS]
+    kept = ", kept by a freeze" if date - timedelta(days=1) in frozen else ""
+    out = [f"### Day {day} ({date:%a %Y-%m-%d}): {state}{away}, streak {run}{kept}", "", _COLUMNS]
     out.append(_RULE_LINE)
     for event in events:
         if event.kind == "user":
