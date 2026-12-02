@@ -2,18 +2,19 @@
 
 - [ ] (no slice in progress)
 
-Last finished (2026-12-02): Q-056 slice 2 of 3, in `7668e71`. The combination matrix: `findings/sim/matrix.yaml` (14 dimensions, one impossible combination, six timelines), `nrea sim matrix --write`, and the generated `findings/longitudinal/matrix.md`.
+Last finished (2026-12-02): Q-056 slice 3 of 3, in `53f5bed`. The reading of the combination matrix: `findings/longitudinal/README.md` ("What the combination matrix shows") and `findings/flows/decision-logic.md` section 5 (D4 version 1). Q-056 answered as inferred.
 
 Review:
-- Test first throughout. The new tests failed on the missing module, then passed one feature at a time.
-- The design came from a throwaway prototype at kickoff. Running the whole rule set over every combination took 3.5 s per timeline. Running each rule alone took about 20 ms per timeline, and intersecting the results gave the same 392 groups.
-- Two deviations from the inherited plan:
-  - `excluded` lists only combinations that cannot exist. The plan had listed moot ones, such as the re-ask arm while notifications are on, which would have hidden what the matrix is meant to find.
-  - A timeline gets its own title in `matrix.yaml`, because the scenarios' titles describe their profiles, which the matrix replaces.
-- Verified three ways:
-  - plain runs of every combination on small matrices, in the tests
-  - a property against plain runs of random combinations on random timelines; it caught both bugs planted to test it (settings hidden from the profile, channel rules dropped)
-  - a one-off run of all 114,688 combinations on two timelines: 104 and 392 groups, the same sizes
-- One slip: a `run_in_background` command ended in `&`, so the harness reported it done at once and the job ran detached (`tasks/lessons.md`).
+- No agents. The reading is the chief's D4 work, and the numbers came from scripts, never by eye.
+- Every lead from the seventh session's handoff held when checked against `matrix.md`.
+- Verified outside the grouping code with plain `simulate()` runs, two throwaway scripts in the session scratchpad:
+  - the server-only and all-extras counts per timeline
+  - what each extra adds
+  - the busiest single day (7)
+  - the share of vibrating pushes
+  - the same-minute doubles of the phone's own reminder
+  - the split of 392 into 8 transcripts with notifications off and 384 with them on (104 = 8 + 96 for the steady learner)
+- Caught in the read-through before commit: two sentences that overreached. "The alarm adds one per missed day" is wrong when it is set before the learner's hour. "The icon is the one chain that reaches users with notifications off" forgot the re-asks. A third, "the only chain whose time the user picks", was dropped, because the reminder time is a setting too.
+- The audit of the new sections stays with the planned `claim-audit` of `findings/flows/decision-logic.md` (STATUS → Next).
 
-Next up is in `STATUS.md` → Handoff: `/kickoff Q-056` for slice 3, the reading.
+Next up is in `STATUS.md` → Handoff: `/kickoff Q-057`, streak freezes.
