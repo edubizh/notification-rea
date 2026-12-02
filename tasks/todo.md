@@ -9,12 +9,12 @@ State at the start (2026-12-02, 12:32 local): the Mac is on AC power with the li
 - [x] Add a disk guard to `scripts/harvest-watch.sh` (clean power-off below a free-space floor) and exercise it without a device (exit 5 seen; commit `0f0cf9a`)
 - [x] Boot `duo-root`, wait for `BOOT_COMPLETED` to finish, start frida-server, the spawn-gating hooks, the poller and the watcher in a new folder `workspace/android/6.106.7-2508/q043-harvest-20261202b/` (up since 12:34 local, 36-hour deadline)
 - [x] Read the state at the start (alarms, jobs, channels, posted): one icon alarm for 00:00:30, five jobs, no channel, nothing posted
-- [ ] Read that state a second time before the 17:00 window
-- [ ] While the rig waits for the 17:00 window, the second track: **Q-074, slice 2 of 2: the report, version 1** (`findings/REPORT.md`), with Android, the two walks and the matrix
+- [x] Read that state a second time (about 12:45: the same one alarm)
+- [x] While the rig waits for the 17:00 window, the second track: **Q-074, slice 2: the report, version 1** (`findings/REPORT.md`), with Android, the two walks and the matrix (commit `370cb5b`)
   - [x] written from `findings/android/README.md`, `findings/longitudinal/README.md` and `findings/flows/decision-logic.md`; citations validate
   - [x] `R-STREAK-SAVER` is `decided_by: server` (EV-0068, EV-0069); transcripts and lifecycle regenerated
   - [x] the push kind `passive_aggressive` read in the code (EV-0121): a lead on who sends the stop notice
-  - [ ] `claim-audit` on the report (three skeptics per claim); apply its verdicts; commit
+  - [x] `claim-audit` on the report (three skeptics per claim): 25 claims, 5 upheld, 16 corrected, 4 reviewed; all applied; committed
 - [ ] When the watcher ends with code 0: the payload from `frida-events.jsonl` (keys against "Push pipeline"), the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
 - [ ] Register the evidence, write the findings, update the catalog entry of the type that came, compare with the simulator's first event
 - [ ] `/handoff`
