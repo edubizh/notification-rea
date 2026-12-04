@@ -66,10 +66,10 @@ params:
     note: 'The SHOW_MORE arm allows 12 asks in all and 3 per hook (EV-0094). As in SPREAD_OUT, 12 holds for a user to whom all four hooks apply (EV-0095); with fewer, the cap is 3 per hook that applies.'
   streak_freezes:
     value: 2
-    confidence: inferred
-    evidence: [EV-0042, EV-0015]
+    confidence: observed
+    evidence: [EV-0123, EV-0042, EV-0015]
     setting: true
-    note: 'The streak freezes a user holds at install. Duolingo''s retention PM says that giving two free freezes at the start of a streak was a big win, and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). That a new user starts with two is our reading of an experiment that won. Freezes bought with gems, and freezes given when a later streak starts, are not modeled.'
+    note: 'The streak freezes a user holds at install. The one new trial user we watched held two on the day of its first lesson: the app said so in the body of a widget request, about 20 hours after the sign-up and with no app open in between (EV-0123). That fits what Duolingo''s retention PM says, that giving two free freezes at the start of a streak was a big win and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). One user on one build, and whether the two are there from the install or come with the first lesson was not seen. Freezes bought with gems, and freezes given when a later streak starts, are not modeled.'
   streak_freeze_max:
     value: 2
     confidence: published

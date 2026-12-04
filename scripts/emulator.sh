@@ -5,8 +5,10 @@
 #              Frida, clock experiments. API 33 = Android 13 (POST_NOTIFICATIONS exists) and the CA
 #              store is still under /system (API 34+ moved it into an APEX).
 # Usage: scripts/emulator.sh create [duo-root|duo-play] | start <avd> | install-ca | proxy on|off
-#        | clock +<n>[h|d]|reset | pull-apk [serial] | serial <avd>
+#        | net on|off | clock +<n>[h|d]|reset | pull-apk [serial] | serial <avd>
 # The device runs in the Mac's timezone unless EMU_TZ names another one (e.g. EMU_TZ=Europe/Paris).
+# EMU_HOLD_NET=1 with `start` boots with the network held back (nothing leaves the device, then
+# airplane mode), so that hooks can be attached before Firebase delivers what it queued; `net on` connects.
 # The emulator runs headless. Set EMU_WINDOW=1 to show its window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,6 +24,16 @@ serial_of() { # first running emulator whose avd name matches $1
     [ "$(adb -s "$s" emu avd name 2>/dev/null | head -n1 | tr -d '\r')" = "$1" ] && { echo "$s"; return; }
   done; return 1
 }
+# Drop everything the guest sends, except loopback and adb, from the first seconds of a boot: adbd
+# answers before Android's network stack is up. The rules do not survive a reboot.
+guard='iptables -w -C OUTPUT ! -o lo -j DROP 2>/dev/null || { iptables -w -I OUTPUT ! -o lo -j DROP
+  iptables -w -I OUTPUT -p tcp --sport 5555 -j ACCEPT; }
+  ip6tables -w -C OUTPUT ! -o lo -j DROP 2>/dev/null || ip6tables -w -I OUTPUT ! -o lo -j DROP
+  iptables -w -C OUTPUT ! -o lo -j DROP && ip6tables -w -C OUTPUT ! -o lo -j DROP'
+unguard='iptables -w -D OUTPUT ! -o lo -j DROP; iptables -w -D OUTPUT -p tcp --sport 5555 -j ACCEPT
+  ip6tables -w -D OUTPUT ! -o lo -j DROP'
+guard_net() { for _ in $(seq 80); do adb shell "su 0 sh -c '$guard'" >/dev/null 2>&1 && return 0; sleep 0.5; done; return 1; }
+offline() { ! adb shell ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1; }
 
 case "${1:-}" in
   create)  # one AVD per call, because each image and AVD costs several GB. Default: duo-root.
@@ -42,11 +54,37 @@ case "${1:-}" in
     [ "$avd" = duo-root ] && extra+=(-writable-system)
     nohup emulator -avd "$avd" -no-snapshot-save -no-boot-anim "${extra[@]}" >"workspace/emulator-$avd.log" 2>&1 &
     echo "booting $avd (log: workspace/emulator-$avd.log)"; adb wait-for-device
-    until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
-    # The emulator's own -timezone flag had no effect on this image, so set the zone after boot.
+    if [ "${EMU_HOLD_NET:-0}" = 1 ]; then
+      guard_net || { echo "could not hold the network back; power the emulator off"; exit 1; }
+      echo "network held back from the start of the boot"
+    fi
+    # The emulator's own -timezone flag had no effect on this image, and Android's automatic zone
+    # must be off: the emulator names the Mac's zone to the phone in a form Android cannot read when
+    # the zone id has three parts, and the phone then falls back to GMT (seen 2026-12-02, 19:01).
+    # So: the zone as a property before Android starts, automatic zone off as soon as the settings
+    # service answers (before the phone app reads the emulator's signal), and the zone again after boot.
     tz="${EMU_TZ:-$(readlink /etc/localtime | sed 's#.*/zoneinfo/##')}"
+    [ -n "$tz" ] && adb shell "su 0 setprop persist.sys.timezone '$tz'" >/dev/null 2>&1 || true
+    until [ "$(adb shell settings get global auto_time_zone 2>/dev/null | tr -d '\r')" = 0 ]; do
+      adb shell settings put global auto_time_zone 0 >/dev/null 2>&1 || true; sleep 0.5
+    done
+    until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
     [ -n "$tz" ] && adb shell cmd alarm set-timezone "$tz" >/dev/null 2>&1 || true
+    if [ "${EMU_HOLD_NET:-0}" = 1 ]; then  # from here airplane mode holds it; `net on` ends it
+      adb shell cmd connectivity airplane-mode enable; sleep 3
+      adb shell "su 0 sh -c '$unguard'" >/dev/null 2>&1 || true
+      offline && echo "offline: airplane mode is on (scripts/emulator.sh net on to connect)" ||
+        echo "WARNING: the device still reaches the network"
+    fi
     echo "booted (device timezone: $(adb shell getprop persist.sys.timezone | tr -d '\r'))";;
+  net)  # net off | net on: airplane mode, the way a phone leaves and joins the network
+    s="$(serial_of duo-root)"
+    case "${2:-}" in
+      off) adb -s "$s" shell cmd connectivity airplane-mode enable;;
+      on) adb -s "$s" shell cmd connectivity airplane-mode disable;;
+      *) echo "usage: net on|off"; exit 1;;
+    esac
+    echo "airplane mode: $(adb -s "$s" shell cmd connectivity airplane-mode | tr -d '\r')";;
   serial) serial_of "${2:?avd}";;
   install-ca)
     s="$(serial_of duo-root)"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"

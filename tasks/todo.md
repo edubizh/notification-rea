@@ -1,51 +1,33 @@
 # Current slice
 
-**Q-043, slice 2 of 2, with Q-055 (slice 1 of 2): the harvest, still running.** Catch one real push on the yes install, online on the real clock, and read it end to end. This is the same slice as before the `/clear` at 13:15 on 2026-12-02; nothing is spent anew on Q-043 or Q-055.
+**Q-043, slice 3 of 3 (re-budgeted from 2), with Q-055 (still its slice 1) and a first look for Q-042: the harvest, brought back.** Catch one real push on the yes install and read it end to end; or write up exactly what was watched and what was not.
 
-**While it waits: Q-072, slice 2 of 2: `findings/psychology.md`, version 1,** with the Android chains.
+Why a third slice: the emulator's process ended at 23:24 on 2026-12-02, three hours before the first send the simulator expects (about 02:37), so the watch that slice 2 was budgeted for never covered a window in which a send was expected. The rig is detached and costs little; this slice ends tonight after the 22:00 window, with a push read end to end or with the absence written up.
 
-State at 13:17 local on 2026-12-02: AC power, lid open, 93%. The emulator, the hooks, the poller and the watcher are up since 12:34. The hooks followed a restart of the app's process at 13:07. No push yet; the first send the simulator expects is at 17:00. Disk 3.3 GiB.
+Deliverables: "A received push" in `findings/android/README.md`; the open list of `findings/longitudinal/README.md`; `scripts/emulator.sh` and `docs/03-environment.md` (the fixes below).
 
-Budget decision for Q-043 (at 2 of 2): no third slice. It ends inside this one, with a push read end to end, or with the absence written up after the windows below.
+## What was found at the start (19:14 on 2026-12-03)
 
-## Track 1: the harvest (Q-043, Q-055)
+- The rig's three tasks were dead and the emulator gone. Last night: the phone's timezone went to GMT at about 19:01 (and its clock 381 s back), the emulator's process ended at 23:24 with no line in its log, the watcher gave up at 23:29. The Mac ran on battery from about 22:00, fell to 1% and was restarted at 18:53 today.
+- So the watch covered 12:34 to 23:24 on 2026-12-02 (hooks off 13:18 to 14:18 and 17:43 to the app's next start), and nothing from 23:24 to today 19:23.
+- The app's saved copy of the user object says the timezone is GMT (saved 21:30 on 2026-12-02); at the sign-up it held the Mac's zone. So the server has counted this user's days in GMT since last night.
+- At 19:24 today the launcher alias `PreStreakSaver5Launcher` is enabled (none was on 2026-12-02), and the one alarm is `UNEXTENDED_STREAK_APP_ICON_UPDATE` at 21:00:30 today.
 
-- [x] Rig running into `workspace/android/6.106.7-2508/q043-harvest-20261202b/` (see STATUS → Handoff)
-- [x] Found at 14:13 that the rig's three tasks had died at about 13:18, with the `/clear`; the emulator stayed online. The phone's log for the gap shows no push and no notification. Rig started again at 14:18 into `…/q043-harvest-20261202c/`, checked with `ps`; lessons and `docs/03-environment.md` corrected
-- [x] 17:00 to 17:35 today: nothing came. Registered as EV-0122 with the state at the start of the watch; written into `findings/android/README.md` and `findings/longitudinal/README.md`. The simulator expected nothing at 17:00 for this install (smart scheduling on, and a lesson that day), so the window tests little
-- [x] The rig made independent of the session: `scripts/harvest-rig.sh start|status|stop`, running detached since 17:44 into `…/q043-harvest-20261202d/`
-- [ ] About 02:37 on 2026-12-03 (23.5 hours after the lesson): the first real test. Check with `scripts/harvest-rig.sh status`
-- [ ] 22:00 on 2026-12-03, if no lesson is done: the streak saver. After it, with nothing: answer Q-043 as not observed, write the hours for Q-055
-- [ ] When the watcher ends with code 0: the payload from `frida-events.jsonl` (keys against "Push pipeline"), the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
-- [ ] Register the evidence (also the state at the start of the watch), write "A received push" in `findings/android/README.md`, update the catalog entry of the type that came, compare with the simulator's first event in `findings/longitudinal/README.md`
-- [x] Nothing came by 17:35: the hours online are written as an observation, the rig stays up for about 02:37 and 22:00 tomorrow, and the slice stays open
+## Steps
+
+- [x] Find why the rig died; read the Mac's power log and the last lines the rig wrote
+- [x] `scripts/emulator.sh`: `start` pins the zone (automatic zone off, the zone as a property before Android starts) and, with `EMU_HOLD_NET=1`, boots with the network held back; `net on|off`
+- [x] Boot `duo-root` offline at 19:23, check zone, clock and that nothing was delivered; hooks, poller and watcher running detached into `workspace/android/6.106.7-2508/q043-harvest-20261203a/`; state at boot saved under `state/`
+- [x] One more observe-only hook: the launcher alias the app enables (`component`)
+- [ ] 20:00:30: `scripts/emulator.sh net on`. Read what Firebase hands over after 20 hours offline: each payload's `type`, `intendedReceiveDate` and `google.sent_time` (when the server sent it), and whether the phone shows or drops it
+- [ ] About 20:55 and after 21:00:30 (the alarm has a one-hour window): the enabled alias before and after, and the next alarm (Q-042)
+- [ ] 22:00 to 22:35: the streak saver, if the server still counts a streak for this user. Check what timezone the app's copy of the user object holds by then
+- [ ] If a push is shown: the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
+- [ ] Register the evidence (last night's watch and its end; tonight's reconnect; the icon alias; the zone the app reported). Write "A received push", the zone finding and the icon observation into `findings/android/README.md`; the hours watched into `findings/longitudinal/README.md`; update the catalog entry of any type that came
+- [ ] Answer Q-043 (a push read end to end, or not observed with the exact hours); `docs/03-environment.md` and `tasks/lessons.md`; `/handoff`
 
 Do not open the app or do a lesson before the first push has come.
 
-## Track 2: psychology, version 1 (Q-072)
+Agents: none. The rig's processes are detached and the readings are single commands; the judging is the chief's.
 
-Deliverable: `findings/psychology.md`.
-
-- [x] Read what the Android work established, with its ids: the report's sections 2 and 8, `findings/android/copy-templates.md`, the asks in the catalog, the readings in `findings/longitudinal/README.md`
-- [x] Rewrite section 1 as the design by chain, not as the daily loop (`tasks/lessons.md`, 2026-12-01): thirteen sentences
-- [x] Add to the levers what Android changes: twelve levers extended, seven new ones (2.13 to 2.19)
-- [x] Bring section 3 (the lifecycle), section 4 (holds back, presses), and sections 5 and 6 up to date
-- [x] Check every scope word and label against its source; `make check` green; checkpoint commit `c7984b0`
-- [x] `claim-audit` on `findings/psychology.md`: 25 claims, three votes each, 7 upheld, 13 fixed, 5 reviewed; all applied, also where the playbook and the report repeat them (`workspace/audits/psychology-v1-claim-audit-20261202.json`)
-- [x] Q-072 answered (inferred)
-
-## Track 3: the playbook, version 1 (Q-073, slice 2 of 2)
-
-Added at 13:25, while the audit of track 2 ran. Deliverable: `findings/playbook.md`.
-
-- [x] What Android adds to principles 1 to 17, each with its ids
-- [x] Five new principles (18 to 22): the ladder of asks after a no, the rising state on a quiet surface, the user's own alarm, one budget for server and client, a switch per add-on
-- [x] "What we would not copy" from 4 to 11 practices; the build order and the limits brought up to date
-- [x] `claim-audit` on `findings/playbook.md`: 25 claims, three votes each, 6 upheld, 12 fixed, 7 reviewed; all applied, also in the psychology file, the report and one line of the Android notes (`workspace/audits/playbook-v1-claim-audit-20261202.json`)
-- [x] Q-073 answered (inferred)
-
-Not now, and why: Q-045 (the undecompiled timing code) needs jadx or rea's JADX worker, which can take most of the Mac's memory while the emulator must stay up for the harvest. It goes after the harvest.
-
-Agents: none for the rig (its background tasks must belong to the main session). The `claim-audit` workflow for the audit (Opus, under 10 agents).
-
-Done when: `findings/psychology.md` is version 1 with the Android chains, audited, and Q-072 is answered; and the harvest has either given a push that is written up, or its first window is recorded and the rig is still running at the handoff.
+Done when: Q-043 is answered with what the phone received (or with the exact hours watched and nothing received), the zone bug cannot recur (`emulator.sh`), the evidence is registered, and the rig is still watching at the handoff.

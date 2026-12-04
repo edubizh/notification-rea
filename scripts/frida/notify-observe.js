@@ -1,6 +1,6 @@
 // Observe-only hooks for the Duolingo app on the rooted duo-root emulator.
 // Logs notifications as they are posted, channels as they are created, FCM data payloads, alarm
-// schedules and WorkManager enqueues. It changes no behavior and bypasses nothing.
+// schedules, WorkManager enqueues and launcher-icon changes. It changes no behavior and bypasses nothing.
 // A push usually wakes a new process, so run it through the runner, which hooks every process
 // of the app before its first line of code:
 //   scripts/frida/observe-spawn.py com.duolingo workspace/<dir>/frida-events.jsonl
@@ -93,6 +93,67 @@ Java.perform(function () {
       return this.schedule(job);
     };
   } catch (e) { send({ hook: 'job', error: String(e) }); }
+
+  // The home-screen icon changes when the app enables one launcher alias and disables the others.
+  // Report the aliases it enables or resets (states 1 and 0), and only count the ones it disables.
+  try {
+    const PM = Java.use('android.app.ApplicationPackageManager');
+    PM.setComponentEnabledSetting.overload('android.content.ComponentName', 'int', 'int')
+      .implementation = function (name, state, flags) {
+        if (state !== 2) {
+          send({ hook: 'component', name: safe(() => String(name.getClassName())), state: state,
+                 t: Date.now() });
+        }
+        return this.setComponentEnabledSetting(name, state, flags);
+      };
+    if (PM.setComponentEnabledSettings) {  // the batch call, Android 13 and later
+      PM.setComponentEnabledSettings.overload('java.util.List').implementation = function (list) {
+        const kept = []; let disabled = 0;
+        safe(() => {
+          const Setting = Java.use('android.content.pm.PackageManager$ComponentEnabledSetting');
+          for (let i = 0; i < list.size(); i++) {
+            const s = Java.cast(list.get(i), Setting); const state = s.getEnabledState();
+            if (state === 2) disabled++;
+            else kept.push({ name: String(s.getComponentName().getClassName()), state: state });
+          }
+        });
+        send({ hook: 'component', batch: kept, disabled: disabled, t: Date.now() });
+        return this.setComponentEnabledSettings(list);
+      };
+    }
+  } catch (e) { send({ hook: 'component', error: String(e) }); }
+
+  // What a tap would open: the intent inside each PendingIntent the app creates (a notification's
+  // content intent and its buttons among them). The call itself is passed through untouched.
+  try {
+    const PI = Java.use('android.app.PendingIntent');
+    const describe = (intent) => ({ uri: safe(() => String(intent.toUri(1))),
+                                    extras: safe(() => bundleToObject(intent.getExtras())) });
+    ['getActivity', 'getActivities', 'getBroadcast', 'getService', 'getForegroundService']
+      .forEach(function (m) {
+        if (!PI[m]) return;
+        PI[m].overloads.forEach(function (ov) {
+          ov.implementation = function () {
+            try {
+              const arg = arguments[2];
+              const intents = m === 'getActivities'
+                ? Array.prototype.map.call(arg, describe) : [describe(arg)];
+              send({ hook: 'pending-intent', method: m, requestCode: arguments[1],
+                     flags: arguments[3], intents: intents, t: Date.now() });
+            } catch (e) { /* never let the log break the call */ }
+            return ov.apply(this, arguments);
+          };
+        });
+      });
+    // Self-test of the pass-through, in a process whose application exists already: ask for a
+    // PendingIntent that must not be created (FLAG_NO_CREATE), which changes nothing.
+    const app = safe(() => Java.use('android.app.ActivityThread').currentApplication());
+    if (app && typeof app !== 'string') {
+      const probe = Java.use('android.content.Intent').$new('nrea.selftest.none');
+      const got = PI.getBroadcast(app, 0, probe, 0x20000000 | 0x04000000);
+      send({ hook: 'pending-intent', selftest: got === null ? 'ok' : 'unexpected', t: Date.now() });
+    }
+  } catch (e) { send({ hook: 'pending-intent', error: String(e) }); }
 
   send({ hook: 'ready', pid: Process.id, t: Date.now() });
 });

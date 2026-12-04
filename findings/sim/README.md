@@ -92,7 +92,7 @@ Version 0 holds what public sources say (`findings/prior-art.md` section 5), wha
 | Daily practice reminder at the fixed reminder time, while smart scheduling is off, unless a lesson came earlier that day | inferred [EV-0001, EV-0022, EV-0047, EV-0033] | `reminder_time` (17:00, confirmed as the default), `stop_after_days` |
 | Stop notice on the stop day, at the time the reminders come, then no more practice reminders | published [EV-0004, EV-0020] | `stop_after_days` (5 in 2022, 7 in 2023); `reminder_time` on the fixed path |
 | Streak saver at 22:00 for a user with a live streak and no lesson yet that day | published [EV-0042, EV-0013] | `streak_saver_time` (22:00, from a third-party transcript of the source) |
-| Streak freeze used: a push on the day after each covered day | inferred [EV-0015, EV-0022, EV-0069, EV-0111] | `freeze_used_time` (00:00, a placeholder); `streak_freezes` (2 at install, inferred) |
+| Streak freeze used: a push on the day after each covered day | inferred [EV-0015, EV-0022, EV-0069, EV-0111] | `freeze_used_time` (00:00, a placeholder); `streak_freezes` (2 at install; observed on one new user, EV-0123) |
 | Six onboarding asks on iOS, in their published order | published [EV-0022, EV-0023, EV-0014]; the system dialog is inferred | none |
 | Three onboarding asks on the web, in the order seen on screen, and the browser's dialog if the primer is accepted | observed [EV-0039, EV-0040]; the dialog is confirmed in code and was not seen [EV-0041] | none; the scenario's `primer_answer` setting picks the path |
 

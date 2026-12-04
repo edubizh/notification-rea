@@ -237,19 +237,31 @@ notifications:
 - id: N-WIDGET-STREAK
   name: Home-screen streak widget
   surfaces: [widget]
-  delivery: unknown
+  delivery: local_scheduled
   lifecycle_stages: [active, streak_at_risk]
   trigger: The user has installed the widget. It shows the streak and whether it is at risk.
   timing: >-
     Duo's mood changes through the day. While today's lesson is not done he gets "more and more desperate
-    as it nears midnight" (2023).
+    as it nears midnight" (Duolingo, 2023). On Android the phone refreshes the widget by itself: an alarm
+    at the next local midnight plus up to 59 minutes (EV-0076, EV-0080), and a refresh worker whose code
+    holds a 60-minute and a 5-minute constant (EV-0125; its body did not decompile). On the one install
+    we watched, Android started the app's process five times between 18:09 and 21:30 of one evening,
+    for the widget, for a job or after the clock was set (EV-0123).
+  copy_examples:
+  - 'Come back soon! (minutes after the day''s lesson, streak 1; EV-0117)'
+  - 'Extend your streak! (19:36 on the next day, no lesson yet, beside a flame with a red exclamation mark; EV-0124)'
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
-  confidence: published
-  evidence: [EV-0010]
-  open_questions: [Q-030, Q-033]
+  confidence: observed
+  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125]
+  open_questions: [Q-050]
   notes: >-
-    The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). How often the
-    widget refreshes is not published.
+    The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). Seen on one
+    Android install, in two states, on two days (EV-0117, EV-0124). The widget's content comes from the
+    server: the app posts a request to /widget/users/{id}/timeline that carries the phone's zone, the
+    streak with its dates, the day the app was last opened and the freezes held (EV-0125). How often that
+    request goes out was not seen: the one saved body we read was written at 22:47 on the day of the
+    sign-up (EV-0123), and the app's check for a changed request compares seven fields, not the zone
+    (EV-0125). How the widget looks later in the evening, and with the streak lost, was not seen.
 - id: N-WEB-PUSH
   name: Web push notification
   surfaces: [web_push]

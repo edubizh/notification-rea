@@ -3329,3 +3329,103 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261202c/state/window-1700-end-1736.txt
   sha256: ee47e8f0a2b672dd1d96014c477b54f37ca9585c1a913d338d729c8369f2a2b1
   collected_by: chief
+- id: EV-0123
+  kind: device-observation
+  title: 'The yes install online 17:35 to 23:24 on its lesson day: no push; the phone went to GMT at 19:07,
+    the app''s saved user says GMT; 2 freezes held (Q-043, Q-055)'
+  collected: '2026-12-03'
+  source: Frida observe hooks (frida-events.jsonl), harvest-watch.sh watch.log and filtered logcat, and
+    notif-poller output of the folder q043-harvest-20261202d; the Mac's power log (pmset -g log); on 2026-12-03
+    at 19:30, single fields read as root from two of the app's own files, and the same field in the copy
+    pulled at the sign-up
+  summary: 'ONE install on ONE emulator (duo-root, Android 13), the Q-040 run A install: logged out (a
+    trial user, no account), notifications allowed, widget added, one lesson that ended about 03:07 EST
+    on 2026-12-02, never opened since. Continues EV-0122. Online on the real clock from 17:35 to 23:24:43
+    EST on 2026-12-02, when the emulator''s process ended without a line in its log (the Mac ran on battery
+    from about 22:00 and was found restarted the next evening). In those hours com.duolingo posted nothing,
+    the hooks saw no FCM broadcast and no FCM message, and the filtered logcat has no delivery line. Hooks:
+    off from 17:43 to 18:09:15 (the attach to the running process timed out; the next process came up
+    hooked), then on in every process of the app until the end: five processes, each started by Android
+    for the widget, for the streak alarm''s receiver after the clock was set, or for a WorkManager job.
+    Two faults of the test phone, both from the emulator. At 19:00 EST its clock went back 381 s, for
+    about seven minutes. At about 19:07 EST its timezone changed from the Mac''s zone (a US Eastern zone)
+    to GMT and stayed there; the phone''s log shows that it reads the zone name the emulator sends as
+    GMT. The app passed the zone on without being opened: its saved copy of the user object held the Mac''s
+    zone in the copy pulled at the sign-up (03:11 EST) and holds GMT in the copy written at 21:30:36 EST,
+    when Android started the app for a job; the body of the widget''s last request (22:47:59 EST) says
+    GMT too. That body also carries currentStreak length 1 with endDate and lastExtendedDate 2026-12-02,
+    lastAppOpenDate 20789 (2026-12-02) and numStreakFreezes 2. That the server then counted this user''s
+    days in GMT is a reading of the saved copy, not something seen. Not watched at all: 23:24 EST on 2026-12-02
+    to 19:23 EST on 2026-12-03, which includes about 02:37 EST on 2026-12-03, 23.5 hours after the lesson.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-last-night.md
+  sha256: ae8fea6b44bb46e33f8fece8412ad8123281ef5432ac9228a983d250a66f7c60
+  collected_by: chief
+- id: EV-0124
+  kind: device-observation
+  title: 'A day without a lesson, 19:24: launcher alias PreStreakSaver5 enabled, next icon alarm at 21:00:30,
+    the widget says ''Extend your streak!'' (Q-042, Q-043)'
+  collected: '2026-12-03'
+  source: adb dumpsys package, alarm and notification on duo-root at 19:24 to 19:26 EST on 2026-12-03,
+    adb logcat since the boot, three screenshots of the launcher (first page, second page, app drawer)
+    at 19:36; the same package read from 2026-12-02 03:11 and 12:07 for comparison
+  summary: 'ONE install on ONE emulator (duo-root, Android 13, a Google phone profile), the Q-040 run
+    A install: a 1-day streak from a lesson that ended about 03:07 EST on 2026-12-02, no lesson on 2026-12-03,
+    never opened since the sign-up. Booted at 19:23:34 EST on 2026-12-03 with the network held back (airplane
+    mode), the phone''s zone set to the Mac''s (US Eastern) before Android started, clock within a second
+    of the Mac''s. Android started the app''s process at 19:23:50 for a broadcast to the streak widget.
+    Read at 19:24 to 19:26: the launcher alias com.duolingo.app.PreStreakSaver5Launcher is enabled and
+    206 components are disabled (111 StreakSaverLauncher aliases, 36 StreakFrozenLauncher, 10 SeasonalLauncher,
+    8 PreStreakSaver and others); on 2026-12-02 at 03:11 and at 12:07 no launcher alias was enabled and
+    none disabled. The app holds one alarm, UNEXTENDED_STREAK_APP_ICON_UPDATE, RTC_WAKEUP at 21:00:30
+    on 2026-12-03 with a window of one hour; an alarm does not survive a boot, so this one was set after
+    19:23:50. No notification is posted and the app has no channel. Screenshots at 19:36: in the app drawer
+    the Duolingo icon is the owl''s face with half-closed eyes, named ''Duolingo'' without an emoji; on
+    the launcher''s second page the streak widget shows a flame with a red exclamation mark, the number
+    1 and the words ''Extend your streak!'', over a collapsed green Duo. Not seen: the moment the alias
+    was enabled (the hooks attached at 19:24:17, after it), and whether it was first enabled at this boot
+    or before the emulator ended at 23:24 on 2026-12-02; the last earlier read of the package is from
+    12:07 that day.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-state-at-boot-1924.md
+  sha256: f9955527057da610fda93a88cc272ab9de9e581861cc6db6db9516b124c8c7b6
+  collected_by: chief
+- id: EV-0125
+  kind: apk-static
+  title: DuoApp.onCreate compares the saved user's timezone with the phone's and queues PATCH /users/%d
+    when they differ; the widget request carries the zone too (Q-043)
+  collected: '2026-12-03'
+  source: 'Duolingo Android 6.106.7 (2508), jadx tree read with rg and Read only (no rea session, so no
+    rea ev_ id): com.duolingo.core.DuoApp.onCreate (lines 219 to 731), defpackage.dl00 case 25 (lines
+    142 to 185), com.duolingo.data.user.User.t0, UserOptions.c and its serializer, defpackage.yky and
+    nnb0 (userPatchRoute), wv7 (the clock), WidgetApi.postTimeline, kvd0 and nvd0 (the widget request),
+    AndroidManifest.xml receivers. Spot-checked by the chief: dl00 142-185, DuoApp 730, User 1817, yky
+    18-30, wv7 33-58'
+  summary: 'Read in the decompiled code of one build. In Application.onCreate the app subscribes a handler
+    (dl00 case 25) to the stream of the logged-in user and the login state. The handler runs at most once
+    in 5 seconds; it compares the saved user''s timezone (User.t0, the field printed as timezone) with
+    ZoneId.systemDefault().getId(), and when they differ and the login is not an impersonation it builds
+    UserOptions with the new zone id and hands it to the queued-request helper with the user patch route.
+    That route is PATCH /users/%d (API version 2023-05-23) and its serializer writes the key timezone.
+    One step is not readable: p41.invoke, which passes the options from the handler to the route, did
+    not decompile; the code on both sides of it was read. Whether the queued request goes out at once
+    or waits for a network condition was not read. The analyst found no early return and no process-name
+    check in onCreate before the subscription; the chief checked only that the handler is created there.
+    So that every process start runs the check, also one that Android starts for a job, a receiver or
+    the widget, is a reading of how Android runs Application.onCreate, not a line of code. The widget:
+    WidgetTimelineRequest has ten keys (widgetTypes, timezone, userStreak, userCourse, eligibleFeatures,
+    widgetInstallTimestamp, lastAppOpenDate, numStreakFreezes, sessionState, brawlProgress), goes to /widget/users/{userId}/timeline,
+    and is saved to rest/2017-06-30/users/<id>/widget_timeline_request.json; its builder did not decompile,
+    so that its zone is the phone''s is probable (its class takes the same clock), not read. The check
+    for whether the widget''s request changed compares seven fields and not timezone. Manifest: StreakWidgetUpdateBroadcastReceiver
+    listens for TIMEZONE_CHANGED (with APPWIDGET_UPDATE_REQUESTED and MY_PACKAGE_REPLACED), StreakAlarmReceiver
+    for TIMEZONE_CHANGED and TIME_SET (with BOOT_COMPLETED and two more); their bodies were not read.
+    DATE_CHANGED is not in the manifest. One place was read where the phone places XP on local days by
+    TimeZone.getDefault(), the phone''s zone, not the saved user''s.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/excerpts/timezone-reporting-20261203.md
+  sha256: 5c779d5fac9d19aaed15f888cf919b36ab84e409ea0c888cc26ce049d8577930
+  collected_by: apk-analyst

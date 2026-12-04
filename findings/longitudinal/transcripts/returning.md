@@ -19,7 +19,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | email_stop_after_days | 7 | published | EV-0052, EV-0053 | The day of the "last reminder" email: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). Both signups did no lessons. |
 | streak_saver_time | 22:00 | published | EV-0042, EV-0013 | Duolingo's retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device's local time is assumed (Q-033, Q-050). |
 | freeze_used_time | 00:00 | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | A placeholder: the moment the missed day ends and its freeze is used (EV-0015). The push type streak_freeze_used exists in the app and in its settings (EV-0069, EV-0111), and as an iOS settings row (EV-0022), but no source gives the time it is sent. |
-| streak_freezes | 2 | inferred | EV-0042, EV-0015 | The streak freezes a user holds at install. Duolingo's retention PM says that giving two free freezes at the start of a streak was a big win, and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). That a new user starts with two is our reading of an experiment that won. Freezes bought with gems, and freezes given when a later streak starts, are not modeled. |
+| streak_freezes | 2 | observed | EV-0123, EV-0042, EV-0015 | The streak freezes a user holds at install. The one new trial user we watched held two on the day of its first lesson: the app said so in the body of a widget request, about 20 hours after the sign-up and with no app open in between (EV-0123). That fits what Duolingo's retention PM says, that giving two free freezes at the start of a streak was a big win and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). One user on one build, and whether the two are there from the install or come with the first lesson was not seen. Freezes bought with gems, and freezes given when a later streak starts, are not modeled. |
 | weekly_email_time | 12:00 | inferred | EV-0050 | A placeholder: noon. No source gives the hour of the weekly progress email. |
 | weekly_email_weekday | 0 | inferred | EV-0050 | A placeholder: Monday. The retention lead calls the progress email weekly (EV-0050). No source gives its day. |
 | weekly_email_first_after_days | 7 | inferred | EV-0050 | Our reading: the email compares this week with the last (EV-0050), so the first is taken to come once seven days have passed since the install. No source says when the first one comes. |
@@ -83,23 +83,23 @@ Some events below are on another channel, named after a plus sign in their Rule 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (inferred) | R-STREAK-FREEZE-USED |
+| 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (observed) | R-STREAK-FREEZE-USED |
 | 12:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (inferred) | R-ANDROID-ICON-FROZEN |
+| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (inferred) | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069 | streak_saver_time (published), streak_freezes (inferred) | R-STREAK-SAVER |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 
 ### Day 6 (Sun 2026-01-11): at_risk_wau, inactive 3 days, streak 4, kept by a freeze
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (inferred) | R-STREAK-FREEZE-USED |
+| 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (observed) | R-STREAK-FREEZE-USED |
 | 12:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (inferred) | R-ANDROID-ICON-FROZEN |
+| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (inferred) | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069 | streak_saver_time (published), streak_freezes (inferred) | R-STREAK-SAVER |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 
 ### Day 7 (Mon 2026-01-12): at_risk_wau, inactive 4 days, streak 0
 

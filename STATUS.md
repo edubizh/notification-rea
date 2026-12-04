@@ -61,6 +61,16 @@ Only install prompts were meant to appear here (ADR 0004). One decision had to b
 
 ## Handoff
 
+Updated 2026-12-03, 19:50 local, in the fourteenth session, **mid-slice: the harvest is back up and reconnects at 20:01.** This block replaces what "Next slices" and the blocks below say about the rig.
+
+- **Re-budget, Q-043 from 2 to 3 slices:** the emulator's process ended at 23:24 on 2026-12-02, three hours before the first send the simulator expects, so slice 2 never watched a window in which a send was due; the third slice ends tonight after the 22:00 window, with a push read end to end or with the hours watched and nothing received.
+- **What the session found at 19:14:** the rig dead since 23:29 on 2026-12-02 and the Mac restarted at 18:53 (it had run on battery to 1%). Watched: 12:34 to 23:24 on 2026-12-02, nothing came (EV-0122, EV-0123). Not watched: 23:24 to 19:23 the next day, which holds the 02:37 window.
+- **The test phone had gone to GMT** at about 19:07 on 2026-12-02 (a fault of the emulator: Android reads the Mac's zone name wrongly), and the app passed GMT on to the server without being opened (EV-0123; the code is EV-0125). Fixed in `scripts/emulator.sh start`, which now pins the zone; `scripts/harvest-rig.sh status` compares it.
+- **Running now, detached,** into `workspace/android/6.106.7-2508/q043-harvest-20261203a/`: hooks, poller, watcher, a recorder of the whole logcat, and a once-a-minute sampler of the zone the app has saved (`state/user-zone-samples.txt`). The phone was booted at 19:23 with the network held back (`EMU_HOLD_NET=1 scripts/emulator.sh start duo-root`) and goes online at 20:01 (`scripts/emulator.sh net on`), so that whatever Firebase kept during the 20 hours offline is read by the hooks, with the time the server sent it.
+- **Seen before the reconnect** (EV-0124): the icon alias `PreStreakSaver5Launcher` is on, the widget says "Extend your streak!", and the app's one alarm is the icon's next check at 21:00:30. The user holds two streak freezes (EV-0123), so `streak_freezes` in the simulator is now observed.
+- **Still tonight:** what arrives at 20:01; the icon at 21:00:30 (a window of an hour); the streak saver at 22:00 if the server counts the day in the Mac's zone again; then answer Q-043 and hand off. The rig stays up after the handoff, so the Mac has to stay on AC power.
+- **When the harvest ends, remind Eli** to undo `sudo pmset -a disablesleep 1` (`sudo pmset -a disablesleep 0` in a Terminal window).
+
 Updated 2026-12-02, about 17:50 local, in the thirteenth session (the twelfth after a `/clear`; same processes), **mid-slice: the harvest goes on, on AC power; the first window is written up.**
 
 **The harvest (Q-043 slice 2, Q-055 slice 1).** No push has come by 17:35.

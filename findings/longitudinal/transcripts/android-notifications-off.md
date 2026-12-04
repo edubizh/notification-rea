@@ -14,7 +14,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Parameter | Value | Label | Evidence | Note |
 |---|---|---|---|---|
 | reask_cap_spread_out | 8 | inferred | EV-0094, EV-0095 | The SPREAD_OUT arm allows 8 asks in all and 2 per hook (EV-0094). The four hooks are friend streak, streak freeze, streak extended and leaderboard, and the rotation skips one that does not apply (EV-0095). So 8 holds for a user to whom all four apply; with fewer, the cap is 2 per hook that applies. |
-| streak_freezes | 2 | inferred | EV-0042, EV-0015 | The streak freezes a user holds at install. Duolingo's retention PM says that giving two free freezes at the start of a streak was a big win, and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). That a new user starts with two is our reading of an experiment that won. Freezes bought with gems, and freezes given when a later streak starts, are not modeled. |
+| streak_freezes | 2 | observed | EV-0123, EV-0042, EV-0015 | The streak freezes a user holds at install. The one new trial user we watched held two on the day of its first lesson: the app said so in the body of a widget request, about 20 hours after the sign-up and with no app open in between (EV-0123). That fits what Duolingo's retention PM says, that giving two free freezes at the start of a streak was a big win and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). One user on one build, and whether the two are there from the install or come with the first lesson was not seen. Freezes bought with gems, and freezes given when a later streak starts, are not modeled. |
 
 ## Timeline
 
@@ -147,15 +147,15 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (inferred) | R-ANDROID-ICON-FROZEN |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (inferred) | R-ANDROID-ICON-NIGHT |
+| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 
 ### Day 16 (Wed 2026-01-21): at_risk_wau, inactive 3 days, streak 14, kept by a freeze
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (inferred) | R-ANDROID-ICON-FROZEN |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (inferred) | R-ANDROID-ICON-NIGHT |
+| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 
 ### Days 17 to 18: nothing is sent
 

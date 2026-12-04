@@ -577,8 +577,8 @@ questions:
   deliverable: findings/android/README.md
   priority: should
   status: in_progress
-  budget_slices: 2
-  spent_slices: 2
+  budget_slices: 3
+  spent_slices: 3
 - id: Q-044
   question: Which experiment arms does the test install get for the notification asks and rewards
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the
