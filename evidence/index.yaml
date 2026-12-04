@@ -3528,3 +3528,37 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-zone-report-lag-1202.md
   sha256: c279422c1f3c49a27dfe77bfc0d3ef14522d3149412fcf9560c62494df19d46c
   collected_by: chief
+- id: EV-0129
+  kind: device-observation
+  title: One hour after the phone confirmed two reminders, the server sent a silent re-post for each;
+    the showing one was posted again with an alert (Q-043, Q-055)
+  collected: '2026-12-03'
+  source: Frida observe hooks on duo-root (the receiver of the Firebase delivery broadcast, NotificationManager.notify),
+    the phone's whole logcat (events buffer and WorkManager lines), adb dumpsys notification, alarm and
+    package at 21:02:47, a screenshot of the shade at 21:02:49; folder q043-harvest-20261203a. The receipt
+    times of 20:01 are those of EV-0126's log
+  summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install; a trial user, never opened;
+    its arm of notif_port_android_remove_resend_to_backend_v2 is backend, EV-0119). Continues EV-0126.
+    The phone was online. At 20:54:38 Android had killed the app''s idle process; none was running. At
+    21:01:18.0 and 21:01:20.5 EST the server sent two data messages of type remove_and_resend_silent,
+    one for each notification id of EV-0126, and they arrived within a second; Android started a process
+    of the app to deliver the first. Each has 17 keys and no words: notification_id, resend_index=1, has_decorators=true,
+    the switches stale_notif_condition, notif_grouping_condition and show_all_notifications, and tracking
+    properties with is_silent true and retry_count 0; normal priority, ttl 2419200 s. Timing: the phone''s
+    receipt worker for the first delivery of id A had reported success at 20:01:18.24 and the one for
+    id B at 20:01:20.38, so each re-post was sent one hour after that, to within 0.2 s. On the phone:
+    for id B, whose notification was showing, the app cancelled it at 21:01:20.922 (its lifetime field
+    is 3603033 ms) and posted it again 10 ms later under the same tag and id on the same channel (id_practice_wobble_ding_haptic)
+    with the same title and body; the phone''s log has an alert for the new post (buzz and beep), and
+    the shade at 21:02:49 showed it stamped ''now''. For id A, which B had replaced at 20:01:17, the app
+    posted nothing. The app ran its receipt worker twice, with success at 21:01:21.8 and 21:01:21.9. By
+    21:07:01 no further delivery had come, where the pushes of EV-0126, sent while the phone was offline,
+    each had a first repeat 5 minutes after the first send. At 21:02:47 the app''s one alarm was still
+    the icon''s check of 21:00:30 (one-hour window, not yet delivered) and the launcher alias was unchanged.
+    Limits: one pair of pushes; the repeats'' absence is read 5 min 41 s after the send and for this type
+    only; we opened the shade for the screenshot and tapped nothing.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-resend-2101.md
+  sha256: 6c6f6c3b5056f2d6cfd20b487c0053fe01b3e055d233ad02eb7dc77b783567e8
+  collected_by: chief

@@ -19,12 +19,13 @@ Deliverables: "A received push" in `findings/android/README.md`; the open list o
 - [x] `scripts/emulator.sh`: `start` pins the zone (automatic zone off, the zone as a property before Android starts) and, with `EMU_HOLD_NET=1`, boots with the network held back; `net on|off`
 - [x] Boot `duo-root` offline at 19:23, check zone, clock and that nothing was delivered; hooks, poller and watcher running detached into `workspace/android/6.106.7-2508/q043-harvest-20261203a/`; state at boot saved under `state/`
 - [x] One more observe-only hook: the launcher alias the app enables (`component`)
-- [ ] 20:00:30: `scripts/emulator.sh net on`. Read what Firebase hands over after 20 hours offline: each payload's `type`, `intendedReceiveDate` and `google.sent_time` (when the server sent it), and whether the phone shows or drops it
-- [ ] About 20:55 and after 21:00:30 (the alarm has a one-hour window): the enabled alias before and after, and the next alarm (Q-042)
-- [ ] 22:00 to 22:35: the streak saver, if the server still counts a streak for this user. Check what timezone the app's copy of the user object holds by then
-- [ ] If a push is shown: the channel, the posted record, a screenshot of the shade, one tap, the intent from logcat
-- [ ] Register the evidence (last night's watch and its end; tonight's reconnect; the icon alias; the zone the app reported). Write "A received push", the zone finding and the icon observation into `findings/android/README.md`; the hours watched into `findings/longitudinal/README.md`; update the catalog entry of any type that came
-- [ ] Answer Q-043 (a push read end to end, or not observed with the exact hours); `docs/03-environment.md` and `tasks/lessons.md`; `/handoff`
+- [x] 20:01:02: `scripts/emulator.sh net on`. Firebase handed over 12 deliveries: two practice pushes, each sent six times while the phone was offline (EV-0126, EV-0127). No `intendedReceiveDate` in any; one notification shown, the second replacing the first
+- [x] The shown push: both channels, the posted record, a screenshot of the shade; the tap, the swipe and the button read from the intents the app created, without tapping (a tap would open the app, and the install is watched as a user who stays away)
+- [x] Evidence EV-0123 to EV-0128 registered; "A received push, end to end", "What the phone tells the server about the user's day" and the icon on a device written into `findings/android/README.md`; the comparison with the simulator into `findings/longitudinal/README.md`; catalog, hypotheses, copy file, decision logic and the simulator's notes updated
+- [x] Q-043 answered (observed). `/phase-gate P0`: `claim-audit` on the new claims, 25 claims, 11 upheld, 7 fixed, 7 reviewed, all applied; PASSED-WITH-GAPS (`14831d6`)
+- [ ] After 21:00:30 (the alarm has a one-hour window): the enabled alias before and after, and the next alarm (Q-042)
+- [ ] About 21:52 and 22:00 to 22:35 on the phone's clock: whether an evening push comes now that the saved user holds the phone's zone again, and of which type. A push received live would also show whether a receipt ends the server's repeats
+- [ ] `/handoff`: STATUS rewritten, the session log, the note to Eli. The rig stays up for the night (about 03:07, the next daily reminder)
 
 Do not open the app or do a lesson before the first push has come.
 

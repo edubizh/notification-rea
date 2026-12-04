@@ -592,7 +592,9 @@ questions:
     created the Practice Reminder channel for the first (and a wobble-ding channel for the flagged
     one, both in the haptic form, default importance), posted the first delivery of each id and nothing
     for the ten repeats; the second replaced the first in the shade. On screen: green title and body,
-    a waving Duo, one button, Remind me later. It set no follow-up alarm of its own. Tap: read from
+    a waving Duo, one button, Remind me later. It set no follow-up alarm of its own; one hour after
+    the phone had confirmed the pushes, the server sent a silent re-post (remove_and_resend_silent)
+    and the phone posted the showing reminder again, with an alert. Tap: read from
     the intents the app created with the notification, matched to tap, swipe and button by their
     content, not by tapping, because a tap opens the app and this install is watched as a user who
     stays away (Q-055): a tap starts the launch activity with a trampoline activity on top that
@@ -609,6 +611,7 @@ questions:
   - EV-0123
   - EV-0126
   - EV-0127
+  - EV-0129
 - id: Q-044
   question: Which experiment arms does the test install get for the notification asks and rewards
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the

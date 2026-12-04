@@ -51,7 +51,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0126, EV-0127]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0126, EV-0127, EV-0129]
   open_questions: [Q-050, Q-055]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -72,7 +72,9 @@ notifications:
     Practice Reminder channel and the churn-prevention one on the wobble-ding channel, both in the haptic
     form. The second replaced the first in the shade. The phone showed nothing for the server's five
     repeats of each and set no follow-up of its own; why it set none was not read, and one candidate is
-    that the install is control for the phone's re-send (EV-0119). The label observed covers that the reminder exists as a server push to Android and how it
+    that the install is control for the phone's re-send (EV-0119). The copy came from the server: one
+    hour after the phone reported the reminder as received, a silent push made the phone take the
+    showing reminder down and post it again, with an alert (EV-0129). The label observed covers that the reminder exists as a server push to Android and how it
     was shown; the delay, the daily cadence and the stop still rest on the published sources and on one
     first reminder (EV-0127).
 - id: N-REMINDER-STOP-NOTICE

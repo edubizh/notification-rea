@@ -515,6 +515,10 @@ rules:
     Strings in the undecompiled worker name its skips, among them a targeted copy that finds the
     streak extended (EV-0080, EV-0110), modeled here as no lesson since. The copy is inexact unless
     exact alarms and notif_resend_use_exact_alarm_v2 allow it; the simulator keeps the hour exact.
+    Not modeled: the same copy sent by the server. On the one install we watched, which is control
+    for this rule's switch, the server sent a silent re-post one hour after the phone's receipt, and
+    the showing reminder was posted again (EV-0129). A rule for it needs the backend arm as a
+    dimension of its own (Q-055).
 - id: R-ANDROID-RESEND-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: local
