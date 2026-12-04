@@ -114,9 +114,12 @@ make check       # lint + typecheck + tests + nrea validate + nrea guard, all of
 make doctor      # toolchain inventory (read-only)
 make bootstrap   # install the toolchain, project-local: no brew, no sudo, Homebrew's node untouched
 source scripts/env.sh                        # before launching claude, for the REA_* env and MCP timeout
-scripts/emulator.sh create|start <avd>|install-ca|proxy on|off|clock +N|reset|pull-apk
+scripts/emulator.sh create|start <avd>|install-ca|proxy on|off|net on|off|clock +N|reset|pull-apk
+                                             # EMU_HOLD_NET=1 with start: boot offline, attach hooks, then `net on`
 scripts/chrome-cdp.sh                        # Chrome with CDP on 127.0.0.1:9222, dedicated profile
 scripts/notif-poller.sh <serial> [secs]      # dumpsys notification → workspace/notif-dumps/
+scripts/harvest-rig.sh start <dir>|status|stop   # the detached watch for real pushes; `status` first, every session
+scripts/harvest-events.py [--from N] [--payload] # the watch's events as a timeline, private ids replaced
 scripts/mitm.sh <name>                       # mitmproxy → HAR → auto-sanitized
 uv run nrea evidence add --kind … --title … --source … --summary … [--artifact workspace/…]
 uv run nrea sanitize-har raw.har out.sanitized.har --literal <userId>
