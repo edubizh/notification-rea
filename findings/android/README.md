@@ -30,7 +30,7 @@ The server decides what to send, and the phone wraps a layer of its own around i
 - **What it adds.** It can post a push again an hour later if it is still showing. The code that decides which pushes get this copy did not decompile, and its one readable helper covers 15 types [inferred from EV-0079, EV-0110]. On the one install we watched, that copy came from the server instead: a silent push, one hour after the phone's receipt, made the phone post the showing reminder again [observed: EV-0129]. For a streak saver, an experiment adds a last call at 23:50 [confirmed: EV-0078].
 - **Besides pushes.** It sets a streak alarm at a time the user picks, with Android's alarm-clock call. The alarm's channels have no sound: it vibrates, full screen when Android allows [confirmed: EV-0077, EV-0110]. It has 212 alternative home-screen icons and names for the states of the streak [confirmed: EV-0065, EV-0080]. In code, it can also post a practice reminder of its own [confirmed: EV-0080].
 - **The asks.** A primer in onboarding. Then, while notifications stay off, two experiment arms add up to 8 or 12 more asks at the end of lessons (9 or 13 with a friend-streak exception), spaced 2, then 7, then 14 days apart [confirmed: EV-0081, EV-0094, EV-0109]. Users who already allow notifications can be offered the streak alarm [confirmed: EV-0097].
-- **The icon.** On a day without a lesson, the icon changes at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103]. That each step looks more alarmed is our reading of the code's names [inferred from EV-0103, EV-0110].
+- **The icon.** On a day without a lesson, the icon changes at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103]. That each step looks more alarmed is our reading of the code's names [inferred from EV-0103, EV-0110]. On one device the 21:00 step was seen as it ran, and the two icons seen fit that reading: half-closed eyes before it, red eyes on a dark face and an alarm clock in the name after it [observed: EV-0124, EV-0130].
 - **Values from the server.** For each user, the server computes a 2-hour response rate to notifications and a probability of returning tomorrow. The app fetches both. The first can make a practice reminder vibrate, and the second feeds an experiment that gives a free streak freeze [confirmed: EV-0106, EV-0107, EV-0108].
 - **The phone reports its timezone.** The app compares the zone saved on the user with the phone's own, and queues a change when they differ [confirmed: EV-0125]. On the one install we watched, the saved user followed the phone's zone twice with the app never opened, the first time after 2 hours 23 minutes and not at the first process start; the two pushes received in between carried the zone the phone had been on [observed: EV-0123, EV-0126, EV-0128].
 - **Seen on a device,** on one install in the two days after its one lesson [observed: EV-0124, EV-0126, EV-0127, EV-0129]: the first reminder was sent 24 hours after the lesson; the server sent each push six times in 80 minutes while the phone was offline; the phone showed the first delivery of each and nothing for the repeats, and the second push replaced the first in the shade; one hour after the phone had confirmed them, the server had it post the showing reminder again, with a new alert; and on the evening without a lesson the icon and the widget had changed before any push had reached the phone.
@@ -192,7 +192,7 @@ That is hypothesis H-06 in a mixed form. The offline clock run (Q-050) will show
   | 21:00 to midnight | one of 7 streak-saver icons, drawn by weight | Duolingo plus one of ⁉️ 👀 ❓ 🚨 ‼️ ⏰ ⏳ |
   | before 21:00, with the streak frozen | a streak-frozen icon, and the next check is at 21:00 | Duolingo with a frozen-themed mark |
 
-  That the later icons look stronger than the earlier ones is our reading of the numbering. The pictures themselves were not compared [inferred from EV-0103, EV-0110].
+  That the later icons look stronger than the earlier ones is our reading of the numbering. The pictures themselves were not compared in the code [inferred from EV-0103, EV-0110]. Two of them were seen on a device (below).
 
   The emoji names appear only on Google phones and on Samsung phones past a version check. Everywhere else the name stays "Duolingo" [confirmed: EV-0103].
 - **Why 121 streak-saver variants.** Each one pairs one of 11 icon designs with one of 11 names: the plain name, 7 emoji endings and 3 emoji beginnings. There is no variant per hour or per streak length [confirmed: EV-0103].
@@ -208,7 +208,11 @@ That is hypothesis H-06 in a mixed form. The offline clock run (Q-050) will show
   - A read at 19:26 showed the alias `PreStreakSaver5Launcher` enabled. The two reads of the day before, at 03:11 and 12:07, showed no alias enabled. In the app drawer, at 19:36, the icon was the owl's face with half-closed eyes, and its name was still "Duolingo" [observed: EV-0124]. That is the table's row for 18:00 to 21:00.
   - The app's one alarm, read at 19:24, was the icon's next check: 21:00:30, with a window of an hour [observed: EV-0124]. That is the table's next row.
   - On the launcher's second page the streak widget said "Extend your streak!" beside a flame with a red exclamation mark and the number 1 [observed: EV-0124]. Right after the lesson, the day before, it had said "Come back soon!" [observed: EV-0117], and no icon alias was enabled then [observed: EV-0124]. The widget's content comes from the server ("What the phone tells the server about the user's day", below), and the phone was offline at this read, so what it showed had been fetched before the emulator ended the evening before [inferred from EV-0124, EV-0125].
-  - The phone had been booted at 19:23, offline, and the hooks attached after the change. So the moment of the change was not seen, nor whether it first happened at this boot or the evening before (EV-0124).
+  - The phone had been booted at 19:23, offline, and the hooks attached after the change. So the moment of that change was not seen, nor whether it first happened at this boot or the evening before (EV-0124).
+  - The 21:00 check was seen as it ran. Android delivered the alarm at 21:09:01, eight and a half minutes into its window. In one call the app enabled the alias `StreakSaverLauncherAlarmClock` and disabled the others. In the app drawer the icon was now a dark Duo face with glowing red eyes, and its name was "Duolingo⏰" [observed: EV-0130]. That is the table's row for 21:00 to midnight, on a phone with a Google profile, where the emoji names apply.
+  - The app then set its next check for 00:59:30, with a call that also fires while the phone idles [observed: EV-0130]. It is the fourth minute after midnight this install has drawn: 00:16, 00:43, 00:00 and 00:59 [observed: EV-0117, EV-0120, EV-0122, EV-0130].
+  - The widget had moved on too. At 21:12 it was a red card that said "Do! Your! Spanish!", over a slumped Duo with a worn-out face; its refresh worker had run right after the icon's [observed: EV-0130]. Whether it changed at that refresh or at an earlier one was not seen.
+  - Two of the pictures are thus seen, and the later one does look stronger than the earlier: half-closed eyes at 19:36, red eyes on a dark face at 21:12 [observed: EV-0124, EV-0130]. The checks of 12:00 and 18:00 were not seen; the phone was off.
 
 This checks H-19: the hours hold, but the day counts are timers of the zero-streak icons, not days without a lesson (`findings/prior-art.md`).
 
@@ -460,12 +464,12 @@ These are read from the intents the app created as it built each notification, s
 
 ### Against the simulator
 
-The simulator's side of this table is simulated, from its rules; the other side is the one install [observed: EV-0124, EV-0126, EV-0127].
+The simulator's side of this table is simulated, from its rules; the other side is the one install [observed: EV-0124, EV-0126, EV-0127, EV-0129, EV-0130].
 
 | The simulator has, for this install | Seen |
 |---|---|
 | the first reminder 23.5 hours after the lesson, at about 02:37 | sent at 03:07:12, 24 hours after it |
-| the icon checked at 12:00, 18:00 and 21:00 | at 19:26 the icon of the 18:00 row, and the next check set for 21:00:30 |
+| the icon checked at 12:00, 18:00 and 21:00 | at 19:26 the icon of the 18:00 row; the 21:00 check ran at 21:09:01 and set the streak-saver icon; the next check set for 00:59:30 |
 | a streak saver at 22:00 | not settled: a practice push flagged churn prevention was sent at 21:52 GMT; no streak saver reached the phone, and one sent while it was offline could have expired |
 | no one-hour copy for a control install | none set by the phone; the server sent one, and the showing reminder was posted again an hour after its delivery [observed: EV-0129] |
 

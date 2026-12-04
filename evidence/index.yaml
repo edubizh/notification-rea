@@ -3562,3 +3562,33 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-resend-2101.md
   sha256: 6c6f6c3b5056f2d6cfd20b487c0053fe01b3e055d233ad02eb7dc77b783567e8
   collected_by: chief
+- id: EV-0130
+  kind: device-observation
+  title: 'The icon''s 21:00 check ran at 21:09: alias StreakSaverLauncherAlarmClock, name with an alarm-clock
+    emoji, next check 00:59:30; the widget turned red (Q-042)'
+  collected: '2026-12-03'
+  source: Frida observe hooks on duo-root (PackageManager.setComponentEnabledSettings, AlarmManager.set*,
+    PendingIntent.get*), the phone's whole logcat, adb dumpsys package and alarm at 21:12:22, screenshots
+    of the app drawer (21:12:25) and of the launcher's second page (21:12:41); folder q043-harvest-20261203a
+  summary: 'ONE install on ONE emulator (duo-root, Android 13, a Google phone profile), one evening: the
+    Q-040 run A install, a streak of 1 from a lesson on 2026-12-02, no lesson on 2026-12-03, never opened;
+    online, in the Mac''s zone (US Eastern). Before: the alias PreStreakSaver5Launcher enabled and one
+    alarm, UNEXTENDED_STREAK_APP_ICON_UPDATE, for 21:00:30 with a one-hour window (EV-0124). Android delivered
+    that alarm at 21:09:01, eight and a half minutes into its window. The app ran UnextendedStreakAppIconUpdateWorker
+    (success within 0.3 s). In one batch call it enabled the alias com.duolingo.app.StreakSaverLauncherAlarmClock
+    and disabled 206 components, PreStreakSaver5Launcher among them. It then set its next alarm with AlarmManager.setAndAllowWhileIdle,
+    RTC_WAKEUP, for 00:59:30 on 2026-12-04 (the earlier after-midnight alarms of this install were set
+    for 00:16:30, 00:43:30 and 00:00:30; EV-0117, EV-0120, EV-0122). Right after, the widget''s RefreshWidgetWorker
+    ran (21:09:02 to 21:09:04). Screenshots at 21:12: in the app drawer the Duolingo icon is a dark Duo
+    face in dark red and olive with glowing red eyes, and its name is ''Duolingo'' followed by an alarm-clock
+    emoji; at 19:36 it was the owl with half-closed eyes, named ''Duolingo''. On the launcher''s second
+    page the streak widget is a red card with a flame carrying a red exclamation mark, the number 1, the
+    words ''Do! Your! Spanish!'' and a slumped Duo with a worn-out face; at 19:36 it was purple and said
+    ''Extend your streak!''. Not seen: whether the widget''s look changed at this refresh or at an earlier
+    one after 19:36; the icon''s checks at 12:00 and 18:00 of that day (the phone was off); the pictures
+    of the other six streak-saver icons.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-icon-2109.md
+  sha256: aa7a92f5cd0204a5ff294f378174167cafaaa719b91dbbb332e8ecca962ecd7e
+  collected_by: chief

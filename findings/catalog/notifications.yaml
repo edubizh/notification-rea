@@ -270,20 +270,23 @@ notifications:
     at 19:48, 20:48, 21:48 and 22:48, one hour apart (EV-0128).
   copy_examples:
   - 'Come back soon! (minutes after the day''s lesson, streak 1; EV-0117)'
-  - 'Extend your streak! (19:36 on the next day, no lesson yet, beside a flame with a red exclamation mark; EV-0124)'
+  - 'Extend your streak! (19:36 on the next day, no lesson yet, a purple card, beside a flame with a red exclamation mark; EV-0124)'
+  - 'Do! Your! Spanish! (21:12 the same evening, a red card, over a slumped Duo; EV-0130)'
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: observed
-  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125, EV-0128]
+  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125, EV-0128, EV-0130]
   open_questions: [Q-050]
   notes: >-
     The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). Seen on one
-    Android install, in two states, on two days (EV-0117, EV-0124). The widget's content comes from the
+    Android install, in three states, on two days (EV-0117, EV-0124, EV-0130): after the lesson, then
+    purple in the early evening of the next day, then red by 21:12, which fits what Duolingo said in
+    2023 about Duo growing more desperate toward midnight (EV-0010). The widget's content comes from the
     server: the app posts a request to /widget/users/{id}/timeline that carries the phone's zone, the
     streak with its dates, the day the app was last opened and the freezes held (EV-0125). The saved
     body we read was written at 22:47:59, the last of the hourly runs of that evening (EV-0123, EV-0128),
     so the request is at least built at a run. Whether it is sent at every run was not seen, and the
     app's check for a changed request compares seven fields, not the zone (EV-0125). How the widget
-    looks later in the evening, and with the streak lost, was not seen.
+    looks near midnight, and with the streak lost or frozen, was not seen.
 - id: N-WEB-PUSH
   name: Web push notification
   surfaces: [web_push]
@@ -527,10 +530,16 @@ notifications:
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111]
+  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0124, EV-0130]
   open_questions: [Q-050]
   notes: >-
-    Read in the Android code of 6.106.7 (2508), not seen on a device. The variants: 121 streak saver,
+    Read in the Android code of 6.106.7 (2508). Two of its steps were seen on one device, on one
+    evening without a lesson, with a streak of 1 (2026-12-03): at 19:26 the alias PreStreakSaver5Launcher
+    was on, the owl with half-closed eyes, named Duolingo (EV-0124); at 21:09 the 21:00 check ran,
+    eight and a half minutes into its window, and switched to StreakSaverLauncherAlarmClock, a dark face
+    with red eyes, named Duolingo with an alarm-clock emoji; it then set the next check for 00:59:30
+    (EV-0130). It needs no push and no network: at 19:26 the phone was offline. The checks of 12:00 and
+    18:00, the midnight check and the icons of a lost streak were not seen. The variants: 121 streak saver,
     42 streak frozen, 16 inactive, 10 seasonal, 9 pre-streak-saver, 6 unhinged and 8 others. The 121 are
     11 icon designs times 11 names, with no variant per hour or per streak length (EV-0103). After a lesson
     the icon goes back to a standard one; the "extended" variant is switched off in this build (EV-0109).
