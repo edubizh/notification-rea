@@ -11,6 +11,9 @@
 #   4  adb lost the device
 #   5  the disk that holds the emulator fell below HARVEST_MIN_DISK_MB (default 400) free, and the
 #      emulator was powered off cleanly (a full disk would corrupt the install)
+# With HARVEST_KEEP_GOING=1 it does not end at a notification: it saves a dump and notes a line each
+# time the package's posted notifications change (posted, replaced, gone), and keeps its guards up.
+# Use it once the first push has been read; scripts/harvest-rig.sh sets it by default.
 # <out_dir>/watch.log keeps one line per event: start, clock skew, host sleep gaps, the end.
 # Keeps the Mac awake while running (caffeinate) - but lid-closed on battery still sleeps.
 set -uo pipefail
@@ -24,16 +27,18 @@ mkdir -p "$out"
 log="$out/logcat-filtered.txt"; notes="$out/watch.log"
 note() { echo "$(date '+%F %T %Z') $*" | tee -a "$notes"; }
 
-record() {  # the filtered logcat; restarted by the loop if adb drops it
-  adb -s "$serial" logcat -v threadtime -b main,system,events,crash 2>/dev/null |
+keep="${HARVEST_KEEP_GOING:-0}"; from_now=""; [ "$keep" = 1 ] && from_now=1
+record() {  # the filtered logcat; restarted by the loop if adb drops it. Keep-going mode starts it
+  # at the present line, so that a restarted watcher does not append the phone's whole buffer again.
+  adb -s "$serial" logcat -v threadtime -b main,system,events,crash ${from_now:+-T} ${from_now:+1} 2>/dev/null |
     grep --line-buffered -i -E "${pkg##*.}|c2dm|FirebaseMessaging|notification_(enqueue|cancel|clicked)" >>"$log" &
   recorder=$!
 }
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
 caffeinate -i -w $$ &
 record
-start=$(date +%s); last=$start; fails=0; skew_noted=""
-note "start: $pkg on $serial, deadline ${hours}h, battery guard ${min_batt}%"
+start=$(date +%s); last=$start; fails=0; skew_noted=""; last_sig="unread"
+note "start: $pkg on $serial, deadline ${hours}h, battery guard ${min_batt}%$([ "$keep" = 1 ] && echo ', keeps going after a notification')"
 
 while true; do
   now=$(date +%s)
@@ -50,7 +55,17 @@ while true; do
         note "clock: the device is ${skew} s from the Mac"; skew_noted="$((skew / 60))"
       fi
     fi
-    if grep -q "NotificationRecord.*pkg=$pkg" <<<"$dump" ||
+    if [ "$keep" = 1 ]; then  # after the first push: log every change and keep guarding
+      now_sig="$(grep -A60 "NotificationRecord.*pkg=$pkg" <<<"$dump" | grep -E '^ *(key|when)=' |
+        tr -d ' ' | paste -sd' ' -)"
+      if [ "$now_sig" != "$last_sig" ]; then
+        ts="$(date +%Y%m%d-%H%M%S)"
+        echo "$dump" >"$out/posted-$ts.dumpsys.txt"
+        adb -s "$serial" shell dumpsys alarm 2>/dev/null >"$out/posted-$ts.alarm.txt"
+        note "changed: the notifications of $pkg are now: ${now_sig:-none} -> $out/posted-$ts.dumpsys.txt"
+        last_sig="$now_sig"
+      fi
+    elif grep -q "NotificationRecord.*pkg=$pkg" <<<"$dump" ||
        grep -q "notification_enqueue: .*,$pkg," "$log" 2>/dev/null; then
       ts="$(date +%Y%m%d-%H%M%S)"
       echo "$dump" >"$out/posted-$ts.dumpsys.txt"

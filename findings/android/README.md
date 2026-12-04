@@ -32,6 +32,8 @@ The server decides what to send, and the phone wraps a layer of its own around i
 - **The asks.** A primer in onboarding. Then, while notifications stay off, two experiment arms add up to 8 or 12 more asks at the end of lessons (9 or 13 with a friend-streak exception), spaced 2, then 7, then 14 days apart [confirmed: EV-0081, EV-0094, EV-0109]. Users who already allow notifications can be offered the streak alarm [confirmed: EV-0097].
 - **The icon.** On a day without a lesson, the icon changes at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103]. That each step looks more alarmed is our reading of the code's names [inferred from EV-0103, EV-0110].
 - **Values from the server.** For each user, the server computes a 2-hour response rate to notifications and a probability of returning tomorrow. The app fetches both. The first can make a practice reminder vibrate, and the second feeds an experiment that gives a free streak freeze [confirmed: EV-0106, EV-0107, EV-0108].
+- **The phone reports its timezone.** When the app's process starts, opened or not, it tells the server the phone's zone if the saved one differs [confirmed: EV-0125]. The server's pushes then carried that zone [observed: EV-0126].
+- **Seen on a device,** on one install in the two days after its one lesson [observed: EV-0124, EV-0126, EV-0127]: the first reminder was sent 24 hours after the lesson; the server sent each push six times while the phone was offline; the phone showed one practice notification at a time and showed nothing for the repeats; and on the evening without a lesson the icon and the widget had changed before any push had reached the phone.
 
 ## Manifest surface: services, receivers, permissions
 
@@ -394,32 +396,91 @@ Both values are computed on Duolingo's side. Whether the server also uses them t
 The streak saver goes out at 22:00 by the user's own clock [published: EV-0042], and each push names the day it is meant for [confirmed: EV-0068, EV-0080]. So the server needs the user's timezone. The app keeps it up to date in the background.
 
 - **In the code.** As the app's process starts, it compares the timezone saved on the user with the phone's own zone. When they differ, it queues a change of the user's `timezone`, a PATCH to `/users/{id}`, at most once in 5 seconds [confirmed: EV-0125]. Two limits: one step between the comparison and the request did not decompile, and whether the queued request waits for a network condition was not read (EV-0125). The comparison sits in the app's start-up code, which Android runs for every process of an app. So it would also run when Android starts the app for the widget, a job or a receiver, with the app never on screen. That is our reading of where the code sits, not a line of it [inferred from EV-0125].
-- **On a device, once.** On 2026-12-02 the test phone's zone changed at about 19:07, by a fault of the emulator, and the app was never opened. The app's saved copy of the user object held the old zone at the sign-up. The copy written at 21:30:36 held the new one, and that is the second at which Android started the app for a job [observed: EV-0123]. That the server's own record changed with it is a reading of that saved copy [inferred from EV-0123].
+- **On a device, twice, in both directions.**
+  - On 2026-12-02 the test phone's zone changed to GMT at about 19:07, by a fault of the emulator, and the app was never opened. The app's saved copy of the user object held the old zone at the sign-up. The copy written at 21:30:36 held GMT, and that is the second at which Android started the app for a job [observed: EV-0123].
+  - The server's record did change: both pushes it sent the next day carry `timezone: GMT` in their payload [observed: EV-0126].
+  - On 2026-12-03 the phone was booted offline with its zone set right again. Within two seconds of its start, the app's process scheduled its worker for queued requests. The phone came online at 20:01:02, and the saved copy written at 20:01:34 held the phone's zone again [observed: EV-0126]. That the queued request was the timezone change is our reading of the code [inferred from EV-0125, EV-0126]. The outcome had been written down from the code 16 minutes before the phone came online [observed: EV-0126].
 - **The widget's request carries the day too.** It has ten fields, among them the zone, the streak with its dates, the day the app was last opened, the streak freezes held and when the widget was installed [confirmed: EV-0125]. For the one new trial user we watched, about 20 hours after its sign-up, it said a streak of 1 and two freezes held [observed: EV-0123].
-- **What follows for timing.** After a change of zone, what the server sends by local time would move to the phone's new zone within hours, without the app being opened [inferred from EV-0123, EV-0125]. It also means that a wrong zone on a test phone moves the server's sends: after 19:07 on 2026-12-02 this install's days were probably counted in GMT [inferred from EV-0123].
+- **What follows for timing.** After a change of zone, what the server sends by local time would move to the phone's new zone within hours, without the app being opened [inferred from EV-0123, EV-0125, EV-0126]. It also means that a wrong zone on a test phone can move the server's sends: the server held GMT for this install when it sent both pushes of 2026-12-03 [observed: EV-0126].
 
 ## A received push, end to end (Q-043)
 
-No push has been received yet. What exists is the state of one install before its first push, and the rig that will record that push.
+Two real pushes were read end to end on 2026-12-03, on the one yes install. Both were practice reminders. The server had sent them while the phone was offline, so they arrived together and late, 17 and 3 hours after they were first sent [observed: EV-0126]. Everything in the next four parts is that one install on that one evening.
+
+### What the server sent
+
+The phone came back online at 20:01:02. Between 11 and 16 seconds later Firebase delivered 12 messages. All were data messages of type `practice`, with normal priority, no collapse key and a lifetime of 28 days [observed: EV-0126]. They were two notifications, each sent six times [observed: EV-0126]:
+
+| | First sent | Sent again after | Title and body | Marked |
+|---|---|---|---|---|
+| A | 03:07:12 on 2026-12-03 | 5, 16, 17, 32 and 80 minutes | "Don’t skip a day 😏" and "Let’s get practicing in Spanish today!" | no extra flag |
+| B | 16:52:37 the same day | 5, 16, 17, 32 and 80 minutes | "Ready to practice?" and "Dive into your Spanish lesson now!" | `is_churn_prevention_extra` |
+
+- **The first reminder came 24 hours after the lesson, to within two seconds.** The lesson's XP event is stamped 03:07:11 on 2026-12-02, and push A was sent at 03:07:12 the next day [observed: EV-0127]. Duolingo has described the delay as 23.5 hours [published: EV-0042, EV-0043]. This is one first reminder for one new user. It does not show the delay for a learner with a history (Q-055).
+- **The server sent each push six times.** Inside each group the messages differ only in their send time, their message id and a `retry_count` that runs from 0 to 5 [observed: EV-0126]. The phone was offline through all of them. That the server repeats a push until the phone confirms it is our reading of the counter's name and of the receipt the app sends for every delivery; what the server does once a receipt arrives was not seen [inferred from EV-0126].
+- **The evening push was a practice reminder, not a streak saver.** B went out at 21:52:37 by the zone the server held for this user, which was GMT [observed: EV-0126, EV-0127]. That is 7 minutes before 22:00, the hour Duolingo names for the streak saver [published: EV-0042]. It is also 7 minutes before 17:00 on the phone's own clock, and 17:00 is the reminder time this install stores [observed: EV-0118]. One evening cannot tell the two apart; the next evenings can, now that the server holds the phone's zone again (Q-055). Its type is `practice`, its words do not mention the streak, and no message of type `streak_saver` came at all [observed: EV-0126]. The user had a streak of 1, not extended that day, and held two streak freezes [observed: EV-0123, EV-0126]. Whether the freezes, the one-day streak or the user's first days explain it cannot be told from one evening (H-14, Q-055).
+- **What every payload carried:** 29 keys, seven of them Firebase's own [observed: EV-0126]. Besides the type and the words:
+  - the look: an icon URL, a template id, and two layouts for Android 12 and later (`collapsed_payload_12plus`, `expanded_payload_12plus`) with green text and a picture at the end
+  - the user as the server saw it: `timezone` (GMT), `num_streak_freezes` (2), `streak_frozen` (false), `streak_earnback_eligible` (false)
+  - switches for the phone: `resend_driver` (backend), `stale_notif_condition` (after_two), `notif_grouping_condition` (type), `show_all_notifications`, `in_custom_notif_sound_experiment_arm`
+  - tracking: `notification_id`, and a `track` object with the properties of the "received" and the "click" event
+
+  No payload had `intendedReceiveDate`, `client_hint` or `actions` [observed: EV-0126]. So the phone's check of the day a push is meant for ("Push pipeline", above) had nothing to compare.
+
+### What the phone did with them
+
+- **Two channels, created at that moment.** Both are named "Practice Reminder", with default importance and vibration: `id_practice_reminders_v2_haptic` for A, with the sound `right_answer`, and `id_practice_wobble_ding_haptic` for B, with the sound `wobble_ding` [observed: EV-0126]. That is the code's rule at work: the churn-prevention flag picks the wobble-ding channel, and a channel is created with the first notification on it ("Notification channels and groups", above) [confirmed: EV-0072, EV-0073]. Which of the code's two conditions put this user on the `_haptic` form was not read (EV-0126).
+- **One practice notification at a time.** A was posted at 20:01:16, and the phone's log has an alert with sound and vibration for it. One second later, when B arrived, the app removed A and posted B in its place, under the same tag and id [observed: EV-0126]. So the shade never held both.
+- **The ten repeats showed nothing.** The phone posted only the first delivery of each notification id [observed: EV-0126], as the code says for a repeated `notification_id` [confirmed: EV-0068, EV-0080].
+- **A receipt for each delivery.** The app ran its receipt worker 12 times, and its worker for a shown notification twice [observed: EV-0126].
+- **No follow-up of the phone's own.** The app's follow-up scheduler ran for both notifications. It looked up the one-hour copy and the late streak saver and set no alarm [observed: EV-0126]. This install is control for the phone's own re-send [observed: EV-0119], and the payload names the backend as the driver of re-sends [observed: EV-0126].
+- **A clean-up at 04:00.** With the first push the app set the job that expires stale pushes, for 04:00 local [observed: EV-0126], as read in the code [confirmed: EV-0079].
+- **How it looked.** One notification: the title "Ready to practice?" and the body in Duolingo's green, a waving Duo at the right, and one button, "Remind me later" [observed: EV-0126].
+
+### What a tap, a swipe and the button would do
+
+These are read from the intents the app attached to the notification [observed: EV-0126]. Nothing was tapped: a tap opens the app, and this install is being watched as a user who stays away (Q-055).
+
+- **A tap** starts the app's launch activity with a small trampoline activity on top of it. The trampoline gets the type (`practice`), the notification's id, the time it was shown and its template. The launch activity gets the type and a flag that the user came in through a notification. The intent carries no link of its own.
+- **A swipe** starts a service with the same ids and `handle_delete`, so a dismissal is reported.
+- **"Remind me later"** starts a service with the action `REMIND_LATER`, the title and the body, without opening the app.
+
+### Against the simulator
+
+The simulator's side of this table is simulated, from its rules; the other side is the one install [observed: EV-0124, EV-0126, EV-0127].
+
+| The simulator has, for this install | Seen |
+|---|---|
+| the first reminder 23.5 hours after the lesson, at about 02:37 | sent at 03:07:12, 24 hours after it |
+| the icon checked at 12:00, 18:00 and 21:00 | at 19:26 the icon of the 18:00 row, and the next check set for 21:00:30 |
+| a streak saver at 22:00 | a practice push marked churn prevention, at 21:52 by the zone the server held; no streak saver |
+| no one-hour copy for a control install | none set |
+
+Two of the simulator's values do not agree with this one install: the delay before the first reminder, and what the evening push is (Q-055).
+
+### Before the first push
 
 - **Nine hours after the sign-up, nothing had come.** The yes install's lesson ended about 03:07 on 2026-12-02, and the emulator was off from about 03:30 [observed: EV-0117]. It was booted at 12:06:53, online and on the real clock, and stayed up for about 10 minutes. In that time nothing was posted, nothing that Firebase might have queued was delivered, and the app still had no channel [observed: EV-0120]. This is one install watched for 10 minutes. It says nothing about the first reminder, which the simulator expects at about 02:37 the next night (Q-055).
 - **Five hours online across 17:00 on the day of the lesson, and nothing came.** The same install was booted again at 12:34 on 2026-12-02 and stayed online, on the real clock and never opened, until the read at 17:35. The app posted nothing, the hooks saw no delivery from Firebase, and the app still had no channel [observed: EV-0122]. The phone could have received a push: at 17:35 Google Play services held its connection to Firebase's servers, and the app's Firebase settings held one token entry from the sign-up [observed: EV-0122]. Three limits. The hooks were down for an hour (about 13:18 to 14:18), and for that hour only the phone's log was read. The Mac slept twice for a few minutes. And 17:00 is the reminder time the install stores [observed: EV-0118], but the day already had a lesson, so this window does not test a reminder on a day without one. With smart scheduling on, as this install has it [observed: EV-0118], the simulator expects the first reminder 23.5 hours after the lesson, at about 02:37 on 2026-12-03 (Q-055).
 - **The rest of that evening, to 23:24, and still nothing.** The install stayed online until 23:24 on 2026-12-02. The app posted nothing and the hooks saw no delivery [observed: EV-0123]. Two limits: the hooks were off from 17:43 to 18:09, and from about 19:07 the test phone was on GMT, which the app passed on ("What the phone tells the server about the user's day", above) [observed: EV-0123].
-- **Then 20 hours that nobody watched.** The emulator's process ended at 23:24, and the phone was booted again at 19:23 on 2026-12-03 [observed: EV-0123, EV-0124]. The hour for which the simulator has the first reminder, about 02:37 on 2026-12-03, lies in that gap (Q-055).
+- **Then 20 hours that nobody watched.** The emulator's process ended at 23:24, and the phone was booted again at 19:23 on 2026-12-03 [observed: EV-0123, EV-0124]. The hour for which the simulator has the first reminder, about 02:37 on 2026-12-03, lies in that gap (Q-055). What the server sent in those hours was read when the phone came back online, because Firebase had kept it (above).
 - **The restart cost the install six of its seven alarms.** At the end of the walk it held seven [observed: EV-0117]. About eight minutes after the boot broadcast had been delivered it held one, the `UNEXTENDED_STREAK_APP_ICON_UPDATE` alarm, set again for another minute after midnight: 00:43:30, where the walk had 00:16:30. The five `UNHINGED_APP_ICON_UPDATE` alarms and the widget's refresh alarm were not set again [observed: EV-0120]. Whether the next app open sets them again was not tried. For the clock run it means: advance the clock from a snapshot, never across a restart (Q-042).
 - **The app runs after a boot without being opened.** Android started its process five seconds after the boot, to deliver a broadcast to the streak widget [observed: EV-0120].
 - **Still no reminder of the phone's own.** The pending WorkManager work was the same five workers as right after the sign-up: two clean-ups, the calendar events, the recommendation hints and the speech upload [observed: EV-0117, EV-0120].
 
-**The rig** [observed: EV-0120 for what was tested]. Each part only reads:
-- `scripts/harvest-watch.sh` checks the posted notifications once a minute, records a filtered logcat, and ends when the app posts one. It powers the emulator off cleanly when the Mac's battery runs low. It was tested with a notification posted from the shell.
-- `scripts/frida/observe-spawn.py` keeps the observe-only hooks of `notify-observe.js` on every process of the app, including one that a push wakes. The hooks log the delivery's extras (the payload), each channel as it is created, each notification as it is posted, and each alarm and job as it is set. They were seen to load, without an error, in a process held at its start.
-- The build renames Firebase's own methods, so the hooks sit on the names that cannot change: the manifest's receiver for the delivery, and the message's constructor [observed: EV-0120].
+### The rig
 
-Still to do when a push is up: the payload against the keys read in the code (above), the channel being created, a screenshot of the shade, one tap and the intent it opens.
+Each part only reads [observed: EV-0120 for what was tested first, EV-0126 for the pushes it caught]:
+- `scripts/harvest-watch.sh` checks the posted notifications once a minute and records a filtered logcat. It powers the emulator off cleanly when the Mac's battery or disk runs low. It ended at the first notification, as built; since then it notes every change of the app's notifications and goes on.
+- `scripts/frida/observe-spawn.py` keeps the observe-only hooks of `notify-observe.js` on every process of the app, including one that a push wakes. The hooks log the delivery's extras (the payload), each channel as it is created, each notification as it is posted, each alarm and job as it is set, the launcher alias the app enables, and the intent inside every PendingIntent it creates, which is how a tap was read without tapping.
+- The build renames Firebase's own methods, so the hooks sit on the names that cannot change: the manifest's receiver for the delivery, and the message's constructor [observed: EV-0120].
+- After time offline the phone is booted with its network held back, so that the hooks are attached before Firebase delivers what it kept (`docs/03-environment.md`). That is how the 12 messages were caught [observed: EV-0126].
+
+Not seen yet: a tap itself and the screen it lands on; a push at the hour it was meant for; a streak saver; a push after a receipt; and what comes on the days that follow (Q-055).
 
 ## Open questions and limits of what we could see
 
-- One build: everything here is 6.106.7 (2508). On a device, only the first launch, two walks of the sign-up and 10 minutes online nine hours later have been seen, on one emulator. No notification has been received.
+- One build: everything here is 6.106.7 (2508). On a device, only this has been seen, on one emulator: the first launch, two walks of the sign-up, and one install in the two days after its one lesson. Two pushes have been received, both practice reminders, both delivered hours late after the phone had been offline (EV-0126).
 - Which pushes get the one-hour re-send, and when, is decided in a method that did not decompile. The clock run (Q-050) will show it at work. Both test installs are control for the targeted re-send, so it may not show on them.
 - The cadence of 8 or 12 asks (9 or 13) is live only in two arms, and both test installs are control (Q-044). What "not eligible" means for a new user is read from the field's name.
 - Which arm of the free-freeze experiment applies which threshold, and whether CONTROL ever gives a freeze. The installs' stored arm is named `cooldown` (EV-0119).

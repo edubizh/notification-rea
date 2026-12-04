@@ -3429,3 +3429,75 @@ evidence:
   artifact: workspace/android/6.106.7-2508/excerpts/timezone-reporting-20261203.md
   sha256: 5c779d5fac9d19aaed15f888cf919b36ab84e409ea0c888cc26ce049d8577930
   collected_by: apk-analyst
+- id: EV-0126
+  kind: device-observation
+  title: 'First pushes received: two practice reminders, each sent six times as retries while the phone
+    was offline; one notification shown, read fully (Q-043, Q-055)'
+  collected: '2026-12-03'
+  source: Frida observe hooks on duo-root (the receiver of the Firebase delivery broadcast, the message
+    constructor, NotificationManager.notify and createNotificationChannel, PendingIntent.get*, AlarmManager.set*,
+    JobScheduler.schedule), the phone's whole logcat, adb dumpsys notification and alarm at 20:01:24,
+    a screenshot of the shade at 20:04:20, and a once-a-minute read of one field of the app's saved user
+    object; folder q043-harvest-20261203a
+  summary: 'ONE install on ONE emulator (duo-root, Android 13), the Q-040 run A install: a trial user
+    without an account, notifications allowed, one lesson that ended about 03:07 EST on 2026-12-02, never
+    opened since. The phone was offline from 23:24 EST on 2026-12-02 to 20:01:02 EST on 2026-12-03, then
+    online in the Mac''s zone (US Eastern) with the hooks already attached. Between 20:01:13 and 20:01:18
+    Firebase delivered 12 data messages, all of type practice, normal priority, ttl 2419200 s (28 days),
+    no collapse key. They are two notifications, each sent six times. A: sent 03:07:12 EST on 2026-12-03
+    (08:07:12 GMT), then again 5:00, 16:09, 17:10, 32:11 and 80:12 minutes later; words ''Don''t skip
+    a day'' with a smirking emoji and ''Let''s get practicing in Spanish today!''. B: sent 16:52:37 EST
+    (21:52:37 GMT), then again 5:15, 16:15, 17:15, 32:16 and 80:17 minutes later; words ''Ready to practice?''
+    and ''Dive into your Spanish lesson now!''. Inside each group only the message id, the send time and
+    retry_count in the tracking object differ, and retry_count runs 0 to 5. Every payload has 29 keys,
+    among them timezone=GMT, num_streak_freezes=2, streak_frozen=false, resend_driver=backend, stale_notif_condition=after_two,
+    notif_grouping_condition=type, is_practice_reminder_extra=false, a notification_template id, an icon
+    URL and two layouts (collapsed_payload_12plus, expanded_payload_12plus: green text and an image at
+    the end); is_churn_prevention_extra is false in A and true in B. No payload has intendedReceiveDate,
+    client_hint or actions. No message of type streak_saver came. On the phone: the app created two channels,
+    both named Practice Reminder with importance 3 and vibration, id_practice_reminders_v2_haptic (sound
+    right_answer) and id_practice_wobble_ding_haptic (sound wobble_ding). It posted A''s first delivery
+    at 20:01:16.8 under tag practice, id 0, with a group summary, and the phone''s log has one alert for
+    it (buzz and beep). 1.1 s later, at B''s first delivery, the app cancelled the summary, which removed
+    A''s notification, and posted B''s under the same tag and id on the wobble-ding channel. The ten retries
+    posted nothing. Workers: 12 TrackNotificationReceivedWorker, 2 TrackNotificationShownWorker, 2 FollowUpNotificationScheduleWorker,
+    and ExpireStalePushesWorker set for 04:00 local. No alarm was set: the follow-up intents of kind ONE_HOUR
+    and LATE_STREAK_SAVER were only looked up (FLAG_NO_CREATE), and dumpsys alarm at 20:01:24 still shows
+    the icon alarm alone. The shade at 20:04: one notification, ''Ready to practice?'' in green with a
+    waving Duo and one button, ''Remind me later''. Read without tapping, from the intents the app created:
+    a tap starts LaunchActivity with NotificationTrampolineActivity on top (action practice; notification
+    type, id, display time and template as extras); a swipe starts NotificationIntentServiceProxy with
+    handle_delete=true; the button starts NotificationIntentService with action REMIND_LATER and the title
+    and body. The zone: the app''s saved user object said GMT at 20:01:20 and the Mac''s zone in the copy
+    written at 20:01:34, 32 s after the reconnect; the app had scheduled its queued-request worker at
+    19:23:51, a second after its process started offline. This was predicted from EV-0125 and noted in
+    watch.log at 19:44:42. Limits: both notifications were shown 17 and 3 hours after the server first
+    sent them, so their look at the hour they were meant for was not seen; we opened the shade once for
+    the screenshot and tapped nothing.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-reconnect-2001.md
+  sha256: 64ed2ab11a55c76b0cd56a06c3da870b069cfe9c5013738ee6c1edde2adf6243
+  collected_by: chief
+- id: EV-0127
+  kind: device-observation
+  title: The lesson's XP event was at 03:07:11 EST on 2026-12-02; the first practice push was sent 24
+    h 0 min 2 s later, the second 37 h 45 min later (Q-043, Q-055)
+  collected: '2026-12-03'
+  source: Single fields of the app's saved copy of the user object on duo-root, read as root on 2026-12-03
+    at 20:09 EST (the copy written at 20:01:34), set against google.sent_time of the two pushes in EV-0126
+  summary: 'ONE install, ONE lesson, ONE day (the Q-040 run A install on duo-root; a trial user without
+    an account). The app''s saved user object lists one XP gain: 29 XP, eventType LESSON, time 1796198831,
+    which is 03:07:11 EST on 2026-12-02 (08:07:11 GMT). The account''s creationDate is 02:58:28 EST the
+    same day. The first push of type practice (EV-0126, group A) has google.sent_time 03:07:12.8 EST on
+    2026-12-03: 86401.8 s after that XP event, which is 24 hours and 2 seconds. The second (group B, marked
+    is_churn_prevention_extra) has 16:52:37.5 EST on 2026-12-03, which is 21:52:37 GMT, the zone the server
+    held: 37 h 45 min after the lesson, 13 h 45 min after the first push, and 7 min 22 s before 22:00
+    GMT. google.sent_time is the time Firebase accepted the message from the sender, so the server''s
+    own decision came a little before it. This is one first reminder for one new user; it does not show
+    what the delay is for a user with a longer history.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-lesson-time.md
+  sha256: 8a52a9f0517b234b97344885e4fe2b457d1bbc0060bfd24e83ddc90d007aae86
+  collected_by: chief

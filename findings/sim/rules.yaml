@@ -26,7 +26,7 @@ params:
     value: 23.5
     confidence: published
     evidence: [EV-0042, EV-0043, EV-0004, EV-0033]
-    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO rounds it to 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap.'
+    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). The value stays at the published 23.5 until more reminders of that install have been timed (Q-055).'
   stop_after_days:
     value: 7
     confidence: published
@@ -36,7 +36,7 @@ params:
     value: '22:00'
     confidence: published
     evidence: [EV-0042, EV-0013]
-    note: 'Duolingo''s retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device''s local time is assumed (Q-033, Q-050).'
+    note: 'Duolingo''s retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device''s local time is assumed (Q-033, Q-050). On the one install we watched, the evening push of the first day without a lesson went out at 21:52 by the zone the server held, and it was a practice push flagged churn prevention, not a streak saver; the user held two freezes (EV-0126). Whether that is the rule for a user with freezes, for a one-day streak or for a new user is open (H-14, Q-055).'
   reminder_time:
     value: '17:00'
     confidence: confirmed
@@ -132,7 +132,7 @@ rules:
   reasoning: >-
     Duolingo's retention PM says the practice reminder is sent 23.5 hours after the user practiced
     the day before (EV-0042). Its VP of Growth gave the same figure in 2017 (EV-0043), and the CEO
-    rounds it to 24 hours (EV-0004). The CEO also says a reminder goes out every day until the stop
+    says 24 hours (EV-0004). The CEO also says a reminder goes out every day until the stop
     (EV-0020), and the 2020 paper places the decision in a server-side notification service
     (EV-0003). With this timing the reminder lands half an hour before the time of yesterday's
     lesson. A user who practices earlier than that gets none that day, because the next one moves

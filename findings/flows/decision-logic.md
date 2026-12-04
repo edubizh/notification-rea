@@ -13,6 +13,8 @@ The dataset is the log behind Duolingo's 2020 bandit paper [published: EV-0005].
 | Practice reminder, 2020 | A server-side notification service builds the eligible templates and picks one. | published: EV-0003 |
 | Web push | The server. The service worker shows the title, body and icon that the push payload carries, and only falls back to a fixed line when they are missing. | confirmed: EV-0034 |
 | Android | Both. The server sends each push and writes its words. The phone reads the push's type, holds some pushes back, and adds a layer of its own: copies an hour later, a last streak saver at 23:50, the streak alarm, the icon, and possibly a practice reminder of its own (section 5). | confirmed: EV-0066, EV-0067, EV-0068, EV-0069, EV-0078, EV-0080; the one-hour copy inferred from EV-0079, EV-0110 |
+| Android, a push the phone has not confirmed | The server, on the one install we watched. With the phone offline it sent each of two pushes six times in 80 minutes, and the payload names the backend as the driver of re-sends. The phone showed the first of each and nothing for the repeats, and set no copy of its own; that install is control for the phone's own re-send. | observed: EV-0119, EV-0126 |
+| The user's timezone | The phone reports it and the server uses it: the app sends the phone's zone when its process starts, opened or not, and the server's next pushes carried that zone (`findings/android/README.md`, "What the phone tells the server about the user's day"). | confirmed: EV-0125; observed: EV-0123, EV-0126 |
 
 ## 2. The practice reminder
 
@@ -21,7 +23,7 @@ The reminder is modeled as three stages: decide whether and when to send, build 
 ### 2.1 Whether and when to send
 
 What Duolingo has said:
-- A reminder goes out every day [published: EV-0020]. It is sent 23.5 hours after the user practiced the day before. Duolingo's retention PM said so in 2024, and its VP of Growth gave the same number in 2017 [published: EV-0042, EV-0043]. The CEO rounds it to 24 hours [published: EV-0004].
+- A reminder goes out every day [published: EV-0020]. It is sent 23.5 hours after the user practiced the day before. Duolingo's retention PM said so in 2024, and its VP of Growth gave the same number in 2017 [published: EV-0042, EV-0043]. The CEO says 24 hours [published: EV-0004].
 - The stated reason: the time of yesterday's practice is the best predictor of when the user can practice today. More complex timing logic was tried, and "what always wins is 23 and a half hours" [published: EV-0042].
 - Duolingo used to let users set the reminder time, and moved to this rule [published: EV-0042]. The settings still hold a reminder time, and a "smart scheduling" switch overrides it [published: EV-0022]. The one new web user we created had that switch on and the time at 17:00 [confirmed: EV-0047].
 
@@ -31,6 +33,11 @@ What the 2020 data shows:
 - **Days are skipped for users who practice.** 1.8% of reminders came exactly 2 to 6 days after the previous one, and 33 to 38% of those were followed by a lesson [published: EV-0033]. The likeliest reading is that no reminder was sent on the days in between, because the user had already practiced [inferred from EV-0033]. No source states that rule.
 - **One hour of the day dominates.** For UI languages whose speakers sit mostly in one timezone without daylight saving, the 17:00 local hour holds 21.7% of reminders (Japanese) and 16.2% (Turkish). The hours from 18:00 to midnight together hold 8.1% and 10.5% [published: EV-0033]. This assumes that the dataset's day 0 starts at midnight UTC. The 2024 settings screenshot shows a reminder time of 5:00 PM [published: EV-0022], and the server gave the one new web user we created a reminder time of minute 1020 of the day, which is 17:00 [confirmed: EV-0047]. So the 2020 peak is most simply read as the users who were on the default time [inferred from EV-0033, EV-0047].
 - **The evening was nearly empty.** Practice reminders after 18:00 local were rare in 2020 [published: EV-0033]. Either few users had a late send time, or reminders were confined to the day. The second reading would leave the late evening to the streak saver, which goes out at 22:00 [published: EV-0042; inferred; H-17, to test in Q-033 and Q-055].
+
+What our own install shows (one new trial user on Android, one lesson, the day after it; `findings/android/README.md`, "A received push, end to end"):
+- **The first reminder was sent 24 hours after the lesson, to within two seconds** [observed: EV-0127]. That is the CEO's number, not the 23.5 hours of the two other statements [published: EV-0004, EV-0042, EV-0043]. It is one reminder to one user without a history. Whether the half hour belongs to users with a history, or is no longer the rule, is open until more reminders of this install have been timed (Q-055).
+- **A push the phone does not confirm is sent again.** The server sent the same reminder six times, 5, 16, 17, 32 and 80 minutes after the first, with a retry count from 0 to 5 in its tracking fields. The phone was offline for all six [observed: EV-0126]. A second push 13 hours 45 minutes later got the same six sends at the same gaps [observed: EV-0126]. That a receipt from the phone ends the repeats is our reading; no push was received in time to show it [inferred from EV-0126].
+- **There was a second practice push that day, in the evening.** It was flagged as a churn-prevention extra and went out at 21:52 by the zone the server held, which is 16:52 on the phone's own clock [observed: EV-0126, EV-0127]. So for this user the evening was not left to the streak saver (H-17): no push of the streak-saver type came, though the streak of 1 had not been extended [observed: EV-0126]. The user held two streak freezes [observed: EV-0123], which may be why (H-14).
 
 ### 2.2 When to stop
 

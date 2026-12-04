@@ -20,7 +20,11 @@ notifications:
     With smart scheduling on, 23.5 hours after the user's last practice (retention PM, 2024; VP of
     Growth, 2017; the CEO says 24 hours, 2023). With it off, at the reminder time in the settings,
     which is 17:00 for a new user (web user object, 2026-11-30). A third-party gallery shows a first
-    reminder one hour after onboarding (2025).
+    reminder one hour after onboarding (2025). On the one Android install we watched (2026-12-03), the
+    first reminder was sent 24 hours and 2 seconds after the lesson's XP event, not 23.5 hours (EV-0127),
+    and a second practice push, flagged churn prevention, 13 hours 45 minutes later, at 21:52 by the zone
+    the server held (EV-0126). With the phone offline, the server sent each of the two six times in 80
+    minutes (EV-0126).
   conditions:
   - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024). A new web user starts with both on, and with smart scheduling on (2026-11-30).
   - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
@@ -33,6 +37,8 @@ notifications:
   - Hi <name>! Got 5 minutes? Time for a tiny French lesson. (third-party gallery, 2025; also an email subject one hour after onboarding, 2026)
   - "🙏 Help me help you. / 👀 Hmm. Interesting. / 💔 Don't go breaking my heart / Your English skills are getting moldy 🤢 / You know what I want (email subjects on five days of one new signup's first week, third-party archive, 2026)"
   - "<name>, you're 12 days closer to learning Spanish. Keep it up! (email subject, with the preview Practice now to reach a 13 day streak., 2023)"
+  - "Don’t skip a day 😏 / Let’s get practicing in Spanish today! (Android push received by our install, the first reminder after one lesson, 2026-12-03; EV-0126)"
+  - "Ready to practice? / Dive into your Spanish lesson now! (Android push received by our install, flagged churn prevention, with the button Remind me later, 2026-12-03; EV-0126)"
   user_controls: >-
     iOS Reminders settings (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
     Reminder time. The help center says the user can turn practice reminders on and set a time. The
@@ -43,9 +49,9 @@ notifications:
   - 'Template bandit against uniform-random choice, 2-week A/B (2020): DAU +0.5%, new-user day-1 recurring retention +2.2%, day-7 +2.0%'
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
-  confidence: published
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080]
-  open_questions: [Q-032, Q-033, Q-050, Q-051, Q-053]
+  confidence: observed
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0126, EV-0127]
+  open_questions: [Q-050, Q-055]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
     the notification service marks eligible. Delivery is server_push because that paper describes a
@@ -60,7 +66,14 @@ notifications:
     The phone probably posts a reminder again an hour later while it is still showing: practice is one of
     the 15 types of a targeted local re-send, but the code that decides it did not decompile (EV-0110).
     The code also holds a local practice reminder behind flags, whose reach is open (EV-0069, EV-0073,
-    EV-0078, EV-0080).
+    EV-0078, EV-0080). Received on a device, once (EV-0126): two data messages of type practice reached
+    one Android install hours late, after it had been offline. The phone put the plain one on the
+    Practice Reminder channel and the churn-prevention one on the wobble-ding channel, both in the haptic
+    form, showed one at a time (the second replaced the first), showed nothing for the server's five
+    repeats of each, and set no follow-up of its own; that install is control for the phone's re-send
+    (EV-0119). The label observed covers that the reminder exists as a server push to Android and how it
+    was shown; the delay, the daily cadence and the stop still rest on the published sources and on one
+    first reminder (EV-0127).
 - id: N-REMINDER-STOP-NOTICE
   name: The "we'll stop sending these" notice
   surfaces: [android_push, ios_push, email]

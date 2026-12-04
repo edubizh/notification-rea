@@ -1,12 +1,12 @@
 # Android: the words of the notifications and the asks (D5, Q-035)
 
-Version 1, written 2026-12-01 and corrected at the P3 gate, where three skeptics judged 25 of its claims (EV-0110). Build 6.106.7 (2508), English strings. Everything here was read in the code and in the app's strings table (6,746 English strings). None of it has been seen on a device.
+Version 1, written 2026-12-01 and corrected at the P3 gate, where three skeptics judged 25 of its claims (EV-0110). Build 6.106.7 (2508), English strings. Everything here was read in the code and in the app's strings table (6,746 English strings), except the part "Two pushes as received", added on 2026-12-03: the words of two real pushes on one install.
 
 ## In short
 
 - **The server writes the pushes.** Every visible push type reads its title and body from the server's payload. The app adds only a fallback title for practice and resurrection pushes, and a few buttons [confirmed: EV-0067, EV-0084, EV-0109, EV-0110]. The strings table has no pool of reminder lines and no "we'll stop sending these" notice [inferred from EV-0084: absent from the whole table].
 - **What the app holds** is the words of the asks, the streak alarm, a few buttons and one fallback title [confirmed: EV-0083 to EV-0086, EV-0096, EV-0101, EV-0109].
-- **So the words of the pushes are chosen on Duolingo's side.** That fits a server-side choice among templates (H-02), and the payload's `notification_template` key points the same way. It does not show whether a bandit picks the words or people write campaigns [inferred from EV-0067, EV-0084]. A received push (Q-055) would show what the server actually sends. Public examples are in `findings/prior-art.md`.
+- **So the words of the pushes are chosen on Duolingo's side.** That fits a server-side choice among templates (H-02), and the payload's `notification_template` key points the same way. It does not show whether a bandit picks the words or people write campaigns [inferred from EV-0067, EV-0084]. Two received pushes now show what the server sent to one install ("Two pushes as received", below). Public examples are in `findings/prior-art.md`.
 - **Strings can be replaced at run time.** The app downloads "LiveStrings" for its locale from Duolingo's localization server, and keeps a map from its string resources to numeric ids [confirmed: EV-0110]. So the words of the asks below, and the fallback title, may differ from the shipped text [inferred from EV-0110]. The one bundled file of string experiments holds two, and neither is about notifications [confirmed: EV-0109, EV-0110].
 
 ## By push type: where the words come from
@@ -27,6 +27,21 @@ Sources: [confirmed: EV-0067, EV-0080, EV-0085, EV-0109, EV-0110].
 - The type check around the practice and resurrection button decompiled badly, so which types get it rests on the skeptics' reading (EV-0110).
 
 **Re-sends.** The one-hour and 23:50 re-sends store the push's payload, so they probably repeat its words. The step that posts them again did not decompile [inferred from EV-0067, EV-0078, EV-0110]. "Remind me later" leads to a third re-post. It is a reduced copy, with the title, body and pictures but no buttons or timer [confirmed: EV-0110].
+
+## Two pushes as received
+
+One install, one evening (2026-12-03): two pushes of type `practice`, to a new trial user learning Spanish from English, one day after its one lesson [observed: EV-0123, EV-0126, EV-0127]. The anatomy of the push is in `README.md` ("A received push, end to end").
+
+| | Title | Body | Flag in the payload |
+|---|---|---|---|
+| The first reminder, 24 hours after the lesson | Don’t skip a day 😏 | Let’s get practicing in Spanish today! | none |
+| The evening push | Ready to practice? | Dive into your Spanish lesson now! | `is_churn_prevention_extra` |
+
+- **The server wrote both.** Title and body came in the payload, as the code reading said they would [observed: EV-0126]. Each push also carried its own `notification_template` id [observed: EV-0126]. So the server names the template it chose, which fits a choice among templates (H-02); it still does not show who or what chooses [inferred from EV-0126].
+- **The course is filled in.** Both bodies name the language the user is learning [observed: EV-0126].
+- **The server also sends the look.** The words come again inside two layouts, one collapsed and one expanded, for Android 12 and later. They set the text to Duolingo's green in light and dark mode, the title in bold, and a picture at the end of the row: a file named `wave-duo.png`, which on screen is a waving Duo [observed: EV-0126].
+- **The button is the app's.** The shown notification had one button, "Remind me later", and the payload had no `actions` key [observed: EV-0126]. That fits the code, where the reminder button's label is a string of the app [confirmed: EV-0067, EV-0080].
+- **The flagged one was the milder one.** The push flagged as churn prevention asks a question and invites; the plain first reminder is the one that says "Don’t skip a day" [observed: EV-0126]. Two pushes are too few to call that a pattern.
 
 ## Notifications the app writes itself
 
@@ -96,5 +111,5 @@ Sources: [confirmed: EV-0067, EV-0080, EV-0085, EV-0109, EV-0110].
 ## Limits
 
 - One build, English only. Downloaded LiveStrings may change any of the words of the asks.
-- The server's words stay unknown until a push is received (Q-055).
+- The server's words are known for two pushes to one install (EV-0126). What it sends on later days, to other users and for other types stays unknown (Q-055).
 - The emoji before "Do my Duolingo" was lost when the table was decoded.

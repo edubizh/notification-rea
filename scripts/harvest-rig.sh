@@ -36,7 +36,10 @@ case "${1:-status}" in
     echo $! >"$out/pids/hooks.pid"
     nohup scripts/notif-poller.sh "$serial" 300 >"$out/poller.out" 2>&1 &
     echo $! >"$out/pids/poller.pid"
-    nohup scripts/harvest-watch.sh "$serial" "$out/watch" "$hours" >"$out/watcher.out" 2>&1 &
+    # The first push was read on 2026-12-03, so the watcher now logs every change and goes on
+    # (HARVEST_KEEP_GOING=0 brings back the stop at the first notification).
+    HARVEST_KEEP_GOING="${HARVEST_KEEP_GOING:-1}" nohup scripts/harvest-watch.sh "$serial" "$out/watch" "$hours" \
+      >"$out/watcher.out" 2>&1 &
     echo $! >"$out/pids/watcher.pid"
     # The whole logcat, not the watcher's filtered one: the watcher ends at the first notification,
     # and what explains a surprise (a zone change, a lost connection) is rarely in the filter.
