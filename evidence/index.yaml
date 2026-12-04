@@ -3501,3 +3501,30 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-lesson-time.md
   sha256: 8a52a9f0517b234b97344885e4fe2b457d1bbc0060bfd24e83ddc90d007aae86
   collected_by: chief
+- id: EV-0128
+  kind: device-observation
+  title: After the zone change of 2026-12-02 two app processes queued no request; the third scheduled
+    the queued-request worker 0.6 s after its start (Q-043)
+  collected: '2026-12-03'
+  source: 'The watcher''s filtered logcat of 2026-12-02 on duo-root (folder q043-harvest-20261202d): process
+    starts of com.duolingo and WorkManager''s lines for QueueItemWorker and RefreshWidgetWorker. Found
+    by a skeptic of the claim audit of 2026-12-03 and checked by the chief'
+  summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install, never opened). The phone''s
+    zone changed to GMT at about 19:07 EST on 2026-12-02 (EV-0123). After it, Android started the app''s
+    process three times before the emulator ended at 23:24: at 19:07:24 for StreakWidgetUpdateBroadcastReceiver,
+    at 20:28:25 for a WorkManager job and at 21:30:34.9 for a WorkManager job. The first two lived about
+    an hour each and the log has no QueueItemWorker line for them. In the third, QueueItemWorker was scheduled
+    at 21:30:35.55, 0.6 s after the start, and reported success at 21:30:36.05; the app''s saved user
+    object has the write time 21:30:36 and holds GMT (EV-0123). So the zone reached the saved user 2 hours
+    23 minutes after the change, at the third process start after it, and not at every start. The log
+    holds no QueueItemWorker line earlier that day. The widget''s RefreshWidgetWorker ran with success
+    in all three processes: at 19:07:26, then at 19:48:04, 20:48:00, 21:47:59 and 22:48:00, one hour apart;
+    the widget''s saved request body has the write time 22:47:59 (EV-0123). The widget''s request carries
+    the zone as well (EV-0125), so which request first told the server about GMT was not seen. The filtered
+    log keeps only lines that name the app, c2dm, FirebaseMessaging or notification events, so a queued
+    request sent without WorkManager would not show in it.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-zone-report-lag-1202.md
+  sha256: c279422c1f3c49a27dfe77bfc0d3ef14522d3149412fcf9560c62494df19d46c
+  collected_by: chief

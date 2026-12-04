@@ -140,6 +140,7 @@ Each item names the question that will supply it.
 - **Social and league notifications** (Q-032).
 - **The widget**, which is a surface with a state and not an event (Q-033).
 - **A daily cap** across types (Q-055).
+- **What a real install showed on 2026-12-03 and the rules do not have** (Q-055; `findings/longitudinal/README.md`, "Real sends to our own install"): the server sending each push six times in 80 minutes while the phone was offline [EV-0126]; a second practice push, flagged churn prevention, at 21:52 GMT, with no streak saver reaching the phone, which leaves the evening unsettled [EV-0126]; a first reminder 24 hours after the lesson where the rules have 23.5 [EV-0127]; and the timezone the phone reports, which the server's record follows [EV-0125, EV-0126]. Each is one install on one day, so the rules keep their published values until more days have been watched.
 - **Client versus server** for the rules that public sources supplied: `decided_by` is `unknown` for some until the clock runs settle it (Q-050).
 
 ## How the rules get better

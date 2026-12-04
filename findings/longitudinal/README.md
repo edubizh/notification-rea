@@ -257,8 +257,28 @@ No email has reached an inbox of ours. Two third-party records of real inboxes e
 
 So the reminder exists on two channels, and the email one has its own stop, which did not hold in the one log that ran long enough to tell [inferred from EV-0052, EV-0053].
 
+### Real sends to our own install (2026-12-02 and 2026-12-03, Q-055)
+
+One install: the yes install of the sign-up walk. It is a trial user without an account, with notifications allowed, the widget added and smart scheduling on. It did one lesson, at 03:07 on 2026-12-02, and was never opened again [observed: EV-0117, EV-0118, EV-0127]. What arrived is taken apart in `findings/android/README.md` ("A received push, end to end"). Here it is set against the simulator, run for the same settings and the same one lesson. The simulator's column is simulated from its rules and is not evidence.
+
+| | The simulator | The install |
+|---|---|---|
+| The day of the lesson, after it | nothing | nothing, watched from 12:34 to 23:24 [observed: EV-0122, EV-0123] |
+| The first reminder | 23.5 hours after the lesson, at about 02:37 | sent at 03:07:12, which is 24 hours after it [observed: EV-0127] |
+| The icon on the day without a lesson | changes at 12:00, 18:00 and 21:00 | at 19:26 the icon of the 18:00 step was on, and the next check was set for 21:00:30 [observed: EV-0124] |
+| The evening of that day | a streak saver at 22:00 | not settled: a practice push flagged churn prevention was sent at 21:52 GMT (16:52 on the phone's clock); no streak saver reached the phone, and one sent while it was offline could have expired [observed: EV-0126] |
+| Copies posted by the phone | none for a control install | none [observed: EV-0126] |
+| Streak freezes held | two | two [observed: EV-0123, EV-0126] |
+
+- **What the watch covered.** The phone was online and watched from 12:34 to 23:24 on 2026-12-02, and again from 20:01 on 2026-12-03 [observed: EV-0122, EV-0123, EV-0126]. For the 20 hours between, the emulator was down. Firebase had kept what the server sent in those hours and delivered it at the reconnect, each message with its send time [observed: EV-0126]. So the server's side of the gap is known, and what the phone would have shown at the time is not.
+- **A fault that changed the zone the server holds for this user.** From about 19:07 on 2026-12-02 the test phone was on GMT, by a fault of the emulator. The app's saved user followed 2 hours 23 minutes later, and both pushes received carry GMT [observed: EV-0123, EV-0126, EV-0128]. From 20:01 on 2026-12-03 the app's saved user holds the phone's zone again [observed: EV-0126]. Whether the fault moved a send is not known: the first push does not depend on the zone, and the second fits a round hour in both.
+- **What agrees.** A first reminder about a day after the lesson, sent by the server; the icon's steps on the day without a lesson; nothing from the phone itself on a control install; two freezes held.
+- **What does not.** The delay is 24 hours here, not 23.5: one observation on one new user with one lesson (`findings/sim/rules.yaml` keeps the published value and notes it).
+- **What is not settled.** The evening. The push that reached the phone is a practice reminder, and no streak saver did; but the phone was offline at the hour, a streak saver may have a short lifetime, and 22:00 on the phone's own clock was still ahead when this was first read.
+- **What the simulator does not have.** The server sent each push six times in 80 minutes while the phone was offline [observed: EV-0126]. The app queues a change of the user's timezone when the saved one differs from the phone's [confirmed: EV-0125], and the saved user followed the phone twice without the app being opened [observed: EV-0123, EV-0126, EV-0128]. Neither is a rule yet.
+
 ### Still open
 
 - The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). The APK is installed on `duo-root`; the run is the next emulator slice.
-- Real sends to a browser or an install of ours (Q-055). The first window on the yes install was about 10 minutes on 2026-12-02, from 12:07 to 12:17 local, nine hours after its lesson: nothing arrived [observed: EV-0120]. The second was about five hours the same day, from 12:34 to 17:35, across the stored reminder time of 17:00: again nothing arrived, while the phone held its connection to Firebase and the app held a token [observed: EV-0122]. That agrees with the simulator, which sends no reminder at 17:00 on a day that already has a lesson, so it tests little. The windows that matter are still ahead: about 02:37 on 2026-12-03, which is 23.5 hours after the lesson, and 22:00 on a day without a lesson.
+- More real sends to the same install (Q-055): whether the daily reminder keeps its minute, at what hour the evening push comes now that the server holds the phone's zone again, when a freeze is used and whether a push says so, and what arrives on the seventh day without a lesson. A browser's web pushes and a test inbox for email have not been started.
 - What follows the stop beyond three weeks of email: the seasonal campaigns, the prompts to friends, and whatever restarts the reminders (Q-055).

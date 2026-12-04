@@ -22,9 +22,10 @@ notifications:
     which is 17:00 for a new user (web user object, 2026-11-30). A third-party gallery shows a first
     reminder one hour after onboarding (2025). On the one Android install we watched (2026-12-03), the
     first reminder was sent 24 hours and 2 seconds after the lesson's XP event, not 23.5 hours (EV-0127),
-    and a second practice push, flagged churn prevention, 13 hours 45 minutes later, at 21:52 by the zone
-    the server held (EV-0126). With the phone offline, the server sent each of the two six times in 80
-    minutes (EV-0126).
+    and a second practice push, flagged churn prevention, 13 hours 45 minutes later: 21:52 in GMT, the
+    zone the user record held, and 16:52 on the phone's own clock (EV-0126). With the phone offline, the
+    server sent each of the two six times in 80 minutes; whether a receipt from the phone ends such
+    repeats was not seen (EV-0126).
   conditions:
   - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024). A new web user starts with both on, and with smart scheduling on (2026-11-30).
   - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
@@ -69,9 +70,9 @@ notifications:
     EV-0078, EV-0080). Received on a device, once (EV-0126): two data messages of type practice reached
     one Android install hours late, after it had been offline. The phone put the plain one on the
     Practice Reminder channel and the churn-prevention one on the wobble-ding channel, both in the haptic
-    form, showed one at a time (the second replaced the first), showed nothing for the server's five
-    repeats of each, and set no follow-up of its own; that install is control for the phone's re-send
-    (EV-0119). The label observed covers that the reminder exists as a server push to Android and how it
+    form. The second replaced the first in the shade. The phone showed nothing for the server's five
+    repeats of each and set no follow-up of its own; why it set none was not read, and one candidate is
+    that the install is control for the phone's re-send (EV-0119). The label observed covers that the reminder exists as a server push to Android and how it
     was shown; the delay, the daily cadence and the stop still rest on the published sources and on one
     first reminder (EV-0127).
 - id: N-REMINDER-STOP-NOTICE
@@ -120,8 +121,8 @@ notifications:
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Saver row.'
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: published
-  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080]
-  open_questions: [Q-033, Q-042, Q-050]
+  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126]
+  open_questions: [Q-042, Q-050, Q-055]
   notes: >-
     Duolingo's former CPO calls it the first big win of the streak work (EV-0013). The retention PM
     says a push at 10 PM sounds like spam, but users see this one "by and large as a positive
@@ -132,7 +133,11 @@ notifications:
     from 20:00 local time. It probably posts it again an hour later while it is still showing and the
     streak is not extended; streak_saver is one of the 15 types of a targeted local re-send, but the code
     that decides it did not decompile (EV-0110). Under an experiment it adds a last copy at 23:50
-    (EV-0068, EV-0072, EV-0078, EV-0080).
+    (EV-0068, EV-0072, EV-0078, EV-0080). Not received yet. On the one install we watched, no push of
+    this type reached the phone on the first day without a lesson; what did was a practice push flagged
+    churn prevention, sent at 21:52 GMT to a user with a streak of 1 and two freezes (EV-0126). The
+    phone was offline at that hour, and a streak saver with a short lifetime would have expired unseen,
+    so this does not show that none was sent. It bears on H-14 without settling it.
 - id: N-STREAK-FREEZE-USED
   name: Streak freeze used
   surfaces: [ios_push, android_push]
@@ -259,22 +264,24 @@ notifications:
     at the next local midnight plus up to 59 minutes (EV-0076, EV-0080), and a refresh worker whose code
     holds a 60-minute and a 5-minute constant (EV-0125; its body did not decompile). On the one install
     we watched, Android started the app's process five times between 18:09 and 21:30 of one evening,
-    for the widget, for a job or after the clock was set (EV-0123).
+    for the widget, for a job or after the clock was set (EV-0123). That evening the refresh worker ran
+    at 19:48, 20:48, 21:48 and 22:48, one hour apart (EV-0128).
   copy_examples:
   - 'Come back soon! (minutes after the day''s lesson, streak 1; EV-0117)'
   - 'Extend your streak! (19:36 on the next day, no lesson yet, beside a flame with a red exclamation mark; EV-0124)'
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: observed
-  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125]
+  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125, EV-0128]
   open_questions: [Q-050]
   notes: >-
     The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). Seen on one
     Android install, in two states, on two days (EV-0117, EV-0124). The widget's content comes from the
     server: the app posts a request to /widget/users/{id}/timeline that carries the phone's zone, the
-    streak with its dates, the day the app was last opened and the freezes held (EV-0125). How often that
-    request goes out was not seen: the one saved body we read was written at 22:47 on the day of the
-    sign-up (EV-0123), and the app's check for a changed request compares seven fields, not the zone
-    (EV-0125). How the widget looks later in the evening, and with the streak lost, was not seen.
+    streak with its dates, the day the app was last opened and the freezes held (EV-0125). The saved
+    body we read was written at 22:47:59, the last of the hourly runs of that evening (EV-0123, EV-0128),
+    so the request is at least built at a run. Whether it is sent at every run was not seen, and the
+    app's check for a changed request compares seven fields, not the zone (EV-0125). How the widget
+    looks later in the evening, and with the streak lost, was not seen.
 - id: N-WEB-PUSH
   name: Web push notification
   surfaces: [web_push]
