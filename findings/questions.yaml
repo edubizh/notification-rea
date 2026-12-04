@@ -580,8 +580,9 @@ questions:
   budget_slices: 3
   spent_slices: 3
   answer: 'Read on ONE install of 6.106.7 on one emulator (Android 13), a trial user without an account,
-    on 2026-12-03: two pushes, both practice reminders, delivered together and hours late after the
-    phone had been offline for 20 hours. Payload: a Firebase data message of type practice with 29
+    on 2026-12-03: two practice reminders, delivered together and hours late after the phone had been
+    offline for 20 hours; their two silent re-posts an hour later; and one streak saver, received in
+    the second it was sent, at 22:28:34. The reminders first. Payload: a Firebase data message of type practice with 29
     keys (seven are Firebase''s own): title, body, an icon URL, a template id, two layouts for Android
     12 and later, the user as the server sees it (timezone, streak freezes held, streak frozen or not),
     switches for the phone (resend_driver backend, grouping by type, a stale rule), a notification id
@@ -600,9 +601,13 @@ questions:
     stays away (Q-055): a tap starts the launch activity with a trampoline activity on top that
     carries the type, the id, the time shown and the template; a swipe starts a proxy service that
     reports the dismissal; the button starts a service (two intents carry REMIND_LATER, one wrapping
-    the other). Not seen: the screen a tap lands on, a push shown at the hour it was meant for, a
-    push delivered while the phone was online (so whether a receipt ends the server''s repeats), and
-    any type but practice. Checked by a claim audit, three votes per claim (2026-12-03). Reading:
+    the other). The streak saver: type streak_saver with the hint streak_saver_live and a timer that
+    runs out at 00:00; a channel of its own with high importance; shown beside the reminder as a red
+    countdown to midnight with one button, Save Streak, which starts an activity; the user held two
+    freezes. The three pushes the phone confirmed were not sent again. Not seen: the screen a tap
+    lands on, a practice reminder at the hour it was meant for, and what follows a streak saver
+    (a re-post, 23:50, midnight). The parts on the reminders were checked by a claim audit, three
+    votes per claim (2026-12-03); the streak saver came after it. Reading:
     findings/android/README.md, "A received push, end to end".'
   confidence: observed
   evidence:
@@ -612,6 +617,7 @@ questions:
   - EV-0126
   - EV-0127
   - EV-0129
+  - EV-0131
 - id: Q-044
   question: Which experiment arms does the test install get for the notification asks and rewards
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the

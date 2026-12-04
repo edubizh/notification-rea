@@ -17,7 +17,7 @@ What version 1 rests on:
 - two walks of the Android sign-up on one emulator, one saying no and one saying yes, and the experiment arms those two installs stored
 - the simulator, which replays the rules read from all of this
 
-When this version was written, no notification had been received on any surface. So this is an analysis of the design as described, as coded, and for the Android sign-up as shown on one device. It is not yet an analysis of the messages as delivered. Since then two practice reminders have been received on one Android install (2026-12-03) [observed: EV-0126]; they are described in `findings/android/README.md` and are not yet worked into the levers below.
+When this version was written, no notification had been received on any surface. So this is an analysis of the design as described, as coded, and for the Android sign-up as shown on one device. It is not yet an analysis of the messages as delivered. Since then two practice reminders, their re-posts an hour later and one streak saver have been received on one Android install, on one evening (2026-12-03) [observed: EV-0126, EV-0129, EV-0131]; they are described in `findings/android/README.md` and are not yet worked into the levers below.
 
 ## 1. The design in thirteen sentences
 

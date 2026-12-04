@@ -11,8 +11,8 @@ This report can be read on its own. It says what Duolingo sends and asks, when a
 - **Public sources.** What Duolingo's own people have said and published between 2017 and 2026, and the data Duolingo released with its 2020 paper.
 - **Simulated.** The rules from all of the above, replayed day by day for every combination of settings, phone, experiment arms and per-user values (`longitudinal/matrix.md`). A simulated number is never evidence. It carries the labels of the rules behind it.
 - **iOS** is known from public sources only.
-- **Observed since version 1, and not yet worked into the sections below:** two delivered pushes, on Android, on one install. They are practice reminders that the server had sent while the test phone was offline, received together on 2026-12-03 and read end to end [observed: EV-0126]. What they add is in `findings/android/README.md` ("A received push, end to end").
-- **Not observed at all:** a delivered email, a web push, or any push other than those two.
+- **Observed since version 1, and not yet worked into the sections below:** delivered pushes, on Android, on one install, on one evening (2026-12-03). Two practice reminders that the server had sent while the test phone was offline; one hour after their delivery, the server's silent re-post of each; and a streak saver at 22:28, received as it was sent [observed: EV-0126, EV-0129, EV-0131]. On the same evening the home-screen icon's 21:00 step was seen as it ran [observed: EV-0130]. What they add is in `findings/android/README.md` ("A received push, end to end").
+- **Not observed at all:** a delivered email, a web push, or any push other than those five.
 
 So the timing of the server's pushes is what Duolingo says it does. The phone's layer is what the code says it can do. Which of the phone's paths run for an ordinary user, and what really arrives, is not known yet.
 

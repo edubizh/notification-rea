@@ -3592,3 +3592,42 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-icon-2109.md
   sha256: aa7a92f5cd0204a5ff294f378174167cafaaa719b91dbbb332e8ecca962ecd7e
   collected_by: chief
+- id: EV-0131
+  kind: device-observation
+  title: 'A streak saver received live at 22:28:34: a red countdown to midnight, high importance, shown
+    beside the reminder; not re-sent after its receipt (Q-043, Q-055)'
+  collected: '2026-12-03'
+  source: Frida observe hooks on duo-root (the receiver of the Firebase delivery broadcast, NotificationManager.notify
+    and createNotificationChannel, PendingIntent.get*, AlarmManager.set*), read with scripts/harvest-events.py;
+    the phone's whole logcat; adb dumpsys notification and alarm at 22:30:14; a screenshot of the shade
+    at 22:30:16; the watch log's notes of the counts read through the evening; folder q043-harvest-20261203a
+  summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install on duo-root: a trial user,
+    a streak of 1 from one lesson on 2026-12-02, no lesson on 2026-12-03, two streak freezes held, never
+    opened). Online from 20:01:02 EST on 2026-12-03, in the Mac''s zone (US Eastern); the app''s saved
+    user holds that zone since 20:01:34 and held GMT before (EV-0126). What came from 20:01 to 22:34:
+    the 12 deliveries of the reconnect (EV-0126), the two re-posts of 21:01 (EV-0129), and at 22:28:34
+    one data message of type streak_saver, received in the same second it was sent. Nothing came at 21:52
+    or at 22:00 on the phone''s clock, and the two re-posts were not sent again at 5, 16, 17, 32 or 80
+    minutes. The streak saver: 27 keys; title ''Your streak is in danger!'', body ''Complete a lesson
+    now to keep your 1 day streak alive''; client_hint=streak_saver_live; a timer object with the text
+    ''Do a lesson!'' and an expiration of hour 0, minute 0; two layouts with red text and an image named
+    duo_walking_on_fire with the animation type terminator_duo; num_streak_freezes=2; timezone = the Mac''s
+    zone; resend_driver=backend; retry_count 0; normal priority; ttl 2419200 s, the same as the practice
+    pushes. On the phone: Android had started a process of the app at 22:26:31 for a job; the app created
+    the channel id_streak_saver_wobble_ding_haptic (named Streak Saver, importance 4, sound wobble_ding,
+    vibration) and posted the notification under tag streak_saver, id 0, with a group summary; the phone''s
+    log has an alert for it (buzz and beep). The practice reminder under tag practice stayed: at 22:30
+    both were in the shade. The streak saver showed a red countdown (1:29:42 at 22:30:16), ''Do a lesson!'',
+    a dark red Duo and one button, ''Save Streak''; the phone''s record says its tap and its button each
+    start an activity and its swipe starts a service. The app ran its icon worker and set the icon''s
+    next check anew, for 00:45:30 (it had been 00:59:30); it ran its follow-up worker, looked up the intents
+    of kind ONE_HOUR and LATE_STREAK_SAVER without creating them (FLAG_NO_CREATE) and set no other alarm.
+    Its shown and received workers reported success at 22:28:35.1. By 22:34:22 the streak saver had not
+    been sent again, where the pushes sent to the offline phone each had a repeat after 5 minutes. Limits:
+    one evening; the zone the server held had changed two and a half hours before; the hours after 22:34
+    (a re-post after one hour, 23:50, midnight) are not in this entry.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-evening-online.md
+  sha256: 3a785ca734636a82fc497e4da1b541090c292aee6439e5cd7e17ca1bfb8efb3f
+  collected_by: chief
