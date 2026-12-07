@@ -8,13 +8,21 @@
 #   scripts/clock-run.sh dump <run_dir> <label>      # `summary <dump folder>` prints an earlier one again
 #   scripts/clock-run.sh step <run_dir> <label> '<YYYY-MM-DD HH:MM:SS>' [settle_seconds=20]
 #   scripts/clock-run.sh runjob <run_dir> <label> <job_id> [settle_seconds=15]
+#   scripts/clock-run.sh next <run_dir> [settle_seconds=20]      # one hop, to the stop the app's own schedule names
+#   scripts/clock-run.sh until <run_dir> '<YYYY-MM-DD HH:MM:SS>' [max_hops=12] [settle_seconds=20]
 # <run_dir> belongs under workspace/. Each dump is a folder <NN>-<label>/ holding the device's time,
-# `dumpsys alarm`, `dumpsys jobscheduler`, `dumpsys notification --noredact`, `dumpsys package` and
-# WorkManager's unfinished work, and prints the app's part of each. The target of `step` is local time in the device's zone, as the
-# device itself reads it; a hop that is not forwards is refused (exit 4). Hop to just past one alarm,
-# never across two: an alarm that fires late decides by the hour it fires at. An inexact alarm fires
-# on the hop only when the hop passes the END of its window (origWhen plus window in the dump); inside
-# the window Android holds it, as on a real phone, for up to the window's length of real time.
+# `dumpsys alarm`, `dumpsys jobscheduler`, `dumpsys notification --noredact`, `dumpsys package`,
+# WorkManager's unfinished work and a screenshot, and prints the app's part of each. The target of
+# `step` is local time in the device's zone, as the device itself reads it; a hop that is not
+# forwards is refused (exit 4). Hop to just past one alarm, never across two: an alarm that fires
+# late decides by the hour it fires at. An inexact alarm fires on the hop only when the hop passes
+# the END of its window (origWhen plus window in the dump); inside the window Android holds it, as
+# on a real phone, for up to the window's length of real time.
+# `next` reads the app's alarms and waiting work and hops to the earliest stop: a second past the
+# end of an alarm's window, or past a job's due time (`nrea clock-next`; housekeeping work is no
+# stop). Exit 5 when nothing is ahead. `until` repeats that while the next stop lies before the given
+# time and the limit of hops is not reached. Both print each dump in five lines (`nrea clock-brief`);
+# `summary <dump folder>` prints all of one.
 # `runjob` forces one job (`cmd jobscheduler run -f`); it shows what the job does, not when Android
 # would have run it.
 # CLOCK_RUN_ADB names another adb (the tests use a stub); CLOCK_RUN_SERIAL another device.
@@ -65,18 +73,12 @@ summary() {  # <dump folder>: the app's alarms, jobs, notifications and enabled 
   awk '/enabledComponents:/{f=1;next} f&&/^ +[a-z]+\./{print;next} {f=0}' "$d/package.txt"
 }
 
-dump() {  # <run_dir> <label>
-  local run="$1" label="$2" n d
-  mkdir -p "$run"
-  n="$(find "$run" -maxdepth 1 -type d -name '[0-9][0-9]-*' | wc -l | tr -d ' ')"
-  d="$run/$(printf '%02d' $((n + 1)))-$label"; mkdir -p "$d"
-  { echo "mac: $(date '+%F %T %Z') ($(date +%s))"
-    echo "device: $(dev "date '+%F %T %Z'") ($(dev date +%s)), uptime $(dev cat /proc/uptime)"
-  } >"$d/when.txt"
+brief() { uv run nrea clock-brief "$1"; }  # <dump folder>: the same in five lines
+show=summary  # what `dump` prints; `next` and `until` print `brief`
+
+schedule_to() {  # <folder>: the alarms, and WorkManager's unfinished work
+  local d="$1"
   dev dumpsys alarm >"$d/alarm.txt"
-  dev dumpsys jobscheduler >"$d/jobs.txt"
-  dev dumpsys notification --noredact >"$d/notif.txt"
-  dev dumpsys package "$PKG" >"$d/package.txt"
   # WorkManager's own table says which worker each job is. Read from a copy, without the input blobs.
   "$ADB" -s "$serial" shell "cat >/data/local/tmp/clock-run-work.sql" <<'SQL'
 SELECT s.system_id, replace(w.worker_class_name, 'com.duolingo.', ''), w.state, w.initial_delay / 1000,
@@ -91,7 +93,46 @@ SQL
     cp /data/data/$PKG/no_backup/androidx.work.workdb* /data/local/tmp/wm/ &&
     sqlite3 -separator \" | \" /data/local/tmp/wm/androidx.work.workdb </data/local/tmp/clock-run-work.sql'" \
     >"$d/work.txt" 2>&1 || true
-  summary "$d"
+}
+
+dump() {  # <run_dir> <label>
+  local run="$1" label="$2" n d
+  mkdir -p "$run"
+  n="$(find "$run" -maxdepth 1 -type d -name '[0-9][0-9]-*' | wc -l | tr -d ' ')"
+  d="$run/$(printf '%02d' $((n + 1)))-$label"; mkdir -p "$d"
+  { echo "mac: $(date '+%F %T %Z') ($(date +%s))"
+    echo "device: $(dev "date '+%F %T %Z'") ($(dev date +%s)), uptime $(dev cat /proc/uptime)"
+  } >"$d/when.txt"
+  schedule_to "$d"
+  dev dumpsys jobscheduler >"$d/jobs.txt"
+  dev dumpsys notification --noredact >"$d/notif.txt"
+  dev dumpsys package "$PKG" >"$d/package.txt"
+  "$ADB" -s "$serial" exec-out screencap -p >"$d/screen.png" 2>/dev/null || true
+  "$show" "$d"
+}
+
+hop() {  # <run_dir> <label> <epoch> <settle>: the offline check, the move, then a dump
+  local run="$1" label="$2" epoch="$3" settle="$4" now
+  offline_or_refuse
+  now="$(dev date +%s)"
+  [[ "$epoch" =~ ^[0-9]+$ && "$now" =~ ^[0-9]+$ ]] || { echo "could not read the device's clock" >&2; exit 1; }
+  (( epoch > now )) || { echo "REFUSED: the target is not after the device's clock." >&2; exit 4; }
+  # A hop stands for hours, in which Android would have dropped the app's cached process. Drop it
+  # the same way first: WorkManager sets its jobs against the new clock only when a process starts
+  # (seen 2026-12-06: a process that outlived a hop kept its old delays). CLOCK_RUN_KEEP_PROCESS=1 skips this.
+  [ "${CLOCK_RUN_KEEP_PROCESS:-0}" = 1 ] || dev am kill "$PKG" >/dev/null 2>&1 || true
+  dev "su 0 date @$epoch" >/dev/null
+  echo "clock moved +$(( (epoch - now) / 3600 )) h $(( (epoch - now) % 3600 / 60 )) min, to $(dev "date '+%F %T %Z'")"
+  sleep "$settle"
+  dump "$run" "$label"
+}
+
+look() {  # <run_dir>: sets stop_at, stop_label and stop_reason from the device as it is now; 1 if nothing is ahead
+  local run="$1" line
+  mkdir -p "$run/.look"
+  schedule_to "$run/.look"
+  line="$(uv run nrea clock-next "$run/.look")" || return $?
+  IFS=$'\t' read -r stop_at stop_label stop_reason <<<"$line"
 }
 
 case "${1:-}" in
@@ -106,22 +147,36 @@ case "${1:-}" in
   step)
     run="${2:?run_dir}"; label="${3:?label}"; target="${4:?'YYYY-MM-DD HH:MM:SS', device-local}"; settle="${5:-20}"
     offline_or_refuse
-    epoch="$(dev "date -d '$target' +%s")"; now="$(dev date +%s)"
-    [[ "$epoch" =~ ^[0-9]+$ && "$now" =~ ^[0-9]+$ ]] || { echo "could not read the device's clock" >&2; exit 1; }
-    (( epoch > now )) || { echo "REFUSED: $target is not after the device's clock." >&2; exit 4; }
-    # A hop stands for hours, in which Android would have dropped the app's cached process. Drop it
-    # the same way first: WorkManager sets its jobs against the new clock only when a process starts
-    # (seen 2026-12-06: a process that outlived a hop kept its old delays). CLOCK_RUN_KEEP_PROCESS=1 skips this.
-    [ "${CLOCK_RUN_KEEP_PROCESS:-0}" = 1 ] || dev am kill "$PKG" >/dev/null 2>&1 || true
-    dev "su 0 date @$epoch" >/dev/null
-    echo "clock moved +$(( (epoch - now) / 3600 )) h $(( (epoch - now) % 3600 / 60 )) min, to $(dev "date '+%F %T %Z'")"
-    sleep "$settle"
-    dump "$run" "$label";;
+    hop "$run" "$label" "$(dev "date -d '$target' +%s")" "$settle";;
+  next)
+    run="${2:?run_dir}"; settle="${3:-20}"; show=brief
+    offline_or_refuse
+    look "$run" || exit 5
+    echo "next stop: $stop_reason"
+    hop "$run" "$stop_label" "$stop_at" "$settle";;
+  until)
+    run="${2:?run_dir}"; target="${3:?'YYYY-MM-DD HH:MM:SS', device-local}"; max="${4:-12}"; settle="${5:-20}"; show=brief
+    offline_or_refuse
+    limit="$(dev "date -d '$target' +%s")"
+    [[ "$limit" =~ ^[0-9]+$ ]] || { echo "could not read $target on the device" >&2; exit 1; }
+    hops=0
+    while :; do
+      look "$run" || exit 5
+      if (( stop_at > limit )); then
+        echo "stopped after $hops hops: the next stop lies after $target ($stop_reason)"; break
+      fi
+      if (( hops >= max )); then
+        echo "stopped after $hops hops, the limit; the next stop is: $stop_reason"; break
+      fi
+      echo "next stop: $stop_reason"
+      hop "$run" "$stop_label" "$stop_at" "$settle"
+      hops=$((hops + 1))
+    done;;
   runjob)
     run="${2:?run_dir}"; label="${3:?label}"; job="${4:?job id}"; settle="${5:-15}"
     offline_or_refuse
     dev "cmd jobscheduler run -f $PKG $job"
     sleep "$settle"
     dump "$run" "$label";;
-  *) sed -n '2,18p' "$0"; exit 1;;
+  *) sed -n '2,28p' "$0"; exit 1;;
 esac

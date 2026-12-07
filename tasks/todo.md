@@ -2,17 +2,20 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-050`, from a shell that ran `source scripts/env.sh`. The lapse to day 30 on `duo-root`, offline, from the snapshot `q055-day1-offline`, with `scripts/clock-run.sh` (STATUS, Next slices, item 1; `docs/03-environment.md`, "Clock runs"). On battery, take `/kickoff Q-074` instead. If the session falls between the late evening of 2026-12-09 and 2026-12-11, do the 15-minute reconnect first (Q-058; STATUS, Handoff, "The next reconnect").
+Next: `/kickoff Q-050`, from a shell that ran `source scripts/env.sh`, with the Mac plugged in. The lapse to day 30 on `duo-root`, offline, from the snapshot `q055-day1-offline`, with `scripts/clock-run.sh until` (STATUS, Next slices, item 1, and Handoff, "How to run the lapse"). On battery, take `/kickoff Q-074` instead. If the session falls between the late evening of 2026-12-09 and 2026-12-11, do the 15-minute reconnect first (Q-058; STATUS, Handoff, "The next reconnect").
 
-## Review of the last slice (Q-042, slice 1 of 2, 2026-12-06)
+## Review of the last slice (Q-050, slice 1 of 3, 2026-12-07)
 
-- **Asked for:** which mechanism makes each local schedule fire in an offline clock run, and whether the app then does what it does at the real time.
-- **Landed:** `scripts/clock-run.sh` with its offline check and `tests/test_clock_run_script.py`; run A, three days in eleven hops (EV-0136, EV-0137); run B, the control (EV-0141); the code behind the new steps (EV-0138 to EV-0140); a section in the Android notes, the protocol corrected, the environment notes, the device agent's method, two catalog entries. Q-042 answered (observed) in one slice. 334 tests, `make check` green.
-- **What the plan had wrong:** it expected alarms to fire on a hop and jobs to need a forced run. Jobs ran by themselves; the inexact alarm waited for its window's end. The first hop past the alarm showed it, because the alarm dump was read before anything else.
-- **What worked:** the hard rule inside the tool, tested with a stand-in for adb, so two snapshot loads and thirteen hops stayed offline by a check and not by care; a short summary per step; using the control's wait for a code read by an agent, and checking five of its claims in the tree; shortening the control to a hop near the window's end when the Mac went onto battery.
+- **Asked for:** the full clock run. The Mac was on battery for the whole session, so the run was not started, and the slice took what the run needs first.
+- **Landed:**
+  - `src/nrea/clockrun.py` with `nrea clock-next` and `nrea clock-brief`; `scripts/clock-run.sh next` and `until`; a screenshot in every dump. On the pilot's dumps the finder names the hops chosen by hand.
+  - A `no_network` span in the simulator; the scenario `clock-run-pilot`, `findings/sim/observed/clock-run-pilot.yaml` and `tests/test_sim_clock_run.py`; "The simulator beside the pilot" in the longitudinal notes.
+  - 384 tests, `make check` green. No evidence added and no rule changed.
+- **What the plan had wrong:** it listed the replay test as one item with a shade rule in it. A shade would change every transcript and the matrix's counts for an observation of three days. It is a named disagreement now, to be decided with the run to day 30 in hand.
+- **What worked:** checking the finder against the pilot's own dumps before any device; changing the observed data in memory to see each replay test fail, since the test and its data were written together; one `until` call for several hops, with the offline check before each.
 - **What to watch:**
-  - A tracked file was patched from the shell once more, against the lesson of 2026-11-30. The lesson is sharper now.
-  - The first job summary printed other apps' jobs: its filter kept a flag past the section. Fixed before the first hop.
-  - Two of the chief's own first readings were too strong and were rewritten after the code read: "the phone keeps its own count of the streak" and "the widget is drawn on the phone". Each fits two explanations, and the notes now say so.
-  - The analyst used 48 tool calls for a budget of 30.
-  - None of this slice is audited. It goes to the P4 and P5 gates.
+  - Two tracked test files were appended to with a shell heredoc, against the standing lesson. The lesson now names appending.
+  - Two of the new tests passed before their feature existed, and one of them then failed for the test's own fault. A test of "this still happens" proves nothing until the feature is in.
+  - `next` and `until` have never run against a device. The first hop of the next slice is their test.
+  - The safety check timed out on batches of edits to one file three times. One edit per call went through each time.
+  - None of this slice is audited. It goes to the P5 gate.

@@ -106,6 +106,8 @@ adb shell 'su 0 kill $(pidof frida-server); su 0 /data/local/tmp/frida-server -D
 adb logcat -v threadtime -b main,system,events,crash -T 1 > <run>/logcat-full.txt                              # background
 scripts/clock-run.sh dump <run> baseline
 scripts/clock-run.sh step <run> <label> '2026-12-04 01:59:31'    # one alarm per hop; 30 s to settle is enough
+scripts/clock-run.sh next <run>                                  # or let the stepper find the stop: one hop
+scripts/clock-run.sh until <run> '2026-12-09 00:00:00' 12        # hops in a row, 12 at most, each checked offline
 adb emu avd snapshot load q055-day4-offline              # the live install back, before any network
 adb shell reboot -p                                      # a cold boot takes the Mac's clock again
 ```
@@ -114,6 +116,10 @@ adb shell reboot -p                                      # a cold boot takes the
 - `step` refuses to move the clock unless airplane mode is on, the packet block is in place, a ping fails and automatic time is off. A snapshot load brings back the snapshot's settings, automatic time among them, so run `guard` after every load.
 - Hop to the END of an inexact alarm's window (`origWhen` plus `window` in the dump, plus a second). Inside the window Android holds the alarm for up to an hour of real time.
 - `step` drops the app's cached process first (`am kill`), so that the time change starts a new one and WorkManager sets its jobs against the new clock.
+- `next` reads the app's alarms and WorkManager's waiting work from the device and hops to the earliest stop: one second past the end of an alarm's window, or past a job's due time. So a job keeps its own hour: the pilot's last hop crossed 04:00 and ran the stale-push job at 22:00, and `next` stops at 04:00 first. Five housekeeping workers are no stop (`HOUSEKEEPING` in `src/nrea/clockrun.py`); a worker that is not on that list is one, so a worker nobody has seen yet gets its own hop. An alarm that counts time since boot is named as out of a hop's reach. Exit 5 means nothing is ahead.
+- `until` repeats `next` while the next stop lies before the given time, up to its limit of hops. Run it for about five days a call and read each call's output before the next.
+- `next` and `until` print each dump in five lines: alarms, waiting work, the shade, the launcher alias (`uv run nrea clock-brief <dump folder>`; `scripts/clock-run.sh summary <dump folder>` prints all of one). `uv run nrea clock-next <dump folder>` names the stop for any dump on disk. On the pilot's fourteen dumps it names the hops the pilot chose by hand.
+- Every dump holds `screen.png`, a screenshot of whatever the phone shows. Leave the home screen with the widget open before a run.
 - A load takes about seven seconds, and three days took eleven hops and 14 minutes.
 
 ## Long runs and sleep

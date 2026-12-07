@@ -57,6 +57,10 @@ def simulate(scenario: Scenario, ruleset: RuleSet) -> list[Event]:
         events.append(_user_event(scenario, first, "phone off"))
         if back < scenario.end:
             events.append(_user_event(scenario, back, "phone on"))
+    for first, back in scenario.offline:
+        events.append(_user_event(scenario, first, "network off"))
+        if back < scenario.end:
+            events.append(_user_event(scenario, back, "network on"))
     events += [_user_event(scenario, at, "contact") for at in scenario.contacts]
     events += _posted([event for rule in ruleset.rules for event in fired[rule.id]])
     # Stable sort: at equal times the user's own action comes first, then rules in file order.
@@ -136,7 +140,9 @@ def _fire(rule: Rule, scenario: Scenario, ruleset: RuleSet, fired: Fired) -> lis
         limit_assumed = _allows(rule.limit, at, events, ruleset, scenario)
         if limit_assumed is None:
             continue
-        waits = off and rule.surface == "push"
+        # A push waits for a phone that is off or has no network. The phone's own posts do not.
+        unreachable = off or scenario.is_offline(at)
+        waits = unreachable and rule.surface == "push" and rule.decided_by != "client"
         delivery, delivery_assumed = _waiting(at, scenario, ruleset) if waits else (None, ())
         assumed = timing_assumed + condition_assumed + limit_assumed + delivery_assumed
         events.append(

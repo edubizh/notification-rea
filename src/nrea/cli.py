@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from nrea import evidence, guard, notiflog, sanitize, status, validate
+from nrea import clockrun, evidence, guard, notiflog, sanitize, status, validate
 from nrea.paths import RepoPaths
 from nrea.sim import files as sim_files
 from nrea.sim import lifecycle as sim_lifecycle
@@ -96,6 +96,32 @@ def _cmd_notiflog(args: argparse.Namespace) -> int:
         print(f"notif-log: {len(events)} event(s) -> {args.out}")
     else:
         sys.stdout.write(out)
+    return 0
+
+
+def _cmd_clock_next(args: argparse.Namespace) -> int:
+    """Print `<epoch> TAB <label> TAB <reason>` for the stepper; exit 1 if nothing is ahead."""
+    try:
+        schedule = clockrun.read_folder(Path(args.dump))
+    except ValueError as err:
+        print(f"clock-next: {args.dump}: {err}", file=sys.stderr)
+        return 2
+    for alarm in clockrun.out_of_reach(schedule):
+        print(f"note: alarm {alarm.tag} counts time since boot; no hop reaches it", file=sys.stderr)
+    stop = clockrun.next_stop(schedule)
+    if stop is None:
+        print("no stop ahead: no alarm window ends and no job comes due", file=sys.stderr)
+        return 1
+    print(f"{stop.at}\t{stop.label}\t{stop.reason}")
+    return 0
+
+
+def _cmd_clock_brief(args: argparse.Namespace) -> int:
+    try:
+        print("\n".join(clockrun.brief(Path(args.dump))))
+    except ValueError as err:
+        print(f"clock-brief: {args.dump}: {err}", file=sys.stderr)
+        return 2
     return 0
 
 
@@ -198,6 +224,13 @@ def build_parser() -> argparse.ArgumentParser:
     n.add_argument("--package", default="com.duolingo")
     n.add_argument("--out")
     n.set_defaults(func=_cmd_notiflog)
+
+    c = sub.add_parser("clock-next", help="the next stop of an offline clock run, from a dump")
+    c.add_argument("dump", help="a dump folder of scripts/clock-run.sh (alarm.txt, work.txt)")
+    c.set_defaults(func=_cmd_clock_next)
+    cb = sub.add_parser("clock-brief", help="one dump of a clock run in five lines")
+    cb.add_argument("dump", help="a dump folder of scripts/clock-run.sh")
+    cb.set_defaults(func=_cmd_clock_brief)
 
     m = sub.add_parser("sim", help="replay the reconstructed rules over a synthetic user")
     msub = m.add_subparsers(dest="sim_cmd", required=True)

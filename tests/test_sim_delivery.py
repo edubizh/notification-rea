@@ -288,3 +288,73 @@ def test_the_timeline_shows_the_phone_going_off_and_on_and_the_contact() -> None
     )
     shown = [(e.day, f"{e.at:%H:%M}", e.emits) for e in simulate(user, ruleset()) if e.day == 1]
     assert shown == [(1, "08:00", "phone off"), (1, "20:00", "phone on"), (1, "20:01", "contact")]
+
+
+# --- a phone that is on and has no network (a clock run, Q-050) -------------------------------
+
+
+def icons(events: list[Event]) -> list[tuple[int, str]]:
+    return [(e.day, f"{e.at:%H:%M}") for e in events if e.rule == "R-ICON"]
+
+
+def test_a_phone_without_a_network_still_decides_for_itself() -> None:
+    rules = ruleset(ICON, ladder=LADDER)
+    cut_off = one_lesson(no_network=[span((1, "08:00"), (1, "20:00"))])
+    assert (1, "12:00") in icons(simulate(cut_off, rules))
+    # ... which a phone that is off does not
+    switched_off = one_lesson(phone_off=[span((1, "08:00"), (1, "20:00"))])
+    assert (1, "12:00") not in icons(simulate(switched_off, rules))
+
+
+def test_a_push_to_a_phone_without_a_network_waits_for_the_network() -> None:
+    user = one_lesson(no_network=[span((1, "08:00"), (1, "20:00"))])
+    (first, *_) = reminders(simulate(user, ruleset(REMINDER, ladder=LADDER)))
+    assert first.at == at(1, "10:00")
+    assert first.delivery is not None
+    assert first.delivery.arrived == at(1, "20:00")
+    assert first.delivery.sends == 6
+
+
+def test_a_phone_that_never_gets_its_network_back_never_gets_the_push() -> None:
+    user = one_lesson(no_network=[span((1, "08:00"))])
+    (first, *_) = reminders(simulate(user, ruleset(REMINDER, ladder=LADDER)))
+    assert first.delivery is not None and first.delivery.arrived is None
+
+
+def test_a_push_waits_through_a_span_off_that_follows_one_without_a_network() -> None:
+    user = one_lesson(
+        no_network=[span((1, "08:00"), (1, "12:00"))], phone_off=[span((1, "12:00"), (1, "20:00"))]
+    )
+    assert user.back_on(at(1, "10:00")) == at(1, "20:00")
+
+
+def test_what_the_phone_itself_posts_does_not_wait_for_a_network() -> None:
+    own = {**ICON, "id": "R-OWN", "emits": "N-PRACTICE-REMINDER", "surface": "push"}
+    user = one_lesson(no_network=[span((1, "08:00"), (1, "20:00"))])
+    posted = [e for e in simulate(user, ruleset(own, ladder=LADDER)) if e.rule == "R-OWN"]
+    assert [(e.day, f"{e.at:%H:%M}", e.delivery) for e in posted][:2] == [
+        (0, "12:00", None),
+        (1, "12:00", None),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("more", "message"),
+    [
+        ({"contacts": [{"day": 1, "at": "09:00"}]}, "contact"),
+        ({"phone_off": [span((1, "10:00"), (1, "22:00"))]}, "overlap"),
+        ({"no_network": [span((1, "08:00"), (1, "07:00"))]}, "ends before"),
+    ],
+)
+def test_a_span_without_a_network_that_cannot_be_is_refused(
+    more: dict[str, Any], message: str
+) -> None:
+    doc = {"no_network": [span((1, "08:00"), (1, "20:00"))], **more}
+    with pytest.raises(ValueError, match=message):
+        one_lesson(**doc)
+
+
+def test_the_timeline_shows_the_network_going_and_coming_back() -> None:
+    user = one_lesson(days=3, no_network=[span((1, "08:00"), (1, "20:00"))])
+    shown = [(e.day, f"{e.at:%H:%M}", e.emits) for e in simulate(user, ruleset()) if e.day == 1]
+    assert shown == [(1, "08:00", "network off"), (1, "20:00", "network on")]

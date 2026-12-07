@@ -46,6 +46,16 @@
         "properties": { "from": { "$ref": "#/$defs/moment" }, "to": { "$ref": "#/$defs/moment" } }
       }
     },
+    "no_network": {
+      "type": "array",
+      "description": "The spans in which the phone is on and has no network, in time order, as in an offline clock run. The phone still decides for itself: its icon, its own notifications. A push sent then waits until the network is back. A span without `to` lasts to the end. It may not overlap a `phone_off` span, and no contact may fall inside one.",
+      "items": {
+        "type": "object",
+        "required": ["from"],
+        "additionalProperties": false,
+        "properties": { "from": { "$ref": "#/$defs/moment" }, "to": { "$ref": "#/$defs/moment" } }
+      }
+    },
     "contacts": {
       "type": "array",
       "description": "Moments at which the app reached the server without a lesson. A rule whose timing counts contacts takes each as a new anchor.",

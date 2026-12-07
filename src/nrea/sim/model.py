@@ -29,6 +29,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from functools import cached_property
+from itertools import pairwise
 from typing import Any
 
 TIMING_KINDS = (
@@ -349,6 +350,8 @@ class Scenario:
     off: tuple[tuple[datetime, datetime], ...] = ()
     # The moments at which the app reached the server without a lesson.
     contacts: tuple[datetime, ...] = ()
+    # The spans in which the phone is on and has no network, as in an offline clock run.
+    offline: tuple[tuple[datetime, datetime], ...] = ()
 
     @property
     def end(self) -> datetime:
@@ -360,11 +363,19 @@ class Scenario:
     def is_off(self, at: datetime) -> bool:
         return any(first <= at < back for first, back in self.off)
 
+    def is_offline(self, at: datetime) -> bool:
+        return any(first <= at < back for first, back in self.offline)
+
     def back_on(self, at: datetime) -> datetime | None:
-        """When the phone is next on, from ``at``. None if it stays off to the scenario's end."""
-        for first, back in self.off:
-            if first <= at < back:
-                return back if back < self.end else None
+        """When a push sent at ``at`` can reach the phone: it is on and has a network.
+
+        None if that does not come before the scenario's end.
+        """
+        spans = (*self.off, *self.offline)
+        while (back := next((b for first, b in spans if first <= at < b), None)) is not None:
+            if back >= self.end:
+                return None
+            at = back
         return at
 
     @classmethod
@@ -381,6 +392,13 @@ class Scenario:
             first, last = entry["days"] if "days" in entry else (entry["day"], entry["day"])
             lessons += [moment({"day": d, "at": entry["at"]}) for d in range(first, last + 1)]
         end = datetime.combine(start + timedelta(days=doc["days"]), time.min)
+
+        def spans(key: str) -> tuple[tuple[datetime, datetime], ...]:
+            return tuple(
+                (moment(span["from"]), moment(span["to"]) if "to" in span else end)
+                for span in doc.get(key) or ()
+            )
+
         scenario = cls(
             id=doc["id"],
             title=doc["title"],
@@ -391,29 +409,40 @@ class Scenario:
             lessons=tuple(sorted(lessons)),
             profile=dict(doc.get("profile") or {}),
             description=doc.get("description", ""),
-            off=tuple(
-                (moment(span["from"]), moment(span["to"]) if "to" in span else end)
-                for span in doc.get("phone_off") or ()
-            ),
+            off=spans("phone_off"),
             contacts=tuple(sorted(moment(entry) for entry in doc.get("contacts") or ())),
+            offline=spans("no_network"),
         )
         scenario._check_the_spans()
         return scenario
 
     def _check_the_spans(self) -> None:
-        """The phone's spans come in order and apart, and the user does nothing inside one."""
-        for first, back in self.off:
+        """The phone's spans come in order and apart, and nothing is done that a span rules out."""
+        for first, back in (*self.off, *self.offline):
             if back <= first:
                 raise ValueError(f"{self.id}: the span from {first} ends before it starts")
-        for (_, back), (first, _) in zip(self.off, self.off[1:], strict=False):
-            if first < back:
-                raise ValueError(f"{self.id}: the spans around {first} overlap or are out of order")
+        for kind in (self.off, self.offline):
+            for (_, back), (first, _) in pairwise(kind):
+                if first < back:
+                    raise ValueError(
+                        f"{self.id}: the spans around {first} overlap or are out of order"
+                    )
+        for first, back in self.off:
+            if any(first < other_back and other < back for other, other_back in self.offline):
+                raise ValueError(
+                    f"{self.id}: the span off from {first} and one without a network overlap"
+                )
         done = [("install", self.installed_at)]
         done += [("lesson", lesson) for lesson in self.lessons]
         done += [("contact", contact) for contact in self.contacts]
         for action, at in done:
             if self.is_off(at):
                 raise ValueError(f"{self.id}: a {action} at {at} while the phone is off")
+        for contact in self.contacts:
+            if self.is_offline(contact):
+                raise ValueError(
+                    f"{self.id}: a contact at {contact} while the phone has no network"
+                )
 
 
 @dataclass(frozen=True)

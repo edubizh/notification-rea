@@ -709,9 +709,9 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 3
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-051
   question: What would Duolingo's servers send over the same timeline (types, cadence, copy escalation,
     the 'we will stop' rule)? Reconstruct it from the app code, resources, payload types, published sources

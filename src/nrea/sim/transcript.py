@@ -158,9 +158,17 @@ def _timeline(
 _CONTEXT = {
     "phone off": "phone: off",
     "phone on": "phone: on",
+    "network off": "phone: no network",
+    "network on": "phone: network back",
     "contact": "app: contact with the server, no lesson",
 }
-_PHONE = {"phone off": "off", "phone on": "on", "contact": "contact"}
+_PHONE = {
+    "phone off": "off",
+    "phone on": "on",
+    "network off": "no network",
+    "network on": "network back",
+    "contact": "contact",
+}
 
 
 def _arrivals(events: Sequence[Event]) -> dict[datetime, tuple[int, int]]:
@@ -189,7 +197,8 @@ def _waited(event: Event, scenario: Scenario, until_midnight: frozenset[str]) ->
     delivery = event.delivery
     if delivery is None:
         return ""
-    sent = f", sent {_times(delivery.sends)} while the phone is off"
+    state = "has no network" if scenario.is_offline(event.at) else "is off"
+    sent = f", sent {_times(delivery.sends)} while the phone {state}"
     if delivery.arrived is None:
         return f"{sent}, not delivered by the end of the scenario"
     later = scenario.day_of(delivery.arrived)
@@ -205,7 +214,7 @@ def _waited(event: Event, scenario: Scenario, until_midnight: frozenset[str]) ->
 def _context(event: Event, arrivals: Mapping[datetime, tuple[int, int]]) -> str:
     """'user: lesson', 'phone: off', or 'phone: on' with what then arrives at once."""
     text = _CONTEXT.get(event.emits, f"user: {event.emits}")
-    if event.emits == "phone on" and event.at in arrivals:
+    if event.emits in ("phone on", "network on") and event.at in arrivals:
         messages, posted = arrivals[event.at]
         plural = "s" if messages != 1 else ""
         text += f". {messages} message{plural} arrive at once and the phone posts {posted}"

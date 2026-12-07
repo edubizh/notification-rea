@@ -333,3 +333,16 @@ def test_a_quiet_block_lists_what_the_phone_did_on_a_line_of_its_own() -> None:
     text = phone_transcript(phone_off=quiet, contacts=[{"day": 4, "at": "09:00"}])
     assert "Phone: off at 06:00 on day 3; on at 08:00 on day 4; contact at 09:00 on day 4." in text
     assert "User: phone" not in text
+
+
+def test_a_phone_without_a_network_is_a_context_row_with_what_the_network_brings() -> None:
+    text = phone_transcript(no_network=OVERNIGHT)
+    assert "| 21:00 | phone: no network | | | | | | |" in text
+    back = "| 08:00 | phone: network back. 6 messages arrive at once and the phone posts 1 |"
+    assert back in text
+
+
+def test_a_push_that_waited_for_the_network_says_so() -> None:
+    text = phone_transcript(no_network=OVERNIGHT)
+    assert "sent 6 times while the phone has no network, arrives" in text
+    assert "while the phone is off" not in text

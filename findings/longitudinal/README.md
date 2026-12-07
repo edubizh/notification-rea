@@ -22,7 +22,7 @@ Setup, on `duo-root`:
 Run:
 1. Turn the network off. An advanced clock never talks to Duolingo's servers. `scripts/clock-run.sh guard` adds a block on every outgoing packet and turns automatic time off. `step` then refuses to move the clock unless airplane mode is on, the block is in place and a ping fails.
 2. Take the baseline: `scripts/clock-run.sh dump <run> baseline`. It saves `dumpsys alarm`, `dumpsys jobscheduler`, `dumpsys notification --noredact`, the package's enabled components and WorkManager's unfinished work, and prints the app's part of each.
-3. Step the clock through the timeline below with `scripts/clock-run.sh step <run> <label> '<local time>'`. Hop to one alarm at a time and never across two: a check that runs late decides by the hour it runs at.
+3. Step the clock through the timeline below with `scripts/clock-run.sh step <run> <label> '<local time>'`. Hop to one alarm at a time and never across two: a check that runs late decides by the hour it runs at. Since Q-050 the stepper finds the stop itself: `next <run>` hops to the end of the app's next alarm window or to its next job's due time, whichever comes first, and `until <run> '<local time>'` repeats that (`docs/03-environment.md`, "Clock runs").
 4. What makes a schedule fire, as the pilot found on 2026-12-06 [observed: EV-0136]. The first version of this step expected alarms to fire on a hop and jobs to need a forced run. It was the other way round:
    - **A WorkManager job** runs by itself after a hop past its due time, because WorkManager schedules its work again, against the new clock, whenever a process of the app starts. The stepper drops the app's cached process before each hop (`am kill`), so that the time change starts a new one. No job had to be forced.
    - **An inexact alarm** does not fire on a hop past its time. It fires on a hop past the end of its window. Read `origWhen` and `window` from the dump and hop to their sum plus a second. Inside the window Android holds the alarm, as on a real phone, for up to the window's length of real time. A control run left one alarm to Android: it was delivered at the window's end, and the app did the same as after a hop [observed: EV-0141].
@@ -355,9 +355,21 @@ One run on the yes install, from the snapshot of 22:07 on 2026-12-03, with the n
 
 For the simulator this gives three things to hold against a `clock-run` scenario (Q-050): what the phone shows on its icon by day, no post without a push, and a notification leaving at the first 04:00 that comes 48 hours after its post. The first of the three is not a rule yet: how the phone knew of the freezes was not read (Q-045).
 
+### The simulator beside the pilot (2026-12-07, Q-050)
+
+The pilot's install is a scenario now, `clock-run-pilot`, and what the phone did in the pilot is data, `findings/sim/observed/clock-run-pilot.yaml`. `tests/test_sim_clock_run.py` sets one beside the other, as `tests/test_sim_replay.py` does for the real sends. For this the simulator learned a second kind of span, `no_network`: the phone is on and decides for itself, and a push waits as it does for a phone that is off. No rule was changed.
+
+- **Where the two agree.** The simulated phone posts nothing in the three days, and nothing the server sends arrives; the pilot's phone posted nothing [observed: EV-0137]. The simulator's 21:00 rule gives the streak-saver icon on the second and the third evening [confirmed: EV-0102, EV-0103], and the phone showed one on both, at the end of the alarm's window [observed: EV-0137].
+- **Where they disagree.** Each of these is written into the observed file with its reason, and a rule change that removes one fails the test until the file is brought along.
+  - The frozen icon came at the check after the first midnight [observed: EV-0137]. The simulator has it at 12:00.
+  - On the second morning the phone showed an icon for an inactive user [observed: EV-0137]. The simulator keeps one count of the streak, which a freeze holds at 1 that day, and has the frozen icon again. The phone's own streak method reads 0 from the first night and has no term for freezes [confirmed: EV-0139].
+  - On the fourth day the phone set every launcher alias back to default after midnight and ran a lost-streak check at 21:00 [observed: EV-0137]. The simulator has no rule for the icon of a streak of 0.
+  - The reminder left the shade at the app's third daily clean-up [observed: EV-0137], which cancels what was posted more than 48 hours before [confirmed: EV-0138]. The simulator keeps no shade, so this has no rule.
+- **Not built, on purpose.** A rule for the check after midnight, a count of the streak that is the phone's own, and a shade would each be drawn from three days of one install. The lapse to day 30 comes first (Q-050's next slice), and the method that picks the icon is unread (Q-045).
+
 ### Still open
 
-- The clock run and its comparison with the `clock-run` transcript (Q-050). The APK is installed on `duo-root`; the run is the next emulator slice.
+- The full clock run (Q-050): the lapse to day 30, a tap and an open, and the no install's re-ask days. The stepper finds its own stops now, and the replay test is ready to take the run's data. The run is the next emulator slice.
 - The fifth to eighth day without a lesson on the same install (Q-058): whether the pushes stop after the seventh day, as Duolingo says; whether the daily reminder stays at 20:01:34 or moves to 21:10, the minute of the second reconnect; and whether a streak saver came later on 2026-12-06. One more short reconnect reads it from Firebase's queue. No slice waits for it.
 - What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside. What could be made a rule from one install is one, labelled inferred; the rest is recorded as a disagreement (the section above).
 - A browser's web pushes and a test inbox for email have not been started.
