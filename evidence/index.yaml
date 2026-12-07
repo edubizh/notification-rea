@@ -3631,3 +3631,119 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-evening-online.md
   sha256: 3a785ca734636a82fc497e4da1b541090c292aee6439e5cd7e17ca1bfb8efb3f
   collected_by: chief
+- id: EV-0132
+  kind: device-observation
+  title: The streak saver's server re-post one hour after delivery, nothing at 23:50, gone from the shade
+    at midnight (Q-055)
+  collected: '2026-12-06'
+  source: 'The harvest rig''s files of 2026-12-03, read on 2026-12-06: Frida observe hooks read with scripts/harvest-events.py
+    --from 240 --jobs; the watch log; three dumps of dumpsys notification (22:29:02, 23:29:08, 00:00:12);
+    folder q043-harvest-20261203a'
+  summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install on duo-root, a trial user
+    with a streak of 1 and two freezes, never opened), online in the Mac''s zone. Continues EV-0131. The
+    streak saver had been received at 22:28:34. At 23:28:35 the server sent one data message of type remove_and_resend_silent
+    for it (resend_index=1), one hour and one second after the receipt, and the app posted the streak
+    saver again under the same tag and id with a new when; the group summary was not posted again. Nothing
+    was delivered and nothing posted between 23:28:35 and the rig''s end at 00:28:16, so nothing at 23:50;
+    the install is control for the phone''s own re-send (EV-0119). The watcher, which reads once a minute,
+    found both streak-saver entries gone at 00:00:12; the two practice entries stayed. The records'' timeout
+    field was 1 h 31 min 25 s on both streak-saver entries at 22:29:02, which from 22:28:35 ends at 00:00:00,
+    and 2 days on the practice entries. The re-posted entry carried the same 1 h 31 min 25 s at 23:29:08,
+    which from 23:28:35 would end at 01:00:00. READING, not observed: the summary timed out at midnight
+    and Android removed the child with it; no cancel call is hooked, so a cancel by the app is not ruled
+    out. The rig ended at 00:28:16 when its disk guard powered the emulator off.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-last-two-hours.md
+  sha256: 55640f7d0119afa04f4cb472bfbfa34f38aa65e4df7e91d4461f46a9537e212e
+  collected_by: chief
+- id: EV-0133
+  kind: publication
+  title: 'Firebase documentation: at most 100 stored messages per Android device, then all are dropped;
+    lifetime up to 28 days'
+  collected: '2026-12-06'
+  source: https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types
+    ; https://firebase.google.com/docs/cloud-messaging/android/receive ; https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan
+    (read 2026-12-06)
+  summary: Google's documentation of Firebase Cloud Messaging, three pages read on 2026-12-06 through
+    a fetch agent that quoted the sentences. For Android, Firebase stores at most 100 messages that cannot
+    be collapsed for one device; when the limit is reached all stored messages are discarded, and when
+    the device is back online the app is told so (the callback onDeletedMessages; the same callback when
+    the device has not connected for more than one month). A message's lifetime is 0 to 2,419,200 seconds
+    (28 days), four weeks by default; with a lifetime of 0 a message that cannot be delivered at once
+    is discarded. Four collapsible messages are kept per device. This is Google's statement about its
+    service, not an observation of ours.
+  artifact: workspace/osint/q055/firebase-fcm-queue-limits-20261206.md
+  sha256: 4832ce19d777d267bf4b2cc2d11105ffbb41b75cc21ba299476888fd0e574beb
+  collected_by: chief
+- id: EV-0134
+  kind: device-observation
+  title: 'The reconnect of 2026-12-06: Firebase handed over 53 queued pushes, 9 notifications of three
+    days, each with its send time (Q-055)'
+  collected: '2026-12-06'
+  source: Frida observe hooks on duo-root (the receiver of the Firebase delivery broadcast), read with
+    scripts/harvest-events.py --payload; the rig's watch log; folder q055-reconnect-20261206 (timeline-2111.txt,
+    timeline-payload-2111.txt, state/messages-grouped.txt)
+  summary: 'ONE install on ONE emulator (the Q-040 run A install on duo-root: a trial user, one lesson
+    at 03:07:11 on 2026-12-02, never opened), off since 00:28 on 2026-12-04, cold-booted on 2026-12-06
+    with the network held back, hooks on, then online from 21:10:45 to 21:23:39 EST in the Mac''s zone,
+    the clock within 1 s. Firebase delivered 53 data messages from 21:10:48 to 21:10:53, each with google.sent_time
+    and google.ttl=2419200 (28 days); none without a type, no deleted-messages signal (EV-0133). They
+    are 9 notifications. 12-04: practice first sent 17:31:24 (is_churn_prevention_extra=true, READY? /
+    It''s Spanish time!), practice 20:01:35 (not churn prevention, Brain break time), streak_saver 20:03:33
+    (timer text: Don''t use your last Streak Freeze). 12-05: practice 16:21:24 (churn prevention, I miss
+    you!), practice 20:01:35 (I miss you!, another template), streak_saver 20:03:33 (0 Streak Freezes
+    left). 12-06: practice 16:59:00 (churn prevention, I see you. Do your lesson.), practice 18:02:03
+    (churn prevention, I''m not above begging / Please, please, please do a Spanish lesson), practice
+    20:01:34 (sender Lily / You still doing this?). The first eight were each sent six times, at about
+    5, 16, 17, 32 and 80 minutes after the first, the two streak savers included; the ninth five times
+    by 21:10. num_streak_freezes in the payloads: 1 on 12-04 and at 16:21 on 12-05, 0 from 20:01 on 12-05
+    (2 on 12-03, EV-0126, EV-0131); streak_frozen true on 12-04 and 12-05, false on 12-06. All: resend_driver=backend,
+    stale_notif_condition=after_two, is_practice_reminder_extra=false on the practice ones. NOT received:
+    any practice push near 03:07 on the three days (03:07:12 was the first reminder''s time on 12-03,
+    EV-0127); a streak saver on 12-06 up to 21:10; any other type, so none for a used freeze or for the
+    streak''s end (a message with a lifetime under the gap would have expired unseen). The 20:01 pushes
+    fall 24, 48 and 72 hours, to within a second, after 20:01:34 on 12-03, when the app''s saved user
+    was last written (EV-0126); that this is the cause is a READING. After the phone''s receipt at 21:10:53
+    the sixth send of the last push, due about 21:21:45 by the ladder and predicted in the watch log at
+    21:14, did not come by 21:23:39, the phone online. The hour after the receipt was not watched.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q055-reconnect-20261206/state/ev-reconnect-2110.md
+  sha256: 6668cec811ed661f2659be9960baf1c877cb7cdfefbf83be5e12b5aa6da042e8
+  collected_by: chief
+- id: EV-0135
+  kind: device-observation
+  title: 'What the phone did with 53 queued pushes at once: 27 posts, a stale streak saver counting to
+    midnight, its own state three days old (Q-055)'
+  collected: '2026-12-06'
+  source: Frida observe hooks on duo-root (NotificationManager.notify, AlarmManager.set*, JobScheduler),
+    read with scripts/harvest-events.py --jobs; the phone's whole logcat (WM-WorkerWrapper results); adb
+    dumpsys notification, alarm and package; a screenshot of the shade at 21:16:18; two reads of single
+    fields of the app's saved user; folder q055-reconnect-20261206/state
+  summary: 'ONE install on ONE emulator, one reconnect (the same as EV-0134): 53 deliveries of 9 notifications
+    in five seconds, the app never opened, nothing tapped. (1) The app posted 27 notifications (54 notify
+    calls with the group summaries). A delivery was posted unless the delivery just before it, of either
+    type, carried the same notification_id: six sends arriving in a row gave one post; the 20:01 practice
+    push and the 20:03 streak saver of 12-04 and of 12-05, whose sends arrived interleaved, gave five
+    posts each. (2) The log shows TrackNotificationReceivedWorker 53 times (one per delivery, also for
+    those not shown), TrackNotificationShownWorker 27 times and FollowUpNotificationScheduleWorker 26
+    times, all SUCCESS; the hooks saw no job with a delay of an hour and no alarm except the icon''s (18
+    setAndAllowWhileIdle calls for 00:01:30 to 00:54:30 on 12-07). (3) The shade at 21:16:18 held two
+    entries: the last practice push as a message from a person (template Notification.MessagingStyle,
+    sender Lily with an avatar, text You still doing this?, button Remind me later, timeout 2 days, channel
+    id_practice_reminders_v2_haptic, while the 26 practice posts before it went to id_practice_wobble_ding_haptic),
+    and the streak saver the server had sent at 20:03 on 12-05: importance 4, a red countdown (2:43:40
+    at 21:16), 0 Streak Freezes left, posted at 21:10:51 with a timeout of 2 h 49 min 8 s that ends at
+    23:59:59 on 12-06, a day after the midnight it was sent for. (4) The app''s saved user was last written
+    at 20:01:34 on 12-03 and not again in 13 minutes online: it says a streak of 1 ending 12-02 and two
+    freezes, while the server''s payloads of 12-06 say 0 freezes and streak_frozen=false. The launcher
+    alias was still StreakSaverLauncherAlarmClock, set on 12-03; the hooks saw no icon change. (5) At
+    boot, offline, ExpireStalePushesWorker and five icon workers ran, and icon alarms were set for 00:35:30
+    and 00:39:30. Whether each post made a sound was not observed (the emulator runs without audio). The
+    state was saved offline as snapshot q055-day4-offline at 21:23:46.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q055-reconnect-20261206/state/shade-211618.png
+  sha256: 97dc74fb7c5f1af593063e09248f6f46b216a72f129f3116213364513fb9b5bb
+  collected_by: chief

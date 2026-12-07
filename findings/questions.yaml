@@ -788,9 +788,47 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'Pushes, yes; no email and no web push, because the install is a trial user without an email
+    address and neither a subscribed browser nor a test inbox was started. ONE Android install on one
+    emulator (one lesson at 03:07 on 2026-12-02, never opened again), read over five days: two watched
+    evenings and two reconnects, at which Firebase handed over what the server had sent meanwhile, each
+    message with its send time (EV-0126, EV-0134). 69 messages reached it: 12 notifications (nine of
+    type practice, three of type streak_saver) and three silent re-posts. (1) What agrees with the simulator,
+    run for the same settings: one reminder a day from the server, the first a day after the lesson;
+    a streak saver on each of the three evenings on which the streak could still be kept and none by
+    21:23 on the fourth, as two freezes give; the streak saver goes to a user who holds freezes (H-14);
+    the icon''s steps on a day without a lesson (EV-0124, EV-0130); nothing posted by the phone itself
+    on a control install. (2) What does not: the first reminder came 24 hours after the lesson, not 23.5,
+    and the next three at 20:01:35, 20:01:35 and 20:01:34, which is 24, 48 and 72 hours after the app
+    last wrote its copy of the user at a contact that was no lesson, where the simulator has 02:37; the
+    streak saver came at 22:28:34 and then twice at 20:03:33, two minutes after the reminder, where
+    the simulator has 22:00; no push for a used freeze arrived; the copy one hour after a delivery came
+    from the server, for reminders and for the streak saver. (3) What the simulator does not have: six
+    sends of each push in 80 minutes to a phone that is off, ended by the phone''s receipt (five confirmed
+    pushes, none sent again); a second practice push a day, flagged churn prevention, near 17:00, and
+    two of them on the fourth day; words that change by the day and harden once the streak is gone;
+    and what a phone shows when it comes back (27 posts in five seconds, and yesterday''s streak saver
+    counting down to the wrong midnight, EV-0135). The server''s reasons stay inferred: which contact
+    moves the reminder, what sets the streak saver''s hour and when a freeze is booked as used are
+    not known. Open: the fifth to eighth day and the stop after seven (Q-058), the rules for the simulator
+    (Q-054), web push and email.'
+  confidence: observed
+  evidence:
+  - EV-0123
+  - EV-0124
+  - EV-0126
+  - EV-0127
+  - EV-0128
+  - EV-0129
+  - EV-0130
+  - EV-0131
+  - EV-0132
+  - EV-0133
+  - EV-0134
+  - EV-0135
 - id: Q-056
   question: Which combinations of Android settings, device, experiment arms and values the server computes
     per user change what a user gets and when? Does the simulator run the rules found in the APK (P3) over
@@ -877,6 +915,18 @@ questions:
   - EV-0108
   - EV-0110
   - EV-0111
+- id: Q-058
+  question: On the fifth to eighth day without a lesson, what does the server send to our Android install?
+    Do the pushes stop after the seventh day, as Duolingo says? Does the daily reminder stay at 20:01:34
+    or move to 21:10, the minute of the reconnect of 2026-12-06? Did a streak saver come later on that
+    evening? One short reconnect reads it from Firebase's queue, on 2026-12-10 or 2026-12-11 if a session
+    falls there; no slice waits for it.
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata
     and privacy label, published teardowns and recordings): permission prompt timing, provisional authorization,
