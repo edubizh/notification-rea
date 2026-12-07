@@ -2,7 +2,7 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-055`. Its first act is `scripts/harvest-rig.sh status`, then `scripts/harvest-events.py --from 240` for what came since the handoff of 2026-12-03 (STATUS, Handoff, "How to read the rig").
+Next: `/kickoff Q-055`, its last slice. Register what the rig caught before it ended at 00:28 on 2026-12-04 (`scripts/harvest-events.py --from 240`), make one short reconnect to read what Firebase kept, and answer the question. No watch is started again (STATUS, "Nothing waits on real time").
 
 ## Review of the last slice (Q-043, slice 3 of 3, 2026-12-03)
 
