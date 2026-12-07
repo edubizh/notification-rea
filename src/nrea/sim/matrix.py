@@ -170,10 +170,15 @@ def subtract(cube: Cube, hole: Cube) -> list[Cube]:
 def merge(cubes: Iterable[Cube]) -> list[Cube]:
     """The same combinations in fewer cubes: cubes alike in every dimension but one become one."""
     current = list(dict.fromkeys(cubes))
+    if len(current) < 2:
+        return current
+    # Two cubes can join only along a dimension in which the cubes differ at all.
+    first = current[0]
+    differing = [i for i in range(len(first)) if any(cube[i] != first[i] for cube in current)]
     changed = True
     while changed:
         changed = False
-        for i in range(len(current[0]) if current else 0):
+        for i in differing:
             joined: dict[Cube, frozenset[Any]] = {}
             for cube in current:
                 others = cube[:i] + cube[i + 1 :]
@@ -317,17 +322,23 @@ def transcripts(reading: Reading, matrix: Matrix) -> dict[tuple[int, ...], list[
 
     A transcript is named by the variant each rule gives it, in the order of ``reading.variants``.
     """
-    grouped: dict[tuple[int, ...], list[Cube]] = {(): list(matrix.possible)}
-    for found in reading.variants.values():
-        # The dimensions the rule's variants tell apart. Elsewhere every variant takes every value,
-        # so a cube splits the same way wherever it agrees on these.
-        read = [
+    # The dimensions each rule's variants tell apart. Elsewhere every variant takes every value,
+    # so a cube splits the same way wherever it agrees on these.
+    reads = {
+        rule_id: [
             i
             for i, dimension in enumerate(matrix.dimensions)
             if any(len(c[i]) < len(dimension.values) for v in found for c in v.cubes)
         ]
+        for rule_id, found in reading.variants.items()
+    }
+    order = _fewest_new_dimensions_first(reads)
+    grouped: dict[tuple[int, ...], list[Cube]] = {(): list(matrix.possible)}
+    for rule_id in order:
+        found, read = reading.variants[rule_id], reads[rule_id]
         splits: dict[Cube, list[tuple[int, Cube]]] = {}
         split: dict[tuple[int, ...], list[Cube]] = {}
+        cut: set[tuple[int, ...]] = set()  # the groups that got a piece smaller than its cube
         for picked, cubes in grouped.items():
             for cube in cubes:
                 key = tuple(cube[i] for i in read)
@@ -339,13 +350,41 @@ def transcripts(reading: Reading, matrix: Matrix) -> dict[tuple[int, ...], list[
                         if (part := meet(key, tuple(other[i] for i in read))) is not None
                     ]
                 for n, part in splits[key]:
+                    if part == key:  # the whole cube gets this variant
+                        split.setdefault((*picked, n), []).append(cube)
+                        continue
                     piece = list(cube)
                     for i, values in zip(read, part, strict=True):
                         piece[i] = values
                     split.setdefault((*picked, n), []).append(tuple(piece))
-        # Pieces of one group that differ in one dimension join again, so the pieces stay few.
-        grouped = {picked: merge(cubes) for picked, cubes in split.items()}
-    return grouped
+                    cut.add((*picked, n))
+        # Pieces of one group that differ in one dimension join again, so the pieces stay few. A
+        # group that took only whole cubes holds some of the cubes of a group that was joined
+        # before, and no two of those can join.
+        grouped = {
+            picked: merge(cubes) if picked in cut else cubes for picked, cubes in split.items()
+        }
+    # Each name back into the order of ``reading.variants``.
+    place = [order.index(rule_id) for rule_id in reading.variants]
+    return {tuple(picked[n] for n in place): cubes for picked, cubes in grouped.items()}
+
+
+def _fewest_new_dimensions_first(reads: Mapping[str, Sequence[int]]) -> list[str]:
+    """The rules in the order in which to split by them.
+
+    The groups are the same in any order. The work is not: every later rule visits every piece, so
+    a rule that tells apart a dimension no earlier rule did, and so multiplies the pieces, comes as
+    late as it can. At a tie the rules keep their order.
+    """
+    seen: set[int] = set()
+    order: list[str] = []
+    pending = list(reads)
+    while pending:
+        rule_id = min(pending, key=lambda candidate: len(set(reads[candidate]) - seen))
+        seen.update(reads[rule_id])
+        order.append(rule_id)
+        pending.remove(rule_id)
+    return order
 
 
 # Reading it out

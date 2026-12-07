@@ -1,0 +1,107 @@
+# What the server sent to our own install over five days, and what the phone did with it (Q-055).
+# This file is observation, not simulation: every entry is read from Firebase's send times and from
+# the phone's own log, and cites its evidence. All times are on the phone's clock.
+#
+# The same install as a scenario is scenarios/q055-install.yaml. tests/test_sim_replay.py sets one
+# beside the other, entry by entry:
+#   rule            the simulator's rule that stands for the entry; null when it has none
+#   within_minutes  how far the simulated event may lie from the observed time (1 if left out)
+#   simulated       a disagreement: the time the simulator has instead, with the reason in `gap`
+#   sent            how often the server sent the push before the phone confirmed it
+# A rule change that removes a disagreement fails the test until this file is brought along.
+scenario: q055-install
+start: '2026-12-02'
+# The last minute that was read: the phone went offline again at 21:23:39 on 2026-12-06.
+read_until: {day: 4, at: '21:23'}
+sends:
+- {day: 1, at: '03:07:12', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0126, EV-0127]}
+- {day: 1, at: '16:52:37', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0126]}
+- {day: 1, at: '21:01:18', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0129]}
+- {day: 1, at: '21:01:20', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0129]}
+- day: 1
+  at: '22:28:34'
+  type: streak_saver
+  rule: R-STREAK-SAVER
+  sent: 1
+  simulated: '22:00'
+  gap: >-
+    The simulator has the published hour (EV-0042). The install's three streak savers came at
+    22:28, 20:03 and 20:03, so the hour is not one fixed minute for a user. No rule is built from
+    three evenings of one install.
+  evidence: [EV-0131]
+- day: 1
+  at: '23:28:35'
+  type: remove_and_resend_silent
+  rule: R-SERVER-REPOST-STREAK-SAVER
+  sent: 1
+  simulated: '23:00'
+  gap: One hour after the streak saver's delivery, as observed; it is off by what the streak saver is off.
+  evidence: [EV-0132]
+- {day: 2, at: '17:31:24', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0134]}
+- {day: 2, at: '20:01:35', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0134]}
+- day: 2
+  at: '20:03:33'
+  type: streak_saver
+  rule: R-STREAK-SAVER
+  sent: 6
+  simulated: '22:00'
+  gap: >-
+    Sent 1 minute 58 seconds after that day's reminder, where the simulator has the published
+    22:00. Two readings fit equally: the streak saver follows the reminder, or both count from the
+    same contact with the app.
+  evidence: [EV-0134]
+- {day: 3, at: '16:21:24', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0134]}
+- {day: 3, at: '20:01:35', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0134]}
+- day: 3
+  at: '20:03:33'
+  type: streak_saver
+  rule: R-STREAK-SAVER
+  sent: 6
+  simulated: '22:00'
+  gap: The same as on the evening before, to the second.
+  evidence: [EV-0134]
+- {day: 4, at: '16:59:00', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0134]}
+- day: 4
+  at: '18:02:03'
+  type: practice
+  churn_prevention: true
+  rule: null
+  sent: 6
+  gap: >-
+    A second push flagged churn prevention, on the day after the streak's last evening. One day of
+    one install, and what brought it is not known, so the simulator has no rule for it. The
+    reconnect of Q-058 may show whether it came again.
+  evidence: [EV-0134]
+- {day: 4, at: '20:01:34', type: practice, rule: R-PRACTICE-REMINDER, sent: 5, evidence: [EV-0134]}
+# What the phone did by itself in the hours it was on.
+phone:
+- {day: 1, at: '21:09:01', what: the icon's 21:00 check, rule: R-ANDROID-ICON-NIGHT, within_minutes: 10, evidence: [EV-0130]}
+# The two moments at which the phone came back and Firebase handed over what had waited.
+reconnects:
+- {day: 1, at: '20:01:02', messages: 12, posts: 2, evidence: [EV-0126]}
+- day: 4
+  at: '21:10:45'
+  messages: 53
+  posts: 27
+  simulated: {messages: 53, posts: 9}
+  gap: >-
+    Fed the observed send times, the delivery rules give the phone's 53 messages and 27 posts
+    exactly. The scenario's own run posts 9, because its streak savers go out at 22:00 and not
+    two minutes after the reminder, so their sends do not interleave with the reminder's, and
+    because it has no second churn-prevention push on the last day. Its 53 messages are a
+    coincidence: six sends of a push for a used freeze stand where the six of that second push were.
+  evidence: [EV-0134, EV-0135]
+# What the simulator sends in the hours that were read, and the install did not get.
+not_seen:
+- day: 2
+  at: '00:00'
+  rule: R-STREAK-FREEZE-USED
+  why: >-
+    The phone was on and watched at this minute, and nothing came (EV-0132). The rule's time is a
+    placeholder; the server's own count of freezes had dropped by 17:31 that day (EV-0134).
+- day: 3
+  at: '00:00'
+  rule: R-STREAK-FREEZE-USED
+  why: >-
+    No push of this type was in Firebase's queue (EV-0134). One with a lifetime shorter than the
+    gap could have expired unseen.

@@ -15,6 +15,11 @@ A rule that ``gives: streak_freeze`` adds a freeze to the user's count with each
 streak runs through the missed days that freezes cover, so a rule or channel that reads the
 streak or the count runs after every rule that gives freezes. A rule that gives freezes reads only
 those above it in the file.
+
+A scenario may say when its phone is off, and when the app reached the server without a lesson.
+A push sent to a phone that is off waits, and its event carries a ``Delivery``: every send, the
+arrival, and how often the phone posted it. A rule that follows another rule's events counts from
+the moment they reached the phone.
 """
 
 from __future__ import annotations
@@ -53,6 +58,7 @@ CONDITIONS = (
 # The conditions that read the streak or the freezes held, and so the rules that give freezes.
 STREAK_CONDITIONS = frozenset({"streak_min", "streak_max", "streak_frozen", "freezes_max"})
 GIFTS = ("streak_freeze",)
+TIMEOUTS = ("midnight",)
 _PARAM_REF = re.compile(r"^\$([a-z_][a-z0-9_]*)([+-]\d+)?$")
 
 # (parameter name, its confidence label)
@@ -101,6 +107,8 @@ class Rule:
     reasoning: str = ""
     limit: Limit | None = None
     gives: str = ""  # "streak_freeze": each event adds one to the freezes held
+    # "midnight": the phone takes the notification down at the first midnight after it posts it
+    timeout: str = ""
 
     @property
     def reads_streak(self) -> bool:
@@ -135,6 +143,9 @@ class RuleSet:
     rules: tuple[Rule, ...]
     channels: tuple[Channel, ...] = ()
     freezes_start: Any = 0  # the freezes held at install: a number or a parameter
+    # The minutes after its first send at which the server sends a push again, until the phone
+    # confirms it: a list or a parameter.
+    resend_minutes: Any = ()
 
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> RuleSet:
@@ -154,8 +165,10 @@ class RuleSet:
             rules=tuple(_rule(r) for r in doc.get("rules") or ()),
             channels=tuple(_channel(c) for c in doc.get("channels") or ()),
             freezes_start=(doc.get("freezes") or {}).get("start", 0),
+            resend_minutes=(doc.get("delivery") or {}).get("resend_minutes", ()),
         )
         ruleset.resolve(ruleset.freezes_start)  # raises on an unknown parameter
+        ruleset.resolve(ruleset.resend_minutes)
         known = {rule.id for rule in ruleset.rules}
         for owner, wanted in [
             *((rule.id, rule.needs) for rule in ruleset.rules),
@@ -219,9 +232,7 @@ class RuleSet:
                 kept.add(current)
                 pending += self.needs(by_id[current])
         rules = tuple(rule for rule in self.rules if rule.id in kept)
-        return RuleSet(
-            params=self.params, rules=rules, channels=channels, freezes_start=self.freezes_start
-        )
+        return replace(self, rules=rules, channels=channels)
 
     def resolve(self, raw: Any, profile: Mapping[str, Any] | None = None) -> tuple[Any, Assumed]:
         """Value of a literal or of a ``$name[+-n]`` reference, plus the parameters it used.
@@ -284,6 +295,9 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
     gives = doc.get("gives", "")
     if gives and gives not in GIFTS:
         raise ValueError(f"{rule_id}: unknown value of gives: {gives!r}")
+    timeout = doc.get("timeout", "")
+    if timeout and timeout not in TIMEOUTS:
+        raise ValueError(f"{rule_id}: unknown value of timeout: {timeout!r}")
     return Rule(
         id=rule_id,
         emits=doc["emits"],
@@ -300,6 +314,7 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
         if limit
         else None,
         gives=gives,
+        timeout=timeout,
     )
 
 
@@ -330,6 +345,10 @@ class Scenario:
     lessons: tuple[datetime, ...]
     profile: Mapping[str, Any]
     description: str = ""
+    # The spans in which the phone is off, each from its first moment to the moment it is back.
+    off: tuple[tuple[datetime, datetime], ...] = ()
+    # The moments at which the app reached the server without a lesson.
+    contacts: tuple[datetime, ...] = ()
 
     @property
     def end(self) -> datetime:
@@ -338,17 +357,31 @@ class Scenario:
     def day_of(self, at: datetime) -> int:
         return (at.date() - self.start).days
 
+    def is_off(self, at: datetime) -> bool:
+        return any(first <= at < back for first, back in self.off)
+
+    def back_on(self, at: datetime) -> datetime | None:
+        """When the phone is next on, from ``at``. None if it stays off to the scenario's end."""
+        for first, back in self.off:
+            if first <= at < back:
+                return back if back < self.end else None
+        return at
+
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> Scenario:
         start = doc["start"] if isinstance(doc["start"], date) else date.fromisoformat(doc["start"])
+
+        def moment(entry: Mapping[str, Any]) -> datetime:
+            return datetime.combine(
+                start + timedelta(days=entry["day"]), time.fromisoformat(entry["at"])
+            )
+
         lessons: list[datetime] = []
         for entry in doc.get("lessons") or ():
             first, last = entry["days"] if "days" in entry else (entry["day"], entry["day"])
-            at = time.fromisoformat(entry["at"])
-            lessons += [
-                datetime.combine(start + timedelta(days=d), at) for d in range(first, last + 1)
-            ]
-        return cls(
+            lessons += [moment({"day": d, "at": entry["at"]}) for d in range(first, last + 1)]
+        end = datetime.combine(start + timedelta(days=doc["days"]), time.min)
+        scenario = cls(
             id=doc["id"],
             title=doc["title"],
             platform=doc["platform"],
@@ -358,7 +391,42 @@ class Scenario:
             lessons=tuple(sorted(lessons)),
             profile=dict(doc.get("profile") or {}),
             description=doc.get("description", ""),
+            off=tuple(
+                (moment(span["from"]), moment(span["to"]) if "to" in span else end)
+                for span in doc.get("phone_off") or ()
+            ),
+            contacts=tuple(sorted(moment(entry) for entry in doc.get("contacts") or ())),
         )
+        scenario._check_the_spans()
+        return scenario
+
+    def _check_the_spans(self) -> None:
+        """The phone's spans come in order and apart, and the user does nothing inside one."""
+        for first, back in self.off:
+            if back <= first:
+                raise ValueError(f"{self.id}: the span from {first} ends before it starts")
+        for (_, back), (first, _) in zip(self.off, self.off[1:], strict=False):
+            if first < back:
+                raise ValueError(f"{self.id}: the spans around {first} overlap or are out of order")
+        done = [("install", self.installed_at)]
+        done += [("lesson", lesson) for lesson in self.lessons]
+        done += [("contact", contact) for contact in self.contacts]
+        for action, at in done:
+            if self.is_off(at):
+                raise ValueError(f"{self.id}: a {action} at {at} while the phone is off")
+
+
+@dataclass(frozen=True)
+class Delivery:
+    """What became of a push that the server sent while the phone was off."""
+
+    sent: tuple[datetime, ...]  # every send: the first, then the repeats until the phone's receipt
+    arrived: datetime | None  # None: the phone stayed off to the end of the scenario
+    posts: int = 0  # how often the phone posted it as the queue arrived at once
+
+    @property
+    def sends(self) -> int:
+        return len(self.sent)
 
 
 @dataclass(frozen=True)
@@ -368,7 +436,7 @@ class Event:
     at: datetime
     day: int
     kind: str  # user | notification | ask
-    emits: str  # install | lesson | an N- id | an A- id
+    emits: str  # install | lesson | contact | phone off | phone on | an N- id | an A- id
     surface: str = ""
     decided_by: str = ""
     rule: str = ""
@@ -377,3 +445,9 @@ class Event:
     assumes: Assumed = ()
     channel: str = ""  # set by a channel rule, such as the form of a channel that vibrates
     channel_rule: str = ""
+    delivery: Delivery | None = None  # set only for a push sent while the phone was off
+
+    @property
+    def reaches(self) -> datetime | None:
+        """When the event reaches the phone: at once, or when a phone that was off is back."""
+        return self.at if self.delivery is None else self.delivery.arrived

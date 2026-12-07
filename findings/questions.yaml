@@ -779,9 +779,39 @@ questions:
   phase: P5
   deliverable: src/nrea/sim
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 4
-  spent_slices: 3
+  spent_slices: 4
+  answer: 'Yes to the first two parts, and the third is answered against real sends instead of the
+    clock run, which does not exist yet (Q-050). (1) The simulator replays findings/sim/rules.yaml over
+    eleven scenarios (new users on iOS and the web, active, at risk, lapsed, returning, a fixed
+    reminder time, two Android users, the clock-run timeline and our own install) and over every
+    combination of 21 profile dimensions on six timelines. (2) Every event carries the label and the
+    evidence ids of its rule and names the open parameters it assumed; a simulated event is never
+    evidence. (3) What it was held against: the 15 sends read from ONE Android install over five days
+    (findings/sim/observed/q055-install.yaml, tests/test_sim_replay.py). Fed the observed send times,
+    the delivery rules give the phone''s own counts exactly: the sends of each of eleven pushes that
+    waited for a phone that was off, 12 messages and 2 posts at the first return, 53 and 27 at the
+    second. The install as a scenario has ten of the 15 sends within the stated distance (four
+    reminders and two re-posts within a minute, four churn-prevention pushes within 40 minutes of a
+    stand-in hour) and the icon''s 21:00 check. Five disagree and are recorded, not fitted: the streak
+    saver came at 22:28, 20:03 and 20:03 where the rule keeps the published 22:00, its re-post is off
+    by the same, and a second churn-prevention push on the fourth day has no rule. Two simulated
+    pushes for a used freeze were not seen. The rules added from that install (a phone that is off,
+    the server''s six sends, the reminder counting from a contact, the churn-prevention push, the
+    re-post after an hour) are each inferred from the one install. Left for Q-050: the replay test
+    against the clock run, for what the phone does by itself. Left for Q-058: whether the days not
+    yet read fit what the rules expect.'
+  confidence: inferred
+  evidence:
+  - EV-0126
+  - EV-0127
+  - EV-0129
+  - EV-0130
+  - EV-0131
+  - EV-0132
+  - EV-0134
+  - EV-0135
 - id: Q-055
   question: Which real pushes and emails reach our test installs during the project's own calendar time
     (real clock, online), and do they agree with the simulator?

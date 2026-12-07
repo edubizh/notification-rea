@@ -35,9 +35,30 @@
         },
         "oneOf": [{ "required": ["day"] }, { "required": ["days"] }]
       }
+    },
+    "phone_off": {
+      "type": "array",
+      "description": "The spans in which the phone is off, in time order. Nothing the phone decides fires in one, and a push sent then waits until the phone is back. A span without `to` lasts to the end. The key is not `off`, which YAML reads as false.",
+      "items": {
+        "type": "object",
+        "required": ["from"],
+        "additionalProperties": false,
+        "properties": { "from": { "$ref": "#/$defs/moment" }, "to": { "$ref": "#/$defs/moment" } }
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "description": "Moments at which the app reached the server without a lesson. A rule whose timing counts contacts takes each as a new anchor.",
+      "items": { "$ref": "#/$defs/moment" }
     }
   },
   "$defs": {
-    "clock": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+    "clock": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "moment": {
+      "type": "object",
+      "required": ["day", "at"],
+      "additionalProperties": false,
+      "properties": { "day": { "type": "integer", "minimum": 0 }, "at": { "$ref": "#/$defs/clock" } }
+    }
   }
 }

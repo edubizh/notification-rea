@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from nrea.sim.engine import frozen_days
 from nrea.sim.model import Event, RuleSet, Scenario
@@ -43,7 +43,9 @@ def render(
     out += _assumptions(ruleset, sent)
     out += _channels(ruleset, sent)
     out += ["## Timeline", ""]
-    out += _timeline(scenario, events, names, frozen_days(scenario, ruleset, events))
+    until_midnight = frozenset(rule.id for rule in ruleset.rules if rule.timeout == "midnight")
+    frozen = frozen_days(scenario, ruleset, events)
+    out += _timeline(scenario, events, names, frozen, until_midnight)
     out += _totals(sent, names)
     return "\n".join(out).rstrip("\n") + "\n"
 
@@ -126,17 +128,21 @@ def _timeline(
     events: Sequence[Event],
     names: Mapping[str, str],
     frozen: frozenset[date] = frozenset(),
+    until_midnight: frozenset[str] = frozenset(),
 ) -> list[str]:
     by_day: dict[int, list[Event]] = defaultdict(list)
     for event in events:
         by_day[event.day].append(event)
-    # A day gets its own table only if the product sends or asks something on it.
+    arrivals = _arrivals(events)
+    # A day gets its own table only if the product sends or asks something on it, or if a push
+    # that waited for the phone arrives on it.
     busy = {event.day for event in events if event.kind != "user"}
+    busy |= {scenario.day_of(at) for at in arrivals}
     out: list[str] = []
     day = 0
     while day < scenario.days:
         if day in busy:
-            out += _busy_day(scenario, day, by_day[day], names, frozen)
+            out += _busy_day(scenario, day, by_day[day], names, frozen, arrivals, until_midnight)
             day += 1
             continue
         last = day
@@ -148,12 +154,72 @@ def _timeline(
     return out
 
 
+# The rows that are no send and no ask. What is not the user's own doing is the phone's.
+_CONTEXT = {
+    "phone off": "phone: off",
+    "phone on": "phone: on",
+    "contact": "app: contact with the server, no lesson",
+}
+_PHONE = {"phone off": "off", "phone on": "on", "contact": "contact"}
+
+
+def _arrivals(events: Sequence[Event]) -> dict[datetime, tuple[int, int]]:
+    """(messages, posts) for each moment at which pushes that waited for the phone arrive."""
+    found: dict[datetime, tuple[int, int]] = {}
+    for event in events:
+        if event.delivery is not None and event.delivery.arrived is not None:
+            messages, posted = found.get(event.delivery.arrived, (0, 0))
+            found[event.delivery.arrived] = (
+                messages + event.delivery.sends,
+                posted + event.delivery.posts,
+            )
+    return found
+
+
+def _times(count: int) -> str:
+    return {1: "once", 2: "twice"}.get(count, f"{count} times")
+
+
+def _waited(event: Event, scenario: Scenario, until_midnight: frozenset[str]) -> str:
+    """', sent 6 times while the phone is off, arrives …' for a push that waited, else ''.
+
+    The phone gives some notifications a timeout that ends at the first midnight after it posts
+    them. One of those that arrives after its own day is over counts down to the wrong midnight.
+    """
+    delivery = event.delivery
+    if delivery is None:
+        return ""
+    sent = f", sent {_times(delivery.sends)} while the phone is off"
+    if delivery.arrived is None:
+        return f"{sent}, not delivered by the end of the scenario"
+    later = scenario.day_of(delivery.arrived)
+    on = f"on day {later} " if later != event.day else ""
+    text = f"{sent}, arrives {on}at {delivery.arrived:%H:%M} and is posted {_times(delivery.posts)}"
+    if later != event.day and event.rule in until_midnight:
+        days = later - event.day
+        late = "a day late" if days == 1 else f"{days} days late"
+        text += f", counting down to the midnight after it arrives, {late}"
+    return text
+
+
+def _context(event: Event, arrivals: Mapping[datetime, tuple[int, int]]) -> str:
+    """'user: lesson', 'phone: off', or 'phone: on' with what then arrives at once."""
+    text = _CONTEXT.get(event.emits, f"user: {event.emits}")
+    if event.emits == "phone on" and event.at in arrivals:
+        messages, posted = arrivals[event.at]
+        plural = "s" if messages != 1 else ""
+        text += f". {messages} message{plural} arrive at once and the phone posts {posted}"
+    return text
+
+
 def _busy_day(
     scenario: Scenario,
     day: int,
     events: Sequence[Event],
     names: Mapping[str, str],
     frozen: frozenset[date],
+    arrivals: Mapping[datetime, tuple[int, int]],
+    until_midnight: frozenset[str],
 ) -> list[str]:
     state, inactive, run = day_state(scenario, day, frozen)
     date = scenario.start + timedelta(days=day)
@@ -163,10 +229,11 @@ def _busy_day(
     out.append(_RULE_LINE)
     for event in events:
         if event.kind == "user":
-            out.append(f"| {event.at:%H:%M} | user: {event.emits} | | | | | | |")
+            out.append(f"| {event.at:%H:%M} | {_context(event, arrivals)} | | | | | | |")
             continue
         assumes = ", ".join(f"{name} ({label})" for name, label in event.assumes)
         label = _label(event, names) + (f", {event.channel} channel" if event.channel else "")
+        label += _waited(event, scenario, until_midnight)
         rule = event.rule + (f" + {event.channel_rule}" if event.channel_rule else "")
         out.append(
             f"| {event.at:%H:%M} | {label} | {event.surface} | {event.decided_by} "
@@ -186,15 +253,18 @@ def _quiet_days(scenario: Scenario, first: int, last: int, actions: Sequence[Eve
             changes.append(f"{state} from day {day}")
             previous = state
     out = [f"### {span}: nothing is sent", "", f"State: {', '.join(changes)}."]
-    if actions:
+    for who, mine in (("User", False), ("Phone", True)):
         days: dict[tuple[str, str], list[int]] = defaultdict(list)
         for event in actions:
-            days[(event.emits, f"{event.at:%H:%M}")].append(event.day)
+            if (event.emits in _PHONE) == mine:
+                action = _PHONE.get(event.emits, event.emits)
+                days[(action, f"{event.at:%H:%M}")].append(event.day)
         parts = [
             f"{action} at {at} on day{'s' if len(set(on)) > 1 else ''} {day_ranges(on)}"
             for (action, at), on in days.items()
         ]
-        out.append(f"User: {'; '.join(parts)}.")
+        if parts:
+            out.append(f"{who}: {'; '.join(parts)}.")
     return [*out, ""]
 
 

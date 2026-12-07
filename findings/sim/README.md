@@ -13,9 +13,10 @@ The simulator replays the reconstructed notification rules over a synthetic user
 | `rules.yaml` | The rules and their open parameters. Schema: `schemas/sim-rules.schema.json`. |
 | `scenarios/<id>.yaml` | Synthetic users. Schema: `schemas/sim-scenario.schema.json`. |
 | `matrix.yaml` | The combination matrix: the profile dimensions, the combinations that cannot exist, and the timelines to replay. Schema: `schemas/sim-matrix.schema.json`. |
+| `observed/<id>.yaml` | What a real install was sent, entry by entry with its evidence: observation, not simulation. `tests/test_sim_replay.py` holds the scenario of the same id against it. |
 | `../longitudinal/transcripts/<id>.md` | Generated transcripts, one per scenario. Do not edit them. |
 | `../longitudinal/matrix.md` | The matrix, generated. Do not edit it. |
-| `src/nrea/sim/` | The engine (`engine.py`), the user state (`state.py`), the renderer (`transcript.py`), the matrix (`matrix.py`). |
+| `src/nrea/sim/` | The engine (`engine.py`), the user state (`state.py`), a push on its way to a phone that is off (`delivery.py`), the renderer (`transcript.py`), the matrix (`matrix.py`). |
 
 ```bash
 uv run nrea sim list                 # the scenarios
@@ -33,13 +34,13 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 
 | Timing kind (`at`) | Fires |
 |---|---|
-| `after_last_session_hours: N` | N hours after the user's last session, then every 24 hours until the next session. The install counts as a session. N may be fractional. |
+| `after_last_session_hours: N` | N hours after the user's last session, then every 24 hours until the next session. The install counts as a session. N may be fractional. Written `{hours: N, contacts: true}`, it also counts each contact that the scenario lists. |
 | `daily_at: 'HH:MM'` | Every day at that local time. |
 | `after_install_minutes: N` | Once, N minutes after install. For onboarding asks the minute only encodes the order. |
 | `after_first_lesson_minutes: N` | Once, N minutes after the first lesson. |
 | `after_each_lesson_minutes: N` | N minutes after every lesson: the end-of-lesson screens. |
 | `before_each_lesson_minutes: N` | N minutes before every lesson: the app opening for it, before the lesson counts. |
-| `follows: {rules: [R-…], minutes: N}` | N minutes after each event of the named rules. With `clock: 'HH:MM'` instead of `minutes`, at that time later on the same day. |
+| `follows: {rules: [R-…], minutes: N}` | N minutes after each event of the named rules reached the phone. With `clock: 'HH:MM'` instead of `minutes`, at that time later on the same day. |
 
 | Condition (`when`) | True when |
 |---|---|
@@ -59,13 +60,25 @@ A rule can also remember its own events. `limit: {max: N, gaps_days: [a, b, …]
 
 **Streak freezes (Q-057).** `freezes: {start: …}` in `rules.yaml` is the count a user holds at install, and a rule with `gives: streak_freeze` adds one with each event. A missed day while the streak is alive uses one up at its end and is frozen: the streak runs through it without growing. With none left, the streak ends [EV-0015]. Rules and channels that read the streak or the count run after the rules that give freezes. The count at install is read only when a missed day needs it, and an event whose streak ran through a frozen day lists `streak_freezes` among its assumptions.
 
+**A phone that is off, and a contact (Q-054).** These came from the real sends to one install (Q-055), and a scenario without them runs as before.
+
+- A scenario may list `phone_off` spans. Nothing the phone decides fires in one: no local notification, no icon change, no screen.
+- A push the server sends in such a span waits. Firebase keeps it and hands it over when the phone is back [observed: EV-0126, EV-0134]. Until then the server sends it again at the minutes in `delivery: {resend_minutes: …}` after the first send: 5, 16, 17, 32 and 80, so six sends in all [observed on ten notifications of one install: EV-0126, EV-0134]. The phone's receipt ends the repeats [inferred from EV-0129, EV-0131, EV-0132, EV-0134].
+- Everything that waited arrives at once, in the order it was sent. The phone posts a delivery unless the one just before it was the same notification, so two pushes whose repeats interleave are posted several times each [observed: EV-0135].
+- The event keeps the time of the first send. Its row says how often it was sent, when it arrived and how often it was posted, and the row of the phone coming back says how many messages arrive.
+- A rule that `follows` a push counts from its arrival, and a push that never arrives is not followed.
+- A rule with `timeout: midnight` is taken down by the phone at the first midnight after it is posted. One that arrives after its own day counts down to the wrong midnight, and its row says so [observed for the streak saver: EV-0132, EV-0135].
+- A scenario may list `contacts`: moments at which the app reached the server without a lesson. A rule whose timing is written `{hours: N, contacts: true}` takes each as a new anchor. A contact is not an active day, so the stop still counts from the last lesson.
+
+Not modeled: a phone that is on without a network, which would still post its own notifications; and Firebase's limit of 100 waiting messages, past which it drops a device's whole queue [published: EV-0133].
+
 A **channel rule**, under `channels:` in `rules.yaml`, moves the events of the rules it applies to onto another channel while its conditions hold, for example the `_haptic` form of a channel, which vibrates. The transcript names the channel in the event's row, adds the channel rule's id after a plus sign in the Rule column, and lists its label and evidence in a Channels table.
 
 The surfaces are `push` for a notification the server sends, `local` for one the phone posts by itself, `app_icon` for the home-screen icon, and `in_app`, `os_dialog`, `email` and `widget`.
 
 Every scenario's profile states two settings. `push_permission` says whether pushes can arrive at all. `smart_scheduling` is the switch that overrides the reminder time the user set [published: EV-0022], and it selects which of the two reminder rules applies. The one new web user we created had the switch on [confirmed: EV-0047], and so do the scenarios, except `fixed-time`, which tests the other path.
 
-A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column. A parameter marked `setting: true` belongs to the user, such as the reminder time or the streak alarm's time: its value is the default, a scenario's profile may state its own, and then the event does not list it as an assumption.
+A value can be a parameter: `$stop_after_days`, or `$stop_after_days-1`. Parameters are the values the evidence leaves open. Each has its own label, and each event lists the parameters it depended on in its Assumes column. A parameter marked `setting: true` is one a scenario's profile may state: the user's own choice, such as the reminder time or the streak alarm's time, or a value that was measured for the scenario's install, such as the reminder's delay. Its value is the default, and when the profile states its own, the event does not list it as an assumption.
 
 The Android rules read more profile keys: the primer's answer, the Android version, the experiment arms, the phone's maker, the streak alarm's answer and time, the exact-alarm permission, the local flags and the 2-hour response rate. They are the dimensions of the combination matrix, so `matrix.yaml` lists them once, with their values and what each stands for, and the property tests draw their users from the same list. A scenario that leaves a key out gets none of the rules that need it.
 
@@ -75,7 +88,7 @@ The Android rules read more profile keys: the primer's answer, the Android versi
 
 - **A timeline is a scenario's lessons.** The matrix keeps them and replaces the scenario's profile with each combination in turn, so a timeline's title in `matrix.yaml` describes only the lessons.
 - **Excluded means impossible, not irrelevant.** `excluded` lists only the combinations that cannot exist, each with its evidence. A dimension that does not matter in some case, such as the re-ask arm while notifications are on, stays in: the matrix finds that by itself.
-- **The counts are exact, without running every combination.** The engine gets a profile that holds values only for the dimensions chosen so far. A run that reads a dimension without a value stops, and starts again once for each of its values. A finished run has read only some dimensions, so its events hold for every value of the others. Each rule runs this way alone, with the rules it reads and its channel rules. Two combinations get the same transcript exactly when every rule gives them the same events. All six timelines take about a second.
+- **The counts are exact, without running every combination.** The engine gets a profile that holds values only for the dimensions chosen so far. A run that reads a dimension without a value stops, and starts again once for each of its values. A finished run has read only some dimensions, so its events hold for every value of the others. Each rule runs this way alone, with the rules it reads and its channel rules. Two combinations get the same transcript exactly when every rule gives them the same events. All six timelines take about ten seconds with the 21 dimensions of 2026-12-06.
 - **A dimension changes a rule** when two combinations that can exist, and differ only in that dimension, get different events from it.
 - **What it checks against.** Tests hold the matrix to plain runs of every combination on small matrices, and a property test holds it to plain runs of random combinations on random timelines. A one-off run of all 114,688 combinations on two timelines gave the same groups.
 - **The counts weigh every value the same.** They count combinations, not users, and say nothing about how many users have a value.
@@ -113,7 +126,7 @@ These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [
 | The end-of-lesson re-asks while notifications are off: CONTROL at most 2, 3 days apart and 3 days after the primer; PARITY 2, 2 days apart; SPREAD_OUT and SHOW_MORE on the ladder of 2, 7 and 14 days | CONTROL and PARITY inferred; SPREAD_OUT and SHOW_MORE confirmed [EV-0081, EV-0083, EV-0086, EV-0094, EV-0095, EV-0109, EV-0110] | `reask_arm`; `reask_cap_spread_out` (8) and `reask_cap_show_more` (12), inferred, because they hold only when all four hooks apply |
 | Channel rules: the practice push vibrates when the 2-hour response rate is 0.3 or less, or for the AR-WAU group (streak 0, last XP 3 to 6 days ago) | confirmed [EV-0106, EV-0109, EV-0110] | `response_rate_2h` |
 
-The property tests in `tests/test_sim_properties.py` draw random combinations of these keys and random timelines, and check what must hold for every user: no notification while notifications are off, no re-ask while they are on, the cap and the ladder of each re-ask arm, no streak alarm after a lesson that day, a label and evidence ids on every event, events in time order and inside the scenario, and the same transcript for the same inputs. Further tests check that the generated users reach every Android rule and both caps.
+The property tests in `tests/test_sim_properties.py` draw random combinations of these keys and random timelines, and check what must hold for every user: no notification while notifications are off, no re-ask while they are on, the cap and the ladder of each re-ask arm, no streak alarm after a lesson that day, a label and evidence ids on every event, events in time order and inside the scenario, and the same transcript for the same inputs. Further tests check that the generated users reach every Android rule and both caps. A second strategy draws users whose phone goes off for up to four spans, and checks that a phone that is off decides nothing, that only a push sent then waits, and that it arrives while the phone is on and is posted at least once and no more often than it was sent.
 
 ## What the email rules model (Q-051)
 
@@ -126,6 +139,30 @@ Three rules, all `decided_by: server`, all behind the profile key `email`: an ac
 | Weekly progress email | published [EV-0050, EV-0047, EV-0049] | `weekly_email_weekday` (Monday), `weekly_email_time` (12:00), `weekly_email_first_after_days` (7) and `weekly_email_stop_after_days` (21): all placeholders, inferred |
 
 `email` is a dimension of the matrix. It changes these three rules and no other, and no other dimension changes them. The matrix's "notifications shown" counts the push and local surfaces only, so emails do not move those numbers.
+
+## What the real sends to one install added (Q-055, Q-054)
+
+One Android install was read for five days (`findings/longitudinal/README.md`, "Real sends to our own install"). Three rules and two parameters come from it. Each is `decided_by: server` and labelled inferred, because one install shows what happened to it and not who else gets it.
+
+| Rule or parameter | Label | Open parameters and switches |
+|---|---|---|
+| A second practice push on a day without a lesson, flagged churn prevention, from the first day after the last active one until the reminders stop | inferred [EV-0126, EV-0134, EV-0118, EV-0020]: sent on each of four days | `churn_prevention` (who gets it is not known); `churn_prevention_time` (17:00, a stand-in: it came at 16:52, 17:31, 16:21 and 16:59) |
+| The server's re-post: one hour after a practice push or a streak saver reached the phone, the phone posts it again, unless a lesson came that day | inferred [EV-0129, EV-0131, EV-0132, EV-0119, EV-0080]: seen for two practice pushes and one streak saver on one evening | `server_repost` |
+| The reminder counts from a contact as well as from a lesson | inferred [EV-0127, EV-0134, EV-0126, EV-0128, EV-0135] | `contact_moves_reminder` (a switch, on); the scenario lists the contacts |
+| The reminder's delay may be stated by a scenario | 23.5 hours stays the published default; `q055-install` states the 24 hours measured on it [observed: EV-0127, EV-0134] | `reminder_delay_hours` |
+
+`server_repost` and `churn_prevention` are dimensions of the matrix. A user with `server_repost` and the phone's own `targeted_local_resend` both on gets both copies; whether one user can have both is not known.
+
+**How the rules are held against the install.** `scenarios/q055-install.yaml` is the install as a scenario: its settings, its one lesson, the two spans in which the phone was off and the one contact. `observed/q055-install.yaml` lists the 15 sends that were read (12 notifications and three silent re-posts, 69 messages), the icon's one check and the two reconnects. `tests/test_sim_replay.py` sets them side by side:
+
+- **Fed the observed send times, the delivery rules give what the phone got:** the number of sends of each of the eleven pushes that waited, 12 messages and 2 posts at the first reconnect, 53 messages and 27 posts at the second.
+- **Ten of the 15 sends have their simulated event within the stated distance:** the four reminders and the two re-posts of the first evening within a minute, the four churn-prevention pushes within 40 minutes of 17:00. So does the icon's 21:00 check.
+- **Five disagreements are written into the file, and the test fails when one goes away unnoticed:**
+  - the streak saver came at 22:28, 20:03 and 20:03, where the rule has the published 22:00
+  - its re-post is off by the same 28 minutes
+  - a second churn-prevention push at 18:02 on the fourth day has no rule
+- **Two simulated pushes were not seen:** the push for a used freeze, at 00:00 on the two days after a covered day. The phone was on and watched at the first of those minutes.
+- **The scenario's own run posts 9 notifications at the second reconnect, not 27,** because its streak savers do not interleave with the reminders and it has no second churn-prevention push.
 
 ## What it does not model yet
 
@@ -140,12 +177,20 @@ Each item names the question that will supply it.
 - **Social and league notifications** (Q-032).
 - **The widget**, which is a surface with a state and not an event (Q-033).
 - **A daily cap** across types (Q-055).
-- **What a real install showed on 2026-12-03 and the rules do not have** (Q-055; `findings/longitudinal/README.md`, "Real sends to our own install"): the server sending each push six times in 80 minutes while the phone was offline, and not repeating a push the phone confirmed [EV-0126, EV-0129, EV-0131]; a second practice push the same day, flagged churn prevention [EV-0126]; a first reminder 24 hours after the lesson where the rules have 23.5 [EV-0127]; a streak saver at 22:28 where the rules have 22:00 [EV-0131]; the one-hour copy sent by the server, to an install that is control for the phone's own copy, where the rules post it only under the phone's arm [EV-0119, EV-0129]; and the timezone the phone reports, which the server's record follows [EV-0125, EV-0126]. Each is one install on one day, so the rules keep their published values until more days have been watched.
+- **What one real install showed and the rules still do not have** (Q-055; `findings/longitudinal/README.md`, "Real sends to our own install"):
+  - what sets the streak saver's hour: three evenings gave 22:28, 20:03 and 20:03, and two readings fit the last two equally, so the rule keeps the published 22:00 [EV-0131, EV-0134]
+  - a second churn-prevention push on the day after the streak's last evening [EV-0134]
+  - the shade: which notification replaces which, and so whether a re-post has anything left to post again [EV-0126, EV-0129, EV-0135]
+  - the phone dropping a streak saver that arrives before 20:00 [EV-0068]
+  - the words, which changed by the day and hardened once the streak was gone [EV-0126, EV-0134]
+  - the timezone the phone reports, which the server's record follows [EV-0125, EV-0126]
+  - what a phone does as it boots: on the install the icon caught up with the step it had missed [EV-0124, EV-0135]
+  - which contact with the server moves the reminder: a scenario has to list the ones that count [EV-0128, EV-0135]
 - **Client versus server** for the rules that public sources supplied: `decided_by` is `unknown` for some until the clock runs settle it (Q-050).
 
 ## How the rules get better
 
 1. P3 reads the code and resources: types, channels, local schedules, copy. Rules become `confirmed` where the client decides.
 2. The clock run (Q-050) replays the `clock-run` scenario on the emulator, offline. A replay test then compares its client-side events with the simulator's.
-3. Real sends to the test installs (Q-055) calibrate the server-side rules, which otherwise stay `inferred` or `published`.
+3. Real sends to the test installs (Q-055) calibrate the server-side rules, which otherwise stay `inferred` or `published`. The first install is in `observed/q055-install.yaml`. A further read of the same install (Q-058) or another install adds entries or a second file, and the replay test then shows which rules it moves.
 4. D3's lifecycle model (`findings/flows/lifecycle.md`) is generated from these rules and scenarios, so the diagram and the transcripts cannot disagree. A state in which no scenario fires a rule is listed as "nothing fires", which shows where the reconstruction is still empty.

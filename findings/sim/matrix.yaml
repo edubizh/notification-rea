@@ -77,6 +77,18 @@ dimensions:
     means: >-
       An account with an email address, and the email switches as a new user has them, all on.
       Without an account, as on our test installs, there is no address to write to.
+  server_repost:
+    values: [true, false]
+    means: >-
+      Whether the server has the phone post a push again an hour after its delivery. The one
+      install whose sends we read was in that state: its payloads said resend_driver=backend and
+      its arm of notif_port_android_remove_resend_to_backend_v2 is backend.
+  churn_prevention:
+    values: [true, false]
+    means: >-
+      Whether the server sends the user a second practice push on a day without a lesson, flagged
+      churn prevention. The one install whose sends we read got it on each of four days. What
+      selects a user for it is not known.
 excluded:
   - when: {push_permission: true, primer_answer: decline, android_13_plus: true}
     why: >-

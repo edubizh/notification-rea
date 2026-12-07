@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from nrea.sim.engine import simulate
 from nrea.sim.model import RuleSet, Scenario
 from nrea.sim.transcript import render
@@ -221,3 +223,113 @@ def test_the_scenario_description_is_printed_under_the_title() -> None:
     )
     text = render(scenario, RULES, simulate(scenario, RULES))
     assert "Two lessons, then silence\n\nIt tests the streak saver.\n" in text
+
+
+# --- a phone that is off, and a contact (Q-054, from the real sends of Q-055) --------------------
+
+WAITING = RuleSet.from_dict({**DOC, "delivery": {"resend_minutes": [5, 16, 17, 32, 80]}})
+SAVER_ROW_END = (
+    "| push | unknown | published | EV-0013, EV-0022 | streak_saver_time (inferred) | R-SAVER |"
+)
+
+
+def phone_transcript(rules: RuleSet = WAITING, **more: Any) -> str:
+    """Two lessons, a streak saver due at 22:00 on day 2, and whatever the phone does."""
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "Two lessons, then a phone that is off",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 5,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"days": [0, 1], "at": "09:10"}],
+            **more,
+        }
+    )
+    return render(scenario, rules, simulate(scenario, rules), names=NAMES)
+
+
+OVERNIGHT = [{"from": {"day": 2, "at": "21:00"}, "to": {"day": 3, "at": "08:00"}}]
+# The streak saver as the phone posts it: with a timeout that ends at the next midnight.
+UNTIL_MIDNIGHT = RuleSet.from_dict(
+    {
+        **DOC,
+        "delivery": {"resend_minutes": [5, 16, 17, 32, 80]},
+        "rules": [{**DOC["rules"][0], "timeout": "midnight"}],
+    }
+)
+WRONG_MIDNIGHT = ", counting down to the midnight after it arrives, a day late |"
+
+
+def test_a_push_with_a_timeout_at_midnight_that_arrives_a_day_late_counts_to_the_wrong_one() -> (
+    None
+):
+    text = phone_transcript(UNTIL_MIDNIGHT, phone_off=OVERNIGHT)
+    assert "arrives on day 3 at 08:00 and is posted once" + WRONG_MIDNIGHT in text
+
+
+def test_one_that_arrives_before_its_own_midnight_counts_to_the_right_one() -> None:
+    evening = [{"from": {"day": 2, "at": "21:00"}, "to": {"day": 2, "at": "22:10"}}]
+    assert "counting down" not in phone_transcript(UNTIL_MIDNIGHT, phone_off=evening)
+
+
+def test_a_push_without_a_timeout_says_nothing_about_midnight() -> None:
+    assert "counting down" not in phone_transcript(phone_off=OVERNIGHT)
+
+
+def test_an_unknown_timeout_is_refused_when_rules_load() -> None:
+    doc = {**DOC, "rules": [{**DOC["rules"][0], "timeout": "noon"}]}
+    with pytest.raises(ValueError, match="timeout"):
+        RuleSet.from_dict(doc)
+
+
+def test_a_push_that_waited_says_how_often_it_was_sent_and_when_it_arrived() -> None:
+    row = (
+        "| 22:00 | N-STREAK-SAVER Streak saver, sent 6 times while the phone is off, "
+        "arrives on day 3 at 08:00 and is posted once " + SAVER_ROW_END
+    )
+    assert row in phone_transcript(phone_off=OVERNIGHT)
+
+
+def test_a_push_that_arrives_the_same_day_names_only_the_time() -> None:
+    evening = [{"from": {"day": 2, "at": "21:00"}, "to": {"day": 2, "at": "22:10"}}]
+    text = phone_transcript(phone_off=evening)
+    assert "sent twice while the phone is off, arrives at 22:10 and is posted once |" in text
+
+
+def test_a_push_that_never_arrives_says_so() -> None:
+    text = phone_transcript(phone_off=[{"from": {"day": 2, "at": "21:00"}}])
+    assert "sent 6 times while the phone is off, not delivered by the end of the scenario |" in text
+
+
+def test_the_phone_going_off_and_coming_back_are_context_rows() -> None:
+    text = phone_transcript(phone_off=OVERNIGHT)
+    assert "| 21:00 | phone: off | | | | | | |" in text
+    assert (
+        "| 08:00 | phone: on. 6 messages arrive at once and the phone posts 1 | | | | | | |" in text
+    )
+
+
+def test_a_day_on_which_only_a_late_push_arrives_gets_its_own_table() -> None:
+    assert "### Day 3 (Thu 2026-01-08): at_risk_wau, inactive 2 days, streak 0" in phone_transcript(
+        phone_off=OVERNIGHT
+    )
+
+
+def test_a_phone_that_comes_back_to_nothing_just_comes_back() -> None:
+    morning = [{"from": {"day": 2, "at": "06:00"}, "to": {"day": 2, "at": "08:00"}}]
+    assert "| 08:00 | phone: on | | | | | | |" in phone_transcript(phone_off=morning)
+
+
+def test_a_contact_is_a_context_row_of_the_app() -> None:
+    text = phone_transcript(contacts=[{"day": 2, "at": "20:01"}])
+    assert "| 20:01 | app: contact with the server, no lesson | | | | | | |" in text
+
+
+def test_a_quiet_block_lists_what_the_phone_did_on_a_line_of_its_own() -> None:
+    quiet = [{"from": {"day": 3, "at": "06:00"}, "to": {"day": 4, "at": "08:00"}}]
+    text = phone_transcript(phone_off=quiet, contacts=[{"day": 4, "at": "09:00"}])
+    assert "Phone: off at 06:00 on day 3; on at 08:00 on day 4; contact at 09:00 on day 4." in text
+    assert "User: phone" not in text

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from datetime import datetime, time, timedelta
 from itertools import pairwise
 from typing import Any
 
@@ -163,6 +164,86 @@ def test_the_same_user_always_gets_the_same_transcript(user: Scenario) -> None:
     assert render(user, RULES, first, NAMES) == render(user, RULES, second, NAMES)
 
 
+# A phone that is off, and a contact that is no lesson (Q-054, from the real sends of Q-055).
+
+
+@st.composite
+def phones(draw: st.DrawFn, **profile: st.SearchStrategy[Any]) -> Scenario:
+    """A user whose phone is off for up to four spans, and whose app reaches the server at times.
+
+    The spans lie between pairs of drawn minutes, so they come in order and apart. One that would
+    hold the install or a lesson is left out, and so is a contact inside a span.
+    """
+    user = draw(users(max_days=30, **profile))
+    midnight = datetime.combine(user.start, time.min)
+    total = user.days * 24 * 60
+    cuts = sorted(draw(st.lists(st.integers(0, total), max_size=8, unique=True)))
+    busy = (user.installed_at, *user.lessons)
+    off = [
+        (first, back)
+        for first, back in (
+            (midnight + timedelta(minutes=a), midnight + timedelta(minutes=b))
+            for a, b in zip(cuts[::2], cuts[1::2], strict=False)
+        )
+        if not any(first <= at < back for at in busy)
+    ]
+    minutes = draw(st.lists(st.integers(0, total - 1), max_size=3, unique=True))
+    contacts = sorted(
+        at
+        for at in (midnight + timedelta(minutes=minute) for minute in minutes)
+        if at >= user.installed_at and not any(first <= at < back for first, back in off)
+    )
+    return replace(user, off=tuple(off), contacts=tuple(contacts))
+
+
+@PROPERTY
+@given(phones())
+def test_a_phone_that_is_off_decides_nothing(user: Scenario) -> None:
+    for event in _sent(simulate(user, RULES)):
+        assert event.decided_by != "client" or not user.is_off(event.at)
+
+
+@PROPERTY
+@given(phones())
+def test_only_a_push_sent_to_a_phone_that_is_off_waits(user: Scenario) -> None:
+    for event in _sent(simulate(user, RULES)):
+        waits = event.surface == "push" and user.is_off(event.at)
+        assert (event.delivery is not None) == waits
+
+
+@PROPERTY
+@given(phones(push_permission=st.just(True)))
+def test_a_push_that_waited_arrives_when_the_phone_is_on_and_is_posted_then(user: Scenario) -> None:
+    most = len(RULES.params["resend_minutes"].value) + 1
+    for delivery in (e.delivery for e in simulate(user, RULES) if e.delivery is not None):
+        assert 1 <= delivery.sends <= most
+        assert list(delivery.sent) == sorted(delivery.sent)
+        if delivery.arrived is None:
+            assert delivery.posts == 0
+            continue
+        assert not user.is_off(delivery.arrived)
+        assert all(sent < delivery.arrived for sent in delivery.sent)
+        assert 1 <= delivery.posts <= delivery.sends
+
+
+@PROPERTY
+@given(phones())
+def test_the_timeline_of_a_phone_that_goes_off_is_in_time_order(user: Scenario) -> None:
+    events = simulate(user, RULES)
+    assert [e.at for e in events] == sorted(e.at for e in events)
+    assert all(user.installed_at <= e.at < user.end for e in events if e.kind != "user")
+
+
+def test_the_generated_phones_reach_a_push_that_is_posted_more_than_once() -> None:
+    # Two pushes whose repeats interleave while the phone is off, so the properties above are
+    # not about single pushes only.
+    find(
+        phones(push_permission=st.just(True), churn_prevention=st.just(True)),
+        lambda user: any(e.delivery and e.delivery.posts > 1 for e in simulate(user, RULES)),
+        settings=SEARCH,
+    )
+
+
 # The free streak freeze by arm (EV-0108, EV-0111): the calendar days required between two gifts.
 FREE_FREEZE_WAIT = {"OLD_CONTROL": 8, "COOLDOWN": 4, "MODEL_0_THRESHOLD": 8, "MODEL_1_THRESHOLD": 8}
 AFTER_A_FROZEN_DAY = {"R-STREAK-FREEZE-USED", "R-ANDROID-ICON-FROZEN"}
@@ -260,6 +341,9 @@ ANDROID_RULES = (
     "R-ANDROID-HAPTIC-LOW-RATE",
     "R-ANDROID-HAPTIC-AR-WAU",
     "R-STREAK-FREEZE-USED",
+    "R-CHURN-PREVENTION-PUSH",
+    "R-SERVER-REPOST-PRACTICE",
+    "R-SERVER-REPOST-STREAK-SAVER",
     "R-EMAIL-PRACTICE-REMINDER",
     "R-EMAIL-LAST-REMINDER",
     "R-EMAIL-WEEKLY-PROGRESS",

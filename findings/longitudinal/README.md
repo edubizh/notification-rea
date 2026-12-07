@@ -67,12 +67,14 @@ Scenarios, at least:
 - `at-risk`: late-day practice and one missed day
 - `lapsed`: 30 days of silence after an active week
 - `returning`: a lapsed user comes back
+- `q055-install`: our own install as it was for five days, with the spans in which its phone was off
 
 Every transcript line has: the sim day and local time, the surface, the `N-` or `A-` id, who decided (client or server), the rule id, the confidence label and the evidence ids.
 
 Checks:
 - Unit tests for the engine.
-- A replay test. For the clock-run timeline, the simulator's client-side events must match what the clock run recorded. A mismatch is either a bug in the rules or a new unknown.
+- A replay test. For the clock-run timeline, the simulator's client-side events must match what the clock run recorded. A mismatch is either a bug in the rules or a new unknown. The clock run does not exist yet (Q-050).
+- A replay test against real sends, which exists: `tests/test_sim_replay.py` holds the `q055-install` scenario against `findings/sim/observed/q055-install.yaml`, the sends read from one install (Q-055), and names each disagreement.
 - `nrea validate` checks every rule's citations and its confidence label.
 
 ## Results
@@ -259,7 +261,7 @@ So the reminder exists on two channels, and the email one has its own stop, whic
 
 ### Real sends to our own install (2026-12-02 to 2026-12-06, Q-055)
 
-One install: the yes install of the sign-up walk. It is a trial user without an account, with notifications allowed, the widget added and smart scheduling on. It did one lesson, at 03:07 on 2026-12-02, and was never opened again [observed: EV-0117, EV-0118, EV-0127]. What arrived is taken apart in `findings/android/README.md` ("A received push, end to end" and "Three more days, read in one reconnect"). Here it is set against the simulator, run for the same settings and the same one lesson. The simulator's column is simulated from its rules and is not evidence.
+One install: the yes install of the sign-up walk. It is a trial user without an account, with notifications allowed, the widget added and smart scheduling on. It did one lesson, at 03:07 on 2026-12-02, and was never opened again [observed: EV-0117, EV-0118, EV-0127]. What arrived is taken apart in `findings/android/README.md` ("A received push, end to end" and "Three more days, read in one reconnect"). Here it is set against the simulator, run for the same settings and the same one lesson. The simulator's column is simulated from its rules and is not evidence. The two tables show the simulator as it was while the sends were read, before it had a rule for any of them. What it gives since is in "The simulator after these sends", below.
 
 **How five days were read.** The phone was online and watched on two evenings: from 12:34 to 23:24 on 2026-12-02, and from 20:01 on 2026-12-03 to 00:28 the next morning [observed: EV-0122, EV-0123, EV-0126, EV-0132]. The rest was read after the fact. Firebase keeps what the server sends to a phone that is off and hands it over when the phone connects, each message with the time it was sent [observed: EV-0126, EV-0134]. A second reconnect, from 21:10 to 21:23 on 2026-12-06, brought the three days between: 53 messages, with no sign that anything had been dropped [observed: EV-0134]. Firebase's documentation puts the limit at 100 waiting messages, after which a device's whole queue is discarded [published: EV-0133]. So for 2026-12-04 to 2026-12-06 the server's sends are known to the second, and what the phone would have shown at each hour is not. Every time below is on the phone's clock.
 
@@ -302,12 +304,43 @@ One install: the yes install of the sign-up walk. It is a trial user without an 
   - *What a phone shows when it comes back.* All 53 arrived within five seconds. The phone posted 27 notifications, and what stayed in the shade was the last reminder and the streak saver of the evening before, counting down in red to a midnight a day late, while the app's own copy of the user was three days old and still said a streak of 1 with two freezes [observed: EV-0135].
   - *The zone.* The app queues a change of the user's timezone when the saved one differs from the phone's [confirmed: EV-0125], and the saved user followed the phone twice without the app being opened [observed: EV-0123, EV-0126, EV-0128].
 
-  None of these is a rule yet (Q-054).
+  The repeats, the second practice push and the returning phone are rules since 2026-12-06; the words and the zone are not (next section).
+
+### The simulator after these sends (2026-12-06, Q-054)
+
+The install is now a scenario, `q055-install`: its settings, its one lesson, the two spans in which the phone was off, and the one contact [observed: EV-0118, EV-0119, EV-0126, EV-0127, EV-0134]. The sends themselves are in `findings/sim/observed/q055-install.yaml`, and a test sets the two side by side (`tests/test_sim_replay.py`). Everything in the column "The simulator now" is simulated from the rules named, and is not evidence.
+
+| | The simulator now | The install | |
+|---|---|---|---|
+| The four reminders | 03:07, then 20:01 on three days (`R-PRACTICE-REMINDER`, with the delay stated as 24 hours and the contact counted) | 03:07:12, then 20:01:35, 20:01:35 and 20:01:34 [observed: EV-0127, EV-0134] | within a minute |
+| The churn-prevention push | 17:00 on each of the four days (`R-CHURN-PREVENTION-PUSH`) | 16:52, 17:31, 16:21 and 16:59 [observed: EV-0126, EV-0134] | within 40 minutes; the hour is a stand-in |
+| A second one on the fourth day | none | 18:02 [observed: EV-0134] | no rule: one day, cause unknown |
+| The re-posts of the first evening | 21:01 twice (`R-SERVER-REPOST-PRACTICE`) | 21:01:18 and 21:01:20 [observed: EV-0129] | within a minute |
+| The streak saver | 22:00 on three evenings, none on the fourth (`R-STREAK-SAVER`) | 22:28:34, 20:03:33 and 20:03:33, none by 21:23 on the fourth [observed: EV-0131, EV-0134] | the evenings agree, the hour does not |
+| The streak saver's re-post | 23:00 (`R-SERVER-REPOST-STREAK-SAVER`) | 23:28:35 [observed: EV-0132] | off by what the streak saver is off |
+| Sends of each push that waited | six, and five for the last reminder | six, and five for the last reminder [observed: EV-0126, EV-0134] | the same |
+| The first return of the phone | 12 messages, 2 posts | 12 messages, 2 posts [observed: EV-0126] | the same |
+| The second return | 53 messages, 9 posts | 53 messages, 27 posts [observed: EV-0134, EV-0135] | see below |
+| A push for a used freeze | 00:00 on 12-04 and on 12-05 (`R-STREAK-FREEZE-USED`) | none; the phone was on and watched at the first of those minutes [observed: EV-0132, EV-0134] | the rule is kept: its time is a placeholder, and a short-lived push could have expired |
+| The icon | the 21:00 step on the first evening; nothing while the phone was off | the 21:00 check ran at 21:09:01 [observed: EV-0130] | within ten minutes; the catch-up at boot is not modeled [observed: EV-0124] |
+
+- **The delivery rules reproduce the phone's counts exactly, when fed the send times that were observed.** The ladder of 5, 16, 17, 32 and 80 minutes, ended by the receipt, gives each of the eleven pushes that waited its number of sends, and so 12 messages at the first return and 53 at the second. The posting rule, a delivery is posted unless the one before it was the same notification, gives 2 posts and 27 [inferred from EV-0126, EV-0134, EV-0135; the counts themselves are observed]. That is the strongest agreement in this file: two rules read from one burst each also account for the other.
+- **Why the scenario's own run posts 9 at the second return, not 27.** The 27 came from interleaving. On two days the reminder and the streak saver were first sent two minutes apart, so their repeats alternated and each was posted five times; on the last day the two churn-prevention pushes overlapped the same way [observed: EV-0134, EV-0135]. The simulator's streak savers go out at 22:00, after the reminder's last repeat, and it has no second churn-prevention push. Its 53 messages are a coincidence: six sends of the push for a used freeze stand where the six of that second push were.
+- **What was left without a rule, and why.**
+  - *The streak saver's hour.* 22:28, then 20:03 twice, each of those 1 minute 58 seconds after that day's reminder [observed: EV-0131, EV-0134]. Two readings fit the last two evenings equally: the streak saver follows the reminder, or both count from the same contact. This install's streak has ended, so it will send no fourth. The rule keeps Duolingo's stated 22:00 [published: EV-0042], and the test records the three evenings as disagreements.
+  - *The second churn-prevention push.* One day, the day after the streak's last evening [observed: EV-0134]. The next reconnect may show whether it came again (Q-058).
+  - *Which contact counts.* The scenario lists the one contact that fits, at 20:01 on 2026-12-03 [inferred from EV-0126, EV-0134]. An earlier report of the zone did not move the reminder [observed: EV-0128].
+- **What the rules add for other users.** The churn-prevention push and the server's re-post are behind two new profile keys, which are dimensions of the matrix, because who gets them is not known. With both on, the largest number of notifications a combination is shown rises on every timeline, for example from 51 to 84 on the 12 days of the at-risk timeline, and the distinct transcripts go from 7,840 to 30,880 on four of the six timelines (`findings/longitudinal/matrix.md`, now 21 dimensions). That is what the rules imply if every user is treated as this install was, which nothing shows. The numbers in the earlier sections of this file are those of the matrix with both keys off, and they still hold for those combinations.
+- **What the rules expect of the days not yet read** (simulated, for the reconnect of Q-058; written before it):
+  - at 22:10 on 2026-12-06, one hour after the second return, a silent re-post for each practice push and streak saver that had arrived, each sent six times to the phone that was off again (`R-SERVER-REPOST-PRACTICE`, `R-SERVER-REPOST-STREAK-SAVER`). That the server repeats a silent push is assumed, not seen
+  - on 2026-12-07 and 2026-12-08, a churn-prevention push at about 17:00 and a reminder at 20:01, or at 21:10 if the second return counted as a contact
+  - on 2026-12-09, the seventh day without a lesson, the stop notice at the reminder's minute and no churn-prevention push (`R-REMINDER-STOP-NOTICE`); nothing after it; no streak saver
+  - in all 78 messages by 2026-12-09. If the second churn-prevention push of 2026-12-06 repeats daily it is about 100, which is Firebase's limit [published: EV-0133]. So the queue may be dropped a day or two earlier than the estimate of 2026-12-11 that was made without the re-posts.
 
 ### Still open
 
-- The clock run and its comparison with the `clock-run` transcript (Q-050, Q-054). The APK is installed on `duo-root`; the run is the next emulator slice.
+- The clock run and its comparison with the `clock-run` transcript (Q-050). The APK is installed on `duo-root`; the run is the next emulator slice.
 - The fifth to eighth day without a lesson on the same install (Q-058): whether the pushes stop after the seventh day, as Duolingo says; whether the daily reminder stays at 20:01:34 or moves to 21:10, the minute of the second reconnect; and whether a streak saver came later on 2026-12-06. One more short reconnect reads it from Firebase's queue. No slice waits for it.
-- What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside (Q-054 takes what was seen into the simulator as rules labelled inferred).
+- What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside. What could be made a rule from one install is one, labelled inferred; the rest is recorded as a disagreement (the section above).
 - A browser's web pushes and a test inbox for email have not been started.
 - What follows the stop beyond three weeks of email: the seasonal campaigns, the prompts to friends, and whatever restarts the reminders (Q-055).

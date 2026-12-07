@@ -21,6 +21,17 @@
       "required": ["start"],
       "additionalProperties": false,
       "properties": { "start": { "$ref": "#/$defs/number" } }
+    },
+    "delivery": {
+      "type": "object",
+      "description": "A push sent to a phone that is off waits until the phone is back. Until the phone confirms it, the server sends it again resend_minutes after the first send.",
+      "required": ["resend_minutes"],
+      "additionalProperties": false,
+      "properties": {
+        "resend_minutes": {
+          "anyOf": [{ "$ref": "#/$defs/minutes_list" }, { "$ref": "#/$defs/param_ref" }]
+        }
+      }
     }
   },
   "$defs": {
@@ -32,6 +43,8 @@
     "param_ref": { "type": "string", "pattern": "^\\$[a-z_][a-z0-9_]*([+-][0-9]+)?$" },
     "number": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }] },
     "hours": { "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }], "description": "May be fractional: 23.5." },
+    "minutes_list": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true, "description": "Minutes after a first send, in rising order." },
+    "switch": { "anyOf": [{ "type": "boolean" }, { "$ref": "#/$defs/param_ref" }] },
     "clock": { "anyOf": [{ "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }, { "$ref": "#/$defs/param_ref" }] },
     "param": {
       "type": "object",
@@ -39,11 +52,11 @@
       "required": ["value", "confidence", "evidence", "note"],
       "additionalProperties": false,
       "properties": {
-        "value": { "type": ["number", "string", "boolean"] },
+        "value": { "anyOf": [{ "type": ["number", "string", "boolean"] }, { "$ref": "#/$defs/minutes_list" }] },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "note": { "type": "string", "minLength": 10 },
-        "setting": { "type": "boolean", "description": "The user's own choice, such as a reminder time. The value is the default; a scenario's profile may set its own, and then the event does not list it as an assumption." }
+        "setting": { "type": "boolean", "description": "A value a scenario's profile may state: the user's own choice, such as a reminder time, or a value measured for the scenario's install. The value here is the default; when the profile states its own, the event does not list it as an assumption." }
       }
     },
     "scalar": { "type": ["string", "number", "boolean"] },
@@ -110,14 +123,28 @@
           "additionalProperties": false,
           "properties": {
             "daily_at": { "$ref": "#/$defs/clock" },
-            "after_last_session_hours": { "$ref": "#/$defs/hours" },
+            "after_last_session_hours": {
+              "description": "Hours after the last session, then daily until the next. Written as an object, it may also count the scenario's contacts as sessions.",
+              "anyOf": [
+                { "$ref": "#/$defs/hours" },
+                {
+                  "type": "object",
+                  "required": ["hours"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "hours": { "$ref": "#/$defs/hours" },
+                    "contacts": { "$ref": "#/$defs/switch", "description": "True: a contact of the app with the server that was no lesson moves the anchor as a lesson does." }
+                  }
+                }
+              ]
+            },
             "after_install_minutes": { "$ref": "#/$defs/number" },
             "after_first_lesson_minutes": { "$ref": "#/$defs/number" },
             "after_each_lesson_minutes": { "$ref": "#/$defs/number", "description": "At the end of every lesson." },
             "before_each_lesson_minutes": { "$ref": "#/$defs/number", "description": "As the app opens for every lesson, before the lesson counts." },
             "follows": {
               "type": "object",
-              "description": "After each event of the named rules: some minutes later, or at a clock time later on the same day.",
+              "description": "After each event of the named rules reached the phone: some minutes later, or at a clock time later on the same day. A push sent to a phone that is off reaches it when the phone is back.",
               "required": ["rules"],
               "additionalProperties": false,
               "properties": {
@@ -141,6 +168,7 @@
           }
         },
         "gives": { "enum": ["streak_freeze"], "description": "Each event adds one streak freeze to the count the user holds." },
+        "timeout": { "enum": ["midnight"], "description": "The phone takes the notification down at the first midnight after it posts it." },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "reasoning": { "type": "string", "minLength": 20, "description": "Why the rule has this form, and what it leaves open." }

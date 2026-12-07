@@ -1,0 +1,42 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: q055-install
+title: Our own Android install, as it was for five days
+description: >-
+  The one install whose real sends were read (Q-055): a trial user who allowed notifications,
+  did one lesson at 03:07 on 2026-12-02 and never opened the app again. The phone was off twice,
+  and each time it came back Firebase handed over what the server had sent meanwhile. At the first
+  return the app reached the server without a lesson, and from then on the reminder kept that
+  minute. The settings are the install's own, as read from it: control for the phone's own re-send,
+  the streak alarm and the re-asks; the server's re-post on; the push flagged churn prevention on;
+  two streak freezes; a reminder delay of 24 hours, as measured. The gaps of the first day are
+  left out, because nothing was due in them. What the server really sent is in
+  findings/sim/observed/q055-install.yaml, and tests/test_sim_replay.py sets the two side by side.
+platform: android
+start: '2026-12-02'
+days: 5
+install_at: '02:57'
+profile:
+  push_permission: true
+  smart_scheduling: true
+  primer_answer: accept
+  android_13_plus: true
+  maker: google
+  reask_arm: CONTROL
+  streak_alarm_arm: CONTROL
+  targeted_local_resend: false
+  streak_saver_window_resend: false
+  local_practice_reminder: false
+  free_freeze_arm: CONTROL
+  email: false
+  streak_freezes: 2
+  reminder_delay_hours: 24
+  server_repost: true
+  churn_prevention: true
+lessons:
+- {day: 0, at: '03:07'}
+phone_off:
+- {from: {day: 0, at: '23:24'}, to: {day: 1, at: '20:01'}}
+- {from: {day: 2, at: '00:28'}, to: {day: 4, at: '21:10'}}
+- {from: {day: 4, at: '21:24'}}
+contacts:
+- {day: 1, at: '20:01'}
