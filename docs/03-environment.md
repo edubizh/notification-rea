@@ -93,6 +93,29 @@ Whatever the source:
 
 On 2026-12-01 Eli downloaded the Play split set of 6.106.7 (2508) from APKMirror, and it passed both checks (EV-0062, EV-0063). The files are in `workspace/android/6.106.7-2508/`.
 
+## Clock runs (Q-042, Q-050)
+
+Days in minutes, on `duo-root`, offline and from a snapshot. The protocol and what the pilot found are in `findings/longitudinal/README.md`, Part 1. The order that worked on 2026-12-06:
+
+```bash
+EMU_HOLD_NET=1 scripts/emulator.sh start duo-root        # boots in airplane mode
+adb emu avd snapshot load q055-day1-offline              # the device takes the snapshot's clock
+scripts/clock-run.sh guard                               # packet block, automatic time off, then the offline check
+adb shell 'su 0 kill $(pidof frida-server); su 0 /data/local/tmp/frida-server -D'   # the snapshot's own one holds a dead session
+"$(uv tool dir)/frida-tools/bin/python" scripts/frida/observe-spawn.py com.duolingo <run>/frida-events.jsonl   # background
+adb logcat -v threadtime -b main,system,events,crash -T 1 > <run>/logcat-full.txt                              # background
+scripts/clock-run.sh dump <run> baseline
+scripts/clock-run.sh step <run> <label> '2026-12-04 01:59:31'    # one alarm per hop; 30 s to settle is enough
+adb emu avd snapshot load q055-day4-offline              # the live install back, before any network
+adb shell reboot -p                                      # a cold boot takes the Mac's clock again
+```
+
+- `<run>` is a folder under `workspace/longitudinal/clock-runs/`. Every dump is a numbered folder in it.
+- `step` refuses to move the clock unless airplane mode is on, the packet block is in place, a ping fails and automatic time is off. A snapshot load brings back the snapshot's settings, automatic time among them, so run `guard` after every load.
+- Hop to the END of an inexact alarm's window (`origWhen` plus `window` in the dump, plus a second). Inside the window Android holds the alarm for up to an hour of real time.
+- `step` drops the app's cached process first (`am kill`), so that the time change starts a new one and WorkManager sets its jobs against the new clock.
+- A load takes about seven seconds, and three days took eleven hops and 14 minutes.
+
 ## Long runs and sleep
 
 The MacBook sleeps when the lid is closed on battery. `caffeinate` cannot prevent that.

@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Offline clock run on duo-root (Q-042 pilot, Q-050 full run; protocol: findings/longitudinal/README.md, Part 1).
+# The clock is moved only on a device shown to be offline first: airplane mode on, the packet block in
+# place (everything the device sends is dropped, except loopback and adb), a ping that fails, and
+# automatic time off. `step` and `runjob` check all four and refuse otherwise (exit 3).
+# Usage:
+#   scripts/clock-run.sh guard                    # adds the packet block, turns automatic time off, then checks
+#   scripts/clock-run.sh dump <run_dir> <label>      # `summary <dump folder>` prints an earlier one again
+#   scripts/clock-run.sh step <run_dir> <label> '<YYYY-MM-DD HH:MM:SS>' [settle_seconds=20]
+#   scripts/clock-run.sh runjob <run_dir> <label> <job_id> [settle_seconds=15]
+# <run_dir> belongs under workspace/. Each dump is a folder <NN>-<label>/ holding the device's time,
+# `dumpsys alarm`, `dumpsys jobscheduler`, `dumpsys notification --noredact`, `dumpsys package` and
+# WorkManager's unfinished work, and prints the app's part of each. The target of `step` is local time in the device's zone, as the
+# device itself reads it; a hop that is not forwards is refused (exit 4). Hop to just past one alarm,
+# never across two: an alarm that fires late decides by the hour it fires at. An inexact alarm fires
+# on the hop only when the hop passes the END of its window (origWhen plus window in the dump); inside
+# the window Android holds it, as on a real phone, for up to the window's length of real time.
+# `runjob` forces one job (`cmd jobscheduler run -f`); it shows what the job does, not when Android
+# would have run it.
+# CLOCK_RUN_ADB names another adb (the tests use a stub); CLOCK_RUN_SERIAL another device.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/env.sh
+PKG=com.duolingo
+ADB="${CLOCK_RUN_ADB:-adb}"
+serial="${CLOCK_RUN_SERIAL:-emulator-5554}"
+dev() { "$ADB" -s "$serial" shell "$@" | tr -d '\r'; }
+
+has_block='iptables -w -C OUTPUT ! -o lo -j DROP && ip6tables -w -C OUTPUT ! -o lo -j DROP'
+add_block='iptables -w -C OUTPUT ! -o lo -j DROP 2>/dev/null || { iptables -w -I OUTPUT ! -o lo -j DROP
+  iptables -w -I OUTPUT -p tcp --sport 5555 -j ACCEPT; }
+  ip6tables -w -C OUTPUT ! -o lo -j DROP 2>/dev/null || ip6tables -w -I OUTPUT ! -o lo -j DROP'
+
+offline_or_refuse() {
+  local why=()
+  [ "$(dev cmd connectivity airplane-mode 2>/dev/null)" = enabled ] || why+=("airplane mode is not on")
+  dev "su 0 sh -c '$has_block'" >/dev/null 2>&1 || why+=("the packet block is missing (run: guard)")
+  if dev ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1; then why+=("a ping got through"); fi
+  [ "$(dev settings get global auto_time 2>/dev/null)" = 0 ] || why+=("automatic time is on (run: guard)")
+  if (( ${#why[@]} )); then
+    printf 'REFUSED: %s.\n' "${why[@]}" >&2
+    echo "The clock is not moved, and no job is forced, on a device that may be online." >&2
+    exit 3
+  fi
+}
+
+summary() {  # <dump folder>: the app's alarms, jobs, notifications and enabled components
+  local d="$1"
+  echo "== $(basename "$d"): $(sed -n 2p "$d/when.txt")"
+  echo "-- alarms"
+  grep -A5 "Alarm{.* $PKG}" "$d/alarm.txt" | grep -v -e 'policyWhenElapsed' -e '^--$' | cut -c1-170 || echo "   (none)"
+  echo "-- jobs"
+  awk -v pkg="$PKG/" '/JOB #/{f = ($0 ~ /^  JOB #/) && index($0, pkg) > 0} /^[A-Za-z]/{f = 0}
+    f && /^  JOB #|PERIODIC|Minimum latency|Max execution delay|Unsatisfied constraints|Run time:/' \
+    "$d/jobs.txt" | cut -c1-170
+  echo "-- WorkManager, unfinished work: job id | worker | state | delay s | interval s | enqueued | due | attempts | name"
+  cat "$d/work.txt" 2>/dev/null || true
+  echo "-- job history (last 6 of the app)"
+  awk '/^ *Job history:/{f=1;next} f&&/^[A-Z]/{f=0} f' "$d/jobs.txt" | grep "$PKG" | tail -6 |
+    sed -e 's/^ *//' -e "s#$PKG/androidx.work.impl.background.systemjob.SystemJobService##" | cut -c1-120 || true
+  echo "-- notifications"
+  awk -v pkg="pkg=$PKG " '/NotificationRecord\(/{f = index($0, pkg) > 0; if (f) {sub(/^ +/, ""); print substr($0, 1, 150)}}
+    f && /^ +timeout=|android\.title=|mCreationTimeMs=/{sub(/^ +/, "   "); print substr($0, 1, 110)}' "$d/notif.txt"
+  echo "-- enabled components"
+  awk '/enabledComponents:/{f=1;next} f&&/^ +[a-z]+\./{print;next} {f=0}' "$d/package.txt"
+}
+
+dump() {  # <run_dir> <label>
+  local run="$1" label="$2" n d
+  mkdir -p "$run"
+  n="$(find "$run" -maxdepth 1 -type d -name '[0-9][0-9]-*' | wc -l | tr -d ' ')"
+  d="$run/$(printf '%02d' $((n + 1)))-$label"; mkdir -p "$d"
+  { echo "mac: $(date '+%F %T %Z') ($(date +%s))"
+    echo "device: $(dev "date '+%F %T %Z'") ($(dev date +%s)), uptime $(dev cat /proc/uptime)"
+  } >"$d/when.txt"
+  dev dumpsys alarm >"$d/alarm.txt"
+  dev dumpsys jobscheduler >"$d/jobs.txt"
+  dev dumpsys notification --noredact >"$d/notif.txt"
+  dev dumpsys package "$PKG" >"$d/package.txt"
+  # WorkManager's own table says which worker each job is. Read from a copy, without the input blobs.
+  "$ADB" -s "$serial" shell "cat >/data/local/tmp/clock-run-work.sql" <<'SQL'
+SELECT s.system_id, replace(w.worker_class_name, 'com.duolingo.', ''), w.state, w.initial_delay / 1000,
+  w.interval_duration / 1000, datetime(w.last_enqueue_time / 1000, 'unixepoch', 'localtime'),
+  datetime((w.last_enqueue_time + CASE WHEN w.interval_duration > 0 AND w.period_count > 0
+    THEN w.interval_duration ELSE w.initial_delay END) / 1000, 'unixepoch', 'localtime'),
+  w.run_attempt_count, (SELECT group_concat(n.name) FROM WorkName n WHERE n.work_spec_id = w.id)
+FROM WorkSpec w LEFT JOIN SystemIdInfo s ON s.work_spec_id = w.id
+WHERE w.state IN (0, 1, 4) ORDER BY s.system_id;
+SQL
+  dev "su 0 sh -c 'rm -rf /data/local/tmp/wm && mkdir /data/local/tmp/wm &&
+    cp /data/data/$PKG/no_backup/androidx.work.workdb* /data/local/tmp/wm/ &&
+    sqlite3 -separator \" | \" /data/local/tmp/wm/androidx.work.workdb </data/local/tmp/clock-run-work.sql'" \
+    >"$d/work.txt" 2>&1 || true
+  summary "$d"
+}
+
+case "${1:-}" in
+  guard)
+    dev "su 0 sh -c '$add_block'" >/dev/null 2>&1 || true
+    dev settings put global auto_time 0 >/dev/null
+    offline_or_refuse
+    echo "offline: airplane mode on, packet block in place, no ping, automatic time off"
+    echo "device: $(dev "date '+%F %T %Z'")   mac: $(date '+%F %T %Z')";;
+  dump) dump "${2:?run_dir}" "${3:?label}";;
+  summary) summary "${2:?dump folder}";;
+  step)
+    run="${2:?run_dir}"; label="${3:?label}"; target="${4:?'YYYY-MM-DD HH:MM:SS', device-local}"; settle="${5:-20}"
+    offline_or_refuse
+    epoch="$(dev "date -d '$target' +%s")"; now="$(dev date +%s)"
+    [[ "$epoch" =~ ^[0-9]+$ && "$now" =~ ^[0-9]+$ ]] || { echo "could not read the device's clock" >&2; exit 1; }
+    (( epoch > now )) || { echo "REFUSED: $target is not after the device's clock." >&2; exit 4; }
+    # A hop stands for hours, in which Android would have dropped the app's cached process. Drop it
+    # the same way first: WorkManager sets its jobs against the new clock only when a process starts
+    # (seen 2026-12-06: a process that outlived a hop kept its old delays). CLOCK_RUN_KEEP_PROCESS=1 skips this.
+    [ "${CLOCK_RUN_KEEP_PROCESS:-0}" = 1 ] || dev am kill "$PKG" >/dev/null 2>&1 || true
+    dev "su 0 date @$epoch" >/dev/null
+    echo "clock moved +$(( (epoch - now) / 3600 )) h $(( (epoch - now) % 3600 / 60 )) min, to $(dev "date '+%F %T %Z'")"
+    sleep "$settle"
+    dump "$run" "$label";;
+  runjob)
+    run="${2:?run_dir}"; label="${3:?label}"; job="${4:?job id}"; settle="${5:-15}"
+    offline_or_refuse
+    dev "cmd jobscheduler run -f $PKG $job"
+    sleep "$settle"
+    dump "$run" "$label";;
+  *) sed -n '2,18p' "$0"; exit 1;;
+esac

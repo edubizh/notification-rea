@@ -20,10 +20,13 @@ Setup, on `duo-root`:
 3. Save an emulator snapshot named `day0`.
 
 Run:
-1. Turn the network off. An advanced clock never talks to Duolingo's servers.
-2. Take the baseline dumps: `dumpsys alarm`, `dumpsys jobscheduler` and `dumpsys notification --noredact`.
-3. Step the clock through the timeline below. At each step, take all three dumps again and parse the notifications with `nrea notif-log`.
-4. Wall-clock alarms should fire when the clock passes them. Work that waits on elapsed time (WorkManager delays) should not. For that work, read its scheduled time from the job dump, then force it with `cmd jobscheduler run`. The pilot (Q-042) checks both behaviors before the full run relies on them.
+1. Turn the network off. An advanced clock never talks to Duolingo's servers. `scripts/clock-run.sh guard` adds a block on every outgoing packet and turns automatic time off. `step` then refuses to move the clock unless airplane mode is on, the block is in place and a ping fails.
+2. Take the baseline: `scripts/clock-run.sh dump <run> baseline`. It saves `dumpsys alarm`, `dumpsys jobscheduler`, `dumpsys notification --noredact`, the package's enabled components and WorkManager's unfinished work, and prints the app's part of each.
+3. Step the clock through the timeline below with `scripts/clock-run.sh step <run> <label> '<local time>'`. Hop to one alarm at a time and never across two: a check that runs late decides by the hour it runs at.
+4. What makes a schedule fire, as the pilot found on 2026-12-06 [observed: EV-0136]. The first version of this step expected alarms to fire on a hop and jobs to need a forced run. It was the other way round:
+   - **A WorkManager job** runs by itself after a hop past its due time, because WorkManager schedules its work again, against the new clock, whenever a process of the app starts. The stepper drops the app's cached process before each hop (`am kill`), so that the time change starts a new one. No job had to be forced.
+   - **An inexact alarm** does not fire on a hop past its time. It fires on a hop past the end of its window. Read `origWhen` and `window` from the dump and hop to their sum plus a second. Inside the window Android holds the alarm, as on a real phone, for up to the window's length of real time. A control run left one alarm to Android: it was delivered at the window's end, and the app did the same as after a hop [observed: EV-0141].
+   - **A count of time since boot** does not move with the clock. A notification's timeout is one [inferred from EV-0136].
 5. Restore the `day0` snapshot before turning the network back on, so that no clock-shifted state syncs.
 
 Timeline:
@@ -42,7 +45,11 @@ Anything that fires offline is scheduled by the client, by definition. That sett
 Limits to state next to the results:
 - The server's view of the user never advances, so server-driven changes are invisible in a clock run.
 - Offline, the app cannot refresh its remote config or experiments.
-- A forced job shows what the job posts. It does not show that the OS would have run it at that minute.
+- A forced job shows what the job posts. It does not show that the OS would have run it at that minute. The pilot forced none.
+- Each hop is a time change, and the app has a receiver for it. Ten of the pilot's eleven hops started a process of the app, which a night on a real clock would not have done at that minute [observed: EV-0136].
+- An inexact alarm runs at the end of its window: for the icon's alarms, one hour after the set time [observed: EV-0136].
+- A job that a hop crosses runs at the hop's hour, not at its own. The pilot's third stale-push job ran at 22:00 instead of 04:00 [observed: EV-0137].
+- A notification never leaves by its timeout in a clock run [inferred from EV-0136].
 
 Raw dumps stay in `workspace/longitudinal/clock-runs/<run>/`. Register them as `notification-log` and `device-observation` evidence. Each summary states the clock offset and that the network was off.
 
@@ -336,6 +343,17 @@ The install is now a scenario, `q055-install`: its settings, its one lesson, the
   - on 2026-12-07 and 2026-12-08, a churn-prevention push at about 17:00 and a reminder at 20:01, or at 21:10 if the second return counted as a contact
   - on 2026-12-09, the seventh day without a lesson, the stop notice at the reminder's minute and no churn-prevention push (`R-REMINDER-STOP-NOTICE`); nothing after it; no streak saver
   - in all 78 messages by 2026-12-09. If the second churn-prevention push of 2026-12-06 repeats daily it is about 100, which is Firebase's limit [published: EV-0133]. So the queue may be dropped a day or two earlier than the estimate of 2026-12-11 that was made without the re-posts.
+
+### The clock-run pilot (2026-12-06, Q-042)
+
+One run on the yes install, from the snapshot of 22:07 on 2026-12-03, with the network off and the clock moved forward through three days in 14 minutes of real time. The method's findings are in Part 1 above; the full account is in `findings/android/README.md` ("The phone by itself, three days offline").
+
+- **The phone posted nothing by itself** in three days without a network: no notification, no channel [observed: EV-0137]. On this install every notification so far followed a push.
+- **It changed the icon six times, and the widget with it,** by its own count of the streak: frozen on the first night, a streak-saver icon at 21:00 on each evening, the streak dropped on the third night, with the widget saying "Ignoring me?" [observed: EV-0137]. The server's pushes to the same install kept the streak frozen through the same two days [observed: EV-0134].
+- **It removed the old reminder itself,** at its third 04:00 clean-up [observed: EV-0137]. The code's rule is 48 hours since the post, for any notification of the app [confirmed: EV-0138].
+- **The control.** Left to Android, the same icon alarm waited inside its window and was delivered at the window's end, and the app did what it had done after a hop: the same set of icons, the same next check, the same workers [observed: EV-0141].
+
+For the simulator this gives three things to hold against a `clock-run` scenario (Q-050): what the phone shows on its icon by day, no post without a push, and a notification leaving at the first 04:00 that comes 48 hours after its post. The first of the three is not a rule yet: how the phone knew of the freezes was not read (Q-045).
 
 ### Still open
 

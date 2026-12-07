@@ -567,9 +567,42 @@ questions:
   phase: P4
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'One pilot run and one control on ONE install of 6.106.7 on one emulator (Android 13), 2026-12-06,
+    from the snapshot q055-day1-offline: the network off throughout, the clock three days behind real
+    time at the start and moved forward through three days in eleven hops and 14 minutes. The plan had
+    it the wrong way round. (1) WorkManager jobs needed no forced run. Each clock move broadcasts TIME_SET,
+    Android starts the app for its own receiver (StreakAlarmReceiver, whose manifest filter lists TIME_SET),
+    and WorkManager, starting up, schedules its work again against the new clock; a job past its due
+    time then ran within a second (the stale-push job at 04:00:06). In the one process that had outlived
+    a hop nothing was scheduled again, so the stepper drops the cached process before each hop. (2) The
+    icon''s alarm is inexact (window one hour) and did NOT fire on a hop past its time; it fired on a
+    hop to one second past the end of its window, seven times of seven. In the control the same alarm
+    was left to Android: it stayed pending for 8 minutes inside the window, came at the window''s end,
+    and the app did what it had done after the hop (a frozen icon of the same set, the same next check,
+    the same two workers). (3) The posted reminder''s two-day timeout did not move with the clock. (4)
+    No exact alarm was in the run; this install has none. What the app then did, offline: it posted
+    no notification in three days; it changed the icon six times and the widget with it (frozen after
+    the first midnight, a streak-saver icon at 21:00 on each evening, an icon of the zero-streak pool
+    after the second midnight, every alias back to default and a lost-streak alarm after the third),
+    by the same worker pair as on the real evening of 2026-12-03; and at the third run of its 04:00
+    job it cancelled the reminder, which the code does for any notification of the app posted more than
+    48 hours before. Limits: each icon check ran at the end of its window, an hour after its set time;
+    each hop adds a start of the app; the phone''s copy of the user never changed; how the phone knew
+    of the freezes was not read (the method that picks the icon did not decompile, Q-045). The stepper
+    is scripts/clock-run.sh, with the offline check inside it; the corrected protocol is Part 1 of findings/longitudinal/README.md.
+    The full timeline, a tap and an exact alarm go to Q-050 and Q-046.'
+  confidence: observed
+  evidence:
+  - EV-0136
+  - EV-0137
+  - EV-0141
+  - EV-0138
+  - EV-0139
+  - EV-0140
+  - EV-0130
 - id: Q-043
   question: 'What does one received push look like end to end: payload (logcat or Frida hook), rendered
     notification, and tap to deep link?'

@@ -23,9 +23,10 @@ Method for an onboarding capture (Q-040):
 
 Method for a clock run (Q-042 pilot, Q-050 full timeline; the protocol is `findings/longitudinal/README.md`):
 - Save an emulator snapshot first. Then turn the network off. **An advanced clock never talks to Duolingo.**
-- Dump `dumpsys alarm`, `dumpsys jobscheduler` and `dumpsys notification --noredact` for Duolingo before the first step and after every step.
-- Advance with `scripts/emulator.sh clock +N`. Wall-clock alarms should fire on their own. For work that waits on elapsed time, read its scheduled time from the job dump, then force it with `cmd jobscheduler run`.
-- When done, restore the snapshot **before** turning the network back on. Then `clock reset`.
+- After every snapshot load run `scripts/clock-run.sh guard` (a load brings back the snapshot's settings). Take the baseline with `scripts/clock-run.sh dump <run> baseline`: alarms, jobs, notifications, enabled components and WorkManager's unfinished work.
+- Advance with `scripts/clock-run.sh step <run> <label> '<local time>'`. It refuses unless the device is offline, drops the app's cached process, moves the clock and dumps. One alarm per hop, never across two.
+- What fires (the pilot, EV-0136, EV-0141): a WorkManager job runs by itself after a hop past its due time. An inexact alarm does not fire on a hop past its time: hop to one second past the END of its window (`origWhen` plus `window` in the dump). A notification's timeout does not move with the clock.
+- When done, load the live install's snapshot again **before** any network, and power the emulator off (`adb shell reboot -p`).
 
 Rules:
 - Observe only. No pinning or root-detection bypass.

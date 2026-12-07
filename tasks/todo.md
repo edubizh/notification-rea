@@ -2,16 +2,17 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-042`, from a shell that ran `source scripts/env.sh`. The clock-run pilot on `duo-root`, offline, from the snapshot `q055-day1-offline` (STATUS, Next slices, item 1). On battery, take `/kickoff Q-074` instead. If the session falls between the late evening of 2026-12-09 and 2026-12-11, do the 15-minute reconnect first (Q-058; STATUS, Handoff, "The next reconnect").
+Next: `/kickoff Q-050`, from a shell that ran `source scripts/env.sh`. The lapse to day 30 on `duo-root`, offline, from the snapshot `q055-day1-offline`, with `scripts/clock-run.sh` (STATUS, Next slices, item 1; `docs/03-environment.md`, "Clock runs"). On battery, take `/kickoff Q-074` instead. If the session falls between the late evening of 2026-12-09 and 2026-12-11, do the 15-minute reconnect first (Q-058; STATUS, Handoff, "The next reconnect").
 
-## Review of the last slice (Q-054, slice 4 of 4, 2026-12-06)
+## Review of the last slice (Q-042, slice 1 of 2, 2026-12-06)
 
-- **Asked for:** the simulator after the real sends, test first, every new rule inferred from the one install.
-- **Landed:** a phone that is off and a contact in a scenario; the server's six sends and what the phone posts when they arrive at once; the reminder counting from a contact; the churn-prevention push and the server's re-post as rules behind two new matrix dimensions; the install as the scenario `q055-install`, its sends as `findings/sim/observed/q055-install.yaml`, and `tests/test_sim_replay.py` between them. Fed the observed send times, the delivery rules give the phone's 69 messages and its 2 and 27 posts. Q-054 answered (inferred); the clock-run replay goes with Q-050. 327 tests, `make check` green.
-- **Left out on purpose:** a rule for the streak saver's hour and one for the second churn-prevention push of the fourth day. Both are recorded as disagreements in the observed file, with the reason.
-- **What worked:** writing the observed sends as data and letting the test name each disagreement, so nothing had to be fitted to look right; checking the posting rule against a count it was not read from (27 posts) before trusting it; a scratch run of the same scenario for the days not yet read, which moved the window of the next reconnect a day earlier.
+- **Asked for:** which mechanism makes each local schedule fire in an offline clock run, and whether the app then does what it does at the real time.
+- **Landed:** `scripts/clock-run.sh` with its offline check and `tests/test_clock_run_script.py`; run A, three days in eleven hops (EV-0136, EV-0137); run B, the control (EV-0141); the code behind the new steps (EV-0138 to EV-0140); a section in the Android notes, the protocol corrected, the environment notes, the device agent's method, two catalog entries. Q-042 answered (observed) in one slice. 334 tests, `make check` green.
+- **What the plan had wrong:** it expected alarms to fire on a hop and jobs to need a forced run. Jobs ran by themselves; the inexact alarm waited for its window's end. The first hop past the alarm showed it, because the alarm dump was read before anything else.
+- **What worked:** the hard rule inside the tool, tested with a stand-in for adb, so two snapshot loads and thirteen hops stayed offline by a check and not by care; a short summary per step; using the control's wait for a code read by an agent, and checking five of its claims in the tree; shortening the control to a hop near the window's end when the Mac went onto battery.
 - **What to watch:**
-  - The first run of the scenario had no spans at all, because YAML read the key `off` as false. The replay test caught it. The key is `phone_off`.
-  - Three times a tracked file was changed with `sed` or a heredoc instead of Edit, against the lesson of 2026-11-30, and one of those doubled a word in a test. Nothing wrong reached a commit.
-  - Two new dimensions took the matrix from 7 s to 35 s. It is at 10 s after two changes to the grouping; a further dimension that most rules read will cost again.
-  - None of this slice is audited. It goes to the P5 gate.
+  - A tracked file was patched from the shell once more, against the lesson of 2026-11-30. The lesson is sharper now.
+  - The first job summary printed other apps' jobs: its filter kept a flag past the section. Fixed before the first hop.
+  - Two of the chief's own first readings were too strong and were rewritten after the code read: "the phone keeps its own count of the streak" and "the widget is drawn on the phone". Each fits two explanations, and the notes now say so.
+  - The analyst used 48 tool calls for a budget of 30.
+  - None of this slice is audited. It goes to the P4 and P5 gates.

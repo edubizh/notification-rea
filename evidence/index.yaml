@@ -3747,3 +3747,205 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q055-reconnect-20261206/state/shade-211618.png
   sha256: 97dc74fb7c5f1af593063e09248f6f46b216a72f129f3116213364513fb9b5bb
   collected_by: chief
+- id: EV-0136
+  kind: device-observation
+  title: 'Clock-run method: a clock move sends TIME_SET, WorkManager resets its jobs at process start,
+    an inexact alarm waits for its window''s end (Q-042)'
+  collected: '2026-12-06'
+  source: duo-root emulator, snapshot q055-day1-offline, offline; scripts/clock-run.sh dumps (dumpsys
+    alarm, jobscheduler, notification, package; WorkManager's table), Frida observe hooks read with scripts/harvest-events.py,
+    the phone's whole logcat, eight screenshots; folder workspace/longitudinal/clock-runs/q042-pilot-20261206/runA
+  summary: 'ONE install on ONE emulator (duo-root, Android 13), 2026-12-06, from the snapshot q055-day1-offline.
+    NETWORK OFF throughout (airplane mode, every outgoing packet dropped, a ping failing before each hop,
+    automatic time off). The device clock started 3 days 0 h 32 min BEHIND real time (22:07:42 on 2026-12-03)
+    and was moved forward with date @ in eleven hops to 22:00:31 on 2026-12-06, in 13 min 43 s of real
+    time. (1) The snapshot came up with its own clock and in airplane mode. (2) Each clock move made Android
+    broadcast TIME_SET. In ten of the eleven hops Android started a new process of the app for it, each
+    time for the app''s own receiver StreakAlarmReceiver. (3) At each process start WorkManager logged
+    ''Found unfinished work, scheduling it'' and scheduled its jobs again with delays counted from the
+    new clock; a job past its due time then ran within a second, with no forced run: CalendarEventOTAWorker
+    after a 17-minute hop, ExpireStalePushesWorker at 04:00:06 after a hop to 04:00:05. In the one hop
+    whose process had survived from the hop before (40 s of real time), no job was scheduled again. (4)
+    The icon''s alarm (RTC_WAKEUP, set with setAndAllowWhileIdle, window 1 h) was NOT delivered on a hop
+    to five seconds past its time: it was still pending 40 s and 2 min 46 s after the hop, the second
+    read being after the minute for which Android''s dump had placed its next wake-up alarm. On a hop
+    to one second past the END of its window it was delivered within a second of the app''s process start;
+    so were the six icon alarms after it. (5) The posted reminder''s timeout field (2 days) did not run
+    down with the clock: the reminder was still posted at 01:45 on 2026-12-06, 2 d 5 h 43 min after its
+    summary was posted. Not seen: an exact alarm (this install has none), and when Android delivers the
+    alarm inside its window by itself.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q042-pilot-20261206/observation-runA.md
+  sha256: 8eb8f46bc865409430d2ab09309b1968b6760ed8de15b899bc6f49b8fc4ddf52
+  collected_by: chief
+- id: EV-0137
+  kind: device-observation
+  title: 'Three days offline by the clock: a frozen icon, streak-saver icons at 21:00, the streak lost
+    on the third night, no notification posted (Q-042)'
+  collected: '2026-12-06'
+  source: duo-root emulator, snapshot q055-day1-offline, offline; scripts/clock-run.sh dumps (dumpsys
+    alarm, jobscheduler, notification, package; WorkManager's table), Frida observe hooks read with scripts/harvest-events.py,
+    the phone's whole logcat, eight screenshots; folder workspace/longitudinal/clock-runs/q042-pilot-20261206/runA
+  summary: 'ONE install on ONE emulator, one run (the same as the entry before): the Q-040 run A install,
+    a streak of 1 from 2026-12-02, two freezes held, no lesson since, never opened. NETWORK OFF; the clock
+    moved forward from 22:07 on 2026-12-03 (3 days 0 h 32 min behind real time) to 22:00:31 on 2026-12-06;
+    each icon alarm delivered by a hop to one second past the end of its one-hour window, so each check
+    ran an hour after its set time. The phone''s copy of the user never changed. (1) The app posted no
+    notification and created no channel in the three days (no notify call in the hooks, no enqueue in
+    Android''s event log). (2) The icon, each time by UnextendedStreakAppIconUpdateWorker followed by
+    RefreshWidgetWorker. Check set for 00:59:30 on 12-04: alias StreakFrozenLauncher3FrozenFace, next
+    check 21:00:30. That check: StreakSaverLauncherInterrobang, next 00:54:30. On 12-05: InactiveDarkLauncherLightBulb,
+    next 21:00:30; then StreakSaverLauncherEmojiQuestionMark, next 00:44:30. On 12-06: every launcher
+    component back to default, and two alarms for 21:00:30, LOST_STREAK_APP_ICON_UPDATE and UNEXTENDED_STREAK_APP_ICON_UPDATE;
+    at those, FlakyUserAppIconUpdateWorker ran too, alias StreakSaverLauncher6ExclamationMarks, next alarms
+    UNEXTENDED_STREAK 00:07:30 and FLAKY_USER_MIDNIGHT_APP_ICON_UPDATE 00:29:30. (3) Screens. 04:01 on
+    12-04: the icon a Duo face in ice, named Duolingo with a cold-face emoji; the widget a blue card,
+    a frozen flame, the number 1, ''Save your streak!''. 22:01 on 12-05: a red-eyed icon named with a
+    red question mark; the widget dark red, 1, ''Save your streak!''. 01:45 on 12-06: a yellow icon named
+    Duolingo; the widget ''Ignoring me?'', no number. 22:01 on 12-06: the red-eyed icon with a double
+    exclamation mark; the same widget with a crack. (4) ExpireStalePushesWorker ran at 04:00:06 on 12-04
+    and 04:00:12 on 12-05 and the reminder stayed; at its third run (22:00:33 on 12-06, on a hop that
+    crossed 04:00) the app cancelled the reminder''s group summary in the same second (Android''s reason
+    8) and the reminder went with it, 3 d 1 h 59 min after the summary''s post. READING: that worker made
+    the cancel; no cancel call is hooked.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q042-pilot-20261206/observation-runA.md
+  sha256: 8eb8f46bc865409430d2ab09309b1968b6760ed8de15b899bc6f49b8fc4ddf52
+  collected_by: chief
+- id: EV-0138
+  kind: apk-static
+  title: ExpireStalePushesWorker cancels every active app notification posted over 48 h before its run;
+    a group summary goes when all its members are stale (Q-042)
+  collected: '2026-12-06'
+  source: 'jadx tree 6.106.7 (2508): com/duolingo/feature/notifications/ExpireStalePushesWorker.java doWork;
+    defpackage/tjt.java f(v1i) and U (line 84); defpackage/s2t.java case 2'
+  summary: 'doWork calls tjt.f with predicate s2t case 2: StatusBarNotification.getPostTime() < now -
+    tjt.U, U = Duration.ofHours(48) at its definition. tjt.f reads NotificationManager.getActiveNotifications(),
+    groups them by groupKey, splits id -1 (group summaries) from the rest, cancels each matching member
+    with cancel(tag, id), and cancels the summary only if every non-summary member of the group matched.
+    No notification type filter: any posted app notification qualifies. The literal stale_notif_condition
+    (and after_two, notif_grouping_condition) appears nowhere in the decompiled sources or resources;
+    the payload switch is not read by name in readable code (undecompiled methods could still hold it).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  excerpt: "// jadx/sources/com/duolingo/feature/notifications/ExpireStalePushesWorker.java doWork\n \
+    \       tjtVar.f(new s2t((byte) 2, tjtVar.k.g().minus((TemporalAmount) tjt.U).toEpochMilli()));\n\
+    // jadx/sources/defpackage/tjt.java:84\n    public static final Duration U = Duration.ofHours(48);\n\
+    // jadx/sources/defpackage/s2t.java case 2 (predicate)\n                StatusBarNotification statusBarNotification\
+    \ = (StatusBarNotification) obj;\n// jadx/sources/defpackage/tjt.java f(v1i), lines 374-412, abridged\n\
+    \        hct hctVar = this.A;\n        StatusBarNotification[] activeNotifications = hctVar.a().getActiveNotifications();\n\
+    \                if (((StatusBarNotification) obj).getId() == -1) {\n                    arrayList2.add(obj);\n\
+    \            ArrayList<StatusBarNotification> arrayList4 = new ArrayList();\n            for (Object\
+    \ obj2 : arrayList3) {\n                if (((Boolean) v1iVar.invoke(obj2)).booleanValue()) {\n  \
+    \                  arrayList4.add(obj2);\n                }\n            }\n            if (arrayList4.equals(arrayList3))\
+    \ {\n                for (StatusBarNotification statusBarNotification2 : arrayList2) {\n         \
+    \           hctVar.a().cancel(statusBarNotification2.getTag(), statusBarNotification2.getId());\n\
+    \                }\n            }\n            for (StatusBarNotification statusBarNotification3 :\
+    \ arrayList4) {\n"
+  collected_by: apk-analyst
+- id: EV-0139
+  kind: apk-static
+  title: 'Icon code: local streak reads 0 once today is past end date + 1 day; inactive pool picker; lost-streak
+    and flaky alarms route to FlakyUser worker (Q-042)'
+  collected: '2026-12-06'
+  source: 'jadx tree 6.106.7 (2508): com/duolingo/data/streak/UserStreak.java d(sv7); defpackage/tyk.java
+    c(go1), d(long), e(...), a(...) not decompiled; com/duolingo/feature/appicon/AppIconType.java static
+    sets; defpackage/dk1.java; defpackage/uo1.java case 0; defpackage/h2d.java; defpackage/do1.java i,
+    b not decompiled'
+  summary: 'UserStreak.d(clock) returns 0 when today isAfter(endDate + 1 day), with no freeze term, so
+    a streak ending 2026-12-02 reads 0 locally from 2026-12-04. tyk.c picks an inactive icon from AppIconType.i
+    {DARK, SCREAM, BLACK_AND_WHITE, CHICKEN, BONE} plus experiment extras (reng_android_more_0_streak_dynamic_app_icons),
+    minus {CHICKEN, SCREAM, BLOB_FISH} under reng_android_cull_inactive_app_icon_pool, favouring the least-shown
+    (go1 counters), random, with a random non-default name where emoji names apply (INACTIVE_DARK: LIGHT_BULB).
+    tyk.d schedules alarms at next midnight+30 s and at max(n,2) days. Alarms: LOST_STREAK at 21:00 (code
+    6), FLAKY_USER_MIDNIGHT at LocalTime.MAX (code 7). Receiver: LOST_STREAK enqueues FlakyUserAppIconUpdateWorker;
+    FLAKY_USER_MIDNIGHT enqueues unique chain flaky_user_midnight_update_chain: FlakyUser (REPLACE) then
+    Unhinged (KEEP). The deciding methods tyk.a (1988 units), do1.i and do1.b did not decompile: what
+    the flaky worker picks and for how many days is not readable here.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  excerpt: "// jadx/sources/com/duolingo/data/streak/UserStreak.java d(sv7)\n    public final int d(sv7\
+    \ sv7Var) {\n        sv7Var.getClass();\n        TimelineStreak timelineStreak = this.b;\n       \
+    \ if (timelineStreak == null) {\n            return 0;\n        }\n        if (sv7Var.h().isAfter(LocalDate.parse(timelineStreak.a).plusDays(1L)))\
+    \ {\n            return 0;\n        }\n        return timelineStreak.b;\n    }\n// jadx/sources/com/duolingo/feature/appicon/AppIconType.java\
+    \ pools\n        Set setI0 = x12.I0(new AppIconType[]{appIconType53, appIconType54, appIconType55,\
+    \ appIconType56});\n        g = setI0;\n        h = x12.I0(new AppIconType[]{appIconType51, appIconType49,\
+    \ appIconType55});\n        Set setI1 = x12.I0(new AppIconType[]{appIconType48, appIconType49, appIconType50,\
+    \ appIconType51, appIconType52});\n        i = setI1;\n        j = ks30.M(setI1, setI0);\n// jadx/sources/defpackage/tyk.java\
+    \ c(go1): pool = (i + MoreInactive extras) minus h if cull experiment\n        AppIconType.Companion.getClass();\n\
+    \        setK = ks30.K(ks30.M(AppIconType.i, set), iterable);\n// jadx/sources/defpackage/tyk.java:51\
+    \ a(Origin, AppIconType, UserStreak, boolean): Method not decompiled (1988 units)\n// jadx/sources/defpackage/dk1.java\
+    \ alarms\n        k = new ck1(localTimeOf3, 6, \"com.duolingo.action.LOST_STREAK_APP_ICON_UPDATE\"\
+    );\n        l = new ck1(localTime, 7, \"com.duolingo.action.FLAKY_USER_MIDNIGHT_APP_ICON_UPDATE\"\
+    );\n// jadx/sources/defpackage/uo1.java receiver: LOST_STREAK -> OneTimeLostStreakAppIconUpdateRequest\
+    \ (h2d.l = FlakyUserAppIconUpdateWorker); FLAKY_USER_MIDNIGHT -> unique chain flaky_user_midnight_update_chain\
+    \ (flaky REPLACE, then unhinged KEEP)\n// do1.i(Origin) (called by Flaky and Unextended workers) and\
+    \ do1.b: Method not decompiled\n"
+  collected_by: apk-analyst
+- id: EV-0140
+  kind: apk-static
+  title: Default launcher alias LoginActivity shows the electrified icon; StreakAlarmReceiver listens
+    for TIME_SET, TIMEZONE_CHANGED and boot (Q-042)
+  collected: '2026-12-06'
+  source: 'jadx tree 6.106.7 (2508): resources/AndroidManifest.xml lines 351-362 and 4186-4196; resources/res/mipmap-anydpi/ic_launcher.xml;
+    com/duolingo/feature/appicon/AppIconType.java line 105; com/duolingo/core/streak/alarm/StreakAlarmReceiver.java
+    onReceive; defpackage/og.java invokeSuspend not decompiled'
+  summary: 'The launcher alias com.duolingo.app.LoginActivity (target LaunchActivity) is android:enabled=true,
+    icon @mipmap/ic_launcher, label @string/launcher_activity_name = Duolingo. ic_launcher is an adaptive
+    icon over ic_launcher_electrified_background/foreground; AppIconType.DEFAULT maps LoginActivity to
+    the name electrified. StreakAlarmReceiver (exported=false) has one intent filter: BOOT_COMPLETED,
+    MY_PACKAGE_REPLACED, TIMEZONE_CHANGED, TIME_SET, SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED. onReceive
+    calls goAsync and hands the action to coroutine og case 22, whose invokeSuspend did not decompile,
+    so per-action behaviour is unread; the readable rest of the class posts the streak alarm notification
+    and arms a 5-minute timeout.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  excerpt: "// jadx/resources/AndroidManifest.xml:351-362\n        <activity-alias\n            android:label=\"\
+    @string/launcher_activity_name\"\n            android:icon=\"@mipmap/ic_launcher\"\n            android:name=\"\
+    com.duolingo.app.LoginActivity\"\n            android:enabled=\"true\"\n            android:exported=\"\
+    true\"\n            android:targetActivity=\"com.duolingo.splash.LaunchActivity\">\n// AppIconType.java:105\n\
+    \        AppIconType appIconType = new AppIconType(\"DEFAULT\", 0, \"com.duolingo.app.LoginActivity\"\
+    , \"electrified\", false, BuildConfig.FLAVOR, null, 16);\n// res/mipmap-anydpi/ic_launcher.xml\n \
+    \   <background android:drawable=\"@drawable/ic_launcher_electrified_background\"/>\n    <foreground\
+    \ android:drawable=\"@drawable/ic_launcher_electrified_foreground\"/>\n// AndroidManifest.xml:4186-4196\n\
+    \        <receiver\n            android:name=\"com.duolingo.core.streak.alarm.StreakAlarmReceiver\"\
+    \n            android:exported=\"false\">\n            <intent-filter>\n                <action android:name=\"\
+    android.intent.action.BOOT_COMPLETED\"/>\n                <action android:name=\"android.intent.action.MY_PACKAGE_REPLACED\"\
+    />\n                <action android:name=\"android.intent.action.TIMEZONE_CHANGED\"/>\n          \
+    \      <action android:name=\"android.intent.action.TIME_SET\"/>\n                <action android:name=\"\
+    android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED\"/>\n            </intent-filter>\n\
+    \        </receiver>\n// StreakAlarmReceiver.onReceive: action handed to og case 22; og.invokeSuspend:\
+    \ Method not decompiled\n"
+  collected_by: apk-analyst
+- id: EV-0141
+  kind: device-observation
+  title: 'Clock-run control: left to Android, the icon alarm waited 8 min inside its window, fired at
+    the window''s end, and the app did as in run A (Q-042)'
+  collected: '2026-12-06'
+  source: duo-root emulator, snapshot q055-day1-offline loaded a second time, offline; scripts/clock-run.sh
+    dumps, five reads of dumpsys alarm, Frida observe hooks read with scripts/harvest-events.py, the phone's
+    whole logcat; folder workspace/longitudinal/clock-runs/q042-pilot-20261206/runB
+  summary: 'ONE install on ONE emulator, one control run, the same install and snapshot as EV-0136 and
+    EV-0137. NETWORK OFF from the load to the power-off (airplane mode, every outgoing packet dropped,
+    a ping failing before each hop, automatic time off). The device clock started 3 days 0 h 47 min BEHIND
+    real time (22:07:42 on 2026-12-03) and was moved twice, both times to a minute INSIDE the one-hour
+    window of the icon''s alarm (UNEXTENDED_STREAK_APP_ICON_UPDATE, RTC_WAKEUP, 00:59:30 on 2026-12-04).
+    (1) After a hop to 00:59:35, five seconds past the alarm''s time, the alarm was still pending at five
+    reads over 8 min 15 s of real time, the clock running by itself. (2) After a second hop to 01:58:30,
+    one minute before the window''s end, the clock ran over the end by itself and Android delivered the
+    alarm at the deadline: UnextendedStreakAppIconUpdateWorker succeeded at 01:59:30.124 and RefreshWidgetWorker
+    at 01:59:30.164 and 01:59:31.244, in the process the hop had started a minute before. (3) The app
+    enabled the alias StreakFrozenLauncher1FrozenFace, disabled 206 components and set its next check
+    with setAndAllowWhileIdle for 21:00:30 on 2026-12-04. In run A (EV-0137) the same alarm, delivered
+    by a hop to one second past the window''s end, gave StreakFrozenLauncher3FrozenFace, the same next
+    check and the same two workers. Not shown: a delivery by Android in the middle of a window in this
+    state (the real evening had one, EV-0130). Afterwards the live install''s snapshot q055-day4-offline
+    was loaded (airplane mode on, no route to the network) and the emulator powered off; the network was
+    never on in the session.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q042-pilot-20261206/observation-runB.md
+  sha256: 9a9c1dc74c2fd795cb82151c28aeb78bb338bab4755b37f8f3ca7145b1d39b3b
+  collected_by: chief
