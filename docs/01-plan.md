@@ -64,6 +64,7 @@ The question registry `findings/questions.yaml` is the work queue. Every phase b
 2. Capture traffic for device registration (the push token upload) and for settings changes.
 3. Pilot the clock-run method on `duo-root` (Q-042): offline, from a snapshot, with a clock advance for wall-clock alarms and a forced run for WorkManager jobs. The full timeline is P5.
 4. Capture one received push from end to end (logcat or a Frida observe-hook, then the render, then the tap and its deep link).
+5. Hand the app one payload of each push kind, written by us, offline and from a snapshot (Q-046, ADR 0005), and record what the phone does with it.
 
 **Exit:** D2 for Android is `observed` or `confirmed`; local versus server-sent is settled for each notification type we know of.
 

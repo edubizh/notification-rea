@@ -658,6 +658,17 @@ questions:
   status: open
   budget_slices: 1
   spent_slices: 0
+- id: Q-046
+  question: What does the phone do with each of the 65 push kinds when a payload of that kind, written
+    by us, is delivered to the app on duo-root offline (ADR 0005)? Which kinds are shown, on which channel
+    and with which buttons and intents, which are dropped and on what condition, and which set a timer,
+    a job or a change of the icon or the widget?
+  phase: P4
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 3
+  spent_slices: 0
 - id: Q-050
   question: With duo-root offline and its clock fast-forwarded day by day (active days, a skipped day,
     a multi-day lapse), which notifications, alarms and jobs does the client schedule and fire on its own,

@@ -9,6 +9,7 @@ This is personal research and education. The aim is to understand how a well-kno
 - Static analysis of the app as distributed. This means the publisher-signed APK (its signing certificate checked against the fingerprint Duolingo publishes), and the web bundle as served to our own browser.
 - Observing our own app instances: the notifications we receive, the screens we see, and the traffic that our own device sends and receives.
 - Observe-only instrumentation, such as Frida hooks that log calls, on our own emulator.
+- One exception to observe-only, decided by Eli on 2026-12-06 (ADR 0005): delivering push payloads that we wrote ourselves to our own install on `duo-root`. Only offline, from a snapshot that is restored before the network comes back, and only on the device, never through Firebase or any server. One payload per kind, written from what the code reads. No fuzzing. It shows what the phone does with a payload, never what the server sends.
 - Reading public material: papers, blogs, talks, patents, help pages, store listings.
 - Changing our own device's clock, permissions and settings. Clock runs are offline (see below).
 - Driving the app and the site through their own UI at human pace, logged out or on a project test account.
