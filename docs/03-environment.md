@@ -120,7 +120,10 @@ adb shell reboot -p                                      # a cold boot takes the
 - `until` repeats `next` while the next stop lies before the given time, up to its limit of hops. Run it for about five days a call and read each call's output before the next.
 - `next` and `until` print each dump in five lines: alarms, waiting work, the shade, the launcher alias (`uv run nrea clock-brief <dump folder>`; `scripts/clock-run.sh summary <dump folder>` prints all of one). `uv run nrea clock-next <dump folder>` names the stop for any dump on disk. On the pilot's fourteen dumps it names the hops the pilot chose by hand.
 - Every dump holds `screen.png`, a screenshot of whatever the phone shows. Leave the home screen with the widget open before a run.
-- A load takes about seven seconds, and three days took eleven hops and 14 minutes.
+- A load takes about seven seconds, and three days took eleven hops and 14 minutes. With `until`, 30 days took 41 hops and 17 minutes (2026-12-07): about 25 seconds a hop on an idle Mac, and up to minutes a hop while other work loads it.
+- Android's hourly widget update counts time since boot and does not run with the hops, so the streak widget is rebuilt only at the icon's checks. Where the card matters, give the update by hand after a hop, still offline: `adb shell "su 0 am broadcast -a android.appwidget.action.APPWIDGET_UPDATE -n com.duolingo/com.duolingo.streak.streakWidget.StreakWidgetProvider --eia appWidgetIds <id>"` (the id is in `dumpsys appwidget`).
+- The launcher's second page holds the widget: after any home key, swipe to it again before the next dump (`adb shell input swipe 900 1200 200 1200 200`).
+- Run an `until` of more than about ten hops with `run_in_background`, and pipe it through `tee` only: a `cut` or `grep` between the stepper and `tee` holds the log back until the end.
 
 ## Long runs and sleep
 

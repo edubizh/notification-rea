@@ -50,6 +50,7 @@ Limits to state next to the results:
 - An inexact alarm runs at the end of its window: for the icon's alarms, one hour after the set time [observed: EV-0136].
 - A job that a hop crosses runs at the hop's hour, not at its own. The pilot's third stale-push job ran at 22:00 instead of 04:00 [observed: EV-0137].
 - A notification never leaves by its timeout in a clock run [inferred from EV-0136].
+- Android's hourly update of a home-screen widget counts time since boot too, so it does not run with the hops. The streak widget is rebuilt only when something else starts its refresh, and a card can look frozen for weeks that a real phone would have rebuilt every hour. Give the update by hand where the card matters (`am broadcast -a android.appwidget.action.APPWIDGET_UPDATE` to the provider, as root, still offline) [observed: EV-0146].
 
 Raw dumps stay in `workspace/longitudinal/clock-runs/<run>/`. Register them as `notification-log` and `device-observation` evidence. Each summary states the clock offset and that the network was off.
 
@@ -367,9 +368,26 @@ The pilot's install is a scenario now, `clock-run-pilot`, and what the phone did
   - The reminder left the shade at the app's third daily clean-up [observed: EV-0137], which cancels what was posted more than 48 hours before [confirmed: EV-0138]. The simulator keeps no shade, so this has no rule.
 - **Not built, on purpose.** A rule for the check after midnight, a count of the streak that is the phone's own, and a shade would each be drawn from three days of one install. The lapse to day 30 comes first (Q-050's next slice), and the method that picks the icon is unread (Q-045).
 
+### The lapse to day 30, and one open (2026-12-07, Q-050)
+
+One run on the yes install, from the same snapshot as the pilot, with the network off: 30 days in 41 hops and 17 minutes, every stop named by the stepper; then one open of the app on day 31 and eight more days in 23 hops. The full account is in `findings/android/README.md` ("The phone by itself, a month offline").
+
+- **The phone posted nothing by itself in 30 days,** and nothing after the open either [observed: EV-0145, EV-0147]. For this install, a control one, the shade is the server's.
+- **The icon has a week.** A frozen icon on the first night, streak-saver icons at 21:00 while the streak could still be saved, then three evenings of the same icons for a streak that was gone, each undone after midnight. The check after the seventh midnight set no alarm, and the app held none for the 24 days that followed [observed: EV-0145]. The condition is in code that did not decompile [confirmed: EV-0144].
+- **An open starts the week again.** One open on day 31, with no lesson and no tap, brought the screen "Am I dreaming? You came back!", a lost-streak alarm for that evening and seven more evenings of icons, and then silence again [observed: EV-0147].
+- **The widget counts the days away, without an end.** "5 days abandoned", "1 week without you", and with an open later "33 days without you" and "37 days waiting for you" [observed: EV-0146, EV-0147]. The code shows the count in weeks on every seventh day and in days on most odd days and every fifth, with words drawn from six, and it has no last step [confirmed: EV-0142]. The server sends the widget about a day of cards in advance; past that, the phone builds them from what it has saved [inferred from EV-0143, EV-0146].
+- **The phone used up the freezes by its own count:** "Unfreeze your streak!" on the first night, "No streak freezes!" on the second, no streak from the third, while its saved user said two freezes throughout [observed: EV-0146]. The server's pushes had counted the same way (EV-0134).
+- **The 48-hour clean-up ran at its own hour:** the reminder left at 04:00 on the third morning, 55 hours after its last post [observed: EV-0145], by the code's rule [confirmed: EV-0138].
+- **A limit found in the run.** The widget's hourly update from Android does not move with a hop, so the card stood still from day 7 to day 30 in the screenshots. One update given by hand on day 31 produced a new card with the count at 31 [observed: EV-0146]. The limit is now in Part 1.
+
+For the simulator this run speaks to the three rules the pilot left undecided, and they are still not built (Q-050's last slice):
+- The icon's check after midnight is read in the code [confirmed: EV-0102] and now seen in two runs, with the frozen icon at that check and not at 12:00 [observed: EV-0137, EV-0145].
+- The phone's own count of the streak is the freezes held set against the days missed [inferred from EV-0146]. The simulator's freeze ledger covers the same two days, so its one count agrees with the phone on these days; what differs is the icon of the second morning, an inactive one on the phone in both runs [observed: EV-0137, EV-0145].
+- A shade with the 48-hour clean-up has a clean observation now, at 04:00 [observed: EV-0145]. A rule for the icon's week (seven days from the last lesson or open) and for the widget's count would be new.
+
 ### Still open
 
-- The full clock run (Q-050): the lapse to day 30, a tap and an open, and the no install's re-ask days. The stepper finds its own stops now, and the replay test is ready to take the run's data. The run is the next emulator slice.
+- The rest of the clock run (Q-050, one slice left): a tap on the reminder and an open on the day after the lesson, a lesson offline if one works, and the no install's re-ask days. The lapse to day 30 is done. The run's data is not in the replay test yet: `findings/sim/observed/` has the pilot's three days only.
 - The fifth to eighth day without a lesson on the same install (Q-058): whether the pushes stop after the seventh day, as Duolingo says; whether the daily reminder stays at 20:01:34 or moves to 21:10, the minute of the second reconnect; and whether a streak saver came later on 2026-12-06. One more short reconnect reads it from Firebase's queue. No slice waits for it.
 - What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside. What could be made a rule from one install is one, labelled inferred; the rest is recorded as a disagreement (the section above).
 - A browser's web pushes and a test inbox for email have not been started.

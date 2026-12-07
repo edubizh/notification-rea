@@ -3949,3 +3949,186 @@ evidence:
   artifact: workspace/longitudinal/clock-runs/q042-pilot-20261206/observation-runB.md
   sha256: 9a9c1dc74c2fd795cb82151c28aeb78bb338bab4755b37f8f3ca7145b1d39b3b
   collected_by: chief
+- id: EV-0142
+  kind: apk-static
+  title: 'Streak widget ladder: states, day-count milestone rule, crack by hour, frozen copy with zero-freeze
+    override (6.106.7)'
+  collected: '2026-12-07'
+  source: '6.106.7 (2508) jadx: com.duolingo.feature.widget.WidgetState/WidgetCopyType/CrackedWidgetState;
+    defpackage.g780.i/.b/.h; defpackage.u680.f; defpackage.msd0'
+  summary: 'WidgetState holds 16 states, e.g. no_streak, before_four_v3/eight/ten/midnight_v3, streak_frozen,
+    streak_repairable. With no streak the card counts days since the streak''s lastExtendedDate (u680.f):
+    a multiple of 7 shows N weeks; 3, multiples of 5 and odd numbers above 3 show N days; other days show
+    no count. With a count the copy is drawn at random from abandoned, ghosted_by_you, first_name_ellipsis_negative
+    (falls back to missing_you), since_you_left_me, without_course, without_you. No last step: the rule
+    runs on every day number. A crack is set only on no_streak cards (not chess) by hour: 12-15 small,
+    16-19 medium, 20 on large. The frozen card is used only before 20:00 when yesterday''s XP summary
+    is frozen and not extended; its copy is no_streak_freezes when the saved user''s freeze inventory
+    sums to 0, else random from save_your_streak, start_a_lesson, unfreeze_your_streak, its_so_cold, streaks_in_danger.
+    A no_streak card is kept unchanged for the rest of the same day.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q050-widget-ladder-20261207.md
+  sha256: 3ca0cd3267049ade50446691585c6a842cb23a8b2b63fb003d3d27c28a992fe9
+  collected_by: apk-analyst
+- id: EV-0143
+  kind: apk-static
+  title: 'Streak widget refresh: APPWIDGET_UPDATE and other broadcasts enqueue RefreshWidgetWorker; card
+    built from the saved user, streak and XP summaries (6.106.7)'
+  collected: '2026-12-07'
+  source: '6.106.7 (2508) jadx: com.duolingo.streak.streakWidget.StreakWidgetProvider.onReceive; defpackage.obo;
+    defpackage.ojt; defpackage.yrc.d; defpackage.msd0; com.duolingo.data.user.User.s; defpackage.pb70.j;
+    RefreshWidgetWorker.doWork (stub)'
+  summary: 'StreakWidgetProvider.onReceive turns every APPWIDGET_UPDATE into the unique one-time work
+    OneTimeInstantWidgetRefreshRequest (REPLACE) running RefreshWidgetWorker with origin worker_small_widget_metadata.
+    Another receiver does the same for MY_PACKAGE_REPLACED, com.duolingo.action.APPWIDGET_UPDATE_REQUESTED
+    and TIMEZONE_CHANGED; TIME_SET is not in that readable receiver. Origins also include notification,
+    worker_periodic_work (unique name RefreshWidgetWork, 60 min constant), boot_completed and startup_task;
+    the enqueuer of the periodic work was not found in readable code. RefreshWidgetWorker.doWork did not
+    decompile. The builder msd0 reads local repositories: the User (freeze count = sum of freeze power-up
+    quantities in its inventory, User.s), a UserStreak with currentStreak/previousStreak TimelineStreak
+    records (endDate, length, startDate, lastExtendedDate), XpSummaries (per-day frozen and streakExtended
+    flags) and the last saved widget state; it computes the card from the device clock. No per-day picture
+    list from the server is read.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q050-widget-ladder-20261207.md
+  sha256: 3ca0cd3267049ade50446691585c6a842cb23a8b2b63fb003d3d27c28a992fe9
+  collected_by: apk-analyst
+- id: EV-0144
+  kind: apk-static
+  title: 'Icon alarm table and arming: what is readable and what decides the next alarm (stubs) (6.106.7)'
+  collected: '2026-12-07'
+  source: '6.106.7 (2508) jadx: defpackage.dk1 (static table), defpackage.do1.h/.c, defpackage.tyk.d/.e;
+    stubs tyk.a, do1.a, do1.b, do1.i'
+  summary: 'dk1 holds the icon alarms: UNEXTENDED_STREAK at 12:00, 18:00, 21:00 and after midnight (request
+    code 0), BACKGROUNDED_APP_ICON_RESET after midnight (8), LOST_STREAK at 21:00 (6), FLAKY_USER_MIDNIGHT
+    after midnight (7), and UNHINGED AfterDelay timers of 1, 3 and 7 days (codes 1, 3, 2); tyk.d adds
+    UNHINGED delays of 1 day and max(n,2) days (codes 4, 5). do1.h arms one entry: after midnight means
+    tomorrow 00:00 plus a random minute under 60 plus 30 s; otherwise the next occurrence of the time
+    plus 30 s; AfterDelay is now plus the delay; setAndAllowWhileIdle unless exact alarms are allowed.
+    Which entries a check returns, hence when none is returned, is decided in tyk.a, do1.a, do1.b and
+    do1.i, which did not decompile; dk1.k, dk1.l and dk1.m have no readable caller. Readable flaky-user
+    eligibility (tyk.e) needs a flag, no previousStreak record, a number in 0-27 or 7-34 and the experiment
+    behind mk1.f.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q050-widget-ladder-20261207.md
+  sha256: 3ca0cd3267049ade50446691585c6a842cb23a8b2b63fb003d3d27c28a992fe9
+  collected_by: apk-analyst
+- id: EV-0145
+  kind: device-observation
+  title: 'A month offline by the clock: icon checks end after the 7th midnight, the app then holds no
+    alarm; nothing posted in 30 days (Q-050)'
+  collected: '2026-12-07'
+  source: duo-root emulator, snapshot q055-day1-offline, offline; scripts/clock-run.sh dumps found by
+    its own stepper (dumpsys alarm, jobscheduler, notification, package; WorkManager's table; a screenshot
+    per dump), Frida observe hooks read with scripts/harvest-events.py, the phone's whole logcat; folder
+    workspace/longitudinal/clock-runs/q050-lapse-20261207
+  summary: 'ONE install on ONE emulator, one run: the Q-040 run A install, a streak of 1 from one lesson
+    on 2026-12-02, two freezes held, no lesson since, never opened. NETWORK OFF from the snapshot load
+    to the end (airplane mode, every outgoing packet dropped, no ping, automatic time off). The clock
+    was moved forward from 22:07 on 2026-12-03 (3 days 18 h behind real time) to 04:02 on 2027-01-02 (25
+    days 11 h ahead) in 41 hops and 17 minutes; each icon alarm was delivered by a hop to one second past
+    the end of its one-hour window, so each check ran an hour after its set time. The stepper named every
+    stop itself; its first was 01:59:31 on 12-04. (1) The app posted no notification and created no channel
+    in the 30 days (no notify call in the hooks, no notification_enqueue for the package in Android''s
+    event log). (2) Eleven icon checks, each ending with RefreshWidgetWorker. After midnight on 12-04:
+    alias StreakFrozenLauncher3ExclamationMarks. 21:00 check of 12-04: StreakSaverLauncherSiren. After
+    midnight on 12-05: InactiveBoneLauncherBone. 21:00 of 12-05: StreakSaverLauncher2Eyes. After midnight
+    on 12-06: every launcher component back to default, and two alarms for 21:00:30, LOST_STREAK_APP_ICON_UPDATE
+    and UNEXTENDED_STREAK_APP_ICON_UPDATE. 21:00 checks of 12-06, 12-07, 12-08: FlakyUserAppIconUpdateWorker
+    ran too; aliases StreakSaverLauncherInterrobang, StreakSaverLauncher3Hourglass, StreakSaverLauncher6Eyes;
+    each set UNEXTENDED_STREAK and FLAKY_USER_MIDNIGHT_APP_ICON_UPDATE for two different minutes after
+    midnight (00:05:30 and 00:18:30; 00:39:30 and 00:20:30; 00:26:30 and 00:16:30). Checks after midnight
+    on 12-07, 12-08, 12-09: both alarms delivered together, UnhingedAppIconUpdateWorker ran as well, the
+    icon went back to default. The first two set LOST_STREAK and UNEXTENDED_STREAK for 21:00:30; the one
+    at 01:16 on 12-09, seven days after the lesson, set NO alarm. (3) From then to day 30 the app held
+    no alarm (25 daily dumps); no UNHINGED_APP_ICON_UPDATE alarm was set at any point. (4) ExpireStalePushesWorker
+    ran once a day, 30 times, each due 24 h after the last, drifting from 04:00:06 to 04:02. At its third
+    run, 04:00:17.929 on 12-06, the event log has the app''s cancel of the reminder''s group summary (reason
+    8) and the reminder leaving with its group (reason 12), 55 h after its last post at 21:01:20 on 12-03;
+    at 7 h and 31 h it had stayed. The shade was empty from then on. Every hop started a process of the
+    app (41 of 41). Limits: one install and one run, each alias one draw; the phone''s copy of the user
+    never changed; Android''s hourly widget update does not move with a hop (next entry).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-lapse-20261207/observation.md
+  sha256: f0e878dd8f946a9d958b66ecb08239014b2da0e7b133d5e3c18e66a8d5c615e6
+  collected_by: chief
+- id: EV-0146
+  kind: device-observation
+  title: 'The streak widget offline, day by day: frozen, ''No streak freezes!'', then a count of days
+    away; the saved user kept 2 freezes (Q-050)'
+  collected: '2026-12-07'
+  source: duo-root emulator, snapshot q055-day1-offline, offline; the screenshot of each scripts/clock-run.sh
+    dump, the widget's launch intents from the Frida observe hooks (scripts/harvest-events.py --jobs),
+    dumpsys appwidget and dumpsys alarm, and single fields read as root from the app's own saved files
+    at the end of the run; folder workspace/longitudinal/clock-runs/q050-lapse-20261207
+  summary: 'ONE install on ONE emulator, the same run as EV-0145. NETWORK OFF throughout; the clock moved
+    forward from 22:07 on 2026-12-03 to 04:02 on 2027-01-02, each check an hour after its set time. The
+    card was built at each of the eleven icon checks; the extras of its launch intent name a copy id,
+    an asset id and a state, and the screenshots show the card. After midnight on 12-04: unfreeze_your_streak
+    / streak_frozen / state streak_frozen, an icy card with the number 1 and ''Unfreeze your streak!''.
+    22:00 on 12-04: dont_forget_me / chasing_v3 / before_midnight_v3, dark red, 1, ''Don''t forget me…''.
+    After midnight on 12-05: no_streak_freezes / blizzard / streak_frozen, ''No streak freezes!'', no
+    number. 22:00 on 12-05: now_or_never / uno / before_midnight_v3, 1, ''Now or never!''. After midnight
+    on 12-06: hello / anime_v3 / no_streak, ''Hello?'', no number; at 22:00 the same card with widget_crack=large_crack,
+    a crack across it. After midnight on 12-07: abandoned / raining, days_since_last_streak=5, ''5 days
+    abandoned''; cracked at 22:00. After midnight on 12-08: come_back_to_duo / spotlight_v3, ''Come back
+    to Duo!''; cracked at 22:00. After midnight on 12-09: without_you / coffee, ''1 week without you''.
+    THE RUN''S ARTIFACT: the provider declares updatePeriodMillis=3600000 and Android''s alarm for it
+    (android.appwidget.action.APPWIDGET_UPDATE, ELAPSED_WAKEUP, repeat 1 h) counts time since boot, which
+    a hop does not move; so after the last icon check the card stayed at ''1 week without you'' to day
+    30 in the screenshots. Given that update once by hand at 04:06 on 2027-01-02 (the broadcast Android
+    sends, as root, still offline), the app built a new card in the same second: missing_you / where_r_u
+    / no_streak, days_since_last_streak=31, Duo''s face pressed against the card, no words visible. The
+    app''s saved files, read at the end as single fields: the saved user was last written at 20:01:34
+    on 12-03 and its streak_freeze item says quantity 2; the XP summaries file (21:01:21 on 12-03) holds
+    one day, 12-02, not frozen; the streak file has lastExtendedDate 2026-12-02; none was rewritten offline.
+    A file widget_timeline.json of 107 KB, written 22:47:59 on 12-02, holds a small and a medium timeline
+    with 27 showTimestamp entries, layouts, copy, asset and state ids and expirationTimestamp 2026-12-04T03:05:32:
+    the server had sent the widget a timeline of cards, and it ran out on the first night of the run.
+    A file streak_freeze_optimization_variables_app_open.json holds values named LATEST_PREDICTED_D7_LIFT_0_SF_APP_OPEN
+    and ..._1_SF_APP_OPEN. Limits: one install, one draw per card; which code set the two freezes against
+    the missed days was not found.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-lapse-20261207/observation.md
+  sha256: f0e878dd8f946a9d958b66ecb08239014b2da0e7b133d5e3c18e66a8d5c615e6
+  collected_by: chief
+- id: EV-0147
+  kind: device-observation
+  title: 'One open on day 31, offline: ''Am I dreaming? You came back!'', the icon chain re-armed for
+    seven evenings, then silence again (Q-050)'
+  collected: '2026-12-07'
+  source: 'duo-root emulator, the same offline run continued from day 30: one launcher start of the app
+    (am start), a screenshot and the screen''s text (uiautomator), then scripts/clock-run.sh dumps for
+    23 more hops, the Frida observe hooks and the logcat; folder workspace/longitudinal/clock-runs/q050-lapse-20261207'
+  summary: 'ONE install on ONE emulator, the run of EV-0145 continued. NETWORK OFF throughout; the device
+    clock stood at 04:08 on 2027-01-02, 25 days ahead of real time, and was then moved to 04:03 on 2027-01-10
+    in 23 hops, each icon check an hour after its set time. The app had held no alarm for 24 days. It
+    was opened once by its launcher intent and nothing was tapped. (1) The first screen: a full-page Duo,
+    ''Am I dreaming? You came back!'' and one button, ''LET''S GO!'' (the string am_i_dreaming_you_came_back).
+    (2) One minute later the app held two alarms: LOST_STREAK_APP_ICON_UPDATE for 21:00:30 that day and
+    a new tag, com.duolingo.action.APPWIDGET_UPDATE_REQUESTED, for 00:37:00 the next day (type RTC, window
+    1 h); and new waiting work, RefreshWidgetWorker and two request workers that wait for a network. The
+    widget said ''Ready to start learning?'' (ready_to_start_learning / pre_first_lesson). No notification,
+    no channel. (3) The days after: on each of seven evenings, 01-02 to 01-08, the 21:00 check ran FlakyUserAppIconUpdateWorker
+    and RefreshWidgetWorker and enabled a streak-saver alias (Hourglass, 6AlarmClock, 3AlarmClock, 3Hourglass,
+    2Hourglass, 2Interrobang, Interrobang), then set FLAKY_USER_MIDNIGHT_APP_ICON_UPDATE for a minute
+    after midnight; that check ran the flaky, the unhinged and the widget worker, set the icon back to
+    default and set LOST_STREAK for 21:00:30. The check at 01:14 on 01-09, the seventh midnight after
+    the open, set NO alarm, and none was held at 04:03 on 01-09 and 01-10. UnextendedStreakAppIconUpdateWorker
+    did not run after the open. The widget''s own alarm ran once, at 01:37 on 01-03, and was not set again.
+    (4) The widget was rebuilt at each check and kept counting from the streak''s last day, 12-02: ''33
+    days without you'' at 01:33 on 01-04 and ''37 days waiting for you'' at 01:19 on 01-08 in screenshots;
+    from the hooks, n3_minutes_of_learning on 01-05, try_chess on 01-06, sewer_baby_noir on 01-09, and
+    large_crack at the evening builds. (5) Nothing was posted: 0 notify calls and 0 channels in the whole
+    session of 64 hops. Limits: one install, one open, a warm start in the process the last hop had started;
+    only the first screen was seen; no lesson was tried; the phone''s copy of the user never changed.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-lapse-20261207/observation.md
+  sha256: f0e878dd8f946a9d958b66ecb08239014b2da0e7b133d5e3c18e66a8d5c615e6
+  collected_by: chief

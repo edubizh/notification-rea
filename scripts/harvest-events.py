@@ -80,7 +80,7 @@ def describe(event: dict, payload: bool, jobs: bool) -> list[str]:
         return [f"job {event.get('id')} delay {int(event.get('minLatencyMs', 0)) // 1000} s"]
     if jobs and hook == "pending-intent":
         return [
-            f"intent {event.get('method')}: {scrub(i.get('uri'))[:200]}"
+            f"intent {event.get('method')}: {scrub(i.get('uri'))[:600]}"
             for i in event.get("intents", [])
         ]
     return []
