@@ -1169,9 +1169,35 @@ questions:
   phase: P7
   deliverable: findings/REPORT.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
+  answer: 'Yes: findings/REPORT.md, version 2 (2026-12-08), as inferred: a synthesis in which every
+    statement carries its own label and ids. It has a summary of 21 points; the map of the chains
+    that try to bring a user back, each with its sender, timing and label; the server''s rules as a
+    diagram, beside one real day on one install to the minute, the three days after it from Firebase''s
+    queue, the offline lapse of the clock runs and the most the simulator allows; what is sent, what is
+    asked and who decides; what the combinations show, with the answer that the server''s floor on our
+    one install was three pushes a day, not the two Duolingo describes; why it is built this way and
+    what transfers (psychology.md and playbook.md, both version 2); the evidence and its audits; and
+    16 unknowns, each with its question and what would resolve it. Version 1 (2026-12-02) was audited
+    on 25 claims, 16 corrected; the lines new in version 2 are not audited (Q-080). Its limits: the real
+    sends are one trial user who stayed away, the clock runs are offline on two control installs, no
+    email or web push has been received, and iOS is public sources only.'
+  confidence: inferred
+  evidence:
+  - EV-0042
+  - EV-0069
+  - EV-0112
+  - EV-0119
+  - EV-0126
+  - EV-0127
+  - EV-0129
+  - EV-0131
+  - EV-0134
+  - EV-0145
+  - EV-0148
+  - EV-0151
 - id: Q-080
   question: Has every claim in findings/ survived an adversarial audit, and is every remaining unknown
     listed explicitly?

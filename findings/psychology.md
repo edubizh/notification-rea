@@ -1,6 +1,6 @@
 # Psychology analysis (D7)
 
-Question: Q-072. Version 1, written 2026-12-02. Version 0 (2026-11-30) was written before the Android work.
+Question: Q-072. Version 2, written 2026-12-08, with the received pushes and the clock runs. Version 1 (2026-12-02) was written before any notification had been received, version 0 (2026-11-30) before the Android work. The lines new in version 2 have not been audited (Q-080).
 
 This file explains why Duolingo's notifications and asks are built the way they are: which psychological lever each one pulls, and what that does for retention. The facts it builds on are in the catalogs (`catalog/notifications.yaml`, `catalog/asks.yaml`), in `flows/decision-logic.md`, in `web/README.md`, in `android/README.md` with `android/copy-templates.md`, and in `longitudinal/README.md`.
 
@@ -17,9 +17,13 @@ What version 1 rests on:
 - two walks of the Android sign-up on one emulator, one saying no and one saying yes, and the experiment arms those two installs stored
 - the simulator, which replays the rules read from all of this
 
-When this version was written, no notification had been received on any surface. So this is an analysis of the design as described, as coded, and for the Android sign-up as shown on one device. It is not yet an analysis of the messages as delivered. Since then two practice reminders, their re-posts an hour later and one streak saver have been received on one Android install, on one evening (2026-12-03) [observed: EV-0126, EV-0129, EV-0131]; they are described in `findings/android/README.md` and are not yet worked into the levers below.
+What version 2 adds:
+- what the server sent to ONE Android install in the four days after its one lesson: 69 messages, 12 notifications and three silent re-posts, with their words [observed: EV-0126, EV-0127, EV-0129, EV-0131, EV-0132, EV-0134, EV-0135]. The install is a trial user without an account, in the control arms, never opened again after its lesson
+- five offline clock runs on the two installs, up to 38 days, with one tap and three opens: what the phone does with no server [observed: EV-0137, EV-0145, EV-0147, EV-0148, EV-0149, EV-0150, EV-0151]
 
-## 1. The design in thirteen sentences
+So this is an analysis of the design as described and as coded, of the Android sign-up as shown on one device, and of the messages as delivered to one user who stayed away. It is not an analysis of an active learner's messages, of email or of web push: none of them has been seen.
+
+## 1. The design in fourteen sentences
 
 The system is not one loop. It is a set of chains, each with its own trigger, sender and stop (`REPORT.md` section 2). The sentences below go through them.
 
@@ -30,16 +34,17 @@ The system is not one loop. It is a set of chains, each with its own trigger, se
 5. **The loss is padded, so that it stays a motivator.** A streak freeze forgives a missed day, and a lost streak can be earned back [published: EV-0015, EV-0042].
 6. **The permission is asked for as a service to the user's own goal, shortly after the user has set one.** On the web the primer follows the daily-goal screen [observed: EV-0039, EV-0040]. In the two Android walks it came two screens after the daily goal with its button "I'M COMMITTED" [observed: EV-0112, EV-0116]. Its one sentence is about habit, and it is the same sentence in the Android strings, on the web primer we walked and in Duolingo's 2024 walkthrough of iOS [confirmed: EV-0083; observed: EV-0040; published: EV-0022].
 7. **A refusal is taken by a screen that does not spend the real dialog, and it is not the last ask.** On the web, a "no" on the primer left the browser's permission untouched [observed: EV-0040]. In the one Android no walk, the system's dialog never came, and the app asked again 5 minutes 12 seconds later [observed: EV-0112]. In the code, both ways of saying no on the Android primer move on without launching the system dialog [confirmed: EV-0109, EV-0110]. After that the code holds a schedule of more asks, up to 8 or 12 in two arms of one experiment [confirmed: EV-0094, EV-0095, EV-0109].
-8. **On Android the deadline is shown as well as sent, and it grows through the day.** On a day without a lesson while a streak is alive, the code sets alarms that re-check the home-screen icon at 12:00, 18:00 and 21:00. In the release build they are inexact, so Android may run them late [confirmed: EV-0102, EV-0103, EV-0109]. Under one experiment the phone schedules a last copy of a streak saver for 23:50; whether the push or its one-hour copy triggers that was not resolved [confirmed: EV-0078; the trigger inferred from EV-0080]. None of this has been seen at work on a device.
+8. **On Android the deadline is shown as well as sent, and it grows through the day.** On a day without a lesson while a streak is alive, the code sets alarms that re-check the home-screen icon at 12:00, 18:00 and 21:00. In the release build they are inexact, so Android may run them late [confirmed: EV-0102, EV-0103, EV-0109]. Under one experiment the phone schedules a last copy of a streak saver for 23:50; whether the push or its one-hour copy triggers that was not resolved [confirmed: EV-0078; the trigger inferred from EV-0080]. Offline, on two installs, the icon was seen at work, on the install that declined the permission too; the 23:50 copy did not come on the one evening that was watched [observed: EV-0130, EV-0132, EV-0145, EV-0151].
 9. **A character sends the messages, and that makes guilt available.** By the CEO's account all of Duolingo's notifications come from the owl, and the localization team calls its tone "playfully passive-aggressive" [published: EV-0004, EV-0044]. Not all do: a friend's nudge comes from the friend (2.9), and the streak alarm speaks in the user's voice (2.16). The Android build knows a kind of push named `passive_aggressive` [confirmed: EV-0121].
-10. **The channel is treated as something that wears out, in what Duolingo says about its sends.** A former product chief wrote in 2023 that the number of pushes could not be raised without strong justification and the CEO's approval. In 2020 the reminder's copy was chosen with a penalty for templates sent recently. The reminders stop, with a notice, after five days without practice by a statement of 2022, and after seven by statements of 2023 and 2025 [published: EV-0013, EV-0003, EV-0020, EV-0004, EV-0050]. That the server does all three is our reading [inferred from EV-0067, EV-0121]. The phone's layer, where its experiments are switched on, works the other way: it posts again what was not opened [confirmed: EV-0078; the one-hour copy inferred from EV-0079, EV-0110].
+10. **The channel is treated as something that wears out, in what Duolingo says about its sends.** A former product chief wrote in 2023 that the number of pushes could not be raised without strong justification and the CEO's approval. In 2020 the reminder's copy was chosen with a penalty for templates sent recently. The reminders stop, with a notice, after five days without practice by a statement of 2022, and after seven by statements of 2023 and 2025 [published: EV-0013, EV-0003, EV-0020, EV-0004, EV-0050]. That the server does all three is our reading [inferred from EV-0067, EV-0121]. What reached our one install works the other way, and it came from the server: three pushes a day where Duolingo describes two, each sent up to six times to a phone that was off, and the showing ones posted again an hour after their delivery [observed: EV-0126, EV-0129, EV-0132, EV-0134]. The phone's layer, where its experiments are switched on, would add more of the same [confirmed: EV-0078; the one-hour copy inferred from EV-0079, EV-0110]; on our two control installs it posted nothing of its own [observed: EV-0145, EV-0151].
 11. **Defaults do the rest.** The one new web user we created and both Android installs held a practice reminder by push and by email, switched on, at 17:00 with smart scheduling. Each was a trial user on the server, without a profile or an email address [confirmed: EV-0047; observed: EV-0118]. No screen we walked asked about email or about a reminder time; the web walk ended at the primer [observed: EV-0039, EV-0112, EV-0116].
 12. **The treatment is fitted to the user, and every step is measured.** Each install stored 554 experiment entries with its arms, which by their fields are the server's assignments [observed: EV-0119; the source inferred]. The app fetches two per-user values from the server: a response rate and a probability of returning tomorrow [confirmed: EV-0106, EV-0107, EV-0108]. The app reports each push when it arrives and when it is tapped, and each ask when it is shown and answered [confirmed: EV-0088, EV-0089, EV-0090, EV-0091].
 13. **After the stop the sender changes.** Duolingo names three things that reach a user who is gone, on different timescales: a weekly progress email in the first weeks, campaigns at set times of the year, and prompts to the friends of a user gone for months [published: EV-0050]. Reading them as one sequence is ours. None of it has been seen first-hand.
+14. **On the home screen the loss is counted, and the way back is short.** Offline, the icon and the widget told our install that its freezes were spent and its streak gone, where no push that reached it did, and the widget went on counting the days away ("1 week without you", "37 days waiting for you") [observed: EV-0134, EV-0146, EV-0147]. A tap on the reminder went into a lesson by itself, and a return after weeks was met with "Am I dreaming? You came back!" [observed: EV-0147, EV-0148].
 
 ## 2. The levers
 
-Each lever has the same lines: the general mechanism, where Duolingo uses it, the reason Duolingo gives, our reading, and what is known about the effect. Sections 2.1 to 2.12 keep their numbers from version 0. Sections 2.13 to 2.19 are new and come from the Android work.
+Each lever has the same lines: the general mechanism, where Duolingo uses it, the reason Duolingo gives, our reading, and what is known about the effect. Sections 2.1 to 2.12 keep their numbers from version 0. Sections 2.13 to 2.19 came with version 1, from the Android work. Sections 2.20 to 2.23 are new in version 2, from the received pushes and the clock runs; the levers with no evidence yet moved to 2.24.
 
 ### 2.1 A cue at the user's own time (`habit_cue_timing`)
 
@@ -170,7 +175,7 @@ Each lever has the same lines: the general mechanism, where Duolingo uses it, th
 - **Mechanism.** Aspirational behavior rises after a temporal landmark, such as a new year or a new week [literature: EV-0046, entry 13].
 - **Where.** Three New Year pushes were tested in January 2020 [published: EV-0014]. On the day in 2017 that a newsletter announced a new course, resurrected users rose from 5% to 8% of daily active users, with the course launch itself as a confound [published: EV-0017]. The Android build knows six kinds of push for a lapse and a return, among them `reactivation`, `resurrection` and `comeback_boost`, and a sales kind named `new_year_promo`. The app holds only their names [confirmed: EV-0069]. A returning user is taken through an onboarding of their own, which uses the primer's machinery with "remind me to practice" [confirmed: EV-0109].
 - **Stated reason.** Campaigns are timed to back-to-school and New Year because "we try to build our campaigns around the mental model that users have around using our product" [published: EV-0050].
-- **Our reading.** For a user who has been gone for weeks, Duolingo waits for a date that already means a new start to that user, and sends then [inferred from EV-0050]. The return is treated as a second first day: the user is asked again, in an onboarding made for it [inferred from EV-0109]. What such a user receives has not been seen first-hand (Q-055).
+- **Our reading.** For a user who has been gone for weeks, Duolingo waits for a date that already means a new start to that user, and sends then [inferred from EV-0050]. The return is treated as a second first day: the user is asked again, in an onboarding made for it [inferred from EV-0109]. What such a user receives as pushes has not been seen first-hand (Q-055). What such a user sees at an open was seen offline (2.22): a welcome after 14.7 and 31 days away, and at the first of those the sign-up's profile ask again [observed: EV-0147, EV-0150]. That is a fresh start drawn at the user's own return, not at a date [inferred from EV-0147, EV-0150].
 
 ### 2.13 Asking again, with another reason each time
 
@@ -209,7 +214,7 @@ This is the ladder of asks for a user whose notifications stay off (`A-ANDROID-F
 ### 2.15 Urgency that rises through the day (`urgency_deadline`)
 
 - **Mechanism.** Effort rises as a goal gets closer [literature: EV-0046, entry 2]. The bibliography has no entry on deadlines as such.
-- **Where.** On a day without a lesson, while a streak is alive, the Android code can bring these in order. None of it has been seen at work on a device:
+- **Where.** On a day without a lesson, while a streak is alive, the Android code can bring these in order. Of them, the icon's steps and a streak saver were seen on a device, and the streak saver came at 22:28 and then at 20:03, not at 22:00 [observed: EV-0124, EV-0130, EV-0131, EV-0134, EV-0151]:
   - **12:00, 18:00 and 21:00.** Alarms re-check the icon, and each check picks by the local time: one of 2 pre-streak-saver icons, then one of 5 later ones, then one of 7 streak-saver icons with an emoji after the app's name on some phones [confirmed: EV-0102, EV-0103]. In the release build the alarms are inexact, so Android may run them late, and a frozen streak takes another branch before 21:00 [confirmed: EV-0103, EV-0109, EV-0110]. That the later icons look stronger is our reading of their numbering; the pictures were not compared [inferred from EV-0103, EV-0110].
   - **22:00.** The streak saver, from the server [published: EV-0042; confirmed: EV-0068].
   - **The user's hour, 20:00 to 23:00 in the default picker.** The streak alarm, in one experiment arm (2.16) [confirmed: EV-0098, EV-0099].
@@ -242,6 +247,7 @@ This is the ladder of asks for a user whose notifications stay off (`A-ANDROID-F
   - **Skips.** Strings in a worker that did not decompile name three: the original is no longer showing, the streak is extended, or the freeze data is stale [inferred from EV-0080, EV-0110].
   - **On the server's order,** the phone cancels a notification that is still showing and posts it again as new (`remove_and_resend_silent`) [confirmed: EV-0069, EV-0080].
   - **"Remind me later"** on a practice push leads to a further, reduced copy [confirmed: EV-0110].
+  - **From the server, as seen on one install.** The copy an hour later came from the server: a silent push one hour after the phone's receipt, upon which the phone posted the showing reminder again, with an alert; the same came for the streak saver [observed: EV-0129, EV-0132]. To a phone that was off, the server sent each push up to six times in 80 minutes, and none of the five pushes the phone confirmed was sent again. The phone posted the first delivery of each, so the repeats were not seen on screen, except where two pushes' repeats alternated: then each was posted again, and one return brought 27 posts in five seconds [observed: EV-0126, EV-0134, EV-0135]. Both installs are control for the phone's own re-send, and neither posted a copy of its own [observed: EV-0119, EV-0145].
 - **Stated reason.** None. One experiment's name, `notif_port_android_remove_resend_to_backend_v2`, suggests the re-send is moving from the phone to the server; that is a lead from a name [inferred from EV-0119].
 - **Our reading.** The copy is aimed at the message that was not seen, not at the user who said no: by the strings, a push that was tapped, swiped away or cleared gets none [inferred from EV-0080, EV-0110]. So it treats silence as "did not notice" and gives the same words a second place at the top of the shade. For the user who did notice and chose not to act, it is the same message twice, which is the practice at ignoring that 2.7 warns of [inferred from EV-0033, EV-0079]. In the simulator, on every timeline with a missed day, the phone's layer brings two to four times what the server's rules send, and most of that comes from the one-hour copies and the phone's own reminder (`longitudinal/README.md`) [inferred from EV-0042, EV-0078, EV-0079, EV-0085, EV-0110]. The simulated user never taps or swipes, so the copies are counted at their most. The count is of each time the phone posts. The code's own name for a copy is "remove and resend", so a copy may take the place of the first notification and not stand beside it: more alerts, then, and not more notifications showing at once [inferred from EV-0091].
 - **Effect.** Unknown. The app logs each re-send and each skip, so Duolingo can measure it [confirmed: EV-0091]. Both installs we read stored the targeted one-hour copy's experiment as control and not eligible at the end of onboarding; one stored the experiment arm of the 23:50 copy [observed: EV-0119].
@@ -271,26 +277,65 @@ This is the ladder of asks for a user whose notifications stay off (`A-ANDROID-F
 - **Our reading.** The levers in this file were not picked from a theory. Each sits behind its own flag or arm, so each can be switched on for some users and measured alone, and what we read in one build is the state of many running tests [inferred from EV-0119, EV-0094]. That explains two things. The design is uneven: careful on the server's count, repetitive on the phone, with and without a way to say no. And an experiment's name can carry the lever in Duolingo's own word, as "commitment" does on the widget button [inferred from EV-0118]. It also limits every reading above: an arm we read is something Duolingo is trying, not something Duolingo has decided.
 - **Effect.** Not applicable.
 
-### 2.20 Levers with no evidence yet
+### 2.20 A loss counted on the home screen (`loss_aversion`)
+
+- **Mechanism.** A loss weighs more than an equal gain [literature: EV-0046, entry 1]. That a loss kept in view weighs more than one told once is our reading, not the entry's.
+- **Where.** On our installs, offline, with no server:
+  - **The loss shown, not told.** After the first midnight without a lesson the icon froze, and the widget said "Unfreeze your streak!", then "No streak freezes!" on the second night, then showed no streak [observed: EV-0137, EV-0146]. No push that reached the install in the same days said that a freeze was used or that the streak was gone [observed: EV-0134].
+  - **A count of the days away, with no end.** Once the streak was gone the widget said "5 days abandoned", "1 week without you", "33 days without you", "37 days waiting for you" [observed: EV-0146, EV-0147]. The code counts the days since the streak was last extended, in weeks on every seventh day and in days on most others, with words drawn from six ("abandoned", "ghosted by you", "since you left me" among them), and nothing in the rule stops at any number [confirmed: EV-0142]. On cards without a streak a crack grows by the hour: small from 12:00, medium from 16:00, large from 20:00 [confirmed: EV-0142; observed: EV-0146].
+  - **"Ignoring me?"** on the card, with the crack, on the evening the streak could no longer be saved [observed: EV-0137].
+- **Stated reason.** For the widget, Duo grows "more and more desperate as it nears midnight" [published: EV-0010]. None for the count of days away.
+- **Our reading.** The streak's loss is put where the user looks many times a day, and kept there: the widget turns from what the user has into how long the user has been gone. It is the stop notice of 2.5 made permanent and silent. It costs no push and no permission beyond the widget the user once added, and it does not stop when the pushes stop [inferred from EV-0142, EV-0146, EV-0147]. The words are the character's ("without you", "waiting for you"), so the loss is framed as Duo's as well as the user's (2.5).
+- **Effect.** Unknown for the count. Duolingo called the widget as effective as its pushes in general [published: EV-0010].
+
+### 2.21 Words that harden, with a face (`persona_humor_guilt`, `novelty_rotation`)
+
+- **Mechanism.** As in 2.5 and 2.6: a social sender makes guilt available, and new words avoid the habituation of a repeated stimulus.
+- **Where.** The titles our one install received, in the order sent over four days without a lesson: "Don't skip a day", "Ready to practice?", "READY?", "Brain break time", "I miss you!" twice, then, on the day after the streak's last evening, a squinting face with "I see you. Do your lesson.", "I'm not above begging" with "Please, please, please do a Spanish lesson", and a push shaped as a message from the character Lily: "You still doing this?" [observed: EV-0126, EV-0134]. Four of them carried a sender's name and avatar [observed: EV-0134]. The streak saver's words followed the freezes held: "Don't use your last Streak Freeze", then "0 Streak Freezes left" [observed: EV-0134].
+- **Stated reason.** The owl's tone, "playfully passive-aggressive" [published: EV-0044]; the stop notice makes people "feel bad" [published: EV-0020].
+- **Our reading.** Inside one push slot the words move from an invitation to a plea to a reproach, and once the streak is gone the sender becomes a face that watches ("I see you") or another character [inferred from EV-0126, EV-0134]. With no streak left to lose, the relationship becomes the stake. That this is a sequence and not chance is our reading of four days on one install.
+- **Effect.** Unknown. In 2020 the template was chosen by a learning system with a penalty for recent use [published: EV-0003]; whether that still picks these words is not known.
+
+### 2.22 The way back is short
+
+- **Mechanism.** Every step between a cue and the behavior loses some of the users who would act; a cue that lands on the behavior itself keeps them [inferred; the bibliography has no entry on this].
+- **Where.** One tap on the practice reminder, offline, started the app with a small trampoline on top, and two seconds later the app opened its lesson screen by itself [observed: EV-0148]. At an open after weeks away: "Am I dreaming? You came back!" after 31 days on one install; "Welcome back! It’s so good to see you again!" with a mini review after 14.7 days on the other; nothing of the kind after 6.7 days [observed: EV-0147, EV-0150].
+- **Stated reason.** None found.
+- **Our reading.** A tap is read as consent to the lesson, not to the app: the user who answers a reminder is put where the reminder pointed. A return is met with delight, not with the loss the widget kept counting, and is made a fresh start (2.12) [inferred from EV-0147, EV-0148, EV-0150]. Whether the welcome-back message or the lesson start comes from the server was not tested: both ran offline.
+- **Effect.** Unknown.
+
+### 2.23 Limits the app sets on itself (`fatigue_management`)
+
+- **Mechanism.** As in 2.7.
+- **Where.**
+  - **A week of icons, then silence.** On two installs, offline, the icon's evening checks ran on the day of the last open of the app and the six days after it, then the app held no alarm until the next open (five legs) [observed: EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. That is the length of Duolingo's stated stop for the push reminders, 2023 and 2025 [published: EV-0004, EV-0050].
+  - **Old notifications cleared.** A daily job near 04:00 cancels anything of the app posted more than 48 hours before; the reminder left the shade 55 hours after its last post [confirmed: EV-0138; observed: EV-0145].
+  - **No post of its own.** Neither control install posted a notification in up to 38 days offline [observed: EV-0145, EV-0151].
+  - **And where the limit failed.** At one return the phone showed the streak saver of the evening before, delivered only then, counting down in red to a midnight a day late [observed: EV-0135].
+- **Stated reason.** None for these; "protect the channel" in general [published: EV-0013].
+- **Our reading.** The quiet surfaces stop on the same clock as the pushes, a week after the user's last contact, and the shade is not left to fill. The widget's count is the exception: it has no end (2.20) [inferred from EV-0142, EV-0145]. The stale countdown shows the cost of a deadline message that does not carry its own deadline onto the device.
+- **Effect.** Unknown.
+
+### 2.24 Levers with no evidence yet
 
 - `variable_reward`. Early Bird and Night Owl reward notifications exist as rows in the iOS settings, and `early_bird` and `night_owl` are kinds of push in the Android build [published: EV-0022; confirmed: EV-0069]. Nothing shows what triggers them or what they say. The bibliography's entry on reinforcement schedules could be confirmed as a record only (entry 10).
 - Reactance, the resistance that pressure provokes [literature: EV-0046, entry 11, read in a secondary source]. The opt-out result in 2.3 and the stop in 2.7 fit it, and the re-asks of 2.13 are where it would show. No Duolingo source uses the idea.
 
 ## 3. Across the lifecycle
 
-The states are those of `flows/lifecycle.md`. The sends are the simulator's, so each carries the label of its rule. The Android lines say what the code can do; which of it runs for an ordinary user is open (Q-050).
+The states are those of `flows/lifecycle.md`. The sends are the simulator's, so each carries the label of its rule. The Android lines say what the code can do; where our one install or the clock runs showed it, the line says so.
 
 | Stage | What reaches the user | Lever at work |
 |---|---|---|
 | Onboarding (new) | Questions about motivation and a daily goal, then the primer, then the widget. After the first lesson a streak and a streak goal. On Android, after a no, a second ask that names the streak [observed: EV-0039, EV-0040, EV-0112, EV-0116; published: EV-0023, EV-0014] | Commitment, habit framing (2.3, 2.4), asks without a no (2.14), the first re-ask (2.13) |
 | Streak days 1 to 7 (new, current) | One reminder a day at yesterday's time. On the web a streak nudge that names tomorrow, probably at the end of a session [published: EV-0042; confirmed: EV-0049 for the copy] | Building the asset (2.3), the cue (2.1) |
 | A steady habit (current) | One reminder a day, half an hour before the usual time [inferred from EV-0042] | The cue (2.1) |
-| A day without a lesson (at-risk WAU, day 1) | The reminder, then the streak saver at 22:00, and the widget all evening [published: EV-0042, EV-0010]. On Android also the icon at 12:00, 18:00 and 21:00, and under experiments the copies and the alarm [confirmed: EV-0102, EV-0078, EV-0099] | Loss and deadline (2.2), rising urgency (2.15), a second look (2.17), forgiveness if a freeze is held (2.8) |
-| Silence, days 2 to 6 | The reminder at the same time each day, with rotated copy and a falling response [published: EV-0020, EV-0003; inferred from EV-0033]. On Android, on a phone with haptics, it vibrates for a user with no streak from the third day away [confirmed: EV-0109, EV-0110]. By two inbox records of signups who did no lessons, a reminder email on most days [published: EV-0052, EV-0053] | Novelty (2.6), the character (2.5), intensity fitted to the user (2.18) |
+| A day without a lesson (at-risk WAU, day 1) | The reminder, then the streak saver at 22:00, and the widget all evening [published: EV-0042, EV-0010]. On Android also the icon at 12:00, 18:00 and 21:00, and under experiments the copies and the alarm [confirmed: EV-0102, EV-0078, EV-0099]. On our one install: three pushes from the server (a reminder, a churn-prevention push, a streak saver at 22:28), each posted again an hour after its delivery on the one evening watched, and the icon's steps [observed: EV-0126, EV-0129, EV-0130, EV-0131, EV-0132] | Loss and deadline (2.2), rising urgency (2.15), a second look (2.17), forgiveness if a freeze is held (2.8) |
+| Silence, days 2 to 6 | The reminder at the same time each day, with rotated copy and a falling response [published: EV-0020, EV-0003; inferred from EV-0033]. On Android, on a phone with haptics, it vibrates for a user with no streak from the third day away [confirmed: EV-0109, EV-0110]. By two inbox records of signups who did no lessons, a reminder email on most days [published: EV-0052, EV-0053]. On our one install, days 2 to 4: two or three practice pushes a day, and a streak saver at 20:03 on the two evenings the streak could still be kept, with words that went from "READY?" to "I miss you!" to "I'm not above begging" [observed: EV-0134]; offline, the icon's evenings and the widget's count of days away [observed: EV-0145, EV-0146] | Novelty (2.6), the character (2.5, 2.21), intensity fitted to the user (2.18), the loss kept in view (2.20) |
 | The stop, day 5 or 7 | The stop notice, then no practice reminders [published: EV-0020, EV-0004]. In the same two records, an email titled as the last reminder [published: EV-0052, EV-0053] | Guilt (2.5), restraint (2.7) |
-| Lapsed (at-risk MAU, dormant) | A weekly progress email in the first weeks, campaigns at set times of the year, and prompts to the user's friends. By one log, reminder emails that resume after their own stop [published: EV-0050, EV-0053]. None seen first-hand | Another channel (2.11), another sender (2.9), a new start (2.12) |
-| Back (reactivated, resurrected) | Reminders start again the day after, by the timing rule [inferred from EV-0042]. On Android an onboarding for returning users that uses the primer's machinery, and at app open possibly a free streak freeze [confirmed: EV-0109, EV-0108] | The cue again; a new start (2.12); the gift (2.8) |
-| Notifications off, at any stage | On Android the icon, and asks at the end of lessons and on the home screen, while the user keeps a streak or keeps opening the app [confirmed: EV-0102, EV-0094, EV-0109]. By email, the reminder and the other kinds whose switches were on for the one new web user we created [confirmed: EV-0047] | Asking again (2.13), cues that are not pushes (2.10), defaults (2.11) |
+| Lapsed (at-risk MAU, dormant) | A weekly progress email in the first weeks, campaigns at set times of the year, and prompts to the user's friends. By one log, reminder emails that resume after their own stop [published: EV-0050, EV-0053]. None seen first-hand. Offline, the icon stopped after the seventh day from the last open, and the widget's count went on ("37 days waiting for you") [observed: EV-0145, EV-0147] | Another channel (2.11), another sender (2.9), a new start (2.12), the loss kept in view (2.20), the icon's own limit (2.23) |
+| Back (reactivated, resurrected) | Reminders start again the day after, by the timing rule [inferred from EV-0042]. On Android an onboarding for returning users that uses the primer's machinery, and at app open possibly a free streak freeze [confirmed: EV-0109, EV-0108]. Offline, at an open after 14.7 or 31 days a welcome-back screen and the icon's week again; a tap on a reminder went into a lesson [observed: EV-0147, EV-0148, EV-0150] | The cue again; a new start (2.12); the gift (2.8); a short way back (2.22) |
+| Notifications off, at any stage | On Android the icon, and asks at the end of lessons and on the home screen, while the user keeps a streak or keeps opening the app [confirmed: EV-0102, EV-0094, EV-0109]. Offline, the install that declined had the icon's week after its lesson, and no ask for notifications at two opens [observed: EV-0150, EV-0151]. By email, the reminder and the other kinds whose switches were on for the one new web user we created [confirmed: EV-0047] | Asking again (2.13), cues that are not pushes (2.10), defaults (2.11) |
 
 ## 4. Where the design holds back, and where it presses
 
@@ -306,6 +351,8 @@ Both lists are facts from above. The weighing is ours.
 - The gaps between re-asks widen to 14 days, each arm has a cap, and the control arm's is two [confirmed: EV-0094, EV-0095; the control cap inferred from EV-0109, EV-0110].
 - The streak alarm is offered only to users who already allow notifications, can be declined, makes no sound and stops by itself [confirmed: EV-0097, EV-0101, EV-0110].
 - Both installs we read were control and not eligible for the three experiments that add the most: the contextual re-asks, the streak alarm and the targeted one-hour copy [observed: EV-0119]. That is two draws, not a rate.
+- On those two installs the phone posted nothing of its own in up to 38 days offline, the icon's checks stopped a week after the last open, and the app cleared its notifications after 48 hours (2.23) [observed: EV-0145, EV-0151; confirmed: EV-0138].
+- None of the five pushes the phone confirmed was sent again [observed: EV-0134].
 
 **It presses:**
 - Every switch was on for the one new web user we created, both Android installs held the reminder by push and by email switched on, and no part of the onboardings we walked asks about email [confirmed: EV-0047; observed: EV-0039, EV-0118]. All three were trial users without an email address yet.
@@ -320,27 +367,33 @@ Both lists are facts from above. The weighing is ours.
 - A home message on the web is a candidate to ask again from the first load of the app. It has not been seen on screen, and the server takes part in choosing which message is shown [confirmed: EV-0049, EV-0036].
 - The last message of a run is built on feeling bad, by the CEO's own account [published: EV-0020].
 - A push at 22:00. Duolingo says users welcome it [published: EV-0042]. Press coverage in 2022 described anxiety about the notifications [published: EV-0029].
+- Our one install got three pushes a day where Duolingo describes two, each sent up to six times to a phone that was off and posted again an hour after its delivery on the one evening watched (2.17) [observed: EV-0126, EV-0129, EV-0134].
+- Once the streak was gone the words turned to a plea and a reproach, from a face or another character (2.21) [observed: EV-0134].
+- The widget counts the days away with no end, in the character's words, and the icon and widget, not a push, said the freezes were spent (2.20) [observed: EV-0134, EV-0146, EV-0147; confirmed: EV-0142].
 
 Two patterns across both lists [inferred from the two lists]:
-- **For what the server sends,** Duolingo limits how often it speaks and is careful about when, and inside those limits it uses the strongest frame it has.
+- **For what the server sends,** Duolingo describes limits on how often it speaks and care about when, and inside those limits it uses the strongest frame it has. What reached our one install was more than the limits it describes, and it was the server that repeated.
 - **Around that, on Android,** what the user declined or did not open is offered again through another door: another ask with another reason, a surface that needs no permission, a copy an hour later, an email. Each door has its own limit. In the code we read, we found no limit across them.
 
 ## 5. What would change these readings
 
-- **A received notification.** Copy and timing as delivered, and the real count per day (Q-043, Q-055). Today's copy may not match the 2020 templates, and every word of a push is the server's.
-- **The clock run.** Which of the phone's own paths run for an ordinary user: the copies, the phone's own reminder, the icon (Q-042, Q-050). Sections 2.15 and 2.17 describe what the code can do.
-- **Whether a held freeze keeps the streak saver back** (H-14). It decides whether forgiveness shortens or lengthens the push in 2.8.
+- **More users than one.** The received pushes are one trial user who stayed away (Q-043, Q-055). An active learner's day, a user with an account, and email may read differently.
+- **The phone's arms.** On two control installs the phone posted nothing of its own (Q-050). Sections 2.15 and 2.17 describe what the code can do in other arms; reading the undecompiled methods (Q-045) or our own payloads offline (Q-046) would say more.
+- **The stop.** Whether the pushes stopped on our install's seventh day, 2026-12-09 (Q-058). If they did not, sentence 10 of section 1 weakens.
+- **Whether a held freeze keeps the streak saver back** (H-14). On our install it did not, on three evenings. If that holds, forgiveness lengthens the push chain in 2.8.
 - **How many users are in each arm.** Two installs were read, and both sat at the quiet end (Q-044). If the loud arms are closed or small, the second pattern of section 4 describes experiments, not the product.
 - **What follows the stop.** If pushes of another kind continue, sentence 10 of section 1 weakens (Q-055).
 - **Controlled numbers.** Most of the effects above are Duolingo's own reports, several are correlations, and none can be checked from outside. For everything known only from the Android code there is no number at all.
 
 ## 6. Unknowns
 
-- Whether the streak saver goes to every streak or only to longer ones, and whether a freeze suppresses it (H-14).
-- The text of the web home message, and of today's push templates.
+- Whether the streak saver goes to every streak or only to longer ones. On our install it came to a streak of 1 with two, one and no freezes held (H-14) [observed: EV-0131, EV-0134].
+- The text of the web home message, and of today's push templates beyond the ones our install received.
+- What picks the day's words, and whether the hardening of 2.21 is a sequence or chance.
+- Why the server sends a second practice push a day, flagged churn prevention, and to whom.
 - What smart scheduling does in detail. It is read here as the 23.5-hour rule [inferred from EV-0042, EV-0047].
 - Any lever in email: no email has been seen.
 - First-hand iOS behavior of any kind (`ios/README.md`).
 - Whether the asks without a no, and the second ask five minutes after a no, are the same for every new user. They were the same on two installs of one build on one emulator.
 - What the server does with the response rate and the return probability beyond what the phone shows.
-- Whether the phone's copies count toward the volume that Duolingo says it governs.
+- Whether the phone's copies, the server's repeats and its re-posts count toward the volume that Duolingo says it governs.

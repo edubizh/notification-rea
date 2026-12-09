@@ -2,17 +2,14 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-074`, the report's third slice, with no device (STATUS, Next slices, item 1). If the session falls between the late evening of 2026-12-09 and 2026-12-11 and the Mac is plugged in, do the 15-minute reconnect first (`/kickoff Q-058`; STATUS, Handoff, "The next reconnect").
+Next: `/kickoff Q-045`, the undecompiled code read as smali, with no device (STATUS, Next slices, item 1). If the session falls between the late evening of 2026-12-09 and 2026-12-11 and the Mac is plugged in, do the 15-minute reconnect first (`/kickoff Q-058`; STATUS, Handoff, "The next reconnect").
 
-## Review of the last slice (Q-050, slice 4 of 4, 2026-12-08)
+## Review of the last slice (Q-074, slice 3 of 3, 2026-12-08)
 
-- **Asked for:** the five clock runs in the simulator's replay, the rules they support with tests first, and Q-050's answer.
+- **Asked for:** the report with the real sends and the clock runs worked in, the counts, section 3's timeline and the unknowns refreshed, the psychology file and the playbook brought along.
 - **Landed:**
-  - The engine: `opens` in a scenario, and the conditions `opened_within_days` and `streak_lost`, with 10 engine tests.
-  - The rules: the frozen icon at the check after midnight (`icon_midnight_check_time`, 00:30, inferred), and `R-ANDROID-ICON-LOST-STREAK` (observed). A property test for the icon's week, the new rule in the reachability and matrix tests, and a test of the icon over the month.
-  - Three scenarios and three observed files; `tests/test_sim_clock_run.py` runs over every `observed/clock-run-*.yaml`. 37 of 38 icons matched, one disagreement named.
-  - Transcripts, lifecycle and matrix regenerated; the matrix's counts did not change, so the report's numbers stand.
-  - The simulator's notes (a new section), the longitudinal notes (a new section), two report lines, one decision-logic row, Q-050's answer.
-- **Declined, with reasons written down:** the widget's count of days away, the 48-hour clean-up, the screens at an open, the zero-streak timers. All are data in the observed files.
-- **Caught before commit:** a "within an hour" that is 90 minutes for the checks after midnight; "both installs' arms have none" where Q-044 shows only the targeted one-hour copy; "a frozen icon after each covered night" where two of four runs showed it after the second.
-- **What to watch:** none of this slice is audited (P5 gate). The no install's observed file joins two runs at the first open.
+  - `findings/REPORT.md` version 2: 21 summary points; the chain table with three new rows (churn-prevention push, the server's re-post, repeats to a phone that is off) and observed facts on the others; one real day and three queue days in section 3, and the offline lapse; what a push carries, the words, the clean-up, the tap, the timezone report; the floor question in section 7; evidence counts and audits in section 10; 16 unknowns, with what was resolved since version 1.
+  - `findings/psychology.md` version 2: sentence 14, levers 2.20 to 2.23, the lifecycle table, the two lists of section 4, sections 5 and 6.
+  - `findings/playbook.md` version 2: principles 23 to 25, two more practices not to copy, principles 6, 7, 8, 14, 19 and 21 brought along, the build order and the limits.
+- **Caught before commit:** "stopped once the phone confirmed it" (the wording the audit of 2026-12-03 rejected); "no push said a freeze was used" without the lifetime caveat; a frozen icon "after the first two midnights" where this install showed an inactive one on the second; "the icon and the widget on both installs" where only the icon was seen on the no install; "version 1 was audited claim by claim" where the audit drew 25 claims; a literature line that said more than its entry.
+- **What to watch:** none of the new lines is audited (Q-080).

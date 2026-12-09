@@ -1,6 +1,6 @@
 # Playbook (D8)
 
-Question: Q-073. Version 1, written 2026-12-02. Version 0 (2026-11-30) was written before the Android work.
+Question: Q-073. Version 2, written 2026-12-08, with the received pushes and the clock runs. Version 1 (2026-12-02) was written before any notification had been received, version 0 (2026-11-30) before the Android work. The lines new in version 2 have not been audited (Q-080).
 
 These are principles for designing a notification system, drawn from what this project has found about Duolingo's. The levers behind them are explained in `psychology.md`, and the section numbers below point there.
 
@@ -9,7 +9,7 @@ How to read it:
 - **How to apply it** is our advice. It follows from the finding and is not itself a finding.
 - **Limits** says how far the evidence goes.
 
-What version 1 rests on: public statements, Duolingo's public 2020 dataset, the web client's code and three passes over the website without an account; and since version 1 the Android build 6.106.7 read in its code, two walks of the Android sign-up on one emulator, the experiment arms of those two installs, and the simulator that replays the rules. When version 1 was written no notification had been received; two practice reminders, their re-posts and one streak saver have been since, on one Android install on one evening, and are not yet worked in [observed: EV-0126, EV-0129, EV-0131]. None of these principles has been tried on a product of our own. The effect sizes are Duolingo's own reports, for a daily-use product with a mascot, a streak and a very large experiment program. For everything known only from the Android code there is no effect size at all: an experiment arm in the code is something Duolingo is trying, not something it has found to work.
+What version 1 rests on: public statements, Duolingo's public 2020 dataset, the web client's code and three passes over the website without an account; and since version 1 the Android build 6.106.7 read in its code, two walks of the Android sign-up on one emulator, the experiment arms of those two installs, and the simulator that replays the rules. Version 2 adds what the server sent to ONE Android install in the four days after its one lesson, a trial user who stayed away [observed: EV-0126, EV-0129, EV-0131, EV-0134, EV-0135], and five offline clock runs on the two installs, which show what the phone does with no server [observed: EV-0145, EV-0148, EV-0151]. None of these principles has been tried on a product of our own. The effect sizes are Duolingo's own reports, for a daily-use product with a mascot, a streak and a very large experiment program. For everything known only from the Android code there is no effect size at all: an experiment arm in the code is something Duolingo is trying, not something it has found to work.
 
 ## A. Before any notification
 
@@ -54,7 +54,7 @@ What version 1 rests on: public statements, Duolingo's public 2020 dataset, the 
 
 ### 6. Send the cue when the user was free yesterday, a little early
 
-- **What Duolingo does.** By the account of Duolingo's retention PM in 2024, the practice reminder goes out 23.5 hours after the previous day's practice. Duolingo moved to this rule from a time the user picked, and says that more complex timing has lost to it every time [published: EV-0042, EV-0043]. The CEO gave the delay as 24 hours in 2023 [published: EV-0004]. In the data Duolingo released in 2020, most reminders came 24 hours after the previous reminder, so on days without practice the reminder repeats at the same hour [inferred from EV-0033]. The three trial users we created, one on the web and two on Android, stored smart scheduling on and a reminder time of 17:00 [confirmed: EV-0047; observed: EV-0118]. That the stored mode is the 23.5-hour rule, and that 17:00 is the time used otherwise, is our reading [inferred from EV-0047, EV-0022]. Neither Android walk met a screen that asks for a time [observed: EV-0112, EV-0116].
+- **What Duolingo does.** By the account of Duolingo's retention PM in 2024, the practice reminder goes out 23.5 hours after the previous day's practice. Duolingo moved to this rule from a time the user picked, and says that more complex timing has lost to it every time [published: EV-0042, EV-0043]. The CEO gave the delay as 24 hours in 2023 [published: EV-0004]. In the data Duolingo released in 2020, most reminders came 24 hours after the previous reminder, so on days without practice the reminder repeats at the same hour [inferred from EV-0033]. The three trial users we created, one on the web and two on Android, stored smart scheduling on and a reminder time of 17:00 [confirmed: EV-0047; observed: EV-0118]. That the stored mode is the 23.5-hour rule, and that 17:00 is the time used otherwise, is our reading [inferred from EV-0047, EV-0022]. Neither Android walk met a screen that asks for a time [observed: EV-0112, EV-0116]. On our one Android install the first reminder was sent 24 hours after its lesson, to within two seconds, and the next three 24, 48 and 72 hours after a contact with the app that was no lesson [observed: EV-0127, EV-0134; that the contact moved it inferred].
 - **Why it works.** Section 2.1.
 - **How to apply it.** Anchor the reminder on the user's last session, less a short lead. Use a default hour for users with no history. Keep a setting for a fixed time, and let behavior take precedence unless the user turns that off.
 - **Limits.** The 23.5 hours are Duolingo's, for a habit done once a day. Nothing published says how the lead was chosen.
@@ -65,11 +65,11 @@ What version 1 rests on: public statements, Duolingo's public 2020 dataset, the 
 - **Why it works.** Section 2.7: every needless message spends the channel.
 - **On Android.** The phone makes the same check for what it posts itself. The streak alarm goes off only if the streak is not yet extended that day, and the phone's own reminder, when its flags are on, posts only on a day without XP [confirmed: EV-0099, EV-0085, EV-0109]. After a lesson the icon probably falls back to a standard one; the method that does this decompiled badly [inferred from EV-0109]. Strings in a worker that did not decompile name a skip of the one-hour copy when the streak is extended [inferred from EV-0080, EV-0110].
 - **How to apply it.** Check completion at send time, on the server and again on the device, for everything either of them posts.
-- **Limits.** Not observed first-hand. The clock run will test it on Android (Q-050).
+- **Limits.** Not observed first-hand. The clock runs could not test it: no lesson starts offline on our installs [observed: EV-0148]. One lesson online is planned (Q-040).
 
 ### 8. One deadline message, late, and only for users with something to lose
 
-- **What Duolingo does.** The streak saver goes out at 22:00 if the streak has not been extended that day [published: EV-0042]. It is the second of the two notifications a day that Duolingo ties to the streak [published: EV-0042].
+- **What Duolingo does.** The streak saver goes out at 22:00 if the streak has not been extended that day [published: EV-0042]. It is the second of the two notifications a day that Duolingo ties to the streak [published: EV-0042]. On our one install it came at 22:28 on the first evening and at 20:03 on the next two, each time two minutes after that day's reminder, with a countdown to midnight, to a user holding two, one and no freezes; the server posted the first again an hour after its delivery [observed: EV-0131, EV-0132, EV-0134].
 - **Why it works.** Section 2.2.
 - **On Android.** The phone does not show a streak saver that arrives before 20:00 [confirmed: EV-0068]. Under experiments it can post the message again: an hour later, probably, and at 23:50 for a streak saver that came before 23:00. The 23:50 alarm is in the code; what is then shown, and whether it stands beside the first or replaces it, was not read [inferred from EV-0079, EV-0110; confirmed: EV-0078 for the scheduling].
 - **How to apply it.** Send a single last call when the day's deadline is close. Send it only to users who hold the asset. Let the client refuse to show it early.
@@ -121,7 +121,7 @@ What version 1 rests on: public statements, Duolingo's public 2020 dataset, the 
 - **What Duolingo does.** A home-screen widget shows the streak and grows more urgent toward midnight, and Duolingo calls it as effective as its pushes [published: EV-0010]. The red dot on the app icon raised daily active users by 6% [published: EV-0043]. The web client holds a streak nudge whose strings place it at the end of a session [confirmed: EV-0049 for the copy; the placement is inferred].
 - **Why it works.** Section 2.10.
 - **How to apply it.** Offer the widget right after the permission, as Duolingo's iOS onboarding does and as the Android sign-up did in both walks [published: EV-0023; observed: EV-0112, EV-0116]. Use the end of a session to set up tomorrow. Principle 19 takes this further.
-- **Limits.** The badge number is from 2017 or earlier.
+- **Limits.** The badge number is from 2017 or earlier. Offline on our installs, the widget went on after the streak was lost, as a count of the days away with no end; section I lists that as a choice, not a principle [observed: EV-0146, EV-0147; confirmed: EV-0142].
 
 ### 15. Let users remind each other
 
@@ -148,7 +148,7 @@ What version 1 rests on: public statements, Duolingo's public 2020 dataset, the 
 
 ## H. What the Android app adds
 
-These five come from the Android code and the two walks. Duolingo has stated no reason for any of them, and none has a published effect. Where the code holds an experiment, the advice is about the shape of the thing, not a claim that it works.
+These eight come from the Android app: 18 to 22 from the code and the two walks, 23 to 25 from the received pushes and the clock runs. Duolingo has stated no reason for any of them, and none has a published effect. Where the code holds an experiment, the advice is about the shape of the thing, not a claim that it works.
 
 ### 18. After a no, ask again with another reason, further apart, up to a cap
 
@@ -159,10 +159,10 @@ These five come from the Android code and the two walks. Duolingo has stated no 
 
 ### 19. Let the urgency rise on a quiet surface before it rises in messages
 
-- **What Duolingo does.** On a day without a lesson, while a streak is alive, the Android code re-checks the home-screen icon at 12:00, 18:00 and 21:00 and picks from a later set of variants each time, and from 21:00 on some phones the app's name gets an emoji [confirmed: EV-0102, EV-0103]. That the later variants look stronger is our reading of their names, and none of this has been seen at work on a device. After a lesson the icon probably falls back to a standard one; the method that does this decompiled badly [inferred from EV-0103, EV-0109]. The widget shows the streak all day, and Duolingo describes it as growing more desperate toward midnight [published: EV-0010]. The 22:00 streak saver comes after all three icon changes [published: EV-0042].
+- **What Duolingo does.** On a day without a lesson, while a streak is alive, the Android code re-checks the home-screen icon at 12:00, 18:00 and 21:00 and picks from a later set of variants each time, and from 21:00 on some phones the app's name gets an emoji [confirmed: EV-0102, EV-0103]. That the later variants look stronger is our reading of their names. Offline, on two installs, the icon was seen at work: a frozen icon after a covered night, a streak-saver icon each evening from the day of the last open to the sixth day after it, then no alarm until the next open [observed: EV-0145, EV-0147, EV-0149, EV-0151]. After a lesson the icon probably falls back to a standard one; the method that does this decompiled badly [inferred from EV-0103, EV-0109]. The widget shows the streak all day, and Duolingo describes it as growing more desperate toward midnight [published: EV-0010]. The 22:00 streak saver comes after all three icon changes [published: EV-0042].
 - **Why it works.** Sections 2.15 and 2.10: a state the user meets at a glance repeats the deadline without interrupting anyone, and it leaves the message for the last hours.
 - **How to apply it.** Give the product a visible state that changes as the day's deadline nears: a widget, an in-app element, the icon where the platform lets you. Start quiet. Reset it the moment the action is done.
-- **Limits.** No number is published for the icon. In the release build its alarms are inexact, so Android may run them late [confirmed: EV-0109, EV-0110]. We found no check of the notification permission on the icon's path, and its alarms were armed in the no walk [inferred from EV-0102, EV-0103; observed: EV-0113]. A user who refused notifications has not agreed to this either (section I).
+- **Limits.** No number is published for the icon. In the release build its alarms are inexact, so Android may run them late [confirmed: EV-0109, EV-0110]. We found no check of the notification permission on the icon's path, and its alarms were armed in the no walk [inferred from EV-0102, EV-0103; observed: EV-0113]; offline, the install that declined had the same week of icons as the one that accepted [observed: EV-0151]. A user who refused notifications has not agreed to this either (section I).
 
 ### 20. Offer the committed user an alarm of their own
 
@@ -176,7 +176,7 @@ These five come from the Android code and the two walks. Duolingo has stated no 
 - **What Duolingo does.** Duolingo describes two streak pushes a day and a ceiling on volume [published: EV-0042, EV-0013]. In the Android code the phone can add to them under experiments and flags: a copy of a push an hour later, probably for 15 kinds; a last streak saver at 23:50; and a practice reminder of its own [inferred from EV-0079, EV-0110; confirmed: EV-0078, EV-0085]. By strings in code that did not decompile, a copy is skipped when the original was tapped, swiped away or cleared [inferred from EV-0080, EV-0110]. In the simulator, on every timeline with a missed day, a user with every phone extra on gets 2.3 to 3.75 times what the server's rules alone send, and a missed day can bring seven notifications [inferred from EV-0042, EV-0078, EV-0079, EV-0085, EV-0099, EV-0110]. That is the most the rules allow, for a user in every arm who never taps. It counts each time the phone posts. The code's own name for a copy is "remove and resend", so a copy may take the place of the first notification and not stand beside it: seven alerts, then, and fewer notifications showing at once.
 - **Why it works.** Section 2.17 gives the case for a copy: it is aimed at the message that was not seen. Section 2.7 gives the case against: each ignored message is practice at ignoring the next.
 - **How to apply it.** Count every notification the user sees against one daily budget, whoever posts it. If the client may repeat a message, allow it once, only while the original is still unseen, and let it expire at the deadline. Never let a client version and a server version of the same reminder both reach one user.
-- **Limits.** Whether Duolingo counts the phone's copies toward its governed number is not known. Both installs we read stored the targeted one-hour copy's experiment as control and not eligible at the end of onboarding [observed: EV-0119]. One experiment's name suggests the re-send is moving to the server, which would put it under one roof; that is a lead from a name [inferred from EV-0119]. With smart scheduling off, the phone's own reminder lands at the same minute as the server's in the simulator, so it may be a stand-in and not an extra (Q-050).
+- **Limits.** Whether Duolingo counts the phone's copies toward its governed number is not known. Both installs we read stored the targeted one-hour copy's experiment as control and not eligible at the end of onboarding [observed: EV-0119]. One experiment's name suggests the re-send is moving to the server, which would put it under one roof; that is a lead from a name [inferred from EV-0119]. With smart scheduling off, the phone's own reminder lands at the same minute as the server's in the simulator, so it may be a stand-in and not an extra. On our two control installs the phone added nothing in up to 38 days offline; what our one install received beyond the stated two pushes came from the server: a second practice push a day, and on the one evening watched a re-post an hour after each delivery [observed: EV-0126, EV-0129, EV-0134, EV-0145, EV-0151]. So the one budget has to cover the server's own add-ons too.
 
 ### 22. Put each add-on behind its own switch, and report every step
 
@@ -184,6 +184,27 @@ These five come from the Android code and the two walks. Duolingo has stated no 
 - **Why it works.** Section 2.19: what can be switched per user can be measured alone.
 - **How to apply it.** One flag per behavior. Log shown, tapped, dismissed and switched off, per channel and for the whole app. Before raising an arm's share, replay the arms in combination: independent add-ons multiply, and in our simulator they give 392 distinct notification histories on one timeline with a missed day, from the settings and arms of a user without freezes and without email [inferred from EV-0078, EV-0085, EV-0094, EV-0099].
 - **Limits.** This says how to find out, not what will be found. The simulator treats every arm as independent, and Duolingo may keep some apart.
+
+### 23. Retry to a device, not to a person, and stop at the receipt
+
+- **What Duolingo does.** To our install while it was off, the server sent each push up to six times in 80 minutes, at about 5, 16, 17, 32 and 80 minutes after the first, and none of the five pushes the phone confirmed was sent again [observed: EV-0126, EV-0134]. The phone posted the first delivery of each id and nothing for a repeat [observed: EV-0126]. Apart from that, one hour after the phone's receipt a silent push had the phone post the showing notification again, with an alert [observed: EV-0129, EV-0132]. Where two pushes' repeats alternated, each was posted again: one return brought 53 messages and 27 posts in five seconds [observed: EV-0134, EV-0135].
+- **Why it works.** Retrying delivery is plumbing: it makes sure a message arrives once. A re-post is a second look at the user (2.17), and spends attention.
+- **How to apply it.** Retry until the device acknowledges, with backoff, and drop repeats on the device by id, so that no delivery retry ever reaches the screen, interleaved or not. Treat a re-post as a new notification in the one budget (21).
+- **Limits.** One install. That the receipt ends the ladder is our reading of five confirmed pushes [inferred from EV-0134]. Whether Duolingo counts the re-post toward its governed number is not known.
+
+### 24. Let a deadline message end with its deadline, everywhere it shows
+
+- **What Duolingo does.** The streak saver carries a timer that runs out at 00:00, and on the one evening watched it left the shade at midnight [observed: EV-0131, EV-0132]. The phone does not show a streak saver that arrives before 20:00, nor a push whose intended date is not today [confirmed: EV-0068]. At a daily job near 04:00 the app cancels its notifications posted more than 48 hours before [confirmed: EV-0138; observed: EV-0145]. Yet at one return the phone showed the streak saver of the evening before, delivered only then, counting down in red to a midnight a day late [observed: EV-0135]. The pushes our install received had a lifetime of 28 days [observed: EV-0134].
+- **Why it works.** Section 2.23: a message that outlives its deadline asks for something that can no longer be done, and teaches the user that the alarm can be ignored.
+- **How to apply it.** Give every time-bound message an absolute expiry, set the transport's lifetime to it, and drop on the device anything delivered after it. Clear old notifications on a schedule.
+- **Limits.** One stale countdown, at one return of a phone that had been off for two days. On a phone that is online the deadline held.
+
+### 25. Make the tap land on the action
+
+- **What Duolingo does.** One tap on the practice reminder, offline, started the app with a small trampoline on top, and two seconds later the app opened its lesson screen by itself; the shade emptied at the click [observed: EV-0148]. At an open after weeks away the app greeted the user: "Am I dreaming? You came back!" after 31 days, "Welcome back! It’s so good to see you again!" after 14.7 days on the other install [observed: EV-0147, EV-0150].
+- **Why it works.** Section 2.22: every step between the cue and the behavior loses users.
+- **How to apply it.** Route the tap to the smallest next step the message asked for, not to a home screen. Greet a returning user before showing what was lost.
+- **Limits.** One tap, offline: the lesson screen closed at once for want of a network [observed: EV-0148]. Whether other kinds of push land on their action was not tested.
 
 ## I. What we would not copy without a decision
 
@@ -200,14 +221,16 @@ These work by the user not noticing, or by leaving the user no answer. Each is a
 - **A switch that exists only after the first message.** The app creates each of its own notification channels when it first builds a notification on it, so a new user cannot turn a single category off in the system settings before receiving one. The switch for the whole app is there from the start [confirmed: EV-0070, EV-0072; the consequence inferred].
 - **A channel that needs no yes.** Email was never asked about in the onboardings we walked, and in the simulator's rules it is the one chain that needs neither the permission nor a streak [observed: EV-0039, EV-0112, EV-0116; inferred from EV-0050, EV-0052, EV-0053].
 - **Guilt as the last word.** The stop notice works, by the CEO's account, because people feel bad [published: EV-0020].
+- **A count of the days away, with no end.** Once the streak was gone, the widget said "5 days abandoned", "1 week without you", "37 days waiting for you"; the code's count has no last step [observed: EV-0146, EV-0147; confirmed: EV-0142]. The pushes stop after a week, and this does not.
+- **A second push a day outside the stated budget.** Duolingo describes two streak pushes a day [published: EV-0042]; our one install also got a practice push flagged churn prevention on each of four days, two on the fourth [observed: EV-0126, EV-0134]. Who gets it, and whether it counts against the budget, is not known.
 
 ## J. A build order
 
 1. The daily action and the asset (1, 2).
 2. The ask: primer, placement, wording (3, 4, 5).
-3. The cue at the user's time, with a default (6, 7).
-4. The deadline message (8).
-5. The budget and the stop rule, before the volume grows, and one budget for server and client (11, 12, 21).
+3. The cue at the user's time, with a default, and a tap that lands on the action (6, 7, 25).
+4. The deadline message, with its expiry (8, 24).
+5. The budget and the stop rule, before the volume grows, one budget for server and client, and delivery retries that never reach the screen (11, 12, 21, 23).
 6. The voice and the template pool (9, 10).
 7. Forgiveness (13).
 8. The other surfaces and the social nudge (14, 15), then the rising state on a quiet surface (19).
@@ -217,7 +240,7 @@ These work by the user not noticing, or by leaving the user no answer. Each is a
 ## K. Limits of this playbook
 
 - It describes one company's system from the outside. The reasons are Duolingo's own where marked `published`, and ours elsewhere.
-- Nothing here has been observed as a delivered notification (Q-055).
-- The Android principles rest on one build read in code, on two walks on one emulator, and on a simulator whose phone-side rules have not been seen at work on a device (Q-050).
+- The delivered notifications are those of one install, a trial user who stayed away, over four days (Q-055). No active learner's day, no email and no web push has been seen.
+- The Android principles rest on one build read in code, on two walks on one emulator, on those sends, and on five offline clock runs of two control installs. The phone's own copies and reminder did not fire there, so what principles 19 to 21 say of them rests on the code (Q-050).
 - The principles about timing and stopping rest partly on data from 2020, in our own analysis of it [inferred from EV-0033].
 - The part of the system that follows the stop, and all of email, is known from public sources only. It appears here as limits of principle 12 and in section I, not as principles of its own.
