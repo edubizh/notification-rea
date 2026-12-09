@@ -258,6 +258,17 @@ questions:
   confidence: confirmed
   evidence:
   - EV-0038
+- id: Q-024
+  question: On the web, what happens when the notification primer is accepted and the browser's permission
+    is allowed, in the project's own Chrome profile? The browser's dialog, the push subscription, the request
+    that registers it with Duolingo, and what the page shows afterwards. One walk, and no wait for a push
+    to arrive.
+  phase: P2
+  deliverable: findings/web/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
 - id: Q-030
   question: 'What do the manifest and resources declare: FCM services and receivers, POST_NOTIFICATIONS
     and alarm permissions, WorkManager, boot receivers, notification-related activities?'
@@ -739,6 +750,32 @@ questions:
   priority: should
   status: open
   budget_slices: 3
+  spent_slices: 0
+- id: Q-047
+  question: What do the parts of the Android code say that the report's unknowns list as unread and readable
+    statically (rows 8, 10, 18, 20, 24, 26, 27 and 28 of its section 11, and workspace/audit/q080/after-q080.md)?
+    What the free-freeze callers do with a yes, where the widget's freeze count comes from, the trigger
+    of the widget offer NOTIFICATIONS_DISABLER, the reset of the control re-ask's counter and the re-ask's
+    other gates, what picks the welcome-back screen, StreakAlarmReceiver's actions, the condition of the
+    sign-up's unhinged icon timers, the reader of the widget's timeline of cards, what the calendar and
+    usage-stats permissions are for, the seven untraced flags and five channels, and the badge on the
+    icon. Each comparison that decides a finding is read from the smali.
+  phase: P3
+  deliverable: findings/android/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-048
+  question: Which saved records decide the icon on the second morning without a lesson (frozen on two
+    runs, inactive on the runs of the install never opened since its lesson)? Single fields of the saved
+    streak end date and day summaries, read offline on q055-day1-offline before and after the first two
+    midnights.
+  phase: P4
+  deliverable: findings/android/README.md
+  priority: could
+  status: open
+  budget_slices: 1
   spent_slices: 0
 - id: Q-050
   question: With duo-root offline and its clock fast-forwarded day by day (active days, a skipped day,

@@ -2,7 +2,7 @@
 
 (no slice in progress)
 
-Next: from about 21:00 on 2026-12-09 to 2026-12-11, with the Mac plugged in, `/kickoff Q-058` (the 15-minute reconnect; read Android's event log of the run too, as EV-0159 did). Before that hour, or after the window, `/kickoff Q-046` (our own payloads, offline on `duo-root`).
+Next: `/kickoff` with the plan by lane (`STATUS.md`, Now / Next, "The plan from here, by lane"), plugged in. After 21:00 on 2026-12-09 the first step is Q-058's 15-minute reconnect, with the Mac quiet (read Android's event log of the run too, as EV-0159 did). Before that hour: the code lane's wave with the emulator off (Q-046's specs, Q-041 from the code, Q-047), the public-source and web lane beside it (Q-060, Q-061, Q-071's sources, Q-024), then Q-046's first slice on `duo-root`, offline.
 
 ## Review of the last slice (Q-080, slice 3 of 3, 2026-12-09)
 
