@@ -75,5 +75,7 @@ jobs:
   rule: null
   gap: >-
     The simulator has no rule for the icons of a streak of 0 on these timers. On this install they
-    showed nothing; the worker's condition did not decompile (EV-0144).
-  evidence: [EV-0151, EV-0150]
+    showed nothing. Read as smali, the timers' worker runs the same decider as the others, which
+    shows an inactive icon only on a day that falls on a cooldown multiple (EV-0157); the day
+    arithmetic is our reading, so there is still no rule.
+  evidence: [EV-0151, EV-0150, EV-0157]

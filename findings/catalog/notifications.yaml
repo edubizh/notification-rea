@@ -73,8 +73,9 @@ notifications:
     the user has practiced that day. The clock run tests it (Q-050). In the Android code of 6.106.7
     (2508) it is the push type practice, on the Practice Reminder channel, or on a wobble-ding channel
     when the payload flags churn prevention or a frozen streak. A "practice later" button can be attached.
-    The phone probably posts a reminder again an hour later while it is still showing: practice is one of
-    the 15 types of a targeted local re-send, but the code that decides it did not decompile (EV-0110).
+    The phone posts a reminder again an hour later while it is still showing, when the payload leaves
+    the re-send to the phone (no resend_driver, or "client"); with resend_driver=backend it cancels
+    its copy and the server sends one (EV-0155, EV-0156, EV-0129).
     The code also holds a local practice reminder behind flags, whose reach is open (EV-0069, EV-0073,
     EV-0078, EV-0080). Received on a device, once (EV-0126): two data messages of type practice reached
     one Android install hours late, after it had been offline. The phone put the plain one on the
@@ -153,10 +154,10 @@ notifications:
     It is the second of the two notifications the streak sends in a day. Whether an equipped streak
     freeze suppresses it is unknown (H-14). In the Android code of 6.106.7 (2508) it is a push of type
     streak_saver, on a channel of high importance with a wobble-ding sound. The phone processes it only
-    from 20:00 local time. It probably posts it again an hour later while it is still showing and the
-    streak is not extended; streak_saver is one of the 15 types of a targeted local re-send, but the code
-    that decides it did not decompile (EV-0110). Under an experiment it adds a last copy at 23:50
-    (EV-0068, EV-0072, EV-0078, EV-0080). Received once, live, on one install (EV-0131): a data
+    from 20:00 local time. It posts it again an hour later while it is still showing, when the payload
+    leaves the re-send to the phone (EV-0156). Under an experiment, after that one-hour copy and only if
+    it came before 23:00, it adds a last copy at 23:50, so a streak saver at 22:00 never gets one
+    (EV-0068, EV-0072, EV-0078, EV-0155). Received once, live, on one install (EV-0131): a data
     message of type streak_saver with the hint streak_saver_live, a timer that runs out at 00:00, red
     layouts and a picture of Duo walking on fire; normal priority and a lifetime of 28 days. The phone
     put it on the Streak Saver channel with high importance, alerted, and showed it beside the practice
@@ -198,23 +199,26 @@ notifications:
   trigger: >-
     As the app opens, it decides whether to give the user a free streak freeze (award source app_open,
     tracked as churn_reward). In the decision on the return probability, the user qualifies when the
-    server's predicted probability of returning tomorrow is above 0.5 and more than 7 days have passed
-    since the last decision, or more than 3 in the COOLDOWN arm. The MODEL_0_THRESHOLD and
-    MODEL_1_THRESHOLD arms instead need a predicted 7-day lift, read for the number of freezes held, of
-    at least 0.0 or 0.01, and fall back to the return probability when there is no model value
-    (EV-0108, EV-0111).
+    server's predicted probability of returning tomorrow is 0.5 or less, so the users least likely to
+    come back, and more than 7 days have passed since the last decision, or more than 3 in the
+    COOLDOWN arm (EV-0152; the decompiled tree printed "above 0.5", EV-0108). The MODEL_0_THRESHOLD
+    and MODEL_1_THRESHOLD arms instead need a predicted 7-day lift, read for the number of freezes
+    held, of at least 0.0 or 0.01, and fall back to the return probability when there is no model
+    value (EV-0108, EV-0111, EV-0152).
   timing: >-
     At app open. The wait counts calendar days in the device's time zone, so more than 7 means at
     least 8 (EV-0111).
   conditions:
-  - CONTROL does not fetch the return probability (EV-0110).
-  - Which arm runs which decision is decided in a method that did not decompile (Q-045).
+  - The arm comes from retention_android_sf_app_open_cooldown_v8, and COOLDOWN is forced when
+    retention_android_sf_app_open_refactor is in its experiment (EV-0152).
+  - CONTROL runs the same test only on a probability its caller passes in and fetches none; what
+    the callers do with a yes was not read (EV-0110, EV-0152).
   copy_examples:
   - You found a free Streak Freeze! Use it wisely.
   psych_levers: [reciprocity_gift, variable_reward, streak_commitment]
   confidence: confirmed
-  evidence: [EV-0108, EV-0110, EV-0111]
-  open_questions: [Q-045, Q-057]
+  evidence: [EV-0108, EV-0110, EV-0111, EV-0152]
+  open_questions: [Q-057]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. The screen shows the drawable
     churn_streak_freeze_reward above its sentence (EV-0111). A freeze covers a missed day, so in the

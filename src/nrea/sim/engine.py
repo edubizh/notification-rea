@@ -261,7 +261,8 @@ def _following(
     spec: Mapping[str, Any], scenario: Scenario, ruleset: RuleSet, fired: Fired
 ) -> Iterator[tuple[datetime, Assumed]]:
     """Minutes after each event of the source rules reached the phone, or at a clock time later
-    on that day. A push that never arrives is not followed."""
+    on that day, and then only for a source that reached it before the clock time ``before``,
+    when one is given. A push that never arrives is not followed."""
     for source in (event for rule_id in spec["rules"] for event in fired[rule_id]):
         reached = source.reaches
         if reached is None:
@@ -272,6 +273,11 @@ def _following(
         else:
             clock, assumed = ruleset.resolve(spec["clock"], scenario.profile)
             at = datetime.combine(reached.date(), time.fromisoformat(clock))
+            if "before" in spec:
+                before, used = ruleset.resolve(spec["before"], scenario.profile)
+                assumed += used
+                if reached.time() >= time.fromisoformat(before):
+                    continue
             if at > reached:
                 yield at, assumed
 

@@ -152,9 +152,11 @@
               "properties": {
                 "rules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/rule_id" } },
                 "minutes": { "$ref": "#/$defs/number" },
-                "clock": { "$ref": "#/$defs/clock" }
+                "clock": { "$ref": "#/$defs/clock" },
+                "before": { "$ref": "#/$defs/clock", "description": "With clock only: follow a source only if it reached the phone before this clock time." }
               },
-              "oneOf": [{ "required": ["minutes"] }, { "required": ["clock"] }]
+              "oneOf": [{ "required": ["minutes"] }, { "required": ["clock"] }],
+              "dependentRequired": { "before": ["clock"] }
             }
           }
         },

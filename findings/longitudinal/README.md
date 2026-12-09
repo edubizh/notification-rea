@@ -204,7 +204,7 @@ So once every rule fires on a timeline, the switches set the count, not the time
 
 - How many users are in each arm, and whether the arms and flags ever all hold for one user (Q-044).
 - Whether the phone's own reminder runs, and whether beside the server's push or instead of it (Q-050).
-- Which pushes get the one-hour copy, and the limit on copies (Q-045).
+- The limit on copies. Which pushes get the one-hour copy was read on 2026-12-08 (Q-045): every type, when the payload leaves the re-send to the phone, or 15 types for accounts over 14 days old in the targeted treatment [EV-0156].
 - Whether a streak freeze the user holds keeps the streak saver back (H-14). The next section says what turns on it.
 
 ### What streak freezes change (2026-12-02, Q-057)
@@ -223,7 +223,7 @@ The simulator now keeps the streak freezes a user holds. A freeze covers one mis
 - **The free freeze refills at a return.** In the arms that give one, the app gives a freeze at app open once the wait is over, while the user holds fewer than two.
   - COOLDOWN gave the evening learner two freezes by day 4, so that learner's lapse starts as if they held two.
   - On the 61-day timeline of runs and gaps, with none at install, COOLDOWN covered 8 days and OLD_CONTROL 5. A user who holds two at install and is given none gets 2.
-  - OLD_CONTROL and COOLDOWN give nothing below a return probability of 0.5, the model arms nothing below their lift, and CONTROL never gives one.
+  - OLD_CONTROL and COOLDOWN give nothing above a return probability of 0.5, the model arms nothing below their lift, and CONTROL never gives one. (Until 2026-12-08 this read "below": the decompiled tree printed the comparison reversed, and the smali gives 0.5 or less [EV-0152]. The counts in this section were computed with the reversed rule; the matrix's values 0.3 and 0.7 trade places, so the counts of transcripts are the same and the users behind them swap.)
 - **The icon now changes with the freezes, and only with them.** On a frozen day the frozen icon at 12:00 takes the place of the 12:00 and 18:00 icons. The 21:00 icon comes as on any other day. Since 2026-12-08 the frozen icon comes at the check after midnight, as the clock runs showed it, and still in place of the 12:00 and 18:00 icons ("The clock runs in the simulator", below).
 - **The count rises.**
   - The busiest combinations: 45 to 51 for the late-evening learner, 37 to 48 for the morning learner who lapses, 35 to 45 for the evening one, 49 to 64 for the return, and 169 to 209 over 61 days.
@@ -233,7 +233,7 @@ The simulator now keeps the streak freezes a user holds. A freeze covers one mis
 - **Whether a freeze the user holds keeps the streak saver back,** on the missed day or on the covered ones (H-14). If it does, freezes take streak savers away instead of adding them, and this reading turns over. The clock run can settle the phone's side (Q-050). Only a real send can settle the server's (Q-055).
 - **How many freezes users hold.** Two at install is our reading [inferred from EV-0042]. Freezes bought with gems, and freezes given when a later streak starts, are not modeled.
 
-Also open: the freeze-used push's hour (only its day is modeled), which arm runs which decision and whether the model arms wait 7 days (Q-045), and whether the app gives a freeze to a user who has no streak yet. The simulator gives it at the first app open.
+Also open: the freeze-used push's hour (only its day is modeled), what the callers do with a decision in CONTROL (the arms' thresholds and waits were read on 2026-12-08, EV-0152), and whether the app gives a freeze to a user who has no streak yet. The simulator gives it at the first app open.
 
 ### What email adds (2026-12-02, Q-051)
 
@@ -341,6 +341,7 @@ The install is now a scenario, `q055-install`: its settings, its one lesson, the
   - *The second churn-prevention push.* One day, the day after the streak's last evening [observed: EV-0134]. The next reconnect may show whether it came again (Q-058).
   - *Which contact counts.* The scenario lists the one contact that fits, at 20:01 on 2026-12-03 [inferred from EV-0126, EV-0134]. An earlier report of the zone did not move the reminder [observed: EV-0128].
 - **What the rules add for other users.** The churn-prevention push and the server's re-post are behind two new profile keys, which are dimensions of the matrix, because who gets them is not known. With both on, the largest number of notifications a combination is shown rises on every timeline, for example from 51 to 84 on the 12 days of the at-risk timeline, and the distinct transcripts go from 7,840 to 30,880 on four of the six timelines (`findings/longitudinal/matrix.md`, now 21 dimensions). That is what the rules imply if every user is treated as this install was, which nothing shows. The numbers in the earlier sections of this file are those of the matrix with both keys off, and they still hold for those combinations.
+  - **Since Q-045 (2026-12-08) those numbers are 48 to 68 and 4,000 to 11,680.** Read as smali, the phone makes its own one-hour copy only when the payload leaves the re-send to it, and cancels it when the payload says `backend` [confirmed: EV-0156], so the server's re-post and the phone's copy no longer add up for one user. Outside the targeted treatment the phone's copy now covers every account from the first day, and the 23:50 copy needs a one-hour copy before 23:00, which the published 22:00 never gives [confirmed: EV-0155]. Both counts come from `findings/longitudinal/matrix.md` as regenerated, the 48 and the 4,000 from the same code with the two keys pinned off.
 - **What the rules expect of the days not yet read** (simulated, for the reconnect of Q-058; written before it):
   - at 22:10 on 2026-12-06, one hour after the second return, a silent re-post for each practice push and streak saver that had arrived, each sent six times to the phone that was off again (`R-SERVER-REPOST-PRACTICE`, `R-SERVER-REPOST-STREAK-SAVER`). That the server repeats a silent push is assumed, not seen
   - on 2026-12-07 and 2026-12-08, a churn-prevention push at about 17:00 and a reminder at 20:01, or at 21:10 if the second return counted as a contact
@@ -418,7 +419,7 @@ The five runs are three scenarios and three observed files, and `tests/test_sim_
 
 ### Still open
 
-- Two readings the clock runs left to the code (Q-045): the icon on the second morning without a lesson (above), and whether a start of the app that is no open, such as a push that wakes it, restarts the icon's week.
+- Two readings the clock runs left to the code, read on 2026-12-08 (Q-045). The icon's week counts from the last time the app came to the foreground, so by the code a push that wakes the app in the background does not restart it [confirmed: EV-0157 for the code; not tested]. The second morning's icon reads two saved records, the streak's end date and yesterday's day summary, and no count of freezes [confirmed: EV-0157]; which of them differed on the install that showed an inactive icon was not read, so that disagreement stays.
 - What a clock run could not reach: an active day, and the control arm's ask at a lesson's end. Both need a lesson on an install that is online on the real clock. The no install's asks are more than three days old by now, so one lesson on it would test for that ask (Q-040).
 - The fifth to eighth day without a lesson on the same install (Q-058): whether the pushes stop after the seventh day, as Duolingo says; whether the daily reminder stays at 20:01:34 or moves to 21:10, the minute of the second reconnect; and whether a streak saver came later on 2026-12-06. One more short reconnect reads it from Firebase's queue. No slice waits for it.
 - What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside. What could be made a rule from one install is one, labelled inferred; the rest is recorded as a disagreement (the section above).

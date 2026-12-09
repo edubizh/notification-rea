@@ -4259,3 +4259,190 @@ evidence:
   artifact: workspace/longitudinal/clock-runs/q050-noinstall-week1-20261208/observation.md
   sha256: 2ba35751ba4bb4c8b7a968178cc7b7d7b338a3fa8b0a4cc0c1dcb31c55a0c783
   collected_by: chief
+- id: EV-0152
+  kind: apk-static
+  title: 'App-open free streak freeze: freeze when tomorrow_prob <= 0.5 (not > 0.5) and days since last
+    decision > 7, or 3 in cooldown; refactor arm forces COOLDOWN'
+  collected: '2026-12-08'
+  source: Duolingo Android 6.106.7 (2508) base.apk; apktool smali yp7.a/yp7.b (smali_classes2/yp7.smali),
+    jadx fallback yp7.c; jadx vg70, ye70, zw70, hp70
+  summary: 'yp7.c picks the arm: COOLDOWN if retention_android_sf_app_open_refactor isInExperiment, else
+    retention_android_sf_app_open_cooldown_v8 (CONTROL, OLD_CONTROL, MODEL_0_THRESHOLD, MODEL_1_THRESHOLD,
+    COOLDOWN). Non-CONTROL arms decide once a day (lastChurnStreakFreezeDecisionDate == today -> no).
+    yp7.a in smali: cmpg-double prob,0.5; if-gtz -> FALSE; then days since last decision > cooldown ->
+    TRUE. Cooldown 7 for control/old_control/model arms, 3 for cooldown. So the freeze goes to users with
+    tomorrow return probability <= 0.5; the jadx tree and EV-0108 show the inverse (> 0.5). CONTROL computes
+    the same test but only with the probability passed in (no fetch; null -> no), and also launches the
+    caller''s first lambda. MODEL arms (yp7.b) read latest/previous_predicted_d7_lift_{0|1}_sf_app_open
+    from users/<id>/streak_freeze_optimization_variables_<suffix>.json (hp70), choosing latest when today
+    UTC is record_date+1 or +2, else previous at +2 or +1, index = freezes equipped, and award when lift
+    >= 0.0 (MODEL_0) or >= 0.01 (MODEL_1). Not read: what callers do with TRUE, the APP_OPEN override
+    probability, the model no-lift fallback.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q045-smali/apktool/smali_classes2/yp7.smali
+  sha256: 7b5ee0c1fee53b63a9aa950b3a46a18a5671baf130ad7d3026dd36362eda142c
+  excerpt: "yp7.a (apktool smali, classes2): the award test for CONTROL/OLD_CONTROL/COOLDOWN\n    const-wide/high16\
+    \ v0, 0x3fe0000000000000L    # 0.5\n    cmpg-double p1, p1, v0          # tomorrow_prob vs 0.5\n \
+    \   if-gtz p1, :cond_b              # prob > 0.5 -> no freeze\n    invoke-virtual {p0, p5}, Lde9;->f(Ljava/time/Instant;)I\
+    \   # days since last decision\n    if-gt p0, p6, :cond_c           # days > cooldown (7, or 3 for\
+    \ COOLDOWN) -> freeze\n    :cond_b\n    const/4 v5, 0x0\nyp7.c (jadx fallback): arm choice\n    if\
+    \ (r23.isInExperiment()) r1 = AppOpenSfCondition.COOLDOWN   # retention_android_sf_app_open_refactor\n\
+    \    else r1 = treatment of vg70.n                                 # retention_android_sf_app_open_cooldown_v8\n"
+  collected_by: apk-analyst
+- id: EV-0153
+  kind: apk-static
+  title: 'Session-end TurnOnNotifications (CONTROL only): at most 2 shows, counter notification_session_end_num_shows
+    < 2, gaps of 3 days'
+  collected: '2026-12-08'
+  source: Duolingo Android 6.106.7 (2508) base.apk; apktool smali p730.m (smali_classes2/p730.smali ~6647,
+    also 7704, 9785); jadx y2u, ift.a, e3u, y58 case 19, b3u case 4, r8p case 20
+  summary: p730.m adds TurnOnNotifications to the session-end screens only when no other NotificationOptInScreen
+    is queued, three unresolved booleans are false (ujt.a() and two locals), OnboardingState.notificationSessionEndNumShows
+    < 2 (if-ge 2), ift.a holds (notificationOnboardingLastSeenDate and notificationSessionEndLastSeenDate
+    each >= 3 days old and >= 3 days since notificationHomeMessageLastSeenInstant), one more local is
+    true, and notif_android_contextual_se_opt_in_v2 == CONTROL. The count is the prefs key notification_session_end_num_shows
+    (e3u.u); y58 case 19 sets notification_session_end_last_seen_date to today and adds 1. b3u case 4
+    removes both keys (a reset run from r8p case 20, trigger not traced). So in CONTROL the ask stops
+    after two shows unless that reset runs.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q045-smali/apktool/smali_classes2/p730.smali
+  sha256: 3aabe188eb2fa3c5bfe966dd2d9db30636b807e3e360493eeb3d8761ffbcd177
+  excerpt: "p730.m (apktool smali, classes2, ~line 6647): TurnOnNotifications at session end\n    sget-object\
+    \ v3, Lcom/duolingo/data/notifications/sessionend/TurnOnNotifications;->a\n    if-nez v4, :cond_39\
+    \        # another NotificationOptInScreen already queued\n    if-nez v1, :cond_39        # ujt.a()\n\
+    \    if-nez v9, :cond_39\n    if-nez v29, :cond_39\n    iget v1, v0, Ly2u;->q:I    # notificationSessionEndNumShows\
+    \ (pref notification_session_end_num_shows)\n    const/4 v4, 0x2\n    if-ge v1, v4, :cond_38     #\
+    \ 2 or more shows -> never again\n    invoke-virtual {v1, v0, v2}, Lift;->a(Ly2u;Ljava/time/Instant;)Z\
+    \   # >= 3 days gaps\n    if-eqz v0, :cond_3a\n    if-eqz v59, :cond_3a\n    sget-object v2, ...NotifContextualSeOptInCondition;->CONTROL\n\
+    \    if-ne v0, v2, :cond_37     # only in CONTROL\n"
+  collected_by: apk-analyst
+- id: EV-0154
+  kind: apk-static
+  title: 'RefreshWidgetWorker.doWork fetches nothing itself: optional WorkInfo telemetry, then twd0.a(origin);
+    SDUI widget flags default off'
+  collected: '2026-12-08'
+  source: Duolingo Android 6.106.7 (2508) base.apk; apktool smali com/duolingo/feature/widget/RefreshWidgetWorker.doWork;
+    jadx l1z case 0, ojt case 24, bay case 9, grd0
+  summary: doWork reads widget_update_origin from its input data, maps it to WidgetUpdateOrigin, and if
+    the flag android_widget_update_work_info_sampling_rate (default false) is on, observes the WorkInfo
+    of RefreshWidgetWork (periodic) or OneTimeInstantWidgetRefreshRequest. It then always calls twd0.a(origin)
+    (field vwd0) and returns success. The flags android_enable_widget_sdui (default false) and android_widget_sdui_min_version_code
+    (default 100000) exist in grd0; their use in twd0 was not traced. Where the widget's freeze count
+    is decremented was not reached.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q045-smali/apktool/smali_classes2/com/duolingo/feature/widget/RefreshWidgetWorker.smali
+  sha256: afd040b8fcdd566f5545d0313bacb88bc5e73f645e22fd56b06cc66d2efff334
+  excerpt: "RefreshWidgetWorker.doWork (apktool smali + jadx l1z/ojt/bay):\n    origin = inputData[\"\
+    widget_update_origin\"] -> WidgetUpdateOrigin by tracking id\n    if (flag android_widget_update_work_info_sampling_rate)\
+    \        # l1z case 0, grd0.e, default false\n        ojt case 24: observe WorkInfo of \"RefreshWidgetWork\"\
+    \ (periodic) or \"OneTimeInstantWidgetRefreshRequest\"\n    bay case 9: ((twd0) vwd0).a(origin)  \
+    \                           # the refresh itself\n    return Result.success()\n"
+  collected_by: apk-analyst
+- id: EV-0155
+  kind: apk-static
+  title: 'Android 6.106.7: FollowUpNotificationWorker.doWork re-posts a still-showing push and, after
+    a ONE_HOUR copy only, chains the 23:50 late streak saver (Q-045)'
+  collected: '2026-12-08'
+  source: Duolingo Android 6.106.7 (2508) base.apk, com.duolingo.data.notifications.FollowUpNotificationWorker.doWork
+    and .a/.b, obm.b, crd (FollowUpNotificationBroadcastReceiver coroutine), yg90.c; read with jadx -m
+    fallback --single-class (no rea session, no ev_ id)
+  summary: Read in code. The follow-up alarm's receiver enqueues FollowUpNotificationWorker as unique
+    work FollowUpNotificationWork_<tag> (REPLACE). The worker skips when past expiry (LATE always; ONE_HOUR
+    only under notif_resend_expire_past_midnight_v2), when no active notification has the original tag
+    and id, when the copy is a targeted re-send and the streak was extended (yg90.c), or when the payload's
+    num_streak_freezes differs from the current count. Otherwise it adds is_locally_resent=true and re-posts
+    (tjt.s). Only when the fired kind is ONE_HOUR it calls obm.b, which schedules LATE_STREAK_SAVER at
+    23:50 local today if the tag is streak_saver, the local hour is before 23 and notif_remove_and_resend_streak_saver_window_android_v2
+    is in experiment. So the late streak saver needs a ONE_HOUR copy that fired and re-posted; neither
+    the push nor the scheduling worker schedules it.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q045-smali/FollowUpNotificationWorker.fallback.java
+  sha256: 20b2fc52923838b0c0029768ca0e82c7c4f244d4f5eb0c631cd93f78c32b1c27
+  excerpt: "// FollowUpNotificationWorker.doWork (jadx -m fallback; condensed, 6.106.7 (2508)); input\
+    \ from crd: kind, original_notification_tag/id, expires_at_millis, is_exact_alarm\nif (expires!=null\
+    \ && !now.isBefore(expires) && a(kind)) { b(...): track remove_and_resend_skipped resend_driver=client;\
+    \ return }  // a: LATE always, ONE_HOUR iff notif_resend_expire_past_midnight_v2\nif (no active StatusBarNotification\
+    \ with tag==orig tag && id==orig id) { log \"Original notification already dismissed\"; return }\n\
+    map = deserialize + (\"is_locally_resent\",\"true\"); captured = map[\"num_streak_freezes\"]; current\
+    \ = ntb0.h(f8g(5))\nif (yg90.c(map)) return            // is_targeted_local_resend==\"true\" && UserStreak.e(clock):\
+    \ \"Skipping targeted follow-up after streak extension\"\nif (captured!=null && captured!=current)\
+    \ return   // \"stale streak freeze data\"\ntjt.s(ctx, false, map)              // \"Re-pinging user\
+    \ with follow-up notification\"\nif (kind == ONE_HOUR) obm.b(map, tag, id)   // obm.b: tag==\"streak_saver\"\
+    \ && localHour<23 && notif_remove_and_resend_streak_saver_window_android_v2 in experiment\n      \
+    \                                      //   -> xag.c(LATE_STREAK_SAVER, ..., today 23:50)\n"
+  collected_by: apk-analyst
+- id: EV-0156
+  kind: apk-static
+  title: 'Android 6.106.7: the follow-up schedule worker skips its one-hour copy and cancels both kinds
+    when resend_driver is set and not ''client'' (Q-045)'
+  collected: '2026-12-08'
+  source: Duolingo Android 6.106.7 (2508) base.apk, com.duolingo.data.notifications.FollowUpNotificationScheduleWorker.doWork,
+    l1n.B, xag.a, xag.d, yg90.a/d/e, tjt (enqueue); read with jadx -m fallback --single-class (no rea
+    session, no ev_ id)
+  summary: 'Read in code. The worker deserializes the push. l1n.B returns null when resend_driver is absent,
+    else whether it equals ''client''. If resend_driver is present and not ''client'' (e.g. ''backend'')
+    it calls xag.a only: for each FollowUpKind (ONE_HOUR, LATE_STREAK_SAVER) PendingIntent.getBroadcast
+    with flags 0x24000000 (FLAG_NO_CREATE|FLAG_IMMUTABLE), cancel if found; nothing is scheduled. If resend_driver
+    is absent or ''client'': with notif_android_targeted_local_resend not in experiment it schedules ONE_HOUR
+    (xag.d, now+1h) for any type that reached the worker; in experiment it schedules only if yg90.a(tag)
+    (type in the 15-type set and both User.K0 and User.lastResurrectionTimestamp older than 14 days),
+    with has_decorators=false and is_targeted_local_resend=true added, else cancels. The tag is the notification_type
+    (tjt). The worker never schedules LATE_STREAK_SAVER. The string notif_port_android_remove_resend_to_backend_v2
+    does not occur in the decompiled tree.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q045-smali/FollowUpNotificationScheduleWorker.fallback.java
+  sha256: 4506c10caf1c6303a45f73c8f87a8bb677096c627f7039140f9608d6a48cb165
+  excerpt: "// FollowUpNotificationScheduleWorker.doWork (jadx -m fallback; condensed register view, 6.106.7\
+    \ (2508))\nmap = dol.b(serialized_message); r0 = l1n.B(map)  // l1n.B: resend_driver==null -> null,\
+    \ else equals(\"client\")\nisBackend = dgl.n(r0, Boolean.FALSE)               // resend_driver present\
+    \ and != \"client\"\nif (isBackend) -> L130: xag.a(id, tag)             // xag.a: getBroadcast(...,\
+    \ 0x24000000 NO_CREATE|IMMUTABLE) per kind; cancel if found\nelse if (!yg90.d())                 \
+    \               // xbt.h = notif_android_targeted_local_resend not in experiment\n     -> xag.d(map,\
+    \ tag, id)                        // ONE_HOUR at now+1h, any type\nelse if (!yg90.a(tag)) -> xag.a(id,\
+    \ tag)           // yg90.a: type in 15-type set AND User.K0 and lastResurrectionTimestamp both > 14\
+    \ days ago\nelse -> xag.d(yg90.e(map), tag, id)                // e(): has_decorators=false, is_targeted_local_resend=true\n\
+    // tjt: tag = ahtVar.c() (notification_type); enqueued only if !dropped && !is_locally_resent\n"
+  collected_by: apk-analyst
+- id: EV-0157
+  kind: apk-static
+  title: 'Icon decider (jadx fallback): live streak to kj.a, frozen = yesterday''s XP summary; dead streak
+    to tyk.a; week ends 6 days after last foreground (Q-045)'
+  collected: '2026-12-08'
+  source: 'Duolingo Android 6.106.7 (2508) base.apk, jadx -m fallback: defpackage.do1.b, do1.i, tyk.a,
+    kj.a (--show-bad-code), pb70.j/g, XpSummaries.e, com.duolingo.user.b.runTask (ResurrectionUserActiveStartupTask),
+    oj1 AppForegrounded task set; no rea ev_ id (jadx CLI fallback)'
+  summary: 'do1.i (under a mutex, if icons enabled) runs do1.b and arms exactly the alarms of the returned
+    result via do1.h; nothing returned, nothing armed. do1.b: no user -> reset; alive = UserStreak.d(clock)>0
+    (currentStreak endDate+1 >= today; if 0 and a currentStreak exists it first consults zpb0.d, a repaired-streak
+    override); UserStreak.e (extended today) -> do1.c midnight only; alive -> kj.a; else tyk.a. kj.a:
+    before 21:00, if pb70.j (yesterday''s XpSummary frozen=c true and streakExtended=e false) -> frozen
+    icon and next alarm 21:00; otherwise ladder 12/18/21/after-midnight. No freeze count is read. tyk.a:
+    onboarding -> unhinged timers; lost-streak eligible = OnboardingState.numberSessions>0 and days(lastUserActiveTime
+    -> today)<=6: adds LOST_STREAK 21:00 (before 21:00) or FLAKY_USER_MIDNIGHT (after); from 21:00 sets
+    a streak-saver icon. Same 21:00 path when XpSummaries.e (days since last streak-extended summary)
+    is 1..6. Inactive icon only when a day count (previousStreak end within 27 days, or account age window
+    0-27/7-34 for zero-session users) is a multiple of the cooldown. Else hk1(list), empty past day 6
+    -> no alarm. lastUserActiveTime is written by ResurrectionUserActiveStartupTask, an AppForegrounded
+    startup task.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q045-smali/do1.fallback.java
+  sha256: 7ca4e2abb05582161753eafb7ead4b2f31803836e0c5ccc3621e6a4d86614eed
+  excerpt: "Duolingo Android 6.106.7 (2508), jadx -m fallback, condensed (register names kept)\ndo1.b:\
+    \ alive = UserStreak.d(clock) > 0 ; extendedToday = UserStreak.e(clock)\n  if extendedToday -> do1.c\
+    \ (midnight only) ; else if alive -> kj.a(...) ; else -> tyk.a(...)\nkj.a (alive, not extended): if\
+    \ now < 21:00 and pb70.j(XpSummaries) [yesterday c=frozen && !e=extended]\n  -> frozen icon, alarms\
+    \ [21:00] ; else ladder 12:00/18:00/21:00/after-midnight\ntyk.a (streak reads 0):\n  rkb0 r2 = zkb0.d\
+    \ ; long r14 = DAYS.between(date(r2.a /*lastUserActiveTime*/), today)\n  if (y2u.c /*numberSessions*/\
+    \ <= 0) goto L2eb ; if (r14 > 6) goto L2eb ; r2 = 1   // lost-streak eligible\n  if eligible: r12.add(now\
+    \ >= 21:00 ? dk1.l /*FLAKY_USER_MIDNIGHT*/ : dk1.k /*LOST_STREAK 21:00*/)\n  Integer x = XpSummaries.e(clock)\
+    \ /*days since last streakExtended summary*/ ; if x in 1..6 ...\n  if eligible && now >= 21:00 ->\
+    \ gk1.a(isStreakSaver, r12, qyk(this,0,1))   // streak-saver icon\n  ... L79e: return new hk1(r12)\
+    \   // r12 empty -> do1.i arms nothing\nResurrectionUserActiveStartupTask (com.duolingo.user.b): zkb0.a(now,\
+    \ now|null) ; bound to LifecycleStep.AppForegrounded (oj1 ~l.11889-11984)\n"
+  collected_by: apk-analyst

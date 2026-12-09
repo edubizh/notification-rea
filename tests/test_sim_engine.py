@@ -383,6 +383,22 @@ def test_a_follow_on_rule_can_fire_at_a_clock_time_on_the_source_day() -> None:
     assert sent(events)[-1] == (1, "23:50", "N-STREAK-SAVER")
 
 
+def test_a_clock_follow_on_rule_with_before_follows_only_sources_that_came_earlier() -> None:
+    def late_after(before: str) -> dict[str, Any]:
+        follows = {"rules": ["R-COPY"], "clock": "23:50", "before": before}
+        return {**SAVER_COPY, "id": "R-LATE", "at": {"follows": follows}}
+
+    user = scenario([{"day": 0, "at": "09:10"}], days=3)
+    # The copy reaches the phone at 23:00, which is not before 23:00.
+    assert [
+        e.rule
+        for e in simulate(user, rules(STREAK_SAVER, SAVER_COPY, late_after("23:00")))
+        if e.kind != "user"
+    ] == ["R-SAVER", "R-COPY"]
+    late = simulate(user, rules(STREAK_SAVER, SAVER_COPY, late_after("23:30")))
+    assert sent(late)[-1] == (1, "23:50", "N-STREAK-SAVER")
+
+
 def test_a_follow_on_rule_still_checks_its_own_conditions() -> None:
     lessons = [{"day": 0, "at": "09:10"}, {"day": 1, "at": "22:30"}]
     events = simulate(scenario(lessons, days=2), rules(STREAK_SAVER, SAVER_COPY))

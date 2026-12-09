@@ -688,9 +688,44 @@ questions:
   phase: P3
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Read on 2026-12-08 as raw instructions (jadx fallback mode and an apktool smali tree), 6.106.7
+    (2508), no device. (1) The one-hour copy: the scheduling worker cancels both kinds of copy when the
+    payload''s resend_driver is present and not "client"; otherwise, outside the treatment of
+    notif_android_targeted_local_resend, it sets a copy one hour later for any type; inside it, only for
+    15 types and only when the account''s creation-like timestamp and the last resurrection are both
+    more than 14 days back. The copy is posted only if the original still shows with the same tag and
+    id, before expiry, with the same count of freezes, and (targeted) before the streak is extended.
+    The phone never reads notif_port_android_remove_resend_to_backend_v2; that the server writes
+    resend_driver by that arm is inferred. Our yes install''s backend payloads and the server re-post
+    fit. This corrects "probably 15 types, within 14 days of activity" (EV-0110). (2) The 23:50 copy
+    is chained by FollowUpNotificationWorker after the phone''s own one-hour copy of a streak_saver is
+    posted, if the clock then reads before 23:00 and the user is in
+    notif_remove_and_resend_streak_saver_window_android_v2; a streak saver at 22:00 never gets it. (3)
+    The free freeze (yp7): the arm comes from retention_android_sf_app_open_cooldown_v8, COOLDOWN forced
+    by the refactor experiment; OLD_CONTROL, COOLDOWN and CONTROL test a return probability of 0.5 OR
+    LESS (the decompiled tree printed it reversed, EV-0108) with more than 7 days (3 in COOLDOWN) since
+    the last decision; the model arms test a saved lift of at least 0.0 or 0.01 at the index of the
+    freezes held. CONTROL fetches no probability, and what the callers do with a yes was not read. (4)
+    The control-arm re-ask stops at two: a stored counter, notification_session_end_num_shows, must be
+    below 2. Four more gates and the trigger of a step that clears the counter were not resolved. (5)
+    The icon: the week ends 6 days after the app last came to the foreground (not the last lesson);
+    the frozen icon reads yesterday''s saved day summary and no count of freezes. Not read, parked
+    without a question: which saved record made the second morning inactive on one install, where the
+    widget''s freeze count falls, StreakAlarmReceiver''s action switch, and what makes the user stream
+    emit after a zone change. The simulator''s rules followed, tests first: the free freeze at 0.5 or
+    less, the phone''s copy behind server_repost off with a targeted rule from day 15, the 23:50 copy
+    after a copy before 23:00.'
+  confidence: confirmed
+  evidence:
+  - EV-0152
+  - EV-0153
+  - EV-0154
+  - EV-0155
+  - EV-0156
+  - EV-0157
 - id: Q-046
   question: What does the phone do with each of the 65 push kinds when a payload of that kind, written
     by us, is delivered to the app on duo-root offline (ADR 0005)? Which kinds are shown, on which channel
@@ -998,7 +1033,8 @@ questions:
     yet (Q-040, Q-050). The simulator keeps the freezes a user holds: two at install (inferred from an
     experiment Duolingo says won), at most two, one used at the end of each missed day while the streak
     is alive, which keeps the streak alive without growing it. Four rules give a free freeze at app
-    open, one per arm (OLD_CONTROL and COOLDOWN above a return probability of 0.5, at least 8 or 4 days
+    open, one per arm (OLD_CONTROL and COOLDOWN above a return probability of 0.5 [corrected by Q-045
+    on 2026-12-08 to 0.5 or less, EV-0152], at least 8 or 4 days
     apart; the model arms on a predicted lift of 0.0 or 0.01; nothing in CONTROL). The frozen icon comes
     at 12:00 on the day after a covered day, and a freeze-used push on that day, at a placeholder time.
     The matrix gained four dimensions (freezes at install, the arm, the return probability, the lift),

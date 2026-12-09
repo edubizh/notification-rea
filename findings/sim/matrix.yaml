@@ -42,10 +42,16 @@ dimensions:
     means: Whether Android lets the app set exact alarms. Below Android 12 it always can.
   targeted_local_resend:
     values: [true, false]
-    means: In the arm of notif_android_targeted_local_resend that posts a push again an hour later.
+    means: >-
+      In the treatment of notif_android_targeted_local_resend. Where the push leaves the re-send to
+      the phone (server_repost off), the phone's one-hour copy then comes for 15 types only, and
+      only once the account is over 14 days old; outside it, for every type from the first day.
   streak_saver_window_resend:
     values: [true, false]
-    means: In the arm of notif_remove_and_resend_streak_saver_window_android_v2, the 23:50 copy.
+    means: >-
+      In the arm of notif_remove_and_resend_streak_saver_window_android_v2, the 23:50 copy. It
+      follows the phone's one-hour copy of a streak saver that came before 23:00, so at the
+      default streak saver hour of 22:00 it changes nothing.
   local_practice_reminder:
     values: [true, false]
     means: The local flags that let the phone post its own practice reminder.
@@ -65,8 +71,8 @@ dimensions:
   return_probability:
     values: [0.3, 0.7]
     means: >-
-      The probability that the user returns tomorrow, which the server predicts for each user. Above
-      0.5, OLD_CONTROL and COOLDOWN give a free freeze.
+      The probability that the user returns tomorrow, which the server predicts for each user. At
+      0.5 or less, OLD_CONTROL and COOLDOWN give a free freeze.
   freeze_lift:
     values: [-0.01, 0.005, 0.02]
     means: >-
@@ -82,7 +88,9 @@ dimensions:
     means: >-
       Whether the server has the phone post a push again an hour after its delivery. The one
       install whose sends we read was in that state: its payloads said resend_driver=backend and
-      its arm of notif_port_android_remove_resend_to_backend_v2 is backend.
+      its arm of notif_port_android_remove_resend_to_backend_v2 is backend. Off stands for a
+      payload that leaves the re-send to the phone, which then makes its own one-hour copy; with
+      resend_driver=backend the phone cancels its own (EV-0156). So a user gets one or the other.
   churn_prevention:
     values: [true, false]
     means: >-

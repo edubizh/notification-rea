@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from nrea import yamlio
 from nrea.paths import RepoPaths
 from nrea.sim import files
 from nrea.sim.engine import simulate
+from nrea.sim.model import Scenario
 
 from .conftest import REPO
 
@@ -162,7 +164,9 @@ def rules_on_day(scenario_id: str, day: int) -> list[tuple[str, str]]:
     return [(f"{e.at:%H:%M}", e.rule) for e in events if e.day == day and e.kind != "user"]
 
 
-def test_on_android_a_missed_day_with_every_extra_on_brings_ten_events() -> None:
+def test_on_android_a_missed_day_with_every_extra_on_brings_nine_events() -> None:
+    # No 23:50 copy: it follows the streak saver's one-hour copy only if that copy comes before
+    # 23:00 (EV-0155), and a streak saver at 22:00 has its copy at 23:00.
     assert rules_on_day("android-everything-on", 5) == [
         ("08:00", "R-PRACTICE-REMINDER"),
         ("09:00", "R-ANDROID-RESEND-PRACTICE"),
@@ -173,8 +177,53 @@ def test_on_android_a_missed_day_with_every_extra_on_brings_ten_events() -> None
         ("22:00", "R-STREAK-SAVER"),
         ("22:00", "R-ANDROID-STREAK-ALARM"),
         ("23:00", "R-ANDROID-RESEND-STREAK-SAVER"),
-        ("23:50", "R-ANDROID-LATE-STREAK-SAVER"),
     ]
+
+
+def _variant(scenario_id: str, **profile: object) -> list[str]:
+    """The rules that fire for a scenario with some profile settings changed."""
+    scenario = files.load_scenarios(PATHS)[scenario_id]
+    variant = replace(scenario, profile={**scenario.profile, **profile})
+    return [e.rule for e in simulate(variant, files.load_ruleset(PATHS)) if e.kind != "user"]
+
+
+def test_the_free_freeze_at_app_open_goes_to_a_user_unlikely_to_return() -> None:
+    # yp7.a gives one at a return probability of 0.5 or less, never above (EV-0152).
+    for arm in ("OLD_CONTROL", "COOLDOWN"):
+        unlikely = _variant("android-everything-on", free_freeze_arm=arm, return_probability=0.3)
+        likely = _variant("android-everything-on", free_freeze_arm=arm, return_probability=0.7)
+        assert any(rule.startswith("R-ANDROID-FREE-FREEZE") for rule in unlikely)
+        assert not any(rule.startswith("R-ANDROID-FREE-FREEZE") for rule in likely)
+
+
+def test_the_phones_one_hour_copy_needs_a_push_that_leaves_the_resend_to_the_phone() -> None:
+    # A payload whose resend_driver is set and not "client" only cancels the copies (EV-0156).
+    copies = {"R-ANDROID-RESEND-PRACTICE", "R-ANDROID-RESEND-STREAK-SAVER"}
+    assert copies <= set(_variant("android-everything-on", server_repost=False))
+    assert not copies & set(_variant("android-everything-on", server_repost=True))
+
+
+def test_the_last_streak_saver_follows_only_a_one_hour_copy_that_came_before_23() -> None:
+    # 20:03 is the hour our install's streak saver came on two evenings (EV-0134).
+    early = _variant("android-everything-on", streak_saver_time="20:03")
+    assert "R-ANDROID-LATE-STREAK-SAVER" in early
+    assert "R-ANDROID-LATE-STREAK-SAVER" not in _variant("android-everything-on")
+    backend = _variant("android-everything-on", streak_saver_time="20:03", server_repost=True)
+    assert "R-ANDROID-LATE-STREAK-SAVER" not in backend
+
+
+def test_the_targeted_copy_waits_until_the_account_is_over_two_weeks_old() -> None:
+    # Under notif_android_targeted_local_resend the copy needs the account and the last
+    # resurrection to be more than 14 days old (yg90.a, EV-0156).
+    doc = yamlio.load(PATHS.sim_scenarios / "android-everything-on.yaml")
+    doc["days"] = 17
+    doc["profile"] = {**doc["profile"], "targeted_local_resend": True, "server_repost": False}
+    # Missed days 5 and 16: the first is too early for the targeted copy, the second is not.
+    doc["lessons"] = [{"days": [0, 4], "at": "08:30"}, {"days": [6, 15], "at": "08:30"}]
+    events = simulate(Scenario.from_dict(doc), files.load_ruleset(PATHS))
+    copied = sorted({e.day for e in events if e.rule == "R-ANDROID-RESEND-PRACTICE-TARGETED"})
+    assert copied == [16]
+    assert not [e for e in events if e.rule == "R-ANDROID-RESEND-PRACTICE"]
 
 
 def test_the_phones_own_reminder_stops_the_day_before_the_servers_stop_notice() -> None:

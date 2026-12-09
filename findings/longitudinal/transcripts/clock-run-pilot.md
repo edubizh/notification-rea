@@ -61,7 +61,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 00:00 | N-STREAK-FREEZE-USED Streak freeze used, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), resend_minutes (observed) | R-STREAK-FREEZE-USED |
-| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred) | R-ANDROID-ICON-FROZEN |
+| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred) | R-ANDROID-ICON-FROZEN |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
@@ -72,7 +72,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 00:00 | N-STREAK-FREEZE-USED Streak freeze used, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), resend_minutes (observed) | R-STREAK-FREEZE-USED |
-| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred) | R-ANDROID-ICON-FROZEN |
+| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred) | R-ANDROID-ICON-FROZEN |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
@@ -84,7 +84,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH + R-ANDROID-HAPTIC-AR-WAU |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 5 (Mon 2026-12-07): at_risk_wau, inactive 5 days, streak 0
 
@@ -92,7 +92,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH + R-ANDROID-HAPTIC-AR-WAU |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 6 (Tue 2026-12-08): at_risk_wau, inactive 6 days, streak 0
 
@@ -100,7 +100,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH + R-ANDROID-HAPTIC-AR-WAU |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 7 (Wed 2026-12-09): at_risk_wau, inactive 7 days, streak 0
 
@@ -117,43 +117,43 @@ State: at_risk_mau from day 8, dormant from day 30.
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 04:08 | user: opens the app, no lesson | | | | | | |
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 32 (Sun 2027-01-03): dormant, inactive 32 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 33 (Mon 2027-01-04): dormant, inactive 33 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 34 (Tue 2027-01-05): dormant, inactive 34 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 35 (Wed 2027-01-06): dormant, inactive 35 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 36 (Thu 2027-01-07): dormant, inactive 36 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 37 (Fri 2027-01-08): dormant, inactive 37 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Days 38 to 39: nothing is sent
 

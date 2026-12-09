@@ -96,7 +96,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (observed) | R-STREAK-FREEZE-USED |
-| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
+| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 07:10 | user: lesson | | | | | | |
 
 ### Day 8 (Tue 2026-01-13): current, streak 8
@@ -134,7 +134,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (observed) | R-STREAK-FREEZE-USED |
-| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
+| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 21:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 | 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |

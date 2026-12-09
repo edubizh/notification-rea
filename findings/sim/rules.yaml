@@ -61,6 +61,7 @@ params:
     value: '22:00'
     confidence: published
     evidence: [EV-0042, EV-0013]
+    setting: true
     note: 'Duolingo''s retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device''s local time is assumed (Q-033, Q-050). One measurement of our own: on the first evening without a lesson, the streak saver to a new trial user was sent at 22:28:34 on the phone''s clock, 28 minutes after the published hour; the user held two freezes (EV-0131). Two more evenings were timed (EV-0134, 2026-12-06): 20:03:33 on both, each 1 minute 58 seconds after that day''s reminder, with one freeze held and with none. So the hour is not one fixed minute for a user. Two readings fit those two evenings equally: the streak saver follows the reminder by two minutes, or both count from the same contact with the app. Three evenings of one install do not give the rule, and that install''s streak has ended, so it will send no fourth. The value stays at the published 22:00, and observed/q055-install.yaml records the three evenings as disagreements (Q-054).'
   reminder_time:
     value: '17:00'
@@ -621,23 +622,46 @@ rules:
   when:
     push_permission: true
     lesson_today: false
-    inactive_days_max: 14
-    profile: {targeted_local_resend: true}
+    profile: {targeted_local_resend: false, server_repost: false}
   confidence: inferred
-  evidence: [EV-0078, EV-0079, EV-0080, EV-0110]
+  evidence: [EV-0078, EV-0079, EV-0092, EV-0155, EV-0156]
   reasoning: >-
-    For each push it shows, the phone queues a follow-up under the push's tag (EV-0079) and can post
-    it again an hour after receipt (EV-0078). The method that decides whether a copy follows did not
-    decompile. Its one readable helper is a targeted re-send under the experiment
-    notif_android_targeted_local_resend, for 15 types, practice among them, within 14 days of
-    activity (EV-0110). So the copy is modeled for those types only, behind that profile switch.
-    Strings in the undecompiled worker name its skips, among them a targeted copy that finds the
-    streak extended (EV-0080, EV-0110), modeled here as no lesson since. The copy is inexact unless
-    exact alarms and notif_resend_use_exact_alarm_v2 allow it; the simulator keeps the hour exact.
-    The same copy sent by the server is a rule of its own, R-SERVER-REPOST-PRACTICE: on the one
-    install we watched, which is control for this rule's switch, the server sent a silent re-post
-    one hour after the phone's receipt, and the showing reminder was posted again (EV-0129). A user
-    with both switches on gets both copies here; whether both can be on for one user is not known.
+    For each push it shows and has not dropped, the phone runs a scheduling worker under the
+    push's tag (EV-0079). Read as smali (EV-0156): when the payload has no resend_driver, or the
+    value "client", and the user is not in notif_android_targeted_local_resend, the worker sets a
+    copy for one hour later, for any type; any other value of resend_driver only cancels the
+    copies. The server_repost switch stands for that value: the one install whose sends we read
+    had resend_driver=backend, its phone set no copy, and the server sent one (EV-0126, EV-0129;
+    R-SERVER-REPOST-PRACTICE). So one user gets one copy or the other, never both; that the
+    server sets the value by the arm of notif_port_android_remove_resend_to_backend_v2 is
+    inferred, because the phone never reads that experiment (EV-0155). When the copy is due the
+    phone posts it only if the push is still showing and the freezes held have not changed
+    (EV-0155). The simulator has no shade, and reads a lesson since the push as the push gone;
+    that is our reading. The copy is inexact unless exact alarms and notif_resend_use_exact_alarm_v2
+    allow it (EV-0092); the simulator keeps the hour exact. The copies of other types (the
+    churn-prevention push, the stop notice) are not modeled.
+- id: R-ANDROID-RESEND-PRACTICE-TARGETED
+  emits: N-PRACTICE-REMINDER
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {follows: {rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED], minutes: 60}}
+  when:
+    push_permission: true
+    lesson_today: false
+    days_since_install_min: 15
+    profile: {targeted_local_resend: true, server_repost: false}
+  confidence: inferred
+  evidence: [EV-0110, EV-0155, EV-0156]
+  reasoning: >-
+    In the treatment of notif_android_targeted_local_resend the same worker sets the copy only for
+    15 types, practice among them, and only when two of the user's dates are more than 14 days
+    back: a timestamp that defaults to the account's creation, and the last resurrection (yg90.a,
+    EV-0156). The simulator takes the first for the install and has no resurrection, so the copy
+    needs 15 calendar days since the install, a stand-in for 14 days and a moment. Such a copy is
+    dropped when it finds the streak extended (EV-0155), which the simulator reads as a lesson
+    since. Version 1 of this rule had the reverse, "within 14 days of activity", from the
+    decompiled helper (EV-0110).
 - id: R-ANDROID-RESEND-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: local
@@ -647,33 +671,55 @@ rules:
   when:
     push_permission: true
     lesson_today: false
-    profile: {targeted_local_resend: true}
+    profile: {targeted_local_resend: false, server_repost: false}
   confidence: inferred
-  evidence: [EV-0078, EV-0079, EV-0080, EV-0110]
+  evidence: [EV-0078, EV-0079, EV-0155, EV-0156]
   reasoning: >-
-    The same one-hour copy as R-ANDROID-RESEND-PRACTICE, for the streak saver, which is also one of
-    the 15 types of the targeted re-send (EV-0110). A lesson since the push skips it, because the
-    copy would find the streak extended (EV-0080, EV-0110).
+    The same one-hour copy as R-ANDROID-RESEND-PRACTICE, for the streak saver, on the same
+    conditions: a payload that leaves the re-send to the phone, outside the targeted re-send's
+    treatment (EV-0156), and the push still showing (EV-0155).
+- id: R-ANDROID-RESEND-STREAK-SAVER-TARGETED
+  emits: N-STREAK-SAVER
+  surface: local
+  decided_by: client
+  platforms: [android]
+  at: {follows: {rules: [R-STREAK-SAVER], minutes: 60}}
+  when:
+    push_permission: true
+    lesson_today: false
+    days_since_install_min: 15
+    profile: {targeted_local_resend: true, server_repost: false}
+  confidence: inferred
+  evidence: [EV-0110, EV-0155, EV-0156]
+  reasoning: >-
+    The targeted copy of R-ANDROID-RESEND-PRACTICE-TARGETED for the streak saver, which is one of
+    its 15 types, on the same account-age stand-in (EV-0156). A lesson since the push skips it,
+    because the copy would find the streak extended (EV-0155).
 - id: R-ANDROID-LATE-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: local
   decided_by: client
   platforms: [android]
-  at: {follows: {rules: [R-STREAK-SAVER], clock: '23:50'}}
+  at:
+    follows:
+      rules: [R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED]
+      clock: '23:50'
+      before: '23:00'
   when:
     push_permission: true
     lesson_today: false
     profile: {streak_saver_window_resend: true}
   confidence: confirmed
-  evidence: [EV-0078, EV-0080, EV-0110]
+  evidence: [EV-0078, EV-0155]
   reasoning: >-
-    For a streak_saver push received before 23:00, under the experiment
-    notif_remove_and_resend_streak_saver_window_android_v2, the phone schedules a last copy for 23:50
-    local time, on an exact alarm where Android allows one, and lets it expire at midnight (EV-0078,
-    EV-0110). The two readings of the
-    code differ on whether the push or its one-hour copy triggers it, and both give 23:50 for a push
-    at 22:00 (EV-0080, EV-0110). A lesson since the push skips it here, as the follow-up worker's
-    skip strings suggest. The bound of 23:00 is not modeled, because the streak saver comes at 22:00.
+    Read as smali (EV-0155): the last copy is chained by the follow-up worker after the phone's
+    own one-hour copy of a streak_saver has been posted, and only if the clock then reads before
+    23:00 and the user is in notif_remove_and_resend_streak_saver_window_android_v2. It is set for
+    23:50 local time, on an exact alarm where Android allows one, expires at midnight and is posted
+    only if the streak saver is still showing (EV-0078, EV-0155). So a streak saver at 22:00 or
+    later gets no 23:50 copy, and a phone whose push said resend_driver=backend gets none, since
+    it makes no one-hour copy. A lesson since the push skips it here, as the simulator reads the
+    push as gone.
 - id: R-ANDROID-STREAK-ALARM-PROMO
   emits: A-ANDROID-STREAK-ALARM-PROMO
   surface: in_app
@@ -775,7 +821,7 @@ rules:
   at: {daily_at: $icon_midnight_check_time}
   when: {lesson_today: false, streak_min: 1, streak_frozen: true}
   confidence: observed
-  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151]
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151]
   reasoning: >-
     Before 21:00, a check of the icon picks a streak-frozen icon instead of a pre-streak-saver one
     when the streak is frozen, and sets the next check for 21:00 (EV-0103). The streak is frozen when
@@ -785,8 +831,9 @@ rules:
     the next check for 21:00 (EV-0137, EV-0145, EV-0149, EV-0151). After the second midnight it
     showed the frozen icon again on two runs (EV-0149, EV-0151) and an icon of the pool for an
     inactive user on the two runs of the install that had not been opened since its lesson (EV-0137,
-    EV-0145); the method that picks the icon did not decompile, so the rule keeps the frozen icon
-    on both days and the observed file names the other two. So on the day after a frozen day the
+    EV-0145). Read as smali, the frozen icon reads yesterday's saved day summary and no count of
+    freezes (EV-0157); which saved record differed on that install was not read, so the rule
+    keeps the frozen icon on both days and the observed file names the other two. So on the day after a frozen day the
     frozen icon comes after midnight, no check comes at 12:00 or 18:00, and 21:00 brings the
     streak-saver icon as on any other day (R-ANDROID-ICON-NIGHT). The minute is a stand-in.
 - id: R-ANDROID-ICON-LOST-STREAK
@@ -797,11 +844,13 @@ rules:
   at: {daily_at: '21:00'}
   when: {streak_lost: true, opened_within_days: 6}
   confidence: observed
-  evidence: [EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]
+  evidence: [EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]
   reasoning: >-
     The code keeps a lost-streak check at 21:00 beside the one for an unextended streak, and reads
-    it as one to six days after a lost streak (EV-0102, EV-0104). Which checks it sets, and so when
-    none is set, is decided in methods that did not decompile (EV-0144). In five legs of offline
+    it as one to six days after a lost streak (EV-0102, EV-0104). Read as smali (EV-0157): once the
+    streak reads 0, a check sets the 21:00 alarm while the user has had a session and the last
+    time the app came to the foreground is at most 6 days back, and sets none past that; the last
+    foreground is written when the app comes forward, not by a lesson. In five legs of offline
     clock runs on two installs, the evening checks went on after the streak was lost and showed a
     streak-saver icon each evening, each undone after midnight, on the day of the last open of the
     app and the six days after it; the check after the seventh midnight set no alarm, and the app
@@ -809,8 +858,8 @@ rules:
     lesson counted as much as a lesson: a tap on the reminder put the end one day later (EV-0149),
     an open 24 days after the checks had stopped started seven more evenings (EV-0147), and an open
     on the last day of the week carried it to the sixth day after the open (EV-0150).
-    Whether a start of the app that is no open counts, such as a push that wakes it, was not
-    tested. It ran on the install that declined the permission as on the one that allowed it
+    By the code a push that wakes the app in the background does not count, since it does not
+    bring the app forward; that was not tested (EV-0157). It ran on the install that declined the permission as on the one that allowed it
     (EV-0150, EV-0151).
 - id: R-ANDROID-REASK-CONTROL
   emits: A-ANDROID-SESSION-END-TURN-ON
@@ -824,14 +873,16 @@ rules:
     profile: {reask_arm: CONTROL}
   limit: {max: 2, gaps_days: [3]}
   confidence: inferred
-  evidence: [EV-0081, EV-0083, EV-0109, EV-0110]
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0110, EV-0153]
   reasoning: >-
     In the CONTROL arm of notif_android_contextual_se_opt_in_v2, the end of a lesson can show "Turn
     on reminders for when your streak is in danger!" (EV-0083) while notifications are off, only 3
     calendar days after both the onboarding primer and the last such ask, and at most twice
-    (EV-0081, EV-0109). The branch that holds these decompiled badly, and other gates in it were not
-    resolved, so the rule is inferred (EV-0110). Not modeled: the 72 hours after a stored moment
-    whose meaning was not traced, and the friend-streak ask that stays in this arm.
+    (EV-0081, EV-0109). Read as smali, the cap is a stored counter that must be below 2, and each
+    showing adds one (EV-0153). The rule stays inferred: four more gates in the branch did not
+    resolve, and a step that clears the counter exists whose trigger was not traced (EV-0153). Not
+    modeled: 3 days since the home message about notifications was last seen (EV-0153), and the
+    friend-streak ask that stays in this arm.
 - id: R-ANDROID-REASK-PARITY
   emits: A-ANDROID-SESSION-END-CONTEXTUAL
   surface: in_app
@@ -897,21 +948,24 @@ rules:
   platforms: [android]
   at: {before_each_lesson_minutes: 1}
   when:
-    profile: {free_freeze_arm: OLD_CONTROL, return_probability: {above: 0.5}}
+    profile: {free_freeze_arm: OLD_CONTROL, return_probability: {max: 0.5}}
     freezes_max: $streak_freeze_max-1
   limit: {gaps_days: [8]}
   gives: streak_freeze
   confidence: inferred
-  evidence: [EV-0108, EV-0110, EV-0111, EV-0015]
+  evidence: [EV-0108, EV-0110, EV-0111, EV-0152, EV-0015]
   reasoning: >-
     As the app opens, the decision on the return probability gives a free streak freeze when the
-    server's predicted probability that the user returns tomorrow is above 0.5 and more than 7 days
-    have passed since the last decision (EV-0108). The days are calendar days in the device's time
-    zone, so the next gift needs at least 8 (EV-0111). Which arm runs this decision is set in a
-    method that did not decompile (Q-045). The simulator gives it to OLD_CONTROL, whose name and
-    7-day wait the decision carries, and nothing to CONTROL, which does not fetch the probability
-    (EV-0110). Also inferred: that the wait counts from the last gift, and that no gift comes while
-    the user holds two freezes, the most allowed (EV-0015).
+    server's predicted probability that the user returns tomorrow is 0.5 or less, so to the users
+    least likely to come back, and more than 7 days have passed since the last decision (EV-0152,
+    read as smali; the decompiled tree printed the comparison the wrong way round, EV-0108). The
+    days are calendar days in the device's time zone, so the next gift needs at least 8 (EV-0111).
+    The arm comes from retention_android_sf_app_open_cooldown_v8, whose OLD_CONTROL and model arms
+    wait 7 days and whose COOLDOWN arm waits 3 (EV-0152). CONTROL runs the same test only on a
+    probability its caller passes in, without fetching one, and what the caller does with the
+    result was not read (EV-0152), so the simulator gives CONTROL nothing. The gates read: a
+    streak of at least 1, fewer than 2 freezes held, no decision yet today (EV-0152). Inferred:
+    that the wait counts from the last gift, and that the decision gives the freeze it allows.
 - id: R-ANDROID-FREE-FREEZE-COOLDOWN
   emits: N-FREE-STREAK-FREEZE
   surface: in_app
@@ -919,17 +973,20 @@ rules:
   platforms: [android]
   at: {before_each_lesson_minutes: 1}
   when:
-    profile: {free_freeze_arm: COOLDOWN, return_probability: {above: 0.5}}
+    profile: {free_freeze_arm: COOLDOWN, return_probability: {max: 0.5}}
     freezes_max: $streak_freeze_max-1
   limit: {gaps_days: [4]}
   gives: streak_freeze
   confidence: inferred
-  evidence: [EV-0108, EV-0111, EV-0015]
+  evidence: [EV-0108, EV-0111, EV-0152, EV-0015]
   reasoning: >-
-    The same decision as R-ANDROID-FREE-FREEZE-RETURN with a shorter wait: the COOLDOWN arm needs more
-    than 3 days since the last decision (EV-0108), so at least 4 calendar days (EV-0111). It is
-    inferred for the same reasons: the dispatch to the arms did not decompile (Q-045), and the start
-    of the wait and the cap of two are our reading.
+    The same decision as R-ANDROID-FREE-FREEZE-RETURN with a shorter wait: the COOLDOWN arm needs a
+    return probability of 0.5 or less and more than 3 days since the last decision (EV-0152), so
+    at least 4 calendar days (EV-0111). The arm is also forced on whenever
+    retention_android_sf_app_open_refactor is in its experiment (EV-0152). Both our test installs
+    hold the condition cooldown, marked not eligible (EV-0119); whether the code reads such a
+    condition as cooldown was not traced. Inferred for the same reasons as the other arm: the
+    start of the wait, and what the caller does with the decision, are our reading.
 - id: R-ANDROID-FREE-FREEZE-MODEL-0
   emits: N-FREE-STREAK-FREEZE
   surface: in_app
@@ -942,13 +999,14 @@ rules:
   limit: {gaps_days: [8]}
   gives: streak_freeze
   confidence: inferred
-  evidence: [EV-0108, EV-0111, EV-0015]
+  evidence: [EV-0108, EV-0111, EV-0152, EV-0015]
   reasoning: >-
     In the MODEL_0_THRESHOLD arm the app reads a predicted 7-day lift of a free freeze, which the
-    server computes for each user and for the number of freezes held, and gives one when it is at
-    least 0.0 (EV-0108). The profile's freeze_lift stands for that value. With no model value the
+    server computes for each user, from a saved file, at the index of the freezes held (0 or 1),
+    and gives one when it is at least 0.0 (EV-0108, EV-0152). The profile's freeze_lift stands for
+    that value. The model arms wait 7 days like OLD_CONTROL (EV-0152). With no model value the
     decision falls back to the return probability (EV-0111); the simulator takes the value to be
-    there. Whether these arms also wait 7 days is not readable (Q-045); the simulator assumes they do.
+    there.
 - id: R-ANDROID-FREE-FREEZE-MODEL-1
   emits: N-FREE-STREAK-FREEZE
   surface: in_app
@@ -961,11 +1019,11 @@ rules:
   limit: {gaps_days: [8]}
   gives: streak_freeze
   confidence: inferred
-  evidence: [EV-0108, EV-0111, EV-0015]
+  evidence: [EV-0108, EV-0111, EV-0152, EV-0015]
   reasoning: >-
     The MODEL_1_THRESHOLD arm is MODEL_0_THRESHOLD with a higher bar: the predicted lift must be at
-    least 0.01 (EV-0108). The same assumptions hold: the model value is there, and the arm waits 7
-    days between gifts (Q-045).
+    least 0.01 (EV-0108, EV-0152). It waits 7 days between decisions, as read (EV-0152); the
+    simulator assumes that the model value is there.
 channels:
 - id: R-ANDROID-HAPTIC-LOW-RATE
   channel: haptic

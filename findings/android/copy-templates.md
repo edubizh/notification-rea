@@ -26,7 +26,7 @@ Sources: [confirmed: EV-0067, EV-0080, EV-0085, EV-0109, EV-0110].
 - `follow`, `contact` and `streak_saver` ignore the buttons in the payload [confirmed: EV-0110].
 - The type check around the practice and resurrection button decompiled badly, so which types get it rests on the skeptics' reading (EV-0110).
 
-**Re-sends.** The one-hour and 23:50 re-sends store the push's payload, so they probably repeat its words. The step that posts them again did not decompile [inferred from EV-0067, EV-0078, EV-0110]. "Remind me later" leads to a third re-post. It is a reduced copy, with the title, body and pictures but no buttons or timer [confirmed: EV-0110].
+**Re-sends.** The one-hour and 23:50 re-sends store the push's payload, so they probably repeat its words. Read as smali, the worker re-posts the stored payload with one mark added, that it was re-sent locally [confirmed: EV-0155]; the body of the posting step itself was not read, so that the words stay the same is our reading [inferred from EV-0067, EV-0078, EV-0155]. "Remind me later" leads to a third re-post. It is a reduced copy, with the title, body and pictures but no buttons or timer [confirmed: EV-0110].
 
 ## Three pushes as received
 
