@@ -91,7 +91,7 @@ Version 0 of this file had nothing here. Two research passes on 2026-11-30 chang
 
 What this adds up to:
 - **The stop is a stop of one type on one channel.** The push reminder ends on day 7. Email continues, and by one log even the reminder emails resume [inferred from EV-0050, EV-0053].
-- **After the stop the sender changes.** First the owl by email, then the calendar, then the user's friends. The retention lead gives the reason for the last: "It's not Duolingo saying, 'Hey, David, come back.' It's Jackson saying, 'Hey, come back and learn with me.'" [published: EV-0050].
+- **After the stop the sender changes.** First the owl by email, then the seasons of the year (back to school, New Year, the year in review), then the user's friends. The retention lead gives the reason for the last: "It's not Duolingo saying, 'Hey, David, come back.' It's Jackson saying, 'Hey, come back and learn with me.'" [published: EV-0050].
 - **The channel changes for a stated reason.** An email has room for a progress report, and it reaches a user who may have uninstalled the app, which a push cannot [published: EV-0050].
 - **Email has its own stop, and it is softer.** Both logs show a "last reminder" email after about a week. In the one log that runs longer, the reminders return after three days, and after a second stop after one [published: EV-0053]. Whether push reminders ever return without a lesson is not stated anywhere.
 

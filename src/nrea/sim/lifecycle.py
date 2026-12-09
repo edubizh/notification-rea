@@ -62,6 +62,33 @@ TRANSITIONS = (
 )
 
 
+# A state with no rule is a gap in the rules, not a finding about the product. This section says
+# what is known about those states and has no rule (Q-080).
+LEFT_OUT = (
+    "## What the model leaves out",
+    "",
+    "A state with no rule is a gap in the rules. It does not say that Duolingo sends or shows "
+    "nothing there.",
+    "",
+    "- **On a return (reactivated, resurrected).** No rule fires on the day a user comes back. "
+    'On our two installs, offline, an open after days away brought a screen of its own: "Am I '
+    'dreaming? You came back!" 31 days after the lesson on one [observed: EV-0147], and '
+    '"Welcome back!" followed by the profile ask 14.7 days after the sign-up on the other '
+    "[observed: EV-0150]. The open also started the icon's week again, which the icon rule "
+    "covers. The "
+    "app's code lists push types for a lapse and a return (`reactivation`, `resurrection`, "
+    "`continuous_resurrection`, `comeback_boost` and others) [confirmed: EV-0069, EV-0080]; "
+    "when the server sends them was not seen, so they have no rule. The free streak freeze at "
+    "an open after days away has rules, and no scenario here meets their conditions.",
+    "- **After the stop (at-risk MAU, dormant).** Duolingo's retention lead describes a weekly "
+    "progress email in the first weeks, campaigns tied to the seasons of the year, and prompts "
+    "to a user's friends to bring them back [published: EV-0050]. Only the email has a rule, "
+    "with placeholder days. No push or email was received by us in these states.",
+    "- **The widget** counts the days away with no last step [observed: EV-0147]. It is a "
+    "surface and not an event, so it is not in the table.",
+)
+
+
 @dataclass(frozen=True)
 class Firing:
     """One rule firing in one lifecycle state, across all scenarios."""
@@ -88,13 +115,18 @@ class Firing:
 
 
 def firings(runs: Iterable[tuple[Scenario, Sequence[Event]]]) -> list[Firing]:
-    """File every sent or asked event under the end-of-day state of its day."""
+    """File every sent or asked event under the end-of-day state of its day.
+
+    A push that never reached the phone in its scenario is left out: the user got nothing.
+    """
     days: dict[tuple[str, str], set[int]] = defaultdict(set)
     seen_in: dict[tuple[str, str], set[str]] = defaultdict(set)
     first: dict[tuple[str, str], Event] = {}
     for scenario, events in runs:
         for event in events:
             if event.kind == "user":
+                continue
+            if event.delivery is not None and event.delivery.arrived is None:
                 continue
             state, inactive, _ = day_state(scenario, event.day)
             key = (state, event.rule)
@@ -172,14 +204,36 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "It shows where in a user's lifecycle each reconstructed rule fires. Every scenario is "
         "replayed, and each event is filed under the state of the day it falls on. A rule that "
-        "no scenario exercises does not appear. The labels and evidence ids are those of the "
-        "rules. What the rules cover so far, and what they leave out, is in "
-        "`findings/sim/README.md`.",
+        "no scenario exercises does not appear. What the rules cover so far, and what they "
+        "leave out, is in `findings/sim/README.md`.",
+        "",
+        "**How to read it.** Everything here is simulated, and a simulated event is never "
+        "evidence.",
+        "",
+        '- **The days are the scenarios\' days.** "On inactive days 1-3" says where the named '
+        "scenarios place a rule's events. The freezes a scenario holds, its settings and arms, "
+        "and the hours its phone is off shape that. No day range here was published by "
+        "Duolingo or seen on a device as a range, whatever the rule's label.",
+        "- **The label and the evidence ids are the rule's.** They say what the rule's trigger "
+        "rests on, and the rule's own reasoning in `findings/sim/rules.yaml` gives its limits. "
+        "`confirmed` means the condition was read in the app's code, not that the rule was "
+        "seen to fire: several rules here need an experiment arm or a flag that neither of "
+        "our two installs had. `published` means a public source describes the notification, "
+        "not its day.",
+        "- **An event is filed under the state its day ended in.** So a check that runs after "
+        "midnight, on a day the user later practices, appears under `current`.",
+        "- **A push that waited** for a phone that was off is filed under the day it was sent. "
+        "One that never reached the phone in its scenario is left out.",
         "",
         "## States",
         "",
-        "The states are Duolingo's own growth-model states [published: EV-0019]. The last "
-        "column maps them to the stage names of `docs/00-mission.md`.",
+        "The names of the states are those of Duolingo's growth model [published: EV-0019]. "
+        "The day boundaries are our reading of two accounts by Duolingo that differ by a day: "
+        'one puts a user at risk for "their first 7 days of inactivity" and dormant once '
+        '"inactive for 30 days" (EV-0019); the other gives days 1 to 6 and dormant from day '
+        "31 (EV-0013). The model takes the first. A day counts as active here when it has a "
+        "lesson, which is also our choice [inferred from EV-0019, EV-0013]. The last column "
+        "maps the states to the stage names of `docs/00-mission.md`, and is ours.",
         "",
         "| State | Meaning | Stage |",
         "|---|---|---|",
@@ -189,8 +243,9 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "## Diagram",
         "",
-        "A transition's label is what the user does. The transitions follow from the state "
-        "definitions [published: EV-0019]. The notes list what fires in a state.",
+        "A transition's label is what the user does. The transitions are derived from the "
+        "state definitions above, with the same day boundaries [inferred from EV-0019, "
+        "EV-0013]. The notes list where the scenarios place each event.",
         "",
         "```mermaid",
         mermaid(found).rstrip("\n"),
@@ -198,17 +253,19 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "## What fires in each state",
         "",
-        "| State | Event | When | Label | Evidence | Rule | Scenarios |",
+        "| State | Event | Where the scenarios place it (simulated) | The rule's label "
+        "| Evidence | Rule | Scenarios |",
         "|---|---|---|---|---|---|---|",
     ]
     for state in STATES:
         here = [f for f in found if f.state == state]
         if not here:
-            out.append(f"| {state} | nothing fires | | | | | |")
+            out.append(f"| {state} | no rule of the simulator fires here | | | | | |")
         for f in here:
             name = f"{f.emits} {names[f.emits]}" if f.emits in names else f.emits
             out.append(
                 f"| {state} | {name} | {f.when} | {f.confidence} | {', '.join(f.evidence)} "
                 f"| {f.rule} | {', '.join(f.scenarios)} |"
             )
+    out += ["", *LEFT_OUT]
     return "\n".join(out) + "\n"

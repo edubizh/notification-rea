@@ -128,11 +128,42 @@ def test_the_committed_lifecycle_file_matches_the_rules_and_scenarios() -> None:
     )
 
 
-def test_the_lifecycle_file_names_the_states_in_which_nothing_fires() -> None:
+def test_the_lifecycle_file_names_the_states_in_which_no_rule_fires() -> None:
     silent = {s for s in STATES} - {f.state for f in firings(files.simulate_all(PATHS))}
     text = render_lifecycle(PATHS)
     for state in silent:
-        assert f"| {state} | nothing fires" in text
+        assert f"| {state} | no rule of the simulator fires here" in text
+    # An empty state is a gap in the rules, not a finding about the product (Q-080).
+    assert "nothing fires" not in text
+    assert "## What the model leaves out" in text
+
+
+def test_a_push_that_never_reached_the_phone_is_not_filed() -> None:
+    # Sent on day 1, 24 hours after the lesson, to a phone that stays off to the scenario's end.
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "A demo scenario",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 3,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"day": 0, "at": "09:10"}],
+            "phone_off": [{"from": {"day": 0, "at": "12:00"}}],
+        }
+    )
+    events = simulate(scenario, RULES)
+    assert any(e.delivery is not None and e.delivery.arrived is None for e in events)
+    assert firings([(scenario, events)]) == []
+
+
+def test_the_lifecycle_file_says_what_is_simulated_and_what_a_label_covers() -> None:
+    text = render_lifecycle(PATHS)
+    assert "| State | Event | Where the scenarios place it (simulated) | The rule's label |" in text
+    # The day boundaries are a reading of two sources that differ by a day (EV-0019, EV-0013).
+    assert "[inferred from EV-0019, EV-0013]" in text
+    assert "The transitions follow from the state definitions [published" not in text
 
 
 def test_sim_lifecycle_prints_the_document(

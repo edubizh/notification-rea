@@ -51,7 +51,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
 | 21:01 | N-PRACTICE-REMINDER Daily practice reminder | push | server | inferred | EV-0129, EV-0119, EV-0126, EV-0131, EV-0080 |  | R-SERVER-REPOST-PRACTICE |
 | 21:01 | N-PRACTICE-REMINDER Daily practice reminder | push | server | inferred | EV-0129, EV-0119, EV-0126, EV-0131, EV-0080 |  | R-SERVER-REPOST-PRACTICE |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published) | R-STREAK-SAVER |
 | 23:00 | N-STREAK-SAVER Streak saver | push | server | inferred | EV-0131, EV-0132, EV-0119, EV-0080 |  | R-SERVER-REPOST-STREAK-SAVER |
 
 ### Day 2 (Fri 2026-12-04): at_risk_wau, inactive 2 days, streak 1, kept by a freeze
@@ -62,7 +62,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 00:28 | phone: off | | | | | | |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER |
-| 22:00 | N-STREAK-SAVER Streak saver, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once, counting down to the midnight after it arrives, 2 days late | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), resend_minutes (observed) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once, counting down to the midnight after it arrives, 2 days late | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), resend_minutes (observed) | R-STREAK-SAVER |
 
 ### Day 3 (Sat 2026-12-05): at_risk_wau, inactive 3 days, streak 1, kept by a freeze
 
@@ -71,7 +71,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 00:00 | N-STREAK-FREEZE-USED Streak freeze used, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), resend_minutes (observed) | R-STREAK-FREEZE-USED |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once | push | server | inferred | EV-0126, EV-0134, EV-0118, EV-0020 | churn_prevention_time (inferred), stop_after_days (published), resend_minutes (observed) | R-CHURN-PREVENTION-PUSH |
 | 20:01 | N-PRACTICE-REMINDER Daily practice reminder, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | contact_moves_reminder (inferred), stop_after_days (published), resend_minutes (observed) | R-PRACTICE-REMINDER |
-| 22:00 | N-STREAK-SAVER Streak saver, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once, counting down to the midnight after it arrives, a day late | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), resend_minutes (observed) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver, sent 6 times while the phone is off, arrives on day 4 at 21:10 and is posted once, counting down to the midnight after it arrives, a day late | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), resend_minutes (observed) | R-STREAK-SAVER |
 
 ### Day 4 (Sun 2026-12-06): at_risk_wau, inactive 4 days, streak 0
 

@@ -82,7 +82,7 @@ User: lesson at 08:00 on day 6.
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
-| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | published | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
+| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 
 ### Day 8 (Tue 2026-01-13): current, streak 9
 

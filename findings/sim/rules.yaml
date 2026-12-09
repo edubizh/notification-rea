@@ -221,9 +221,11 @@ rules:
     inactive_days_min: $stop_after_days
     inactive_days_max: $stop_after_days
     profile: {smart_scheduling: true}
-  confidence: published
+  confidence: inferred
   evidence: [EV-0004, EV-0020]
   reasoning: >-
+    Labeled inferred since the audit of 2026-12-08 (Q-080): the stop and its last message are
+    published, the day of that message and who sends it are not.
     The CEO describes a last message which says that the reminders will stop for now, after 5 days
     (2022) or 7 days (2023) without practice. It is modeled as the send of the stop day itself, at
     the usual reminder time, and as the last practice reminder. Whether it comes on that day or on
@@ -239,9 +241,11 @@ rules:
     inactive_days_min: $stop_after_days
     inactive_days_max: $stop_after_days
     profile: {smart_scheduling: false}
-  confidence: published
+  confidence: inferred
   evidence: [EV-0004, EV-0020]
   reasoning: >-
+    Labeled inferred, as R-REMINDER-STOP-NOTICE is, and because no source speaks of fixed-time
+    reminders (Q-080).
     The same notice as R-REMINDER-STOP-NOTICE, for a user with smart scheduling off. The CEO describes
     the stop and its last message for reminders in general (EV-0004, EV-0020), so the notice is taken
     to end the fixed-time reminders as well, at the time those reminders come.
@@ -256,7 +260,7 @@ rules:
     streak_min: 1
   timeout: midnight
   confidence: published
-  evidence: [EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135]
+  evidence: [EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159]
   reasoning: >-
     Duolingo's former CPO describes a late-night notification to users who have a streak and are about
     to lose it (EV-0013). Its retention PM gives the hour and the condition: 10 at night, if the
@@ -415,9 +419,11 @@ rules:
     days_since_install_min: $weekly_email_first_after_days
     inactive_days_max: $weekly_email_stop_after_days
     profile: {email: true}
-  confidence: published
+  confidence: inferred
   evidence: [EV-0050, EV-0047, EV-0049]
   reasoning: >-
+    Labeled inferred since the audit of 2026-12-08 (Q-080): the email is published, and every day
+    and hour in this rule is a placeholder.
     Duolingo's retention lead describes a weekly "progress report type email" that compares this
     week with the last, and says it keeps going in the first few weeks after a user is lost, with
     copy written for a slow week (EV-0050). The email is a settings switch, on for the one new web
@@ -627,12 +633,14 @@ rules:
   evidence: [EV-0078, EV-0079, EV-0092, EV-0155, EV-0156]
   reasoning: >-
     For each push it shows and has not dropped, the phone runs a scheduling worker under the
-    push's tag (EV-0079). Read as smali (EV-0156): when the payload has no resend_driver, or the
+    push's tag (EV-0079). Read as raw instructions, in jadx's fallback mode (EV-0156): when the payload has no resend_driver, or the
     value "client", and the user is not in notif_android_targeted_local_resend, the worker sets a
     copy for one hour later, for any type; any other value of resend_driver only cancels the
     copies. The server_repost switch stands for that value: the one install whose sends we read
     had resend_driver=backend, its phone set no copy, and the server sent one (EV-0126, EV-0129;
-    R-SERVER-REPOST-PRACTICE). So one user gets one copy or the other, never both; that the
+    R-SERVER-REPOST-PRACTICE). So in the simulator one user gets one copy or the other, never
+    both; that is an assumption, since whether the server re-posts a push it left to the phone
+    is not known (Q-046). That the
     server sets the value by the arm of notif_port_android_remove_resend_to_backend_v2 is
     inferred, because the phone never reads that experiment (EV-0155). When the copy is due the
     phone posts it only if the push is still showing and the freezes held have not changed
@@ -709,10 +717,14 @@ rules:
     push_permission: true
     lesson_today: false
     profile: {streak_saver_window_resend: true}
-  confidence: confirmed
+  confidence: inferred
   evidence: [EV-0078, EV-0155]
   reasoning: >-
-    Read as smali (EV-0155): the last copy is chained by the follow-up worker after the phone's
+    Labeled inferred since the audit of 2026-12-08 (Q-080): the branch is confirmed in code, but
+    the rule follows the phone's own one-hour copy, which is itself inferred, and no device has
+    shown it.
+    Read as raw instructions, in jadx's fallback mode (EV-0155): the last copy is chained by the
+    follow-up worker after the phone's
     own one-hour copy of a streak_saver has been posted, and only if the clock then reads before
     23:00 and the user is in notif_remove_and_resend_streak_saver_window_android_v2. It is set for
     23:50 local time, on an exact alarm where Android allows one, expires at midnight and is posted
@@ -730,9 +742,11 @@ rules:
     push_permission: true
     profile: {streak_alarm_arm: EXPERIMENT, maker: [samsung, google, motorola]}
   limit: {max: 1}
-  confidence: confirmed
+  confidence: inferred
   evidence: [EV-0097, EV-0098, EV-0109, EV-0110]
   reasoning: >-
+    Labeled inferred since the audit of 2026-12-08 (Q-080): the checks below are confirmed in code,
+    but they are not shown to be enough for the slide to appear, and no device has shown it.
     A slide at the end of a lesson, offered when the phone is made by Samsung, Google or Motorola,
     notifications are on, the user is in the EXPERIMENT arm of momentum_android_streak_alarms and the
     alarm is not set yet (EV-0097, EV-0109). These are the checks found, so they are necessary, not
@@ -831,7 +845,7 @@ rules:
     the next check for 21:00 (EV-0137, EV-0145, EV-0149, EV-0151). After the second midnight it
     showed the frozen icon again on two runs (EV-0149, EV-0151) and an icon of the pool for an
     inactive user on the two runs of the install that had not been opened since its lesson (EV-0137,
-    EV-0145). Read as smali, the frozen icon reads yesterday's saved day summary and no count of
+    EV-0145). Read as raw instructions (jadx's fallback mode, EV-0157), the frozen icon reads yesterday's saved day summary and no count of
     freezes (EV-0157); which saved record differed on that install was not read, so the rule
     keeps the frozen icon on both days and the observed file names the other two. So on the day after a frozen day the
     frozen icon comes after midnight, no check comes at 12:00 or 18:00, and 21:00 brings the
@@ -847,7 +861,7 @@ rules:
   evidence: [EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]
   reasoning: >-
     The code keeps a lost-streak check at 21:00 beside the one for an unextended streak, and reads
-    it as one to six days after a lost streak (EV-0102, EV-0104). Read as smali (EV-0157): once the
+    it as one to six days after a lost streak (EV-0102, EV-0104). Read as raw instructions, in jadx's fallback mode (EV-0157): once the
     streak reads 0, a check sets the 21:00 alarm while the user has had a session and the last
     time the app came to the foreground is at most 6 days back, and sets none past that; the last
     foreground is written by a startup task when the app comes forward; that no lesson writes it

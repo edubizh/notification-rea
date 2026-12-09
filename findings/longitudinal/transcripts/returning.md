@@ -78,7 +78,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published) | R-STREAK-SAVER |
 
 ### Day 5 (Sat 2026-01-10): at_risk_wau, inactive 2 days, streak 4, kept by a freeze
 
@@ -89,7 +89,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 12:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 
 ### Day 6 (Sun 2026-01-11): at_risk_wau, inactive 3 days, streak 4, kept by a freeze
 
@@ -100,14 +100,14 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 12:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 
 ### Day 7 (Mon 2026-01-12): at_risk_wau, inactive 4 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 12:00 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | published | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
+| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
@@ -131,7 +131,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 12:00 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | published | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
+| 12:00 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | inferred | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
 | 17:00 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | email | server | inferred | EV-0052, EV-0053 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-LAST-REMINDER |
 
 ### Days 11 to 13: nothing is sent
@@ -142,7 +142,7 @@ State: at_risk_mau from day 11.
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | published | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
+| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 
 ### Days 15 to 20: nothing is sent
 
@@ -155,7 +155,7 @@ User: lesson at 09:00 on day 20.
 |---|---|---|---|---|---|---|---|
 | 08:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 09:15 | user: lesson | | | | | | |
-| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | published | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
+| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 
 ### Day 22 (Tue 2026-01-27): current, streak 3
 
@@ -173,7 +173,7 @@ User: lesson at 09:00 on day 20.
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published) | R-STREAK-SAVER |
 
 ### Day 24 (Thu 2026-01-29): at_risk_wau, inactive 2 days, streak 0
 
@@ -212,7 +212,7 @@ User: lesson at 09:00 on day 20.
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 08:45 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | published | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
+| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
@@ -220,7 +220,7 @@ User: lesson at 09:00 on day 20.
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 08:45 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | published | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
+| 08:45 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | inferred | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
 | 17:00 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | email | server | inferred | EV-0052, EV-0053 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-LAST-REMINDER |
 
 ## Totals

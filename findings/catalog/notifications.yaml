@@ -159,7 +159,7 @@ notifications:
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Saver row.'
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: observed
-  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135]
+  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159]
   open_questions: [Q-042, Q-050, Q-054, Q-058]
   notes: >-
     Duolingo's former CPO calls it the first big win of the streak work (EV-0013). The retention PM
@@ -179,8 +179,9 @@ notifications:
     held two streak freezes, so on that evening a held freeze did not keep it back (H-14). The phone
     set neither its one-hour copy nor its 23:50 copy. The server did not send it again after the
     phone's receipt. Seen since, on the same install: one hour after its delivery the server had the
-    phone post it again; nothing came at 23:50; and it left the shade at midnight, when the timeout the
-    app had given it ran out (EV-0132). With the phone off, the server sent it six times in 80 minutes,
+    phone post it again, with a buzz and a beep (EV-0159); nothing came at 23:50; and it left the shade
+    at midnight, when the timeout the app had given its group ran out (EV-0132; Android's log has the
+    timeout as the cause, EV-0159). With the phone off, the server sent it six times in 80 minutes,
     like a reminder, with a lifetime of 28 days; it went to the user with one freeze held and with none,
     and its words named the freezes (EV-0134). A phone that came back a day later posted the streak
     saver of the evening before and counted down to the wrong midnight (EV-0135). The label observed
@@ -456,8 +457,10 @@ notifications:
   open_questions: [Q-032, Q-052]
   notes: >-
     The help center says a followed user "will be notified that they have a new follower" and does
-    not name the channel (EV-0001). The email surface rests on the settings switch (EV-0049). Whether
-    there is also a push is open until the app is read.
+    not name the channel (EV-0001). The email surface rests on the settings switch (EV-0049). The
+    Android app, read since, has push types named follow and follow_back_nudge on a channel id_followers,
+    and a follow-back button (EV-0069, EV-0071, EV-0080; findings/android/README.md); when the server
+    sends them was not seen, so the push surface is not added here.
 - id: N-FRIEND-WINBACK-PROMPT
   name: Prompt to bring a lapsed friend back
   surfaces: [in_app]

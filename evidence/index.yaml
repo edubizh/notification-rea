@@ -3653,7 +3653,11 @@ evidence:
     and 2 days on the practice entries. The re-posted entry carried the same 1 h 31 min 25 s at 23:29:08,
     which from 23:28:35 would end at 01:00:00. READING, not observed: the summary timed out at midnight
     and Android removed the child with it; no cancel call is hooked, so a cancel by the app is not ruled
-    out. The rig ended at 00:28:16 when its disk guard powered the emulator off.'
+    out. The rig ended at 00:28:16 when its disk guard powered the emulator off. Amended 2026-12-08 (Q-080):
+    Android''s event log of the same evening settles the reading and adds the alert (EV-0159): the summary
+    was cancelled with reason 19 (timeout) at 00:00:00.070 and the child with reason 12 (group summary
+    cancelled), so no cancel by the app; and the re-post of 23:28:35 was a cancel by the app and a new
+    post that buzzed and beeped.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-last-two-hours.md
@@ -3708,7 +3712,12 @@ evidence:
     fall 24, 48 and 72 hours, to within a second, after 20:01:34 on 12-03, when the app''s saved user
     was last written (EV-0126); that this is the cause is a READING. After the phone''s receipt at 21:10:53
     the sixth send of the last push, due about 21:21:45 by the ladder and predicted in the watch log at
-    21:14, did not come by 21:23:39, the phone online. The hour after the receipt was not watched.'
+    21:14, did not come by 21:23:39, the phone online. The hour after the receipt was not watched. Amended
+    2026-12-08 (Q-080): read again with --payload and the key names counted. None of the 53 deliveries
+    (41 of type practice, 12 of type streak_saver) has a key intendedReceiveDate. Nor has any of the 16
+    deliveries of 2026-12-03 in folder q043-harvest-20261203a (12 practice, 3 remove_and_resend_silent,
+    1 streak_saver; EV-0126, EV-0129, EV-0131, EV-0132). So none of the 69 messages this install received
+    carried one.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q055-reconnect-20261206/state/ev-reconnect-2110.md
@@ -4464,8 +4473,12 @@ evidence:
     returns false when user.P0 or cit.d.a(); else when HomeDialogState.isNotificationDialogHidden, or
     Duration.between(notificationDialogLastShownInstant, now) <= 5 days, or the cooldown cit.c.a(y2u,
     instant) fails, or (cit.b on, user.M empty, add-phone dialog not hidden, and addPhoneDialogFirstShownInstant
-    within 1 day). So the message needs MORE than 5 days since the last such dialog. The notifications-off
-    condition is not in this lambda. The P3 batch 2 run had the 5-day gate in its notes only (workspace/android/6.106.7-2508/p3-batch2-20261201/workflow-results.json);
+    within 1 day). So the message needs MORE than 5 days since the last such dialog. Amended
+    2026-12-09 (Q-080; the first version said the notifications-off condition is
+    not in this lambda, which was wrong). In the code cit.d is of class ujt (cit.java), and ujt.a() returns NotificationManager.areNotificationsEnabled(),
+    or false when that check throws (ujt.java). So the lambda's first test makes the message ineligible
+    while notifications are enabled, and for a user whose field P0 is set (the field's name was not
+    read). The P3 batch 2 run had the 5-day gate in its notes only (workspace/android/6.106.7-2508/p3-batch2-20261201/workflow-results.json);
     no entry carried it until now.
   platform: android
   app_version: 6.106.7 (2508)
@@ -4481,4 +4494,38 @@ evidence:
     \ Boolean.valueOf(z);\n// jadx/sources/defpackage/btj.java:44\n        return \"HomeDialogState(notificationDialogLastShownInstant=\"\
     \ + this.a + \", isNotificationDialogHidden=\" + this.b + \", addPhoneDialogFirstShownInstant=\" +\
     \ this.c + \", isAddPhoneDialogHidden=\" + this.d + \")\";\n"
+  collected_by: chief
+- id: EV-0159
+  kind: device-observation
+  title: 'Android''s event log, evening of 12-03: re-posts are app cancels and new posts that alert; the
+    streak saver left by the group''s timeout'
+  collected: '2026-12-08'
+  source: 'The harvest rig''s full logcat of 2026-12-03 (folder q043-harvest-20261203a, logcat-full.txt),
+    read on 2026-12-08: the system server''s event-log lines that name the app (notification_enqueue,
+    notification_alert, notification_cancel, notification_canceled, notification_visibility) and NotificationService''s
+    ''Muting recently noisy'' lines; 38 lines in all'
+  summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install on duo-root, Android 13,
+    online in the Mac''s zone, real clock; the same evening as EV-0126, EV-0129, EV-0131, EV-0132). Android''s
+    own log, not a hook in the app. (1) Each server re-post was a cancel by the app followed by a new
+    post, and each alerted: 21:01:20.922 notification_canceled for the practice entry with reason 8 (cancel
+    by the app), a new enqueue 10 ms later, notification_alert with buzz=1 beep=1 blink=0 at 21:01:21.137;
+    23:28:35.726 the same for the streak saver, enqueue at .731, notification_alert 1,1,0 at 23:28:35.937.
+    The first posts alerted the same way (20:01:17.252 practice, 22:28:35.224 streak saver). Four alerts
+    that evening, all 1,1,0. (2) The second practice push of 20:01, which replaced the first within a
+    second (summary canceled by the app with reason 8 at 20:01:17.882, the child with reason 12, a new
+    enqueue on channel id_practice_wobble_ding_haptic at .889), did not alert: ''Muting recently noisy''
+    for its key at 20:01:18.125, 0.87 s after the first alert. One pair. (3) At midnight the streak saver
+    left by timeout, not by an app cancel: 00:00:00.070 notification_canceled for the group summary (id
+    -1) with reason 19 (timeout), 00:00:00.071 and .079 the child with reason 12 (group summary canceled).
+    The re-posted child''s own timeout would have run to 01:00:00 (EV-0132). (4) notification_visibility:
+    the streak saver became visible 1.0 s after each of its two posts and stopped 5.8 s later (22:28:36.061
+    to 22:28:41.824; 23:28:36.745 to 23:28:42.490); no such event follows the practice posts at 20:01
+    or 21:01 until minutes later (20:04:19, 21:02:48). READING, not observed: those 5.8 s are a heads-up,
+    and the later events are the shade being opened; no screenshot was taken at those seconds. Reason codes as in android.service.notification.NotificationListenerService
+    (8 REASON_APP_CANCEL, 12 REASON_GROUP_SUMMARY_CANCELED, 19 REASON_TIMEOUT); notification_alert''s
+    fields are key, buzz, beep, blink on API 33.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-eventlog-evening.md
+  sha256: 835b1be06f5f19cf946f0f59e652873f1e8400c631fbfe552b886759266b7db1
   collected_by: chief

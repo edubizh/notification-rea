@@ -338,7 +338,9 @@ questions:
     another day. It shows nothing for a push that repeats the last id or asks to be dropped, and, while the
     app is open, for every type except 21, mostly social and quest types.
     - Re-posts: remove_and_resend_silent makes the phone re-post a notification that is still showing, and a
-    displayed push of 15 types probably gets a follow-up copy an hour later (Q-033).
+    displayed push of 15 types probably gets a follow-up copy an hour later (Q-033; superseded on 2026-12-08
+    by Q-045: every type, when the payload leaves the re-send to the phone, and none when it names the
+    server).
     Not covered: what the server puts in each type (Q-035, Q-055), and the inner schemas of communication,
     timer and the custom layouts.'
   confidence: confirmed
@@ -364,7 +366,8 @@ questions:
     later, alerts full screen where Android allows, vibrates with no sound, and times out after about 5
     minutes.
     - The follow-up copies of displayed pushes. One probably comes an hour later, for 15 types; the code
-    that decides it did not decompile. Another comes at 23:50 for a streak saver, under an experiment.
+    that decides it did not decompile (read since, Q-045, 2026-12-08: every type when the payload leaves
+    the re-send to the phone, 15 types only inside one experiment''s treatment). Another comes at 23:50 for a streak saver, under an experiment.
     Copies are skipped when the original is no longer showing, and targeted copies when the streak was
     extended.
     - The app-icon updater.
@@ -1244,6 +1247,44 @@ questions:
   phase: P8
   deliverable: findings/REPORT.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
+  answer: 'No, not every claim: a sample of the most consequential ones, and the answer says how far
+    that goes. (1) Audited in P8: eleven files, D1 to D9 with the report taken twice, in seven runs
+    of claim-audit over three slices. 297 claims, three skeptics on each: 96 upheld by all three, 40
+    marked down by one, 161 by two or three. Each of the 201 was corrected, narrowed to what its evidence
+    carries or relabeled, in its file and in the copies found in other files; where a skeptic was wrong
+    the text stayed and the reason is in the run''s notes (workspace/audit/q080/). A run takes at most
+    25 claims a file, so this is a sample. Two thirds of the sampled claims needed a change, so the
+    claims not sampled will hold errors of the same kinds; nothing here says they do not. (2) Not audited
+    in P8: findings/web/README.md (audited at the P2 gate, unchanged since); prior-art.md and android/copy-templates.md
+    (audited at their gates, changed since, corrected only where a copy of a fixed claim was found);
+    the answers in this file; the simulator''s rules, beyond five whose labels were marked down to inferred
+    (the two stop notices, the weekly email, the streak-alarm offer, the 23:50 copy). (3) The kinds of
+    error found: a device observation labeled confirmed; one walk, one evening or one install written
+    as a rule; an agreement between the simulator and a device labeled observed, when the rule had been
+    written from that same run; a number left from before a recount; a published statement stretched
+    past its words or its year; and an evidence entry of the chief''s own that said a condition was
+    absent when it was the first line of the test (EV-0158, amended). The largest changes: the report''s
+    line on loss (Duolingo''s "seven days" now stands beside the words of loss our install got at a streak
+    of 1); the lifecycle model (its day ranges are the scenarios'', a push that never arrived is left
+    out, a state without a rule is a gap and not a finding); the server''s re-post (the server sends
+    one for every notification id and the phone posts only what still shows); and Android''s own event
+    log of 2026-12-03, which settled two readings: the re-post buzzed and beeped, and the streak saver
+    left at midnight by its group''s timeout, with no cancel by the app (EV-0159). None of the 69 messages
+    the install received carried an intended date (EV-0134, amended). (4) Unknowns: a sweep of every
+    "not known", "open" and "not read" in findings/ found 53 distinct unknowns, of which section 11 of
+    the report covered 26. It now has 28 rows and covers the rest, one of them resolved by EV-0159; 14
+    rows named an answered question as their owner and now say so. The sweep is one agent''s reading
+    and was not repeated. (5) Left by this audit, for later slices: the trigger of the widget offer for
+    users with notifications off was located in code and is in no evidence entry (unknown 8); twelve
+    evidence summaries lack or misstate a fact that the findings take from their artifacts (the list
+    is in workspace/audit/q080/after-q080.md); one press report of an iOS Live Activity was seen in
+    search results only (Q-060). (6) The audit is of the findings as they stood on 2026-12-09. What later
+    slices write is not covered, and the P8 gate will have to audit that part.'
+  confidence: inferred
+  evidence:
+  - EV-0134
+  - EV-0158
+  - EV-0159

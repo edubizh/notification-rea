@@ -39,7 +39,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 08:02 | A-ANDROID-NOTIF-PRIMER | in_app | client | observed | EV-0081, EV-0083, EV-0109, EV-0112, EV-0116 |  | R-ANDROID-NOTIF-PRIMER |
 | 08:03 | A-ANDROID-OS-NOTIF-PERMISSION | os_dialog | client | confirmed | EV-0081, EV-0109, EV-0110, EV-0112, EV-0116 |  | R-ANDROID-OS-NOTIF-PERMISSION |
 | 08:10 | user: lesson | | | | | | |
-| 08:11 | A-ANDROID-STREAK-ALARM-PROMO | in_app | client | confirmed | EV-0097, EV-0098, EV-0109, EV-0110 |  | R-ANDROID-STREAK-ALARM-PROMO |
+| 08:11 | A-ANDROID-STREAK-ALARM-PROMO | in_app | client | inferred | EV-0097, EV-0098, EV-0109, EV-0110 |  | R-ANDROID-STREAK-ALARM-PROMO |
 
 ### Day 1 (Tue 2026-01-06): current, streak 2
 
@@ -79,7 +79,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published) | R-STREAK-SAVER |
 | 22:00 | N-STREAK-ALARM Streak alarm | local | client | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 |  | R-ANDROID-STREAK-ALARM |
 | 23:00 | N-STREAK-SAVER Streak saver | local | client | inferred | EV-0078, EV-0079, EV-0155, EV-0156 |  | R-ANDROID-RESEND-STREAK-SAVER |
 
@@ -104,7 +104,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 | 22:00 | N-STREAK-ALARM Streak alarm | local | client | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-STREAK-ALARM |
 | 23:00 | N-STREAK-SAVER Streak saver | local | client | inferred | EV-0078, EV-0079, EV-0155, EV-0156 |  | R-ANDROID-RESEND-STREAK-SAVER |
 
@@ -118,7 +118,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
-| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
+| 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 | 22:00 | N-STREAK-ALARM Streak alarm | local | client | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-STREAK-ALARM |
 | 23:00 | N-STREAK-SAVER Streak saver | local | client | inferred | EV-0078, EV-0079, EV-0155, EV-0156 |  | R-ANDROID-RESEND-STREAK-SAVER |
 
@@ -162,7 +162,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 19:30 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | published | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
+| 19:30 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | inferred | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
 
 ### Days 14 to 15: nothing is sent
 
