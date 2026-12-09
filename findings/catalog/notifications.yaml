@@ -60,7 +60,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0126, EV-0127, EV-0129, EV-0134, EV-0135]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0126, EV-0127, EV-0129, EV-0134, EV-0135, EV-0148]
   open_questions: [Q-050, Q-054, Q-058]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -85,7 +85,10 @@ notifications:
     hour after the phone reported the reminder as received, a silent push made the phone take the
     showing reminder down and post it again, with an alert (EV-0129). The label observed covers that the reminder exists as a server push to Android and how it
     was shown; the delay, the daily cadence and the stop still rest on the published sources and on one
-    first reminder (EV-0127).
+    first reminder (EV-0127). A tap, made once and offline (EV-0148): Android started the launch
+    activity with a small trampoline on top (action practice), and two seconds later the app started its
+    lesson screen by itself; without a network that screen closed at once. The click took the reminder
+    and its group's summary out of the shade, and the streak-saver icon stayed on.
 - id: N-REMINDER-STOP-NOTICE
   name: The "we'll stop sending these" notice
   surfaces: [android_push, ios_push, email]
@@ -574,6 +577,8 @@ notifications:
   - The emoji names appear only on Google phones and on Samsung phones past a version check; elsewhere the name stays "Duolingo".
   - For a streak of 0, other icons run on timers of 1, 3 and 7 days and on day windows; within 6 days of the last activity, a lost-streak icon comes at 21:00 or at midnight.
   - On one install in an offline clock run, the checks ended with the one after the seventh midnight following the lesson, and the app then held no alarm for 24 days; one open of the app, with no lesson, started seven more evenings of streak-saver icons (EV-0145, EV-0147). No timer of 1, 3 or 7 days was set in that run.
+  - In five legs of offline clock runs on two installs the icon ran on the day of the last open of the app and the six days after it, with or without a lesson at that open, and the next check set no alarm (EV-0145, EV-0147, EV-0149, EV-0150, EV-0151).
+  - It needs no notification permission. The install that declined both asks had the same week as the one that accepted, with all three steps on the day after its lesson (EV-0151). On that install the sign-up's five timers (two midnights; 1, 3 and 7 days) each fired and enabled no icon (EV-0150, EV-0151).
   copy_examples:
   - Duolingo followed by ⁉️, 👀, ❓, 🚨, ‼️, ⏰ or ⏳ (the streak-saver names from 21:00)
   - Duolingo💔 (a broken heart when the streak state changes before noon)
@@ -581,7 +586,7 @@ notifications:
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147]
+  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]
   open_questions: [Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508). Two of its steps were seen on one device, on one
@@ -595,7 +600,10 @@ notifications:
     cold-face emoji) and the next check at 21:00; a streak-saver icon at 21:00 on each of the three
     evenings; after the second midnight an icon from the inactive set; after the third every alias back
     to default and a second alarm, for a lost streak, at 21:00. The checks of 12:00 and 18:00 were not
-    seen. The variants: 121 streak saver,
+    seen in that run. They were seen on the install that said no, in an offline clock run of its first
+    week (EV-0151; each check an hour after its set time): PreStreakSaver3Launcher at the 12:00 check,
+    PreStreakSaver7Launcher at the 18:00 check, StreakSaverLauncherAlarmClock at the 21:00 check, with
+    Android's notification permission not granted. The variants: 121 streak saver,
     42 streak frozen, 16 inactive, 10 seasonal, 9 pre-streak-saver, 6 unhinged and 8 others. The 121 are
     11 icon designs times 11 names, with no variant per hour or per streak length (EV-0103). After a lesson
     the icon goes back to a standard one; the "extended" variant is switched off in this build (EV-0109).

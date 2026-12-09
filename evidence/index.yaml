@@ -4132,3 +4132,130 @@ evidence:
   artifact: workspace/longitudinal/clock-runs/q050-lapse-20261207/observation.md
   sha256: f0e878dd8f946a9d958b66ecb08239014b2da0e7b133d5e3c18e66a8d5c615e6
   collected_by: chief
+- id: EV-0148
+  kind: device-observation
+  title: 'A tap on the practice reminder, offline: the app starts a lesson by itself 2 s later, the shade
+    empties, the icon stays; no lesson runs offline (Q-050)'
+  collected: '2026-12-08'
+  source: duo-root emulator, the yes install loaded from the snapshot q055-day1-offline; one tap on the
+    reminder in the shade (adb input tap), uiautomator text and screenshots, Android event log and ActivityTaskManager
+    lines (logcat), scripts/clock-run.sh dumps before and after, Frida observe hooks; folder workspace/longitudinal/clock-runs/q050-tap-20261208
+  summary: 'ONE install on ONE emulator, ONE tap. NETWORK OFF from the boot (airplane mode, packet block,
+    no ping); the device clock was the snapshot''s own, 22:08 on 2026-12-03, 4 d 22 h behind real time,
+    and was not moved before the tap. Before: the shade held the reminder ''Ready to practice?'' (tag
+    practice, id 0, button ''Remind me later'') and its group summary; icon alias StreakSaverLauncherAlarmClock;
+    one icon alarm for 00:59:30; no process of the app. (1) The tap started two activities at once: .splash.LaunchActivity
+    (MAIN/LAUNCHER, new task, clear task, with extras) and on top .feature.notifications.NotificationTrampolineActivity
+    with the action ''practice''. Android logged notification_clicked, cancelled the reminder (reason
+    1, click) and 0.6 s later its summary (reason 2). (2) The trampoline finished itself after 0.65 s.
+    2.0 s after the tap the app started .session.SessionActivity with extras, with no further touch; it
+    was displayed and finished itself 0.33 s later. The user was left on the home path under a bar ''YOU
+    ARE OFFLINE''. (3) After the tap: shade empty, nothing posted; the icon alias unchanged; the icon
+    alarm set anew for 00:50:30 and a new alarm APPWIDGET_UPDATE_REQUESTED for 00:49:00; RefreshWidgetWorker
+    queued; a widget intent with widget_copy_id=save_your_streak. (4) One tap on the path''s current node
+    gave the bubble ''Go online to take this lesson'': this install holds no lesson it can run offline.
+    LIMITS: one tap on one install, offline; what the session would have been online was not seen; the
+    extras of the intents were not read.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-tap-20261208/observation.md
+  sha256: 89f2ea9ad05def100ddf7cc3e7b0429085bbc0075359fa33b6a2d8b58a3b4225
+  collected_by: chief
+- id: EV-0149
+  kind: device-observation
+  title: 'Eight days offline after the tap: the icon ran until 12-09 and no alarm was held from 12-10,
+    one day later than without the tap (Q-050)'
+  collected: '2026-12-08'
+  source: 'duo-root emulator, the run of EV-0148 continued: scripts/clock-run.sh until, 23 hops, each
+    with dumpsys alarm, jobscheduler, notification, package, WorkManager work and a screenshot; Frida
+    observe hooks; logcat; folder workspace/longitudinal/clock-runs/q050-tap-20261208 (until.log, dumps
+    03 to 25)'
+  summary: 'ONE install on ONE emulator, the yes install after the one tap of EV-0148 (an open with no
+    lesson at 22:08 on 2026-12-03; its lesson was on 12-02). NETWORK OFF throughout. The device clock
+    was moved from the snapshot''s 22:09 on 12-03 (4 d 22 h behind real time) to 04:01 on 12-12 (3 d 8
+    h ahead) in 23 hops; each icon check ran at the end of its window, an hour after its set time. Evening
+    checks (set for 21:00:30): 12-04 StreakSaverLauncherInterrobang, 12-05 StreakSaverLauncherAlarmClock,
+    12-06 Interrobang, 12-07 StreakSaverLauncherEyes, 12-08 StreakSaverLauncher2Eyes, 12-09 Interrobang.
+    Checks after midnight: 12-04 StreakFrozenLauncher1ExclamationMarks, 12-05 StreakFrozenLauncher2ExclamationMarks,
+    from 12-06 the default icon, with a LOST_STREAK alarm beside the usual one from 12-06. The check at
+    01:35 on 12-10 set NO alarm; at 04:00 on 12-10, 12-11 and 12-12 only ExpireStalePushesWorker ran,
+    and the stepper found nothing else ahead. The run from the same snapshot without the tap (EV-0145)
+    had its last evening icon on 12-08 and no alarm from the check after the midnight of 12-09: with the
+    tap both are one day later, on the seventh midnight after the day of the open. Nothing was posted:
+    the shade was empty in all 23 dumps and Android''s event log has no notification_enqueue of the app.
+    The alarm APPWIDGET_UPDATE_REQUESTED set at the open fired once (01:49 on 12-04) and was not set again.
+    LIMITS: one run; each alias is one draw from its pool; the widget''s hourly update was not given by
+    hand, so no card was read; the code that decides the end is not decompiled (EV-0144).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-tap-20261208/until.log
+  sha256: 288f7f24003600da305af5a5bbc402425c359ff806946ad125debd8d0cc5d45e
+  collected_by: chief
+- id: EV-0150
+  kind: device-observation
+  title: 'The install that said no, offline, 6.7 to 14.7 days after its asks: no ask on two opens, a welcome-back
+    screen, then the profile ask; the icon ran (Q-050)'
+  collected: '2026-12-08'
+  source: duo-root emulator, the no install loaded from the snapshot q040-decline; two launcher starts
+    of the app (am start) and two taps on a close cross, uiautomator text and screenshots, scripts/clock-run.sh
+    dumps for 16 hops, Frida observe hooks, logcat; folder workspace/longitudinal/clock-runs/q050-noinstall-20261208
+  summary: 'ONE install on ONE emulator: the trial user who declined both notification asks at 02:43 and
+    02:49 on 2026-12-02 (POST_NOTIFICATIONS not granted, no widget, control arms). The snapshot was saved
+    online; at the load Android set the clock to the real time within the same second (+6 d 17 h 12 min).
+    Airplane mode was on 0.5 s after the load and the packet block 3.5 s after; Play services logged ERR_SERVICE_NOT_AVAILABLE,
+    nothing was delivered. From then NETWORK OFF. The clock was the real one for the first open (20:10
+    on 12-08) and was then moved to 20:10 on 12-16, 8 days ahead, in 16 hops. (1) At the jump the app
+    ran what had fallen due in one moment (unhinged and unextended icon workers); what is left: two icon
+    alarms for 21:00:30 and UNHINGED_APP_ICON_UPDATE for 02:42:29 on 12-09, seven days after the sign-up.
+    (2) First open, 6 d 17 h after the asks, after am kill: the home path, ''YOU ARE OFFLINE'', streak
+    0; no sheet, no banner, no notification ask, no widget promotion within 14 s. (3) Hops: icon aliases
+    on seven evenings from the open''s day, 12-08 to 12-14 (StreakSaverLauncher2AlarmClock, EmojiQuestionMark,
+    ExclamationMarks, 2EmojiQuestionMark twice, 3EmojiQuestionMark, 4Eyes), each set back to default after
+    midnight; the 7-day unhinged alarm fired at its window''s end on 12-09, UnhingedAppIconUpdateWorker
+    ran and the icon did not change; the check at 01:16 on 12-15 set NO alarm. Nothing was posted. (4)
+    Second open, 14 d 17 h after the asks and 8 days after the first open: ReactivatedWelcomeActivity,
+    ''Welcome back! It’s so good to see you again!'' with ''START MINI REVIEW'' and a close cross; the
+    cross led to SignupActivity, ''Let’s create a profile so you can keep learning!'' with ''CREATE PROFILE'';
+    its cross led to the home path. No notification ask. LIMITS: both opens offline, so a home message
+    that needs a connection could not show; no lesson starts offline, so the ask at a lesson''s end was
+    out of reach; a load with the emulated radio set off (gsm voice off, data off) moved the clock all
+    the same.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-noinstall-20261208/observation.md
+  sha256: 5b1a797f14094a3b42821499b2a60d6e6cd7c59bca665f6b2527cf9fcc7d398a
+  collected_by: chief
+- id: EV-0151
+  kind: device-observation
+  title: 'The install that said no, its first week offline: the icon at 12:00, 18:00 and 21:00, two frozen
+    nights, three lost-streak evenings, then no alarm (Q-050)'
+  collected: '2026-12-08'
+  source: duo-root emulator, the no install loaded from the snapshot q040-decline with its clock put back
+    by hand; scripts/clock-run.sh until, 18 hops, each with dumpsys alarm, jobscheduler, notification,
+    package, WorkManager work and a screenshot; Frida observe hooks; logcat (WorkManager results); folder
+    workspace/longitudinal/clock-runs/q050-noinstall-week1-20261208
+  summary: 'ONE install on ONE emulator: the trial user who declined both notification asks on 2026-12-02
+    (POST_NOTIFICATIONS not granted, no widget, control arms), one lesson at the sign-up, never opened
+    again in this run. NETWORK OFF: right after the load one root command turned automatic time off and
+    airplane mode on and then set the clock back to the snapshot''s own 02:56:06 on 12-02 (6 d 17 h behind
+    real time), before the overdue alarms were delivered; all six alarms of the sign-up were still waiting.
+    The clock was then moved to 03:42 on 12-09 (7 h ahead of real time) in 18 hops, each alarm at the
+    end of its window, an hour after its set time. Baseline: five UNHINGED_APP_ICON_UPDATE alarms (00:00:30
+    on 12-03 and 12-04; 02:42:29 on 12-03, 12-05 and 12-09) and UNEXTENDED_STREAK_APP_ICON_UPDATE for
+    00:46:30 on 12-03. The day after the lesson: checks set for 12:00:30, 18:00:30 and 21:00:30 enabled
+    PreStreakSaver3Launcher, PreStreakSaver7Launcher and StreakSaverLauncherAlarmClock. After the midnights
+    of 12-04 and 12-05: StreakFrozenLauncher1IceCube and StreakFrozenLauncher3Siren; evenings 12-04 and
+    12-05: StreakSaverLauncher3Eyes and Interrobang. After the midnight of 12-06 the default icon and
+    a LOST_STREAK alarm beside the usual one; evenings 12-06 to 12-08: StreakSaverLauncher2ExclamationMarks,
+    3ExclamationMarks, Eyes, each set back to default after midnight. The check at 01:14 on 12-09 set
+    NO next icon alarm; after the 7-day unhinged alarm the app held none and the stepper found nothing
+    ahead. Each of the five unhinged alarms started UnhingedAppIconUpdateWorker (SUCCESS) and none enabled
+    an unhinged icon; that worker also ran with the flaky-midnight checks of 12-07 to 12-09. Nothing was
+    posted: the shade was empty in all 19 dumps and the event log has no notification_enqueue of the app.
+    LIMITS: one run; each alias is one draw; the clock was set back by hand after a jump of 2 s, and the
+    app''s live process saw both changes before the first hop dropped it.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q050-noinstall-week1-20261208/observation.md
+  sha256: 2ba35751ba4bb4c8b7a968178cc7b7d7b338a3fa8b0a4cc0c1dcb31c55a0c783
+  collected_by: chief

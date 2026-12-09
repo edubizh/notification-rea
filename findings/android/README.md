@@ -30,7 +30,7 @@ The server decides what to send, and the phone wraps a layer of its own around i
 - **What it adds.** It can post a push again an hour later if it is still showing. The code that decides which pushes get this copy did not decompile, and its one readable helper covers 15 types [inferred from EV-0079, EV-0110]. On the one install we watched, that copy came from the server instead: a silent push, one hour after the phone's receipt, made the phone post the showing reminder again [observed: EV-0129]. For a streak saver, an experiment adds a last call at 23:50 [confirmed: EV-0078].
 - **Besides pushes.** It sets a streak alarm at a time the user picks, with Android's alarm-clock call. The alarm's channels have no sound: it vibrates, full screen when Android allows [confirmed: EV-0077, EV-0110]. It has 212 alternative home-screen icons and names for the states of the streak [confirmed: EV-0065, EV-0080]. In code, it can also post a practice reminder of its own [confirmed: EV-0080].
 - **The asks.** A primer in onboarding. Then, while notifications stay off, two experiment arms add up to 8 or 12 more asks at the end of lessons (9 or 13 with a friend-streak exception), spaced 2, then 7, then 14 days apart [confirmed: EV-0081, EV-0094, EV-0109]. Users who already allow notifications can be offered the streak alarm [confirmed: EV-0097].
-- **The icon.** On a day without a lesson, the icon changes at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103]. That each step looks more alarmed is our reading of the code's names [inferred from EV-0103, EV-0110]. On one device the 21:00 step was seen as it ran, and the two icons seen fit that reading: half-closed eyes before it, red eyes on a dark face and an alarm clock in the name after it [observed: EV-0124, EV-0130].
+- **The icon.** On a day without a lesson, the icon changes at 12:00, 18:00 and 21:00, and goes back after midnight [confirmed: EV-0102, EV-0103]. That each step looks more alarmed is our reading of the code's names [inferred from EV-0103, EV-0110]. On one device the 21:00 step was seen as it ran, and the two icons seen fit that reading: half-closed eyes before it, red eyes on a dark face and an alarm clock in the name after it [observed: EV-0124, EV-0130]. On the install that said no, offline with the clock moved, all three steps ran on the day after its lesson, with Android's permission not granted [observed: EV-0151]. On both installs the icon ran for the day of the last open and the six days after it, then the app held no alarm [observed: EV-0145, EV-0147, EV-0149, EV-0150, EV-0151].
 - **Values from the server.** For each user, the server computes a 2-hour response rate to notifications and a probability of returning tomorrow. The app fetches both. The first can make a practice reminder vibrate, and the second feeds an experiment that gives a free streak freeze [confirmed: EV-0106, EV-0107, EV-0108].
 - **The phone reports its timezone.** The app compares the zone saved on the user with the phone's own, and queues a change when they differ [confirmed: EV-0125]. On the one install we watched, the saved user followed the phone's zone twice with the app never opened, the first time after 2 hours 23 minutes and not at the first process start; the two pushes received in between carried the zone the phone had been on [observed: EV-0123, EV-0126, EV-0128].
 - **Seen on a device,** on one install in the two days after its one lesson [observed: EV-0124, EV-0126, EV-0127, EV-0129, EV-0130, EV-0131]: the first reminder was sent 24 hours after the lesson; the server sent each push six times in 80 minutes while the phone was offline, and did not repeat a push the phone had confirmed; the phone showed the first delivery of each and nothing for the repeats, and the second reminder replaced the first in the shade; one hour after the phone had confirmed them, the server had it post the showing reminder again, with a new alert; a streak saver came at 22:28 with a red countdown to midnight, on a channel of high importance, and stayed beside the reminder; and on that evening without a lesson the icon and the widget had changed before any push had reached the phone.
@@ -199,8 +199,8 @@ That is hypothesis H-06 in a mixed form. The offline clock run (Q-050) will show
 - **After a lesson** the icon probably goes back to a standard one, and only the midnight check stays set. The method that does this decompiled incorrectly, so this is a reading; three skeptics marked it down in the playbook's audit of 2026-12-02 [inferred from EV-0109]. The "extended" variant is switched off in this build [confirmed: EV-0109].
 - **Other states** [confirmed: EV-0102, EV-0104, EV-0109]:
   - A broken heart ("Duolingo💔" where emoji names apply) when the streak state changes before noon, reset at midnight.
-  - For a streak of 0: "unhinged" icons on timers of 1, 3 and 7 days, which start at onboarding and restart whenever an inactive icon is set. Inactive icons are drawn from pools within day windows, whose exact meaning is our reading [inferred from EV-0109].
-  - Within 6 days of the last activity, for a user with at least one session, a lost-streak icon at 21:00 or at midnight.
+  - For a streak of 0: "unhinged" icons on timers of 1, 3 and 7 days, which start at onboarding and restart whenever an inactive icon is set. Inactive icons are drawn from pools within day windows, whose exact meaning is our reading [inferred from EV-0109]. On the no install the sign-up's five timers each fired and enabled no icon, also the 7-day one with the streak at 0 [observed: EV-0150, EV-0151].
+  - Within 6 days of the last activity, for a user with at least one session, a lost-streak icon at 21:00 or at midnight. On a device the icon ran on the day of the last open and the six days after it, in five legs on two installs [observed: EV-0145, EV-0147, EV-0149, EV-0150, EV-0151].
 - **From the server.** The push type `app_icon_update` names an icon in its body, and the app applies it. One example in the code is a seasonal icon for a Pokémon promotion in late 2026 [confirmed: EV-0104].
 - **Gates.** Experiments named `reng_android_*` govern the zero-streak icons: their cooldown, their pool and how many there are. Three icon conditions are pinned to CONTROL in this build [confirmed: EV-0104, EV-0109].
 
@@ -306,6 +306,7 @@ The re-ask checks we read test only whether notifications are off now [confirmed
   - A bottom sheet of the same name says "We'll send you reminders so you don't forget to practice." [confirmed: EV-0109]. That the message is shown as this sheet is our reading of the names [inferred from EV-0109].
   - A home banner says "You're missing out on Duo's reminders!". What triggers it was not traced [confirmed: EV-0109].
 - **The widget instead.** The widget promotion has a variant for users with notifications off: "Don't like notifications? Try our widget instead!". What triggers it was not traced [confirmed: EV-0086, EV-0096].
+- **On a device, so far.** Two opens of the no install, offline, 6.7 and 14.7 days after its two asks, showed no ask for notifications on the home screen. The second showed a welcome-back screen and then the profile ask [observed: EV-0150]. The ask at a lesson's end was out of reach, because no lesson starts offline [observed: EV-0148]. The details and what an offline open cannot say are under "Two opens of the install that said no".
 - **The settings route.** One method builds the intent to the app's notification settings, falling back to the app's details page, and 12 places call it [confirmed: EV-0082].
 
 This checks H-22: the 8 or 12 asks (9 or 13 with the exception) at 2, 7 and 14 days are in the code, but only in two arms of one experiment. By headline, two of the four hooks are a loss or a warning, one a habit and one about status. The mock pushes lean to loss, as in "You fell to #5!" (`copy-templates.md`, `findings/prior-art.md`).
@@ -364,7 +365,7 @@ The app keeps the server's experiment assignments as readable JSON in its own fi
   - `notif_port_android_remove_resend_to_backend_v2`: `backend_targeted` on one, `backend` on the other. By its name this experiment moves the remove-and-resend from the phone to the server. That would make the one-hour copy a server send for some users [inferred from EV-0119]. On the yes install, whose arm is `backend`, that is what happened on 2026-12-03: the first pushes said `resend_driver: backend`, and one hour after their delivery the server sent the re-post ("A received push, end to end", below) [observed: EV-0126, EV-0129]. The `backend_targeted` arm of the other install was not seen at work.
 - **Not found:** no entry's name contains `local_practice`, so the flag behind the phone's own practice reminder is not among the 554 under that name.
 - **What this does to the matrix** (`findings/longitudinal/README.md`): it treats every arm as independent and equally likely. On these two installs the three arms that add the most notifications are all control and not eligible. That is two draws, but "not eligible" on both suggests those experiments are closed to new users for now [inferred from EV-0119].
-- **Not shown on a device:** the cadence of the re-asks. Both installs are control, where the code allows two asks at least 3 days apart, so it takes days. The clock run can show the phone's side of it (Q-050).
+- **Not shown on a device:** the cadence of the re-asks. Both installs are control, where the code allows two asks at least 3 days apart, so it takes days. An offline clock run cannot show it: the ask comes at a lesson's end, and no lesson starts offline on these installs [observed: EV-0148]. The no install's asks are more than three days old on the real clock by now, so one lesson on it, online, would test for that screen (Q-040).
 
 ### Telemetry
 
@@ -492,6 +493,16 @@ These are read from the intents the app created as it built each notification, s
 - **A swipe.** One service intent carries the same ids and `handle_delete`: a proxy service, so a dismissal is reported.
 - **"Remind me later".** Two service intents carry it. One goes to the app's notification service with the action `REMIND_LATER`, the title and the body. The other goes to the same proxy service with the type `practice_remind_me_later` and wraps the first. That the button fires the proxy, which reports the tap and passes the first one on, is our reading of that wrapping. Either way the button starts a service and no activity.
 
+### A tap on the reminder, made offline (Q-050)
+
+One tap, on 2026-12-08, on this install as the snapshot of 22:07 on 2026-12-03 holds it: the reminder "Ready to practice?" in the shade, the network off, the clock the snapshot's own [observed: EV-0148]. It is one tap on one install.
+
+- **The pair is what the tap starts.** Android started the launch activity in a new, cleared task and the trampoline on top of it with the action `practice` [observed: EV-0148]. That is the pair read from the intents above [inferred from EV-0126].
+- **Then the app starts a lesson by itself.** The trampoline closed itself after 0.65 seconds. 2.0 seconds after the tap, with no further touch, the app started its lesson screen (`SessionActivity`) [observed: EV-0148]. So a tap on this reminder leads into a lesson and not onto the home screen [inferred from EV-0148: one tap, offline].
+- **Offline the lesson closed at once.** The lesson screen finished itself 0.33 seconds after it was drawn and left the home path under a bar "YOU ARE OFFLINE". A tap on the path's current lesson gave "Go online to take this lesson" [observed: EV-0148]. Which lesson a tap opens with a network was not seen.
+- **The shade emptied.** Android cancelled the reminder at the click and its group's summary 0.6 seconds later. The app posted nothing [observed: EV-0148].
+- **The icon stayed.** The streak-saver icon was still on after this open without a lesson. The app set the icon's alarm anew, for 00:50:30 where it had been 00:59:30, and set an alarm of its own for the widget [observed: EV-0148].
+
 ### Against the simulator
 
 The simulator's side of this table is simulated, from its rules; the other side is the one install [observed: EV-0124, EV-0126, EV-0127, EV-0129, EV-0130, EV-0131].
@@ -570,7 +581,7 @@ All rows [observed: EV-0137]. Each check was `UnextendedStreakAppIconUpdateWorke
 - One install, one run and one control. Each alias is one draw from its pool.
 - The phone's copy of the user never changed, and no server was asked. A phone that is online would have had its user refreshed, and its pushes.
 - Each icon check ran at the end of its window, an hour after its set time.
-- Not tried: a tap on the reminder, the re-asks of the no install and an exact alarm (Q-050, Q-046). The days past the third are the next section.
+- Not tried in this run: a tap on the reminder, the no install and an exact alarm. The days past the third are the next section; the tap and the no install came on 2026-12-08 ("A tap on the reminder, made offline", "The phone by itself after a tap, and on the install that said no"). An exact alarm waits for Q-046.
 
 ## The phone by itself, a month offline: the lapse to day 30, then one open (Q-050)
 
@@ -619,7 +630,7 @@ After 24 days without an alarm the app was opened once from the launcher, still 
 
 - **The first screen** was a full-page Duo with the line "Am I dreaming? You came back!" and one button, "LET'S GO!" [observed: EV-0147]. The phone had no network, so the app chose that screen by itself [inferred from EV-0147].
 - **The open re-armed the icon.** A minute later the app held a lost-streak alarm for 21:00:30 that day and the widget's own alarm for 00:37 the next day, and the widget said "Ready to start learning?" [observed: EV-0147].
-- **The icon then ran for seven evenings and stopped again.** From 01-02 to 01-08 each 21:00 check enabled a streak-saver alias and each check after midnight set the icon back to default. The check after the seventh midnight set no alarm, and none was held on the two mornings after [observed: EV-0147]. The first leg had the same shape after the lesson: the last evening check six days after it, and no alarm from the seventh midnight [observed: EV-0145]. So on this install an open without a lesson started the icon's week again [inferred from EV-0145, EV-0147].
+- **The icon then ran for seven evenings and stopped again.** From 01-02 to 01-08 each 21:00 check enabled a streak-saver alias and each check after midnight set the icon back to default. The check after the seventh midnight set no alarm, and none was held on the two mornings after [observed: EV-0147]. The first leg had the same shape after the lesson: the last evening check six days after it, and no alarm from the seventh midnight [observed: EV-0145]. So on this install an open without a lesson started the icon's week again [inferred from EV-0145, EV-0147]. Three more legs on 2026-12-08 agree, one of them on the other install (the section after this one).
 - **The count of days away went on.** After the open the widget still counted from the streak's last day: 33 and 37 days [observed: EV-0147].
 - **Nothing was posted,** at the open or after it: no notify call and no channel in the 64 hops of the whole session [observed: EV-0145, EV-0147].
 
@@ -629,7 +640,39 @@ After 24 days without an alarm the app was opened once from the launcher, still 
 - The phone's copy of the user never changed, and no server was asked. A phone that is online would have had its pushes, its user refreshed and a new widget timeline every day.
 - Each icon check ran at the end of its window, and each hop started the app, as in the pilot.
 - Android's hourly widget update did not run with the hops. One update given by hand is the only card seen after day 7 without an open.
-- One open, a warm start, the first screen only. No tap and no lesson were tried, and the no install was not run (Q-050's last slice).
+- One open, a warm start, the first screen only. No tap and no lesson were tried, and the no install was not run. Both came on 2026-12-08 (the section after this one).
+
+## The phone by itself after a tap, and on the install that said no (Q-050)
+
+Three runs on 2026-12-08. **In all three the network was off and the clock was not the real one,** except at the first open of the no install, where it was. The yes install, from the snapshot of 22:07 on 2026-12-03, after the one tap above: 8 days and 6 hours of clock in 23 hops [observed: EV-0149]. The no install, from its snapshot of 02:56 on 2026-12-02: its first week untouched, 18 hops [observed: EV-0151]; and, from a second load, two opens of the app 6.7 and 14.7 days after its two asks, with 16 hops between them [observed: EV-0150]. Each check ran at the end of its alarm's window, an hour after its set time. Nothing here says what the server sends.
+
+### The icon's week counts from the last open
+
+- **After the tap the icon went on as in the month's run, and stopped a day later.** Frozen icons after the midnights of 12-04 and 12-05, the default icon from 12-06, a streak-saver icon every evening to 12-09. The check at 01:35 on 12-10 set no alarm, and the app held none on the two days after [observed: EV-0149]. Without the tap, from the same snapshot, the last evening icon was on 12-08 and the alarms ended after the midnight of 12-09 [observed: EV-0145]. The tap is the only difference between the two runs.
+- **Five legs now end the same way, on two installs.** The check after the seventh midnight following the day of the last open set no alarm: after the sign-up of 12-02 on the yes install and on the no install (12-09), after the open of 01-02 (01-09), after the tap of 12-03 (12-10) and after the no install's open of 12-08 (12-15) [observed: EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. So the icon runs for the day of the last open and the six days after it, with or without a lesson at that open [inferred from the same five]. That fits the code's "within 6 days of the last activity" if an open counts as activity [inferred from EV-0109]. It is not seven times 24 hours: the tap came at 22:08, and the evening check of 12-10 was not set [observed: EV-0149]. The methods that decide it did not decompile [confirmed: EV-0144].
+
+### The install that said no: the icon needs no permission
+
+- **Its first week had the same shape as the yes install's.** Frozen icons after the first two midnights without a lesson, the default icon after the third, three evenings of streak-saver icons for a streak that was gone, and no icon alarm from the check after the midnight of 12-09 [observed: EV-0151; the yes install: EV-0145]. The aliases differ, each one draw from its pool. Android's notification permission was not granted at any point, and nothing was posted [observed: EV-0151].
+- **The day after the lesson had the three steps the code names.** The checks set for 12:00:30, 18:00:30 and 21:00:30 enabled `PreStreakSaver3Launcher`, `PreStreakSaver7Launcher` and `StreakSaverLauncherAlarmClock` [observed: EV-0151]. On the yes install the 18:00 icon had been seen in place and the 21:00 step as it ran [observed: EV-0124, EV-0130]; this is the whole day in one run.
+- **The sign-up's five "unhinged" timers fired and showed nothing.** They were set for the next two midnights and for 1, 3 and 7 days after the first launch [observed: EV-0117, EV-0151]. Each started `UnhingedAppIconUpdateWorker` on its day, and none enabled an unhinged icon, also not the 7-day one, when the streak was 0 [observed: EV-0150, EV-0151]. What that worker tests is in the unread methods [confirmed: EV-0144]. The yes install lost these timers at its restart [observed: EV-0120], so this is the first run that had them.
+- **An open started the week again here too.** After the open of 12-08, seven evenings of streak-saver icons, 12-08 to 12-14, each set back after midnight, then no alarm [observed: EV-0150].
+
+### Two opens of the install that said no
+
+Both offline, so both say what the app shows by itself, and neither can show a message that needs the server [observed: EV-0150].
+
+- **6 days 17 hours after the two asks:** the home path, streak 0, the bar "YOU ARE OFFLINE". No sheet, no banner, no ask for notifications and no widget promotion in the 14 seconds watched [observed: EV-0150].
+- **14 days 17 hours after them, 8 days after that first open:** a full screen "Welcome back! It’s so good to see you again!" with "START MINI REVIEW" and a close cross (`ReactivatedWelcomeActivity`). The cross led to "Let’s create a profile so you can keep learning!" with "CREATE PROFILE", the ask the sign-up had ended with [observed: EV-0150; the sign-up: EV-0112]. Its cross led to the home path. No ask for notifications [observed: EV-0150].
+- **The home message did not show.** By the conditions read in the code it was due at both opens: notifications off, more than 5 days since the last such dialog and past the 3-day cooldown [confirmed: EV-0109 for the conditions; observed: EV-0150 for its absence]. Offline that fits two readings equally: the message needs a connection or a gate we did not read, or it is not shown on this install.
+- **The welcome-back screens differ.** The yes install, opened 31 days after its lesson, got "Am I dreaming? You came back!" [observed: EV-0147]; this one, 14 days after its lesson, got "Welcome back!" with a review. Two opens, two installs: which of days away, the earlier open or the install decides is not known.
+
+### Limits of these runs
+
+- One tap, two opens, one run each. Each alias is one draw from its pool.
+- **No lesson starts offline on these installs** [observed: EV-0148]. So an offline clock run cannot hold an active day, and it cannot reach the ask at a lesson's end. Both need a lesson on an install that is online, on the real clock.
+- The no install's snapshot was saved online, and a load sets its clock to the present within a second. Its first week was run after putting the clock back by hand, offline, before the overdue alarms were delivered [observed: EV-0151]. The app's live process saw both changes of the clock; the first hop dropped it.
+- The opens were of an app whose process had been dropped. The extras of the tap's intents were not read. The widget's cards were not read in these runs.
 
 ## Open questions and limits of what we could see
 
@@ -638,6 +681,8 @@ After 24 days without an alarm the app was opened once from the launcher, still 
 - The cadence of 8 or 12 asks (9 or 13) is live only in two arms, and both test installs are control (Q-044). What "not eligible" means for a new user is read from the field's name.
 - Which arm of the free-freeze experiment applies which threshold, and whether CONTROL ever gives a freeze. The installs' stored arm is named `cooldown` (EV-0119).
 - From the sign-up (Q-040): a no on Android's own dialog, the primer's variant after a denial for good, what a yes on the second ask does (the dialog or the settings page), what computes `canShowNativeNotificationPermissionsModal`, and where the code's "MAYBE LATER" shows.
-- What triggers the home banner and the widget promotion for users with notifications off, and where the control arm's "Turn on reminders" screen sends the user.
+- What triggers the home banner and the widget promotion for users with notifications off, and where the control arm's "Turn on reminders" screen sends the user. Two offline opens of the no install showed none of them (EV-0150), which an open with a network has to repeat before it says anything about the triggers.
+- An active day on a device. No lesson starts offline on these installs (EV-0148), so no clock run has held one: what the phone does after a lesson on a later day is known from the code and from the sign-up's lesson only.
+- What a tap on the reminder opens with a network. Offline the app started a lesson screen that closed at once (EV-0148).
 - Whether the local practice reminder runs (Q-050). In code, it stops 6 days after the last XP (`copy-templates.md`). In three days offline on the yes install it did not run: the app set no alarm but the icon's and posted nothing [observed: EV-0137].
 - What the calendar and usage-stats permissions are for.

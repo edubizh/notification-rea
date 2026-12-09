@@ -448,11 +448,14 @@ asks:
     user without a profile.
   psych_levers: [the account is asked for after the first lesson and the first streak (something to lose), every notification ask comes before any account exists]
   confidence: observed
-  evidence: [EV-0112, EV-0116, EV-0118]
+  evidence: [EV-0112, EV-0116, EV-0118, EV-0150]
   notes: >-
     Two walks on 2026-12-02; neither created a profile, so an email address was never asked for and no
     email opt-in was seen. The web's counterpart is the sign-up that follows its onboarding
-    (findings/web/README.md).
+    (findings/web/README.md). The same screen came again once, in an offline clock run of the no install
+    (EV-0150): at an open 14.7 days after the sign-up and 8 days after the open before it, right after a
+    full screen "Welcome back! It's so good to see you again!" (START MINI REVIEW, a close cross). An
+    open at 6.7 days had shown neither.
 - id: A-ANDROID-SESSION-END-TURN-ON
   platform: android
   asks_for: notification_settings_reenable
@@ -468,9 +471,12 @@ asks:
   reask_policy: At most twice, at least 3 days apart.
   psych_levers: [loss framing (the streak in danger)]
   confidence: confirmed
-  evidence: [EV-0081, EV-0083, EV-0109]
-  open_questions: [Q-044]
-  notes: Read in the code of 6.106.7 (2508), not seen on a device.
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0148]
+  open_questions: [Q-040, Q-044]
+  notes: >-
+    Read in the code of 6.106.7 (2508), not seen on a device. An offline clock run cannot reach it: no
+    lesson starts offline on our installs (EV-0148). The no install's asks are more than three days old
+    on the real clock since 2026-12-05, so one lesson on it, online, would test for this screen (Q-040).
 - id: A-ANDROID-SESSION-END-CONTEXTUAL
   platform: android
   asks_for: notification_settings_reenable
@@ -522,12 +528,14 @@ asks:
   reask_policy: At least 5 days apart while notifications stay off. Its eligibility check has no count cap.
   psych_levers: [help framing (so you don't forget), loss framing (you're missing out)]
   confidence: confirmed
-  evidence: [EV-0109]
+  evidence: [EV-0109, EV-0150]
   open_questions: [Q-044]
   notes: >-
     Read in the code of 6.106.7 (2508), not seen on a device. The web's counterpart is
     A-WEB-HOME-TURN-ON-NOTIFICATIONS. That the message and the bottom sheet are one surface is inferred
-    from their names.
+    from their names. Two opens of the no install, offline, 6.7 and 14.7 days after its two asks, showed
+    neither the sheet nor the banner (EV-0150). Offline that leaves open whether the message needs the
+    server or a condition we did not read.
 - id: A-ANDROID-STREAK-ALARM-PROMO
   platform: android
   asks_for: exact_alarm_or_battery

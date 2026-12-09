@@ -124,6 +124,18 @@ adb shell reboot -p                                      # a cold boot takes the
 - Android's hourly widget update counts time since boot and does not run with the hops, so the streak widget is rebuilt only at the icon's checks. Where the card matters, give the update by hand after a hop, still offline: `adb shell "su 0 am broadcast -a android.appwidget.action.APPWIDGET_UPDATE -n com.duolingo/com.duolingo.streak.streakWidget.StreakWidgetProvider --eia appWidgetIds <id>"` (the id is in `dumpsys appwidget`).
 - The launcher's second page holds the widget: after any home key, swipe to it again before the next dump (`adb shell input swipe 900 1200 200 1200 200`).
 - Run an `until` of more than about ten hops with `run_in_background`, and pipe it through `tee` only: a `cut` or `grep` between the stepper and `tee` holds the log back until the end.
+- The first `guard` right after a load can be refused ("the packet block is missing"): run it again, in a loop of a few tries. It passed within seconds each time (2026-12-08).
+- No lesson starts offline on our installs ("Go online to take this lesson", EV-0148). A clock run holds days without a lesson only. An active day, and anything that shows at a lesson's end, needs an install that is online on the real clock.
+- A snapshot saved in airplane mode keeps its own clock at a load. One saved online (`q040-decline`) takes the Mac's clock within the same second, and about 19 seconds later Android delivers every alarm that fell due in between, all at once (EV-0150). To run such a snapshot from its own minute, send one root command right after the load, in this order, and only then `guard` (EV-0151):
+
+  ```bash
+  adb emu avd snapshot load q040-decline
+  adb shell "su 0 sh -c 'settings put global auto_time 0; settings put global auto_time_zone 0; cmd connectivity airplane-mode enable; date @1796198166'"   # 02:56:06 on 2026-12-02
+  ```
+
+  Airplane mode comes before the clock, so the clock is never a wrong one while a network is there. Check with `dumpsys alarm` that the sign-up's six alarms still wait. This snapshot is older than the hooks: push `workspace/tools/frida-server-17.30.0/frida-server` to `/data/local/tmp/` again. Turning the emulated radio off first (`adb emu gsm voice off`) does not keep the clock.
+- For about half a second at each such load the no install is online. A caution, not a finding: both installs are the same phone and the same package, and whether Firebase would hand the yes install's waiting pushes to the no install was not looked up. So do not leave the no install online while the yes install has a queue that is still to be read (Q-058). At the first load of 2026-12-08 Play services logged that it could not connect; the other two loads were not logged in their first second.
+- To open the app in a run, resolve the launcher entry first, because the icon's alias changes: `adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.duolingo`, then `am start -n` with that name. `uiautomator dump` gives the screen's text and bounds; one tap per call.
 
 ## Long runs and sleep
 

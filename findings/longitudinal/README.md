@@ -51,6 +51,8 @@ Limits to state next to the results:
 - A job that a hop crosses runs at the hop's hour, not at its own. The pilot's third stale-push job ran at 22:00 instead of 04:00 [observed: EV-0137].
 - A notification never leaves by its timeout in a clock run [inferred from EV-0136].
 - Android's hourly update of a home-screen widget counts time since boot too, so it does not run with the hops. The streak widget is rebuilt only when something else starts its refresh, and a card can look frozen for weeks that a real phone would have rebuilt every hour. Give the update by hand where the card matters (`am broadcast -a android.appwidget.action.APPWIDGET_UPDATE` to the provider, as root, still offline) [observed: EV-0146].
+- No lesson starts offline on our installs: the path says "Go online to take this lesson" [observed: EV-0148]. So the practice days of the table above cannot be run in a clock run from these snapshots, and neither can anything that shows at a lesson's end. An active day needs an install that is online, on the real clock.
+- A snapshot that was saved online takes the Mac's clock at a load, within the same second, and what fell due in between is delivered about 19 seconds later, all at once [observed: EV-0150]. To keep such a snapshot's own clock, one root command right after the load turns automatic time off and airplane mode on and then sets the clock back, before those alarms are delivered [observed: EV-0151]. A snapshot for a clock run is best saved in airplane mode, which keeps its clock by itself.
 
 Raw dumps stay in `workspace/longitudinal/clock-runs/<run>/`. Register them as `notification-log` and `device-observation` evidence. Each summary states the clock offset and that the network was off.
 
@@ -385,9 +387,27 @@ For the simulator this run speaks to the three rules the pilot left undecided, a
 - The phone's own count of the streak is the freezes held set against the days missed [inferred from EV-0146]. The simulator's freeze ledger covers the same two days, so its one count agrees with the phone on these days; what differs is the icon of the second morning, an inactive one on the phone in both runs [observed: EV-0137, EV-0145].
 - A shade with the 48-hour clean-up has a clean observation now, at 04:00 [observed: EV-0145]. A rule for the icon's week (seven days from the last lesson or open) and for the widget's count would be new.
 
+### A tap, and the install that said no (2026-12-08, Q-050)
+
+Three runs with the network off: the yes install after one tap on its reminder, 8 days and 6 hours of clock in 23 hops; the no install's first week untouched, 18 hops; and the no install opened 6.7 and 14.7 days after its two asks, with 16 hops between. The full account is in `findings/android/README.md` ("A tap on the reminder, made offline", "The phone by itself after a tap, and on the install that said no").
+
+- **A tap on the reminder leads into a lesson.** Android started the app's launch activity with a small trampoline on top, and two seconds later the app started its lesson screen by itself. Offline that screen closed at once and left the home path under "YOU ARE OFFLINE" [observed: EV-0148]. The shade emptied at the click, and the streak-saver icon stayed on [observed: EV-0148].
+- **The icon's week counts from the last open.** After the tap the icon went on one day longer than in the run without it: the last evening icon on 12-09 and no alarm from the midnight of 12-10, where the lapse had 12-08 and 12-09 [observed: EV-0145, EV-0149]. In five legs on two installs the icon ran on the day of the last open and the six days after it, and the next check set no alarm [observed: EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. The condition itself is still unread [confirmed: EV-0144].
+- **The icon needs no permission.** The install that declined both asks had the same week as the one that accepted: the three steps at 12:00, 18:00 and 21:00 on the day after its lesson, frozen icons after the first two midnights, three evenings of streak-saver icons for a streak that was gone, then no alarm [observed: EV-0151; the yes install: EV-0145]. It posted nothing, and Android's permission stayed not granted [observed: EV-0151].
+- **The sign-up's five "unhinged" timers fired and showed nothing** on that install, at the next two midnights and 1, 3 and 7 days after the first launch [observed: EV-0150, EV-0151].
+- **Two opens of the no install, offline, brought no ask for notifications.** At 6.7 days: the plain home path. At 14.7 days: "Welcome back! It’s so good to see you again!" with a mini review, then the profile ask of the sign-up again, then the home path [observed: EV-0150]. The code's home message for notifications that are off was due at both by the conditions we read [confirmed: EV-0109] and did not show; offline, that does not say whether it needs the server or is not shown on this install.
+- **Two limits found in the runs,** both now in Part 1: no lesson starts offline on these installs [observed: EV-0148], and a snapshot saved online takes the present clock at a load [observed: EV-0150].
+
+For the simulator (Q-050's last slice):
+- The icon's week has five legs now and one reading that fits them all: the day of the last open and six more. An open is an event the simulator already has (a contact without a lesson is another); the rule would count from it.
+- The icon chain runs with notifications off. In the rules it must not hang on the permission.
+- The day after a lesson has its 12:00 and 18:00 steps on a device now, as the rules have them from the code [confirmed: EV-0102]; the frozen icon came at the check after midnight in all four runs that had a freeze [observed: EV-0137, EV-0145, EV-0149, EV-0151].
+- An active day was not seen and cannot be in a clock run. The simulator's rules for the days with a lesson stay on the code and on the sign-up's one lesson.
+
 ### Still open
 
-- The rest of the clock run (Q-050, one slice left): a tap on the reminder and an open on the day after the lesson, a lesson offline if one works, and the no install's re-ask days. The lapse to day 30 is done. The run's data is not in the replay test yet: `findings/sim/observed/` has the pilot's three days only.
+- The rest of the clock run (Q-050, one slice left, with no device): the month, the tap and the no install's week in the replay test, and the rules they support. `findings/sim/observed/` has the pilot's three days only.
+- What a clock run could not reach: an active day, and the control arm's ask at a lesson's end. Both need a lesson on an install that is online on the real clock. The no install's asks are more than three days old by now, so one lesson on it would test for that ask (Q-040).
 - The fifth to eighth day without a lesson on the same install (Q-058): whether the pushes stop after the seventh day, as Duolingo says; whether the daily reminder stays at 20:01:34 or moves to 21:10, the minute of the second reconnect; and whether a streak saver came later on 2026-12-06. One more short reconnect reads it from Firebase's queue. No slice waits for it.
 - What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside. What could be made a rule from one install is one, labelled inferred; the rest is recorded as a disagreement (the section above).
 - A browser's web pushes and a test inbox for email have not been started.
