@@ -528,7 +528,7 @@ asks:
   reask_policy: At least 5 days apart while notifications stay off. Its eligibility check has no count cap.
   psych_levers: [help framing (so you don't forget), loss framing (you're missing out)]
   confidence: confirmed
-  evidence: [EV-0109, EV-0150]
+  evidence: [EV-0109, EV-0150, EV-0158]
   open_questions: [Q-044]
   notes: >-
     Read in the code of 6.106.7 (2508), not seen on a device. The web's counterpart is

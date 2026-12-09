@@ -2897,7 +2897,9 @@ evidence:
     Non-model arms: eligible when tomorrow return probability > 0.5 and days since the last decision >
     7 (3 for COOLDOWN); null prob -> ''null_tomorrow_prob''. Model arms read {latest|previous}_predicted_d7_lift_{0|1}_sf_app_open
     (index = freezes equipped) and award when lift >= 0.0 (MODEL_0) or 0.01 (MODEL_1). Logged as optimize_streak_freeze_decision
-    with streak_freeze_decision_used, num_streak_freezes_given, num_item_streak_freeze, source, decision_days_ago.'
+    with streak_freeze_decision_used, num_streak_freezes_given, num_item_streak_freeze, source, decision_days_ago.
+    SUPERSEDED on the comparison (2026-12-08, Q-045/Q-080): read as smali the test is a return probability
+    of 0.5 or LESS (cmpg-double ... if-gtz), see EV-0152; the "> 0.5" above is how jadx printed it.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/rea-bundles/p3-return-signals-20261201.bundle.json
@@ -3827,7 +3829,10 @@ evidence:
     with cancel(tag, id), and cancels the summary only if every non-summary member of the group matched.
     No notification type filter: any posted app notification qualifies. The literal stale_notif_condition
     (and after_two, notif_grouping_condition) appears nowhere in the decompiled sources or resources;
-    the payload switch is not read by name in readable code (undecompiled methods could still hold it).'
+    the payload switch is not read by name in readable code (undecompiled methods could still hold it).
+    Amended 2026-12-08 (Q-045/Q-080): 0 hits as well for stale_notif, after_two and notif_grouping in
+    the jadx fallback outputs of q045-smali (yp7 included) and in the strings of every classes*.dex (workspace/android/6.106.7-2508/q045-smali/B-icon-report.md,
+    "stale_notif").'
   platform: android
   app_version: 6.106.7 (2508)
   excerpt: "// jadx/sources/com/duolingo/feature/notifications/ExpireStalePushesWorker.java doWork\n \
@@ -4088,10 +4093,11 @@ evidence:
     one day, 12-02, not frozen; the streak file has lastExtendedDate 2026-12-02; none was rewritten offline.
     A file widget_timeline.json of 107 KB, written 22:47:59 on 12-02, holds a small and a medium timeline
     with 27 showTimestamp entries, layouts, copy, asset and state ids and expirationTimestamp 2026-12-04T03:05:32:
-    the server had sent the widget a timeline of cards, and it ran out on the first night of the run.
-    A file streak_freeze_optimization_variables_app_open.json holds values named LATEST_PREDICTED_D7_LIFT_0_SF_APP_OPEN
-    and ..._1_SF_APP_OPEN. Limits: one install, one draw per card; which code set the two freezes against
-    the missed days was not found.'
+    the server had sent the widget a timeline of cards. The stamp has no zone: read as UTC it ran out
+    at 22:05 on 12-03, before the run began; read as local time, at 03:05 on 12-04, after the first night''s
+    card (amended 2026-12-08, Q-080; it first said "it ran out on the first night"). A file streak_freeze_optimization_variables_app_open.json
+    holds values named LATEST_PREDICTED_D7_LIFT_0_SF_APP_OPEN and ..._1_SF_APP_OPEN. Limits: one install,
+    one draw per card; which code set the two freezes against the missed days was not found.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/longitudinal/clock-runs/q050-lapse-20261207/observation.md
@@ -4389,9 +4395,10 @@ evidence:
     with flags 0x24000000 (FLAG_NO_CREATE|FLAG_IMMUTABLE), cancel if found; nothing is scheduled. If resend_driver
     is absent or ''client'': with notif_android_targeted_local_resend not in experiment it schedules ONE_HOUR
     (xag.d, now+1h) for any type that reached the worker; in experiment it schedules only if yg90.a(tag)
-    (type in the 15-type set and both User.K0 and User.lastResurrectionTimestamp older than 14 days),
-    with has_decorators=false and is_targeted_local_resend=true added, else cancels. The tag is the notification_type
-    (tjt). The worker never schedules LATE_STREAK_SAVER. The string notif_port_android_remove_resend_to_backend_v2
+    (type in the 15-type set and both User.K0 and User.lastResurrectionTimestamp older than 14 days; User.K0
+    is in ms and defaults to the account''s creationDate, its field name unread), with has_decorators=false
+    and is_targeted_local_resend=true added, else cancels. The tag is the notification_type (tjt). The
+    worker never schedules LATE_STREAK_SAVER. The string notif_port_android_remove_resend_to_backend_v2
     does not occur in the decompiled tree.'
   platform: android
   app_version: 6.106.7 (2508)
@@ -4446,3 +4453,32 @@ evidence:
     \   // r12 empty -> do1.i arms nothing\nResurrectionUserActiveStartupTask (com.duolingo.user.b): zkb0.a(now,\
     \ now|null) ; bound to LifecycleStep.AppForegrounded (oj1 ~l.11889-11984)\n"
   collected_by: apk-analyst
+- id: EV-0158
+  kind: apk-static
+  title: 'Android 6.106.7: the NOTIFICATION_SETTING home message needs more than 5 days since notificationDialogLastShownInstant
+    (Q-080)'
+  collected: '2026-12-08'
+  source: 'jadx tree 6.106.7 (2508): defpackage/dzg.java case 4 (lines 66-80), defpackage/btj.java toString
+    (HomeDialogState); rg by the chief, 2026-12-08'
+  summary: Read in code. The eligibility lambda for the NOTIFICATION_SETTING home message (cit receiver)
+    returns false when user.P0 or cit.d.a(); else when HomeDialogState.isNotificationDialogHidden, or
+    Duration.between(notificationDialogLastShownInstant, now) <= 5 days, or the cooldown cit.c.a(y2u,
+    instant) fails, or (cit.b on, user.M empty, add-phone dialog not hidden, and addPhoneDialogFirstShownInstant
+    within 1 day). So the message needs MORE than 5 days since the last such dialog. The notifications-off
+    condition is not in this lambda. The P3 batch 2 run had the 5-day gate in its notes only (workspace/android/6.106.7-2508/p3-batch2-20261201/workflow-results.json);
+    no entry carried it until now.
+  platform: android
+  app_version: 6.106.7 (2508)
+  excerpt: "// jadx/sources/defpackage/dzg.java, case 4 (6.106.7 (2508)); z starts true\n            \
+    \    User user = (User) obj;\n                btj btjVar = (btj) obj2;\n                y2u y2uVar\
+    \ = (y2u) obj3;\n                cit citVar = (cit) this.receiver;\n                sv7 sv7Var = citVar.a;\n\
+    \                if (user.P0 || citVar.d.a()) {\n                    z = false;\n                }\
+    \ else {\n                    boolean z2 = btjVar.b;\n                    Instant instant = btjVar.a;\n\
+    \                    if (z2 || Duration.between(instant, sv7Var.g()).compareTo(Duration.ofDays(5L))\
+    \ <= 0 || !citVar.c.a(y2uVar, instant) || (((m5l) citVar.b).a() && (((str = user.M) == null || o980.Q0(str))\
+    \ && !btjVar.d && Duration.between(btjVar.c, sv7Var.g()).compareTo(Duration.ofDays(1L)) <= 0))) {\n\
+    \                        z = false;\n                    }\n                }\n                return\
+    \ Boolean.valueOf(z);\n// jadx/sources/defpackage/btj.java:44\n        return \"HomeDialogState(notificationDialogLastShownInstant=\"\
+    \ + this.a + \", isNotificationDialogHidden=\" + this.b + \", addPhoneDialogFirstShownInstant=\" +\
+    \ this.c + \", isAddPhoneDialogHidden=\" + this.d + \")\";\n"
+  collected_by: chief

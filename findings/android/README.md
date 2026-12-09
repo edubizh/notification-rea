@@ -306,7 +306,7 @@ The re-ask checks we read test only whether notifications are off now [confirmed
   - Outside the two global arms, a friend-streak ask stays: at most 3, at least 7 days apart.
   - The server assigns the arm, and the app does not show which one a user has (Q-044).
 - **On the home screen.**
-  - A home message, `NOTIFICATION_SETTING`, needs notifications off, more than 5 days since the last such dialog, and the 3-day cooldown above [confirmed: EV-0109].
+  - A home message, `NOTIFICATION_SETTING`, needs notifications off, more than 5 days since the last such dialog, the dialog not hidden, and the 3-day cooldown above [confirmed: EV-0109, EV-0158].
   - A bottom sheet of the same name says "We'll send you reminders so you don't forget to practice." [confirmed: EV-0109]. That the message is shown as this sheet is our reading of the names [inferred from EV-0109].
   - A home banner says "You're missing out on Duo's reminders!". What triggers it was not traced [confirmed: EV-0109].
 - **The widget instead.** The widget promotion has a variant for users with notifications off: "Don't like notifications? Try our widget instead!". What triggers it was not traced [confirmed: EV-0086, EV-0096].
@@ -521,7 +521,7 @@ The simulator's side of this table is simulated, from its rules; the other side 
 | the first reminder 23.5 hours after the lesson, at about 02:37 | sent at 03:07:12, 24 hours after it |
 | the icon checked at 12:00, 18:00 and 21:00 | at 19:26 the icon of the 18:00 row; the 21:00 check ran at 21:09:01 and set the streak-saver icon; the next check set for 00:59:30 |
 | a streak saver at 22:00 | a streak saver at 22:28:34 on the phone's clock, received live [observed: EV-0131] |
-| nothing else from the server that day | a second practice push, flagged churn prevention, at 16:52 on the phone's clock, which was 21:52 in the zone the user record then held [observed: EV-0126] |
+| nothing else from the server that day | a second practice push, flagged churn prevention, at 16:52 US Eastern, the Mac's zone (the phone was off), which was 21:52 in the zone the user record then held [observed: EV-0126; the phone off: EV-0123, EV-0124] |
 | no one-hour copy for a control install | none set by the phone; the server sent one, and the showing reminder was posted again an hour after its delivery [observed: EV-0129] |
 
 The simulator has the day's shape right for this one install: a reminder, the icon's steps, a streak saver in the late evening. Four things differ: the delay before the first reminder (24 hours, not 23.5), the streak saver's minute (22:28, not 22:00), the one-hour copy, which the simulator ties to an arm of the phone and which came from the server, and the extra practice push, for which it has no rule (Q-055). The three days after it, read from Firebase's queue, are compared in `findings/longitudinal/README.md`: there the reminder and the streak saver both left the hours the simulator gives them [observed: EV-0134].
@@ -673,7 +673,7 @@ Both offline, so both say what the app shows by itself, and neither can show a m
 
 - **6 days 17 hours after the two asks:** the home path, streak 0, the bar "YOU ARE OFFLINE". No sheet, no banner, no ask for notifications and no widget promotion in the 14 seconds watched [observed: EV-0150].
 - **14 days 17 hours after them, 8 days after that first open:** a full screen "Welcome back! It’s so good to see you again!" with "START MINI REVIEW" and a close cross (`ReactivatedWelcomeActivity`). The cross led to "Let’s create a profile so you can keep learning!" with "CREATE PROFILE", the ask the sign-up had ended with [observed: EV-0150; the sign-up: EV-0112]. Its cross led to the home path. No ask for notifications [observed: EV-0150].
-- **The home message did not show** [observed: EV-0150]. By the elapsed time it should have been due at both opens: notifications off, more than 5 days since the last such dialog and past the 3-day cooldown [inferred from EV-0109 and the time since the asks; the device's saved dates were not read]. The first open was watched for 14 seconds only. Offline that fits two readings equally: the message needs a connection or a gate we did not read, or it is not shown on this install.
+- **The home message did not show** [observed: EV-0150]. By the elapsed time it should have been due at both opens: notifications off, more than 5 days since the last such dialog and past the 3-day cooldown [inferred from EV-0109, EV-0158 and the time since the asks; the device's saved dates were not read]. The first open was watched for 14 seconds only. Offline that fits two readings equally: the message needs a connection or a gate we did not read, or it is not shown on this install.
 - **The welcome-back screens differ.** The yes install, opened 31 days after its lesson, got "Am I dreaming? You came back!" [observed: EV-0147]; this one, 14 days after its lesson, got "Welcome back!" with a review. Two opens, two installs: which of days away, the earlier open or the install decides is not known.
 
 ### Limits of these runs

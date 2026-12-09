@@ -265,8 +265,8 @@ rules:
     Android it arrives as a push of the kind streak_saver (EV-0069), and the phone ignores one that
     arrives before 20:00 local time (EV-0068). A streak freeze keeps the
     streak alive through a missed day it covers (EV-0015), so the saver also comes on the day after.
-    Whether a freeze the user holds keeps the saver back on the missed day itself is not known (H-14);
-    the simulator sends it. The timeout is what one install showed twice: the phone posts the streak
+    Whether a freeze the user holds keeps the saver back on the missed day itself (H-14): on our one
+    install it did not, on the two evenings with a freeze held (EV-0131, EV-0134); the simulator sends it. The timeout is what one install showed twice: the phone posts the streak
     saver with a red countdown and a timeout that ends at the first midnight after the post, so one
     that arrives a day late counts down to the wrong midnight (EV-0132, EV-0135). The hour is the
     published one. That install's three streak savers came at 22:28, 20:03 and 20:03, which
@@ -850,10 +850,12 @@ rules:
     it as one to six days after a lost streak (EV-0102, EV-0104). Read as smali (EV-0157): once the
     streak reads 0, a check sets the 21:00 alarm while the user has had a session and the last
     time the app came to the foreground is at most 6 days back, and sets none past that; the last
-    foreground is written when the app comes forward, not by a lesson. In five legs of offline
+    foreground is written by a startup task when the app comes forward; that no lesson writes it
+    is inferred, as no search for its other writers was made. In five legs of offline
     clock runs on two installs, the evening checks went on after the streak was lost and showed a
-    streak-saver icon each evening, each undone after midnight, on the day of the last open of the
-    app and the six days after it; the check after the seventh midnight set no alarm, and the app
+    streak-saver icon each evening, each undone after midnight, through the sixth day after the
+    last open of the app (where the last open was the lesson's, the lesson day itself had none, as
+    the streak was alive); the check after the seventh midnight set no alarm, and the app
     held none until the next open (EV-0145, EV-0147, EV-0149, EV-0150, EV-0151). An open with no
     lesson counted as much as a lesson: a tap on the reminder put the end one day later (EV-0149),
     an open 24 days after the checks had stopped started seven more evenings (EV-0147), and an open
