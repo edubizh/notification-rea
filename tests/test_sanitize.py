@@ -79,6 +79,61 @@ def test_har_sanitization(tmp_path: Path) -> None:
     assert "/users/[ID" in entry["request"]["url"]
 
 
+def test_a_third_party_request_keeps_its_names_and_loses_every_value() -> None:
+    # 2026-12-09: a sanitized web capture still held cookie-derived tracker ids (Facebook's fbp,
+    # Google's cid and _gid) in the query strings of third-party requests. Their names are not
+    # "sensitive" by any list, so everything a third party is sent is reduced to its shape.
+    tracker = {
+        "request": {
+            "method": "POST",
+            "url": "https://www.google-analytics.com/g/collect?v=2&cid=1234567890.1700000000&_gid=GA1.2.99",
+            "headers": [{"name": "Accept", "value": "*/*"}],
+            "queryString": [
+                {"name": "v", "value": "2"},
+                {"name": "cid", "value": "1234567890.1700000000"},
+            ],
+            "cookies": [],
+            "postData": {
+                "mimeType": "application/json",
+                "text": json.dumps({"fbp": "fb.1.1700000000.42", "events": [{"n": "PageView"}]}),
+                "params": [{"name": "fbp", "value": "fb.1.1700000000.42"}],
+            },
+        },
+        "response": {
+            "headers": [],
+            "cookies": [],
+            "content": {"mimeType": "text/plain", "text": "uid=abc123def456"},
+        },
+    }
+    own = {
+        "request": {
+            "method": "GET",
+            "url": "https://www.duolingo.com/api/1/me/get-messages?candidates=turningNotificationsOn",
+            "headers": [],
+            "queryString": [{"name": "candidates", "value": "turningNotificationsOn"}],
+            "cookies": [],
+        },
+        "response": {"headers": [], "cookies": [], "content": {"text": '{"messages": []}'}},
+    }
+    out = Sanitizer().har({"log": {"entries": [tracker, own]}})
+    text = json.dumps(out)
+    for leaked in ("1234567890.1700000000", "GA1.2.99", "fb.1.1700000000.42", "abc123def456"):
+        assert leaked not in text, leaked
+    third, first = out["log"]["entries"]
+    # what was asked of whom, and with which names, is still there
+    assert third["request"]["url"].startswith("https://www.google-analytics.com/g/collect?")
+    assert "cid=" in third["request"]["url"] and "_gid=" in third["request"]["url"]
+    assert json.loads(third["request"]["postData"]["text"]) == {
+        "fbp": REDACTED,
+        "events": [{"n": REDACTED}],
+    }
+    assert third["request"]["postData"]["params"] == [{"name": "fbp", "value": REDACTED}]
+    assert third["response"]["content"]["text"] == REDACTED
+    # the site's own requests keep their values, as before
+    assert "candidates=turningNotificationsOn" in first["request"]["url"]
+    assert first["response"]["content"]["text"] == '{"messages": []}'
+
+
 def test_text_patterns() -> None:
     s = Sanitizer()
     assert s.text(f"token {FAKE_JWT} end") == f"token {REDACTED} end"

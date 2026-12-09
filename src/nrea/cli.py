@@ -1,7 +1,7 @@
 """``nrea`` command line.
 
-validate | guard | status | evidence add | sanitize-har | notif-log | sim list | sim run
-| sim lifecycle | sim matrix
+validate | guard | status | evidence add | sanitize-har | notif-log | clock-next | clock-brief
+| push-script | sim list | sim run | sim lifecycle | sim matrix
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from nrea import clockrun, evidence, guard, notiflog, sanitize, status, validate
+from nrea import clockrun, evidence, guard, notiflog, pushdeliver, sanitize, status, validate
 from nrea.paths import RepoPaths
 from nrea.sim import files as sim_files
 from nrea.sim import lifecycle as sim_lifecycle
@@ -81,6 +81,27 @@ def _cmd_evidence_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_evidence_amend(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    try:
+        summary = (
+            Path(args.summary_file).read_text(encoding="utf-8").strip()
+            if args.summary_file
+            else None
+        )
+        evidence.amend(paths, args.id, summary=summary, title=args.title, artifact=args.artifact)
+    except (ValueError, OSError) as refused:
+        print(f"error: {refused}", file=sys.stderr)
+        return 1
+    print(f"{args.id} amended")
+    report = validate.validate(paths, check_artifacts=False)
+    if not report.ok:
+        for e in report.errors:
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _cmd_sanitize(args: argparse.Namespace) -> int:
     count = sanitize.sanitize_har_file(Path(args.src), Path(args.dst), args.literal or [])
     print(f"sanitize-har: {count} redaction(s) -> {args.dst}")
@@ -122,6 +143,38 @@ def _cmd_clock_brief(args: argparse.Namespace) -> int:
     except ValueError as err:
         print(f"clock-brief: {args.dump}: {err}", file=sys.stderr)
         return 2
+    return 0
+
+
+def _cmd_push_script(args: argparse.Namespace) -> int:
+    """Print the device script for one payload of ours (ADR 0005); the user id stays off stderr."""
+    try:
+        payload = pushdeliver.load(Path(args.file), args.type, args.variant)
+        uid = Path(args.uid_file).read_text().strip() if args.uid_file else None
+        script = pushdeliver.device_script(
+            payload,
+            sender=args.sender,
+            message_id=args.message_id,
+            sent_ms=args.sent_ms,
+            priority=args.priority,
+            uid=uid,
+        )
+    except (pushdeliver.PayloadError, OSError) as err:
+        print(f"push-script: {err}", file=sys.stderr)
+        return 2
+    sys.stdout.write(script)
+    return 0
+
+
+def _cmd_push_kinds(args: argparse.Namespace) -> int:
+    """Print `<kind> TAB <number of variants>` for each entry of a spec list, in its order."""
+    try:
+        listed = pushdeliver.kinds(Path(args.file))
+    except (pushdeliver.PayloadError, OSError) as err:
+        print(f"push-kinds: {err}", file=sys.stderr)
+        return 2
+    for kind, variants in listed:
+        print(f"{kind}\t{variants}")
     return 0
 
 
@@ -208,6 +261,12 @@ def build_parser() -> argparse.ArgumentParser:
     ea.add_argument("--excerpt-file", help="file holding a short sanitized excerpt")
     ea.add_argument("--by", help="who collected it (agent name or 'eli')")
     ea.set_defaults(func=_cmd_evidence_add)
+    em = esub.add_parser("amend", help="replace the summary, title or artifact of one entry")
+    em.add_argument("id", help="the entry, e.g. EV-0009")
+    em.add_argument("--summary-file", help="file holding the whole amended summary")
+    em.add_argument("--title")
+    em.add_argument("--artifact", help="path under workspace/ (sha256 recorded if it exists)")
+    em.set_defaults(func=_cmd_evidence_amend)
 
     h = sub.add_parser("sanitize-har", help="redact secrets/identifiers from a HAR")
     h.add_argument("src")
@@ -231,6 +290,22 @@ def build_parser() -> argparse.ArgumentParser:
     cb = sub.add_parser("clock-brief", help="one dump of a clock run in five lines")
     cb.add_argument("dump", help="a dump folder of scripts/clock-run.sh")
     cb.set_defaults(func=_cmd_clock_brief)
+
+    ps = sub.add_parser(
+        "push-script", help="the device script for one push payload of ours (offline only)"
+    )
+    ps.add_argument("file", help="one payload (a map), or a spec list with --type")
+    ps.add_argument("--type", help="the kind to take from a spec list")
+    ps.add_argument("--variant", type=int, help="apply the spec entry's n-th variant (from 1)")
+    ps.add_argument("--sender", required=True, help="the app's Firebase sender id")
+    ps.add_argument("--message-id", required=True)
+    ps.add_argument("--sent-ms", required=True, type=int, help="the device's clock, in ms")
+    ps.add_argument("--priority", default="normal", choices=["normal", "high"])
+    ps.add_argument("--uid-file", help="a file under workspace/ holding the install's user id")
+    ps.set_defaults(func=_cmd_push_script)
+    pk = sub.add_parser("push-kinds", help="the kinds of a spec list, with their variant counts")
+    pk.add_argument("file")
+    pk.set_defaults(func=_cmd_push_kinds)
 
     m = sub.add_parser("sim", help="replay the reconstructed rules over a synthetic user")
     msub = m.add_subparsers(dest="sim_cmd", required=True)

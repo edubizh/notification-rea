@@ -65,7 +65,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226]
   open_questions: [Q-050, Q-054, Q-058]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -78,7 +78,9 @@ notifications:
     the user has practiced that day. The clock run tests it (Q-050). In the Android code of 6.106.7
     (2508) it is the push type practice, on the Practice Reminder channel, or on a wobble-ding channel
     when the payload flags churn prevention or a frozen streak, unless it flags a streak earnback, which
-    takes the da-ding channel first (EV-0073). A "practice later" button can be attached.
+    takes the da-ding channel first (EV-0073). A "practice later" button can be attached. The handler
+    of practice pushes, and of resurrection pushes, also recounts the launcher badge (N-APP-ICON-BADGE),
+    unless a flag of the handler is set, and only after the handler's earlier gates [confirmed: EV-0226].
     The phone posts a reminder again an hour later when the payload leaves the re-send to the phone (no
     resend_driver, or "client"), and only while it is still showing, the streak freezes in the payload
     still match, and, for a targeted copy, the streak is not extended; under the experiment
@@ -151,6 +153,11 @@ notifications:
   conditions:
   - The user has a streak.
   - There is no lesson yet that day.
+  android_channel: >-
+    id_streak_saver_wobble_ding: the code's type-to-channel map sends the streak_saver type there,
+    while the plain id_streak_saver takes streak_freeze_used [confirmed: EV-0223, EV-0072]. On our
+    install the phone created and used its haptic form, id_streak_saver_wobble_ding_haptic
+    [observed: EV-0131].
   copy_examples:
   - Your 36 day streak ends in 10 minutes. One lesson saves it. (unsourced third-party article)
   - "It's your last chance. (the retention PM's paraphrase of the message, 2024)"
@@ -159,7 +166,7 @@ notifications:
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Saver row.'
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: observed
-  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159]
+  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0199, EV-0222, EV-0117]
   open_questions: [Q-042, Q-050, Q-054, Q-058]
   notes: >-
     Duolingo's former CPO calls it the first big win of the streak work (EV-0013). The retention PM
@@ -168,8 +175,18 @@ notifications:
     It is the second of the two notifications the streak sends in a day. Whether an equipped streak
     freeze suppresses it is unknown (H-14). In the Android code of 6.106.7 (2508) it is a push of type
     streak_saver, on a channel of high importance with a wobble-ding sound. The phone processes it only
-    from 20:00 local time. It posts it again an hour later while it is still showing, when the payload
-    leaves the re-send to the phone (EV-0156). Under an experiment, after that one-hour copy and only if
+    from 20:00 local time, unless the payload sets is_debug [confirmed: EV-0199]. The code posts a
+    streak saver as sticky, with Android's FLAG_NO_CLEAR (Android's rule: a swipe or Clear all leaves
+    such a notification in place), when the phone runs Android 13 or later, is not a Samsung above
+    Android 14 nor a TECNO, INFINIX or ITEL, has notifications on, and the notification signal's streak
+    field is 7 or more [confirmed: EV-0222]. Below 7 it does so only on XIAOMI, REALME, ZTE, LENOVO,
+    ONEPLUS, MOTOROLA or VIVO phones, or OPPO on Android 14 or later, in the experiment arm of
+    momentum_android_sticky_notif_ungate_low_streak [confirmed: EV-0222]. Where the signal's streak
+    value comes from, the payload or the phone, was not read. On our Google emulator, with a streak of
+    1, the test does not pass, so the code would not have made the streak saver received there sticky
+    [inferred from EV-0222, EV-0131, EV-0117]; whether the posted notification carried FLAG_NO_CLEAR
+    was not read from the phone's dump. It posts it again an hour later while it is still showing,
+    when the payload leaves the re-send to the phone (EV-0156). Under an experiment, after that one-hour copy and only if
     it came before 23:00, it adds a last copy at 23:50, so a streak saver at 22:00 never gets one
     (EV-0068, EV-0072, EV-0078, EV-0155). Received once, live, on one install (EV-0131): a data
     message of type streak_saver with the hint streak_saver_live, a timer that runs out at 00:00, red
@@ -199,14 +216,19 @@ notifications:
     streak_freeze_used in the Android code of 6.106.7 (EV-0069). A second type, duo_streak_freeze_used,
     sits among the social types and is shown while the app is in the foreground, as almost only social
     types are (EV-0069); it may be about a friend's shared streak, not the user's own (inferred).
+  android_channel: >-
+    id_streak_saver, the plain Streak Saver channel, by the code's type-to-channel map
+    [confirmed: EV-0223].
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Freeze Used row.'
   confidence: published
-  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146]
+  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146, EV-0223]
   open_questions: [Q-032, Q-035, Q-057]
   notes: >-
     Only the existence of the type is published, and only for iOS. On Android it is also a row of the
-    notification settings (EV-0111). Inferred from the row's name and from how a streak freeze works
-    (EV-0015): it is probably sent after a missed day has consumed a freeze. Whether that is at
+    notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
+    plain Streak Saver channel, while the streak_saver type goes to the wobble-ding variant
+    [confirmed: EV-0223]. Whether the server sends this type was not read (EV-0223). Inferred from
+    the row's name and from how a streak freeze works (EV-0015): it is probably sent after a missed day has consumed a freeze. Whether that is at
     midnight, the next morning or on the next app open is unknown; the simulator puts it at midnight,
     as a placeholder (R-STREAK-FREEZE-USED). By the count in the server's payloads, our own install used
     both of its freezes (2, then 1, then 0), while its saved user kept 2 (EV-0146); no push of this type reached it in the three days read from Firebase's
@@ -223,8 +245,9 @@ notifications:
     more than 7 days have passed since the last decision, or more than 3 in the COOLDOWN arm (EV-0152;
     the decompiled tree printed "above 0.5", EV-0108, which EV-0152 corrects). That the probability is
     the server's prediction is read from the field names and the fetch, and CONTROL uses one its caller
-    passes in (inferred). That a yes hands the freeze over is inferred too: what the callers do with
-    it was not read (EV-0152). The MODEL_0_THRESHOLD
+    passes in (inferred). That a yes hands the freeze over is inferred too. In one caller a yes starts
+    one job and then two more, a write to stored preferences and one other; whether that equips a
+    freeze was not read [confirmed: EV-0216]. The MODEL_0_THRESHOLD
     and MODEL_1_THRESHOLD arms instead need a predicted 7-day lift, read for the number of freezes
     held, of at least 0.0 or 0.01, and fall back to the return probability when there is no model
     value (EV-0108, EV-0111, EV-0152).
@@ -234,13 +257,15 @@ notifications:
   conditions:
   - The arm comes from retention_android_sf_app_open_cooldown_v8, and COOLDOWN is forced when
     retention_android_sf_app_open_refactor is in its experiment (EV-0152).
-  - CONTROL runs the same test only on a probability its caller passes in and fetches none; what
-    the callers do with a yes was not read (EV-0110, EV-0152).
+  - 'CONTROL runs the same test only on a probability its caller passes in and fetches none (EV-0110, EV-0152). In one caller a yes starts three jobs; whether they equip a freeze was not read [confirmed: EV-0216].'
+  - 'Before the arm''s test, the code answers no unless the streak count it reads is at least 1, a count it logs as num_item_streak_freeze is below 2, and the date of a stored timestamp (in jadx, the last override decision) is not today [confirmed: EV-0216]. Reading that count as the freezes held is inferred [inferred from EV-0216].'
+  - 'Then a daily draw (an MD5 hash of the user, the local date and a salt, below the constant 0.01) sends the decision down an override path, where the answer is a seeded coin in every arm, so a CONTROL user can get a yes [confirmed: EV-0216]. That a yes comes on about 0.5% of eligible user-days assumes a uniform hash and a fair coin [inferred from EV-0216].'
+  - 'When the freeze-used home message (StreakFreezeUsedDialogMessage) runs the same test and gets a yes, the code clears that message and does not show it [confirmed: EV-0216].'
   copy_examples:
   - You found a free Streak Freeze! Use it wisely.
   psych_levers: [reciprocity_gift, variable_reward, streak_commitment]
   confidence: confirmed
-  evidence: [EV-0108, EV-0110, EV-0111, EV-0152]
+  evidence: [EV-0108, EV-0110, EV-0111, EV-0152, EV-0216]
   open_questions: [Q-057]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. The label confirmed covers the
@@ -345,7 +370,7 @@ notifications:
   - 'Ready to start learning? (offline clock run: right after one open of the app on day 31; EV-0147)'
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: observed
-  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125, EV-0128, EV-0130, EV-0137, EV-0142, EV-0143, EV-0146, EV-0147, EV-0148]
+  evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125, EV-0128, EV-0130, EV-0137, EV-0142, EV-0143, EV-0146, EV-0147, EV-0148, EV-0218, EV-0217]
   open_questions: [Q-050]
   notes: >-
     The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). Seen on one
@@ -361,9 +386,17 @@ notifications:
     check, to a frozen card, a dark red one and then "Ignoring me?" with no streak number (EV-0137).
     A second offline run, of 30 days and then one open, saved a file from the server: a timeline of
     cards for two widget sizes with 27 timed entries, written at 22:47:59 on 12-02, with an expiry stamp
-    of 2026-12-04T03:05:32 that names no zone (22:05 on 12-03 if UTC, 03:05 on 12-04 if local)
-    (EV-0146). No reader of that file was found; the card builder that could be read takes the saved
-    user, streak and XP summaries and the clock, and no card list from the server (EV-0143). That the
+    of 2026-12-04T03:05:32 that names no zone (EV-0146). The code's reader takes it as local wall time,
+    so 03:05 on 12-04 [confirmed: EV-0218]. A reader of a server timeline exists. It runs only when the
+    feature flag android_enable_widget_sdui is on and the build's version code reaches
+    android_widget_sdui_min_version_code [confirmed: EV-0218]; their defaults, false and 100000, were
+    read as data in jadx, so for this build (2508) it is off unless the server turns it on (EV-0218). It
+    reads the timeline's zoneless expiry as the phone's local wall time, and refreshes when that time
+    has passed, when a placed small or medium widget has no entry already due, or when the last entry
+    has ended [confirmed: EV-0218]. That a usable timeline is then shown with the server's cards is
+    read in jadx only [inferred from EV-0218]. Whether the flags were on for our installs was not read.
+    The card builder that could be read takes the saved user, streak and XP summaries and the clock,
+    and no card list from the server (EV-0143). That the
     phone plays the timeline until it runs out and then builds cards itself is one reading (inferred);
     that it builds every card itself is the other. The provider asks Android for an update every
     hour, and each update, each icon check and an alarm of the app's own rebuild the card (EV-0143,
@@ -372,11 +405,18 @@ notifications:
     drawn from six in the code read, and the rule has no last step (EV-0142); on day 37 the words were
     "waiting for you", not one of the six, so that pool is incomplete (EV-0147). The card's freeze
     words ("No streak freezes!" on the second night) do not match the saved user, which kept two
-    freezes, and the step that produced them was not found (EV-0146). From 12:00 a card without a streak gets a
+    freezes (EV-0146). The step that picks that copy was read: the card code takes it when a sum of one
+    field over five freeze items is 0, and its random pool of five freeze copies cannot produce it
+    [confirmed: EV-0217]. That the field is the quantity held, and that the copy is then mapped to a
+    variant with the user's first name before the text is built, are read in jadx only [inferred from
+    EV-0217]; the final text's branches were not read. What gave a count of 0 is not settled: another
+    source of the user, the item field not being the quantity, the server timeline's cards, or another
+    reference in the code [inferred from EV-0217]. From 12:00 a card without a streak gets a
     crack that grows at 16:00 and 20:00 (EV-0142). In a clock run Android's hourly update does not
     move with the clock, so a card seen there after the last icon check is stale (EV-0146).
     Whether the phone works the picture out itself or plays a timeline the server sent earlier is
-    open. How the widget looks in the last minutes before midnight was not seen.
+    open: the code's timeline reader is off unless the server turns its flags on, and whether they
+    were on for our installs was not read (EV-0218). How the widget looks in the last minutes before midnight was not seen.
 - id: N-WEB-PUSH
   name: Web push notification
   surfaces: [web_push]
@@ -432,17 +472,37 @@ notifications:
   surfaces: [badge]
   delivery: unknown
   trigger: >-
-    Not published. Duolingo's VP of Growth describes it as the dot "that indicates there's something
-    new, or something unresolved" (2017).
+    Duolingo's VP of Growth describes the red dot as the one "that indicates there's something new, or
+    something unresolved" (2017) [published: EV-0043]. In the Android code of 6.106.7 (2508) the app
+    sets a launcher badge count of its own through the ShortcutBadger library, for one context
+    (LEARNING): 1 when the account's creation date (the field's name is from jadx) is not today and a
+    user field (R0, 10 when empty) minus a value of today is above 0, otherwise 0 [confirmed: EV-0226].
+    Reading the two values as the daily XP goal and today's XP is inferred [inferred from EV-0226].
+  timing: >-
+    The code recounts the badge at two moments: when the Home screen pauses, and when it handles a
+    practice or resurrection push, unless a flag of that handler is set and after its earlier gates
+    [confirmed: EV-0226]. That reaching the goal and then leaving Home clears it is inferred [inferred
+    from EV-0226].
   experiments:
   - 'Adding the red dot to the app icon (2017 or earlier): DAU +6%'
   psych_levers: [other]
-  confidence: published
-  evidence: [EV-0043]
-  open_questions: [Q-031, Q-032]
+  confidence: confirmed
+  evidence: [EV-0043, EV-0226]
+  open_questions: [Q-031, Q-032, Q-047]
   notes: >-
-    Known from one 2017 interview. Whether the badge is still set, on which platforms, and what sets
-    and clears it, is unknown (H-18).
+    The published part is one 2017 interview (EV-0043). The Android part was read in the code of
+    6.106.7 (2508) by one analyst and checked by a second reader; it was not seen on a device. The label
+    confirmed covers the Android code; the 2017 statement and its experiment stay published (EV-0043).
+    App code sets no badge number, badge icon type or showBadge on its own notifications: setShowBadge
+    is called only in Google Ads' code, and setNumber and setBadgeIconType only in the androidx builder,
+    fed by its defaults, by a copy from an existing notification and by Firebase's notificationCount
+    [confirmed: EV-0226]. So the dot that Android 8 and later shows while a notification is in the shade
+    comes from Android's default for channels, not from a choice in Duolingo's code [inferred from
+    EV-0226; platform default]. For H-18: on Android the code read still sets a badge count through
+    ShortcutBadger [confirmed: EV-0226]. Whether any launcher shows it was not seen, and ShortcutBadger
+    acts only on launchers it recognizes (the library's behavior, not read in this build), so the label
+    confirmed covers the code's call, not a badge seen by users (EV-0226). iOS and the web were not
+    read. Unread (EV-0226): the meaning of the two values in the count, and the handler's flag.
 - id: N-NEW-FOLLOWER
   name: New follower
   surfaces: [email]
@@ -578,7 +638,11 @@ notifications:
   - The user set it up through the end-of-lesson promotion A-ANDROID-STREAK-ALARM-PROMO, which is offered on Samsung, Google and Motorola phones with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms.
   - On Android 12 and later, Android lets the app schedule exact alarms. Without that, the app logs the gap and schedules nothing.
   suppression:
-  - It skips, and logs why, when the user is logged out, the streak is unknown or 0, the streak was already extended today, or notifications are blocked.
+  - 'It skips, and logs why, when the user is logged out, the streak is unknown or 0, the streak was already extended today, or notifications are blocked. After a ring decision it still skips when notifications or its channel are off; an extra on the alarm''s intent (bypass_ring_policy) skips the ring policy [confirmed: EV-0220].'
+  android_channel: >-
+    streak_alarm_v2, streak_alarm_gentle_v1 or streak_alarm_silent_v1, picked by vibration strength,
+    each named Streak Alarm (EV-0074, EV-0077). The ring is posted with the tag streak_alarm and id 0,
+    with a full-screen intent and a timeout 5 minutes later [confirmed: EV-0220].
   copy_examples:
   - Rings when your streak is about to expire. (the description of its system channel, "Streak Alarm")
   - Do my Duolingo (the ring notification's title, after an emoji that the decoded text lost)
@@ -589,15 +653,67 @@ notifications:
   experiments: [momentum_android_streak_alarms, momentum_android_streak_alarm_scroll_time_picker, momentum_android_duo_on_streak_alarm, momentum_android_streak_alarm_deeplink, momentum_android_streak_alarm_pleasant_haptics]
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: confirmed
-  evidence: [EV-0064, EV-0074, EV-0077, EV-0080, EV-0097, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110]
+  evidence: [EV-0064, EV-0074, EV-0077, EV-0080, EV-0097, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110, EV-0220]
   open_questions: [Q-044, Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. It goes off as an insistent
     notification over the lock screen, full screen when Android permits it (from Android 14 that takes the
     user's grant), otherwise as a heads-up. Its channels have no sound and vibrate by strength, the silent
     form not at all. There is no snooze, and an inexact timeout stops it after about five minutes. It is set again for the next day while it stays on and
-    exact alarms stay allowed, and after a reboot, an app update and a change of time or time zone. No public
+    exact alarms stay allowed, and after a reboot, an app update, a change of time or time zone, and a
+    change of the exact-alarm permission; on those events the code cancels it when the user has not
+    turned it on [confirmed: EV-0220]. Its receiver runs no icon check [confirmed: EV-0220]. No public
     source we read mentions it.
+- id: N-CALENDAR-EVENT
+  name: Recurring Duolingo event in the phone's calendar, with alerts (titled "Do my Duolingo" when no title is given)
+  surfaces: [local_android]
+  delivery: local_scheduled
+  trigger: >-
+    The app writes a recurring event into the phone's calendar through Android's calendar provider,
+    with alert reminders on it [confirmed: EV-0215]; that the user's calendar app then raises the
+    alerts is Android's calendar behavior, not app code [inferred from EV-0215; platform behavior].
+    Who writes the first event, and with which time of day, recurrence and reminder minutes, was not
+    read: the writer's callers (sc4, gu) are unread [confirmed: EV-0215]. The stored arms of the two
+    walked installs differ on a calendar opt-in copy test, so some calendar opt-in leads to it
+    [inferred from EV-0118].
+  timing: >-
+    The code puts one alert reminder at the event's start (0 minutes), and a second one n minutes
+    before when n is neither empty nor 0; it writes the same pair again when it updates an existing
+    event [confirmed: EV-0215]. By Android's calendar rules the calendar app then alerts at each
+    occurrence [inferred from EV-0215; platform behavior, not app code]. When the spec has no start,
+    the code takes now plus 2 minutes as the start [confirmed: EV-0215].
+  conditions:
+  - 'Writing to the calendar provider needs Android''s calendar permission, a platform rule; where the app asks for it is not in the registered evidence [inferred from EV-0215].'
+  - 'Every event row the code writes is marked as having alarms and carries the location www.duolingo.com [confirmed: EV-0215].'
+  - 'An hourly job (CalendarEventOTAPeriodic: 60-minute interval, 5-minute flex) runs only when the feature flag android_calendar_event_ota_enabled, false by default, is on and the first user state read is logged in; otherwise the code cancels the job [confirmed: EV-0215].'
+  - 'When that job finds the streak extended today and the arm of momentum_android_calendar_did_my_duolingo is EXPERIMENT, it retitles today''s occurrence: in place when it is already an event of its own, otherwise by splitting it off the series with the same reminder minutes. The reminders are kept on both paths [confirmed: EV-0215].'
+  suppression:
+  - 'None read. The retitle keeps the reminders, so a retitle before the start time leaves that alert in place [inferred from EV-0215].'
+  - 'Duolingo''s channels and Android''s notification block for Duolingo do not govern these alerts, because the calendar app posts them [inferred from EV-0215].'
+  - 'Not read: whether the app offers a way to remove the event (listed as unread in EV-0215).'
+  copy_examples:
+  - 'Do my Duolingo (the title, followed by an emoji, when the spec''s title is empty or blank; EV-0215)'
+  - '✅ Did my Duolingo (today''s occurrence after a streak extension, in the EXPERIMENT arm of momentum_android_calendar_did_my_duolingo; EV-0215)'
+  user_controls: >-
+    The user's calendar app, which holds the event and raises its alerts [inferred from EV-0215]. An
+    in-app setting for the event was not read (listed as unread in EV-0215).
+  experiments: [momentum_android_calendar_did_my_duolingo]
+  psych_levers: [habit_cue_timing]
+  confidence: confirmed
+  evidence: [EV-0215, EV-0117, EV-0118]
+  open_questions: [Q-047]
+  notes: >-
+    Read in the Android code of 6.106.7 (2508) by one analyst and checked by a second reader in smali.
+    Not seen on a device: no install's calendar was read. The label confirmed covers what the code
+    writes; that the alerts reach the user at each occurrence is Android's calendar behavior [inferred
+    from EV-0215]. It is a reminder surface outside the app's notification channels, because the
+    calendar app, not Duolingo, posts the alert [inferred from EV-0215]. The install that accepted every
+    onboarding ask, a trial user walked without signing in, held an hourly CalendarEventOTAWorker job
+    [observed: EV-0117]. By the code's gate, that means the flag was on for it and the app's user state
+    counted it as LoggedIn, so "logged in" in this gate includes a trial user without a profile
+    [inferred from EV-0117, EV-0215]. Whether that install had a calendar event was not read. Unread (EV-0215): who
+    writes the first event, and with which time, recurrence and minutes; the six one-time triggers of
+    the retitle job; any in-app removal path.
 - id: N-APP-ICON-STREAK
   name: App icon and name that change with the streak
   surfaces: [app_icon]
@@ -610,16 +726,19 @@ notifications:
     ones (that they look stronger is our reading of the numbering), and from 21:00 a streak-saver icon with
     an urgent emoji in its name. A frozen streak gets a frozen icon before 21:00, and its next check is at
     21:00: the streak is frozen when yesterday's XP summary shows a freeze and no extension (EV-0111).
-    The push type app_icon_update can name an icon to apply, for example a seasonal one.
+    The push type app_icon_update can name an icon to apply, for example a seasonal one; its worker,
+    when the app's icon feature flag is on, sets the named icon unless it is deprecated (EV-0104), and
+    does not run the decider that the alarms run [confirmed: EV-0225].
   timing: >-
     Checks at 12:00, 18:00 and 21:00 (30 seconds past the hour) and at a random minute between 00:00 and
     00:59, local time (EV-0102). The release build schedules them inexactly (EV-0109).
   conditions:
   - The emoji names appear only on Google phones and on Samsung phones past a version check; elsewhere the name stays "Duolingo".
-  - For a streak of 0, other icons run on timers of 1, 3 and 7 days and on day windows; within 6 days of the last activity, a lost-streak icon comes at 21:00 or at midnight.
+  - 'For a streak of 0, the sign-up sets timers at 1, 3 and 7 days and at the next two midnights plus 30 seconds (a cooldown of 2 days in CONTROL). Each one re-runs the same decider as the hour checks and sets no icon of its own [confirmed: EV-0225]. Within 6 days of the last activity, a lost-streak icon comes at 21:00 or at midnight.'
+  - 'In that decider, with the streak at 0, the inactive icon needs a day count that is not empty and is a multiple of the cooldown, which comes from the experiment, and it is skipped when an inactive icon was already set that day; with a null count and a decider flag (v5, not traced) the two midnight timers are set again, and a run started by an alarm resets the icon to its fallback [confirmed: EV-0225].'
   - On one install in an offline clock run, the checks ended with the one after the seventh midnight following the lesson, and the app then held no alarm for 24 days; one open of the app, with no lesson, started seven more evenings of streak-saver icons (EV-0145, EV-0147). No timer of 1, 3 or 7 days was set in that run; the likely reason is that this install had lost its timers at a reboot on its sign-up day, since an alarm does not survive a boot (EV-0120), while the other install, never rebooted, kept and fired its five (EV-0151).
   - In five legs of offline clock runs on two installs the checks ended with the one after the seventh midnight following the day of the last open, with or without a lesson at that open; the next check set no alarm. After an open with a lesson the streak-saver icons ran on the six days after it; after one without, also on the day itself (EV-0145, EV-0147, EV-0149, EV-0150, EV-0151). Two of the legs (EV-0145, EV-0149) start from one snapshot, so the five are not independent.
-  - It needs no notification permission. The install that declined both asks had nearly the same week as the one that accepted, with all three steps on the day after its lesson (EV-0151); its second morning had a frozen icon where the accepting install's month run had an inactive one (EV-0145). On that install the sign-up's five timers (two midnights; 1, 3 and 7 days) each fired and enabled no icon (EV-0150, EV-0151).
+  - 'It needs no notification permission. The install that declined both asks had nearly the same week as the one that accepted, with all three steps on the day after its lesson (EV-0151); its second morning had a frozen icon where the accepting install''s month run had an inactive one (EV-0145). On that install the sign-up''s five timers (two midnights; 1, 3 and 7 days) each fired and enabled no icon (EV-0150, EV-0151). In the code that fits an empty day count, but also an odd count on each run that reached the test, or an earlier return; the snapshot''s saved streak was not read [inferred from EV-0225].'
   copy_examples:
   - Duolingo followed by ⁉️, 👀, ❓, 🚨, ‼️, ⏰ or ⏳ (the streak-saver names from 21:00)
   - Duolingo💔 (a broken heart when the streak state changes before noon)
@@ -627,7 +746,7 @@ notifications:
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0120, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]
+  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0120, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0225]
   open_questions: [Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508). Two of its steps were seen on one device, on one
@@ -647,7 +766,12 @@ notifications:
     week (EV-0151; each check an hour after its set time): PreStreakSaver3Launcher at the 12:00 check,
     PreStreakSaver7Launcher at the 18:00 check, StreakSaverLauncherAlarmClock at the 21:00 check, with
     Android's notification permission not granted. The variants: 121 streak saver,
-    42 streak frozen, 16 inactive, 10 seasonal, 9 pre-streak-saver, 6 unhinged and 8 others. The 121 are
+    42 streak frozen, 16 inactive, 10 seasonal, 9 pre-streak-saver, 6 unhinged and 8 others. No code
+    outside the icon list names the 6 unhinged ones [confirmed: EV-0225]. The app_icon_update worker,
+    when the icon feature flag is on, applies any icon whose name matches the one it is given (for
+    example unhinged_sick), so a push of that type naming one would reach them [inferred from EV-0225,
+    EV-0104]; the source of that name was not traced, so whether any push names them, and that a push
+    is their only route, is not known (EV-0225). The 121 are
     11 icon designs times 11 names, with no variant per hour or per streak length (EV-0103). After a lesson
     the icon goes back to a standard one; the "extended" variant is switched off in this build (EV-0109).
     This answers Q-039 and checks H-19: the hours hold, while the 1-, 3- and 7-day timers belong to the

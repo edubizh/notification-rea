@@ -10,6 +10,16 @@
 #   scripts/clock-run.sh runjob <run_dir> <label> <job_id> [settle_seconds=15]
 #   scripts/clock-run.sh next <run_dir> [settle_seconds=20]      # one hop, to the stop the app's own schedule names
 #   scripts/clock-run.sh until <run_dir> '<YYYY-MM-DD HH:MM:SS>' [max_hops=12] [settle_seconds=20]
+#   scripts/clock-run.sh deliver <run_dir> <label> <payload or spec file> [kind] [variant] [settle_seconds=15]
+#   scripts/clock-run.sh deliver-all <run_dir> <spec file> [settle_seconds=15]
+# `deliver` hands the app one push payload that we wrote (ADR 0005, Q-046): a broadcast to the app's
+# own Firebase receiver, sent as root on the device, after the same offline check; then a dump. The
+# script it runs is kept in <run_dir>/payloads/, and <run_dir>/deliveries.tsv lists each delivery:
+# dump folder, kind, variant, the device's clock, and the line of <run_dir>/frida-events.jsonl after
+# which its events begin. `deliver-all` does that for every kind of a spec file and each variant, in
+# the file's order. NREA_FCM_SENDER names the app's sender id (default: read from the unpacked
+# resources); NREA_UID_FILE a file under workspace/ with the install's user id, for payloads that
+# write @UID@.
 # <run_dir> belongs under workspace/. Each dump is a folder <NN>-<label>/ holding the device's time,
 # `dumpsys alarm`, `dumpsys jobscheduler`, `dumpsys notification --noredact`, `dumpsys package`,
 # WorkManager's unfinished work and a screenshot, and prints the app's part of each. The target of
@@ -74,7 +84,7 @@ summary() {  # <dump folder>: the app's alarms, jobs, notifications and enabled 
 }
 
 brief() { uv run nrea clock-brief "$1"; }  # <dump folder>: the same in five lines
-show=summary  # what `dump` prints; `next` and `until` print `brief`
+show="${CLOCK_RUN_SHOW:-summary}"  # what `dump` prints; `next`, `until` and `deliver-all` print `brief`
 
 schedule_to() {  # <folder>: the alarms, and WorkManager's unfinished work
   local d="$1"
@@ -95,10 +105,12 @@ SQL
     >"$d/work.txt" 2>&1 || true
 }
 
+dumps_in() { find "$1" -maxdepth 1 -type d -name '[0-9][0-9]*-*' 2>/dev/null | wc -l | tr -d ' '; }
+
 dump() {  # <run_dir> <label>
   local run="$1" label="$2" n d
   mkdir -p "$run"
-  n="$(find "$run" -maxdepth 1 -type d -name '[0-9][0-9]-*' | wc -l | tr -d ' ')"
+  n="$(dumps_in "$run")"
   d="$run/$(printf '%02d' $((n + 1)))-$label"; mkdir -p "$d"
   { echo "mac: $(date '+%F %T %Z') ($(date +%s))"
     echo "device: $(dev "date '+%F %T %Z'") ($(dev date +%s)), uptime $(dev cat /proc/uptime)"
@@ -172,11 +184,48 @@ case "${1:-}" in
       hop "$run" "$stop_label" "$stop_at" "$settle"
       hops=$((hops + 1))
     done;;
+  deliver)
+    run="${2:?run_dir}"; label="${3:?label}"; file="${4:?payload or spec file}"
+    kind="${5:-}"; variant="${6:-}"; settle="${7:-15}"
+    offline_or_refuse
+    sender="${NREA_FCM_SENDER:-$(sed -n 's/.*name="gcm_defaultSenderId">\([0-9]*\)<.*/\1/p' \
+      workspace/android/*/jadx/resources/res/values/strings.xml 2>/dev/null | head -1)}"
+    [ -n "$sender" ] || { echo "no sender id: set NREA_FCM_SENDER" >&2; exit 1; }
+    now="$(dev date +%s)"
+    [[ "$now" =~ ^[0-9]+$ ]] || { echo "could not read the device's clock" >&2; exit 1; }
+    mkdir -p "$run/payloads"
+    n="$(find "$run/payloads" -maxdepth 1 -name '*.sh' | wc -l | tr -d ' ')"
+    script="$run/payloads/$(printf '%02d' $((n + 1)))-$label.sh"
+    uv run nrea push-script "$file" ${kind:+--type "$kind"} ${variant:+--variant "$variant"} \
+      --sender "$sender" --message-id "0:${now}$(printf '%06d' $((n + 1)))%nrea" --sent-ms "${now}000" \
+      ${NREA_UID_FILE:+--uid-file "$NREA_UID_FILE"} >"$script" || { rm -f "$script"; exit 2; }
+    # one row per delivery: the dump's folder, the kind, the variant, the device's clock, and the
+    # line of the hooks' events file after which this delivery's events begin
+    d="$(dumps_in "$run")"
+    events="$([ -f "$run/frida-events.jsonl" ] && wc -l <"$run/frida-events.jsonl" | tr -d ' ' || true)"
+    "$ADB" -s "$serial" push "$script" /data/local/tmp/nrea-deliver.sh >/dev/null
+    dev "su 0 sh /data/local/tmp/nrea-deliver.sh"
+    printf '%s\t%s\t%s\t%s\t%s\n' "$(printf '%02d' $((d + 1)))-$label" "${kind:-$(basename "$file")}" \
+      "$variant" "$now" "$events" >>"$run/deliveries.tsv"
+    echo "delivered ${kind:-$(basename "$file")}${variant:+ (variant $variant)} at $(dev "date '+%F %T %Z'")"
+    sleep "$settle"
+    dump "$run" "$label";;
+  deliver-all)
+    run="${2:?run_dir}"; file="${3:?spec file}"; settle="${4:-15}"
+    offline_or_refuse
+    listed="$(uv run nrea push-kinds "$file")" || exit 2
+    while IFS=$'\t' read -r kind variants; do
+      slug="$(printf '%s' "$kind" | tr -c 'A-Za-z0-9_' '-')"
+      CLOCK_RUN_SHOW=brief "$0" deliver "$run" "$slug" "$file" "$kind" "" "$settle" </dev/null
+      for ((v = 1; v <= variants; v++)); do
+        CLOCK_RUN_SHOW=brief "$0" deliver "$run" "$slug-v$v" "$file" "$kind" "$v" "$settle" </dev/null
+      done
+    done <<<"$listed";;
   runjob)
     run="${2:?run_dir}"; label="${3:?label}"; job="${4:?job id}"; settle="${5:-15}"
     offline_or_refuse
     dev "cmd jobscheduler run -f $PKG $job"
     sleep "$settle"
     dump "$run" "$label";;
-  *) sed -n '2,28p' "$0"; exit 1;;
+  *) sed -n '2,38p' "$0"; exit 1;;
 esac

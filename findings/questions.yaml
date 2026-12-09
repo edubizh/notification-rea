@@ -266,9 +266,35 @@ questions:
   phase: P2
   deliverable: findings/web/README.md
   priority: should
-  status: open
-  budget_slices: 1
-  spent_slices: 0
+  status: answered
+  budget_slices: 2
+  spent_slices: 2
+  answer: 'Two walks on 2026-12-09 in the project''s own Chrome, each checked by a skeptic against the
+    saved artifacts. In neither did a user press Allow on Chrome''s own dialog: the permission was
+    granted through the browser''s debugging interface (CDP), which shows no dialog, so the dialog
+    itself was not seen. (1) The trial user of 2026-11-30 no longer reached the primer: its welcome
+    flow reopened past it, the client listed the notifications ask among its home-message candidates
+    on the three captured loads, and the server chose none (EV-0233). After the grant, on the next load
+    the page subscribed by itself (the endpoint''s host is fcm.googleapis.com) and sent one POST
+    /api/1/me/register_device with the fields registration_id and subscription, answered 200; nothing
+    showed on the page (EV-0234). (2) A new trial user on a fresh profile reached the primer after the
+    same steps and words as on 2026-11-30 (EV-0240). With the permission already granted, a click on
+    the primer''s ALLOW made the page call Notification.requestPermission, which resolved granted, then
+    subscribe (userVisibleOnly true, a 65-byte key), then POST /api/1/me/register_device (200), and the
+    flow moved on to its next screen (EV-0241). One later load of the home page registered the service
+    worker, subscribed and sent register_device again without asking, and showed nothing about
+    notifications (EV-0242). When the debugging session closed, the permission read default again while
+    the subscription stayed. Not seen: Chrome''s dialog and a real click on it, a decline of that dialog,
+    a received web push, and what the page does later with a subscription whose permission is back at
+    default. The second walk was a re-budgeted slice (2 of 2): the old trial user no longer reached the
+    primer.'
+  confidence: observed
+  evidence:
+  - EV-0233
+  - EV-0234
+  - EV-0240
+  - EV-0241
+  - EV-0242
 - id: Q-030
   question: 'What do the manifest and resources declare: FCM services and receivers, POST_NOTIFICATIONS
     and alarm permissions, WorkManager, boot receivers, notification-related activities?'
@@ -571,9 +597,9 @@ questions:
   phase: P4
   deliverable: findings/traffic/README.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-042
   question: 'Clock-run pilot on duo-root, offline and from a snapshot: which mechanism makes each local
     schedule fire (a clock advance for wall-clock alarms, a forced run for WorkManager jobs), and does the
@@ -748,9 +774,9 @@ questions:
   phase: P4
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 3
-  spent_slices: 0
+  spent_slices: 2
 - id: Q-047
   question: What do the parts of the Android code say that the report's unknowns list as unread and readable
     statically (rows 8, 10, 18, 20, 24, 26, 27 and 28 of its section 11, and workspace/audit/q080/after-q080.md)?
@@ -763,9 +789,59 @@ questions:
   phase: P3
   deliverable: findings/android/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Read on 2026-12-09 in the smali tree of 6.106.7 (2508), in four topics, each by one analyst
+    and checked by a second reader who registered only what survived (56 facts: 29 upheld, 27 corrected,
+    none refuted). No device. (1) The free freeze: before any arm is read, a user-day whose hash falls
+    under 0.01 takes a random path on which a seeded coin answers, so a CONTROL user can get a yes. In
+    one caller a yes only hides the freeze-used message; in another it runs three jobs whose last step
+    was not read, so whether a yes gives a freeze stays open. (2) The widget: its count of freezes is
+    the sum of five freeze items in the user record it is given, and at 0 it says "No streak freezes!";
+    why the offline card said so while the saved user held two is not settled. A reader of the timeline
+    of cards the server sends exists, behind two server flags that are off by default, and it compares
+    the expiry, which has no zone, with local wall time. (3) The widget offer NOTIFICATIONS_DISABLER is
+    a slide at a lesson''s end, built only with system notifications off and no widget placed, seen fewer
+    than 2 times and not in the last 4 days, among other terms. (4) The control re-ask needs, besides
+    its cap of two counted showings and its 3-day gaps, a lesson not reached through onboarding, a user
+    with a username, a streak that stands at exactly 1 after a lesson that gave one, and an account not
+    created that day. So a trial user without a username does not get it. Its counter is cleared once
+    for each resurrection time the server sends, within 10 minutes of that time. The flag behind the
+    second ask at the first lesson''s end is: Android 13 or later, notifications off, the permission not
+    denied for good. (5) The two welcome-back screens belong to the onboarding for a returning user and
+    to the welcome for a lapsed user; what picks between them was not read. (6) StreakAlarmReceiver
+    serves only the streak alarm the user sets: on five system broadcasts it sets it again or cancels
+    it, and it runs no icon check. (7) The sign-up''s "unhinged" timers are alarms that run the icon''s
+    common decider. No code read picks an "unhinged" icon except by its name, from an app_icon_update
+    push. (8) The calendar permission: the app can write a recurring event, "Do my Duolingo" by default,
+    with alert reminders into the user''s calendar, and an hourly job behind a server flag can rename the
+    day''s entry once the streak is extended; who writes the first event was not read. The usage-stats
+    permission belongs to Focus Mode. (9) Of the seven flags, two were read to their effect (the no-clear
+    flag on a streak saver below a streak of 7 on seven makers; the link from Android''s settings to the
+    app''s notification preferences) and the rest to their one reader. Each of the five channels has a
+    type. (10) The badge: a count of 0 or 1 through the ShortcutBadger library, set when the home screen
+    pauses and at a practice or resurrection push; the app sets no badge number of its own on a
+    notification. Left unread, each named in findings/android/README.md ("What the rest of the unread code
+    says"): the step after a free-freeze yes, the third copy of the re-ask''s gate, what picks the
+    welcome-back screen, the trigger of the home banner, the writer of the first calendar event, and
+    other writers of the last time the app was in front.'
+  confidence: confirmed
+  evidence:
+  - EV-0212
+  - EV-0213
+  - EV-0214
+  - EV-0215
+  - EV-0216
+  - EV-0217
+  - EV-0218
+  - EV-0219
+  - EV-0220
+  - EV-0221
+  - EV-0222
+  - EV-0223
+  - EV-0225
+  - EV-0226
 - id: Q-048
   question: Which saved records decide the icon on the second morning without a lesson (frozen on two
     runs, inactive on the runs of the install never opened since its lesson)? Single fields of the saved
@@ -1119,17 +1195,68 @@ questions:
   phase: P6
   deliverable: findings/ios/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'From public sources only, in two slices; no iOS code and no device. Second slice, 2026-12-09:
+    each source was fetched again by a skeptic, who registered what survived. (1) The App Store listing
+    of 2026-12-09 needs iOS 18.0 and names no notification feature (EV-0168). (2) Duolingo''s own
+    walkthrough shows an iOS primer with the same line and the same mock dialog as the web primer, and
+    its mock dialog names icon badges (EV-0171, EV-0040). A third-party walkthrough puts the notification
+    ask at screens 25 and 26, after a purchase confirmation and before the first lesson; it is one
+    recording, and the page does not state the platform (EV-0172). (3) A Live Activity was reported to
+    show a "Super offer" ad in late December 2025: one first-hand report without a screenshot (EV-0165,
+    EV-0167), press coverage that could not reproduce it (EV-0163, EV-0166), Apple''s guideline against
+    ads in Live Activities (EV-0164), and no statement by Duolingo found. (4) Not established by any
+    public source read: provisional authorization, behaviour under Focus and the notification summary,
+    the icon badge today (the only figure is of 2017, EV-0043; iOS lets a user switch badges off per
+    app, EV-0173), and what a Live Activity normally shows. This project has no first-hand iOS
+    observation. The notes are findings/ios/README.md, version 1.'
+  confidence: published
+  evidence:
+  - EV-0163
+  - EV-0164
+  - EV-0165
+  - EV-0166
+  - EV-0167
+  - EV-0168
+  - EV-0171
+  - EV-0172
+  - EV-0173
 - id: Q-061
   question: Do iOS and Android share notification types, copy and timing (one backend)? What differs?
   phase: P6
   deliverable: findings/ios/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'One sender for both mobile platforms is inferred, not shown. What supports it: in a talk
+    of 2024, Duolingo engineers describe one campaign service that splits into Apple batches of 500
+    iOS users and Google batches of 250 Android users only at its last step (EV-0188; one campaign, the
+    Super Bowl push, not the daily reminders). The Android parser reads a key with the name of Apple''s
+    payload dictionary, aps, for the two kudos kinds (EV-0184). The Android app and the web''s service
+    worker read the same track and $target keys and log the same "notification received" event, and
+    the preference fields name a kind and a channel, never a platform (EV-0186). The help center''s
+    notification answers name no platform (EV-0189), and the data of the 2020 paper has no platform
+    column (EV-0190). What is specific to a platform: one kind id names Android (feed_comment_android);
+    an unused nyp_live_activity kind and live-activity events sit in the Android code (EV-0185);
+    Android has its own notif_android experiments; and on iOS there is the Live Activity (EV-0192,
+    EV-0193, EV-0194). One iOS push with readable words was found, the Super Bowl one (EV-0187), and
+    it is not in our Android material. Words and timing across the two platforms could not be compared:
+    this project has no first-hand iOS observation. The notes are findings/ios/README.md, version 1.'
+  confidence: inferred
+  evidence:
+  - EV-0184
+  - EV-0185
+  - EV-0186
+  - EV-0187
+  - EV-0188
+  - EV-0189
+  - EV-0190
+  - EV-0192
+  - EV-0193
+  - EV-0194
 - id: Q-070
   question: What is the end-to-end notification lifecycle model (states by user lifecycle stage, transitions,
     surfaces) across web, Android and iOS?
@@ -1145,9 +1272,9 @@ questions:
   phase: P7
   deliverable: findings/flows/decision-logic.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-072
   question: Which psychological levers does each notification and ask use, and what retention rationale
     explains the design?

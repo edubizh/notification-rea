@@ -54,6 +54,17 @@ SENSITIVE_KEY_PARTS = (
     "p256dh",
 )
 
+# The capture is read for what the product's own servers are asked and answer. A request to any
+# other host (analytics, ads, push services) keeps its names and loses every value: third parties
+# are sent cookie-derived ids under names no list can keep up with.
+FIRST_PARTY_DOMAINS = ("duolingo.com", "duolingo.cn")
+
+
+def is_first_party(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    return any(host == d or host.endswith("." + d) for d in FIRST_PARTY_DOMAINS)
+
+
 _JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")
 _BEARER = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{16,}")
 _EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
@@ -116,13 +127,42 @@ class Sanitizer:
         ]
         return self.text(urlunsplit(parts._replace(query=urlencode(query, safe="[]"))))
 
-    def name_values(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def shape(self, value: Any) -> Any:
+        """A JSON value with its keys and structure kept and every scalar redacted."""
+        if isinstance(value, dict):
+            return {k: self.shape(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self.shape(v) for v in value]
+        if value in (None, "", True, False):
+            return value
+        self.count += 1
+        return REDACTED
+
+    def shape_body(self, text: str) -> str:
+        try:
+            parsed = json.loads(text)
+        except (ValueError, TypeError):
+            parsed = None
+        if not isinstance(parsed, dict | list):
+            self.count += 1
+            return REDACTED
+        return json.dumps(self.shape(parsed), ensure_ascii=False)
+
+    def shape_url(self, url: str) -> str:
+        parts = urlsplit(url)
+        query = [(k, REDACTED) for k, _ in parse_qsl(parts.query, keep_blank_values=True)]
+        self.count += len(query)
+        return self.text(urlunsplit(parts._replace(query=urlencode(query, safe="[]"))))
+
+    def name_values(
+        self, items: list[dict[str, Any]], *, all_values: bool = False
+    ) -> list[dict[str, Any]]:
         out = []
         for item in items:
             clean = dict(item)
             name = str(item.get("name", ""))
             if "value" in clean:
-                if is_sensitive_key(name):
+                if all_values or is_sensitive_key(name):
                     self.count += 1
                     clean["value"] = REDACTED
                 else:
@@ -138,16 +178,18 @@ class Sanitizer:
             entry.pop("serverIPAddress", None)
             entry.pop("connection", None)
             req = dict(entry.get("request", {}))
-            req["url"] = self.url(str(req.get("url", "")))
+            ours = is_first_party(str(req.get("url", "")))
+            body = self.body if ours else self.shape_body
+            req["url"] = (self.url if ours else self.shape_url)(str(req.get("url", "")))
             req["headers"] = self.name_values(req.get("headers", []))
-            req["queryString"] = self.name_values(req.get("queryString", []))
+            req["queryString"] = self.name_values(req.get("queryString", []), all_values=not ours)
             req["cookies"] = [{**c, "value": REDACTED} for c in req.get("cookies", [])]
             if isinstance(req.get("postData"), dict):
                 post = dict(req["postData"])
                 if isinstance(post.get("text"), str):
-                    post["text"] = self.body(post["text"])
+                    post["text"] = body(post["text"])
                 if isinstance(post.get("params"), list):
-                    post["params"] = self.name_values(post["params"])
+                    post["params"] = self.name_values(post["params"], all_values=not ours)
                 req["postData"] = post
             res = dict(entry.get("response", {}))
             res["headers"] = self.name_values(res.get("headers", []))
@@ -160,7 +202,7 @@ class Sanitizer:
                     content["text"] = REDACTED
                     self.count += 1
                 else:
-                    content["text"] = self.body(content["text"])
+                    content["text"] = body(content["text"])
                 res["content"] = content
             entry["request"], entry["response"] = req, res
             entries.append(entry)

@@ -10,6 +10,16 @@ adds WorkManager jobs and the intents the app created.
 
 The payloads hold the trial user's id and a device id. Both are replaced before anything is
 printed, so the output can be pasted into notes; the events file itself stays in workspace/.
+
+    scripts/harvest-events.py <events file> --export KIND OUT.json [--nth N] [--our-words]
+    scripts/harvest-events.py <events file> --uid-file OUT
+
+--export writes the data map of the N-th delivery of that kind, without Firebase's transport keys,
+to a file under workspace/ (it keeps the ids, so it is private), and prints the key names only. It
+is the base of a payload of ours for the offline emulator (ADR 0005, `scripts/clock-run.sh
+deliver`); --our-words replaces the title and the body by placeholders wherever they occur.
+--uid-file writes the user id of the first delivery to a file under workspace/ and prints nothing
+of it.
 """
 
 from __future__ import annotations
@@ -86,12 +96,86 @@ def describe(event: dict, payload: bool, jobs: bool) -> list[str]:
     return []
 
 
+TRANSPORT = ("from", "message_type", "collapse_key")
+TRANSPORT_PREFIXES = ("google.", "gcm.")
+OUR_WORDS = {"title": "NREA test title", "body": "NREA test body"}
+
+
+def deliveries(path: Path, kind: str | None = None):  # type: ignore[no-untyped-def]
+    with path.open() as handle:
+        for line in handle:
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            extras = event.get("extras")
+            if event.get("hook") != "fcm-broadcast" or not isinstance(extras, dict):
+                continue
+            if kind is None or extras.get("type", "default") == kind:
+                yield extras
+
+
+def private(out: Path) -> bool:
+    if (ROOT / "workspace").resolve() in out.resolve().parents:
+        return True
+    print("this writes under workspace/ only: the content holds private ids", file=sys.stderr)
+    return False
+
+
+def export(path: Path, kind: str, nth: int, out: Path, our_words: bool) -> int:
+    """The data map of the nth delivery of `kind`, to a private file; only key names are printed."""
+    if not private(out):
+        return 2
+    for number, extras in enumerate(deliveries(path, kind), 1):
+        if number < nth:
+            continue
+        data = {
+            key: str(value)
+            for key, value in extras.items()
+            if key not in TRANSPORT and not key.startswith(TRANSPORT_PREFIXES)
+        }
+        if our_words:
+            for key, ours in OUR_WORDS.items():
+                theirs = data.get(key)
+                if theirs:
+                    inside = json.dumps(theirs)[1:-1]
+                    data = {
+                        k: v.replace(theirs, ours).replace(inside, ours) for k, v in data.items()
+                    }
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+        print(f"wrote {out.name}: {len(data)} keys: {', '.join(sorted(data))}")
+        return 0
+    print(f"no delivery number {nth} of kind {kind} in {path.name}", file=sys.stderr)
+    return 1
+
+
+def uid_file(path: Path, out: Path) -> int:
+    if not private(out):
+        return 2
+    for extras in deliveries(path):
+        target = str(extras.get("$target", ""))
+        if re.fullmatch(r"\d{6,}", target):
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(target + "\n")
+            print(f"wrote {out.name} ({len(target)} digits, not shown)")
+            return 0
+    print(f"no delivery with a user id in {path.name}", file=sys.stderr)
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("events", nargs="?", help="frida-events.jsonl (default: the current run's)")
     parser.add_argument("--from", dest="start", type=int, default=1, help="first line to read")
     parser.add_argument("--payload", action="store_true", help="every key of each delivery")
     parser.add_argument("--jobs", action="store_true", help="also jobs and created intents")
+    parser.add_argument(
+        "--export", nargs=2, metavar=("KIND", "OUT"), help="one delivery's data map"
+    )
+    parser.add_argument("--nth", type=int, default=1, help="which delivery of that kind (from 1)")
+    parser.add_argument("--our-words", action="store_true", help="placeholders for title and body")
+    parser.add_argument("--uid-file", metavar="OUT", help="write the user id to a private file")
     args = parser.parse_args()
 
     if args.events:
@@ -105,6 +189,11 @@ def main() -> int:
             )
             return 1
         path = ROOT / pointer.read_text().strip() / "frida-events.jsonl"
+
+    if args.export:
+        return export(path, args.export[0], args.nth, Path(args.export[1]), args.our_words)
+    if args.uid_file:
+        return uid_file(path, Path(args.uid_file))
 
     counts: dict[str, int] = {}
     number = 0

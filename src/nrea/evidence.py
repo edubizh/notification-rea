@@ -96,13 +96,7 @@ def _add_unlocked(
     if app_version:
         entry["app_version"] = app_version
     if artifact:
-        rel = Path(artifact)
-        if rel.is_absolute():
-            rel = rel.resolve().relative_to(paths.root)
-        entry["artifact"] = rel.as_posix()
-        full = paths.root / rel
-        if full.is_file():
-            entry["sha256"] = hashlib.sha256(full.read_bytes()).hexdigest()
+        _attach(paths, entry, artifact)
     if excerpt:
         entry["excerpt"] = excerpt
     if collected_by:
@@ -113,6 +107,53 @@ def _add_unlocked(
     entries.append(entry)
     yamlio.dump(paths.evidence_index, doc)
     return str(entry["id"])
+
+
+def _attach(paths: RepoPaths, entry: dict[str, Any], artifact: str) -> None:
+    """Record the artifact's path, and its hash when the file is there."""
+    rel = Path(artifact)
+    if rel.is_absolute():
+        rel = rel.resolve().relative_to(paths.root)
+    entry["artifact"] = rel.as_posix()
+    entry.pop("sha256", None)
+    full = paths.root / rel
+    if full.is_file():
+        entry["sha256"] = hashlib.sha256(full.read_bytes()).hexdigest()
+
+
+def amend(
+    paths: RepoPaths,
+    ev_id: str,
+    *,
+    summary: str | None = None,
+    title: str | None = None,
+    artifact: str | None = None,
+) -> None:
+    """Replace the summary, the title or the artifact of one entry, under the registry's lock.
+
+    An amendment says in its summary that it is one, with its date and the reason. The entry is
+    checked against the schema before anything is written, as in ``add``.
+    """
+    if summary is None and title is None and artifact is None:
+        raise ValueError(f"nothing to amend in {ev_id}")
+    with _locked(paths):
+        doc = yamlio.load(paths.evidence_index) or {"version": 1, "evidence": []}
+        found = [e for e in doc.get("evidence", []) if e.get("id") == ev_id]
+        if len(found) != 1:
+            raise ValueError(f"{ev_id} is not in the registry, nothing was written")
+        entry = dict(found[0])
+        if summary is not None:
+            entry["summary"] = summary
+        if title is not None:
+            entry["title"] = title
+        if artifact is not None:
+            _attach(paths, entry, artifact)
+        problems = _schema_problems(paths, entry)
+        if problems:
+            raise ValueError("amendment refused, nothing was written: " + "; ".join(problems))
+        found[0].clear()
+        found[0].update(entry)
+        yamlio.dump(paths.evidence_index, doc)
 
 
 def _schema_problems(paths: RepoPaths, entry: dict[str, Any]) -> list[str]:

@@ -179,3 +179,107 @@ def test_runjob_checks_offline_first(tmp_path: Path) -> None:
     done, log = run(tmp_path, "runjob", str(tmp_path / "run"), "stale", "42", "0")
     assert done.returncode == 0, done.stderr
     assert "cmd jobscheduler run -f com.duolingo 42" in log
+
+
+# --- `deliver`: one push payload of ours, offline only (ADR 0005) --------------------------------
+
+SPEC = """\
+- type: practice
+  payload: {type: practice, title: "NREA test practice", notification_id: "9460"}
+  variants:
+    - change: {resend_driver: client}
+      expect: the phone schedules its own one-hour copy
+"""
+
+
+def deliver(
+    tmp_path: Path, *more: str, **stub: str
+) -> tuple[subprocess.CompletedProcess[str], str]:
+    spec = tmp_path / "g1.checked.yaml"
+    spec.write_text(SPEC)
+    args = (
+        "deliver",
+        str(tmp_path / "run"),
+        "practice",
+        str(spec),
+        *(more or ("practice", "", "0")),
+    )
+    return run(tmp_path, *args, NREA_FCM_SENDER="123456", **stub)
+
+
+@pytest.mark.parametrize(
+    "stub",
+    [
+        {"STUB_AIRPLANE": "disabled"},
+        {"STUB_BLOCK_RC": "1"},
+        {"STUB_PING_RC": "0"},
+        {"STUB_AUTO_TIME": "1"},
+    ],
+)
+def test_deliver_refuses_a_device_that_may_be_online(tmp_path: Path, stub: dict[str, str]) -> None:
+    done, log = deliver(tmp_path, **stub)
+    assert done.returncode == 3
+    assert "REFUSED" in done.stderr
+    assert "push" not in log and "nrea-deliver" not in log
+    assert not (tmp_path / "run").exists()
+
+
+def test_deliver_pushes_the_script_runs_it_as_root_and_dumps(tmp_path: Path) -> None:
+    done, log = deliver(tmp_path, STUB_NOW="1796539501")
+    assert done.returncode == 0, done.stderr
+    script = tmp_path / "run" / "payloads" / "01-practice.sh"
+    text = script.read_text()
+    assert "--es 'type' 'practice'" in text
+    assert "--el 'google.sent_time' '1796539501000'" in text  # the device's clock, not the Mac's
+    assert "--es 'from' '123456'" in text
+    assert f"push {script} /data/local/tmp/nrea-deliver.sh" in log
+    assert log.index("nrea-deliver.sh") < log.index("su 0 sh /data/local/tmp/nrea-deliver.sh")
+    assert (tmp_path / "run" / "01-practice" / "notif.txt").exists()
+    # a second delivery gets its own script and its own message id
+    done, _ = deliver(tmp_path, "practice", "1", "0", STUB_NOW="1796539501")
+    assert done.returncode == 0, done.stderr
+    second = (tmp_path / "run" / "payloads" / "02-practice.sh").read_text()
+    assert "--es 'resend_driver' 'client'" in second
+    assert "1796539501000001%nrea" in text and "1796539501000002%nrea" in second
+
+
+def test_deliver_stops_before_the_device_when_the_payload_cannot_be_built(tmp_path: Path) -> None:
+    done, log = deliver(tmp_path, "streak_saver", "", "0")
+    assert done.returncode == 2
+    assert "streak_saver" in done.stderr
+    assert "nrea-deliver" not in log
+    assert not list((tmp_path / "run" / "payloads").glob("*.sh"))
+
+
+def test_deliver_all_hands_over_every_kind_and_variant_and_keeps_a_list(tmp_path: Path) -> None:
+    spec = tmp_path / "g4.checked.yaml"
+    spec.write_text(SPEC + "- type: follow back\n  payload: {type: follow back}\n")
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "frida-events.jsonl").write_text("{}\n{}\n{}\n")
+    stub = with_alarm(tmp_path, STUB_NOW="77", NREA_FCM_SENDER="1")
+    done, log = run(tmp_path, "deliver-all", str(run_dir), str(spec), "0", **stub)
+    assert done.returncode == 0, done.stderr
+    assert log.count("su 0 sh /data/local/tmp/nrea-deliver.sh") == 3
+    # the offline check runs before every single delivery
+    assert log.count("airplane-mode") >= 3
+    rows = [r.split("\t") for r in (run_dir / "deliveries.tsv").read_text().splitlines()]
+    assert [r[:3] for r in rows] == [
+        ["01-practice", "practice", ""],
+        ["02-practice-v1", "practice", "1"],
+        ["03-follow-back", "follow back", ""],
+    ]
+    # each row says when it was delivered and where its events start in the hooks' file
+    assert all(r[3] == "77" and r[4] == "3" for r in rows)
+    assert (run_dir / "03-follow-back" / "notif.txt").exists()
+    assert "== 01-practice: device" in done.stdout  # the short form of each dump
+
+
+def test_deliver_all_stops_at_the_first_refusal(tmp_path: Path) -> None:
+    spec = tmp_path / "g1.checked.yaml"
+    spec.write_text(SPEC)
+    done, log = run(
+        tmp_path, "deliver-all", str(tmp_path / "run"), str(spec), "0", STUB_PING_RC="0"
+    )
+    assert done.returncode == 3
+    assert "nrea-deliver" not in log

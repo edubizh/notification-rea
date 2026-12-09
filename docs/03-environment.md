@@ -137,6 +137,27 @@ adb shell reboot -p                                      # a cold boot takes the
 - For about half a second at each such load the no install is online. A caution, not a finding: both installs are the same phone and the same package, and whether Firebase would hand the yes install's waiting pushes to the no install was not looked up. So do not leave the no install online while the yes install has a queue that is still to be read (Q-058). At the first load of 2026-12-08 Play services logged that it could not connect; the other two loads were not logged in their first second.
 - To open the app in a run, resolve the launcher entry first, because the icon's alias changes: `adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.duolingo`, then `am start -n` with that name. `uiautomator dump` gives the screen's text and bounds; one tap per call.
 
+## Our own push payloads (Q-046, ADR 0005)
+
+Offline only, on `duo-root`, delivered by the chief and never by an agent. The order that worked on 2026-12-09:
+
+```bash
+EMU_HOLD_NET=1 scripts/emulator.sh start duo-root
+export NREA_UID_FILE=workspace/accounts/duo-root-yes-install.uid   # for payloads that write @UID@
+scripts/push-sweep.sh q055-day4-offline <run> <spec file> 12        # load, guard, hooks, baseline, every kind and variant
+scripts/clock-run.sh deliver <run> <label> <spec or payload file> [kind] [variant] [settle]   # one payload by hand
+adb emu avd snapshot load q055-day4-offline                         # the live install back, before any network
+```
+
+- `deliver` sends one root `am broadcast` to the app's own Firebase receiver with the extras a real delivery carries (EV-0199), after the same four-part offline check as a clock move, and then takes a dump. The script it pushes to the device refuses by itself outside airplane mode. Nothing goes through Firebase or any server.
+- **Use a snapshot in which the Duolingo process is alive.** A process that the delivery itself starts never finishes the handler's state load without a network: nothing is shown, and every later delivery waits behind it (EV-0238). `q055-day4-offline` holds a process that was online 13 minutes before the snapshot. `push-sweep.sh` refuses a snapshot without one. When a follow-up alarm should fire in that process, keep it through the hop: `CLOCK_RUN_KEEP_PROCESS=1 scripts/clock-run.sh next <run>`.
+- A spec file is a YAML list of entries with `type`, `payload` (the data map, every value a string) and optional `variants` (each a `change` of keys; `null` removes a key). `uv run nrea push-kinds <file>` lists them, `uv run nrea push-script` prints the device script for one. A variant that sets no `notification_id` gets its own, because the phone shows nothing for a push that repeats the last id.
+- The kinds we received are the base of the first payloads: `scripts/harvest-events.py <events> --export KIND OUT.json [--nth N] --our-words` writes one delivery's data map to a private file with our placeholder words; `--uid-file` saves the install's user id for `@UID@`.
+- `<run>/deliveries.tsv` lists each delivery: dump folder, kind, variant, the device's clock, and the line of `<run>/frida-events.jsonl` after which its events begin (`scripts/harvest-events.py <events> --from N --jobs`).
+- The device's log prints the test user's id (the app's own log lines). Read `logcat-masked.txt`, which `push-sweep.sh` writes, never `logcat-full.txt`; mask any ad-hoc read with `sed -E 's/[0-9]{15}/<uid>/g'`.
+- The app's own log names what it does with a follow-up: `grep 'Growth - Notifications' logcat-masked.txt` ("Scheduled ONE_HOUR follow-up", "Skipping follow-up notification with stale streak freeze data", "Re-pinging user").
+- A payload's `num_streak_freezes` has to match the phone's count, or the phone skips its own one-hour copy as stale (EV-0239).
+
 ## Long runs and sleep
 
 The MacBook sleeps when the lid is closed on battery. `caffeinate` cannot prevent that.
