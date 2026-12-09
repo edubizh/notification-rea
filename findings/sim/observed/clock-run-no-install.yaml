@@ -1,0 +1,79 @@
+# What our install that said no to notifications did by itself with no network (Q-050). Two runs
+# from the snapshot q040-decline (02:56 on 2026-12-02), the same install and the same history up to
+# the first open:
+#   - the first week untouched, from the snapshot's own minute to 03:42 on 2026-12-09 (EV-0151);
+#   - two opens of the app, at 20:10 on 2026-12-08 and 20:10 on 2026-12-16 (EV-0150). The load of
+#     that run set the clock to the present, and the app ran what had fallen due since the snapshot
+#     in one moment, so this run is read only from the first open on.
+# Entries up to the first open are from the first run, entries after it from the second. This file is
+# observation, not simulation. All times are on the phone's clock, to the minute, and each icon
+# check ran at the END of its one-hour window. The keys are those of observed/clock-run-pilot.yaml,
+# whose header explains them. Android's permission stayed not granted, and no widget was placed.
+scenario: clock-run-no-install
+start: '2026-12-02'
+cut_off: {day: 0, at: '02:56'}
+read_until: {day: 14, at: '20:11'}
+# The shade was empty in every dump of both runs; no notification_enqueue of the app; no channel.
+posts: {count: 0, evidence: [EV-0151, EV-0150]}
+phone:
+- {day: 1, at: '13:00', what: 'a pre-streak-saver icon (PreStreakSaver3Launcher)', rule: R-ANDROID-ICON-NOON, within_minutes: 61, evidence: [EV-0151]}
+- {day: 1, at: '19:00', what: 'a later pre-streak-saver icon (PreStreakSaver7Launcher)', rule: R-ANDROID-ICON-EVENING, within_minutes: 61, evidence: [EV-0151]}
+- {day: 1, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherAlarmClock)', rule: R-ANDROID-ICON-NIGHT, within_minutes: 61, evidence: [EV-0151]}
+- {day: 2, at: '01:00', what: 'the frozen icon (StreakFrozenLauncher1IceCube)', rule: R-ANDROID-ICON-FROZEN, within_minutes: 90, evidence: [EV-0151]}
+- {day: 2, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher3Eyes)', rule: R-ANDROID-ICON-NIGHT, within_minutes: 61, evidence: [EV-0151]}
+- {day: 3, at: '01:43', what: 'the frozen icon again (StreakFrozenLauncher3Siren)', rule: R-ANDROID-ICON-FROZEN, within_minutes: 90, evidence: [EV-0151]}
+- {day: 3, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherInterrobang)', rule: R-ANDROID-ICON-NIGHT, within_minutes: 61, evidence: [EV-0151]}
+- {day: 4, at: '22:00', what: 'a streak-saver icon at the lost-streak check (StreakSaverLauncher2ExclamationMarks)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0151]}
+- {day: 5, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher3ExclamationMarks)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0151]}
+- day: 6
+  at: '21:38'
+  what: 'a streak-saver icon, after the first open (StreakSaverLauncher2AlarmClock); the run with no open had StreakSaverLauncherEyes at 22:00'
+  rule: R-ANDROID-ICON-LOST-STREAK
+  within_minutes: 61
+  evidence: [EV-0150, EV-0151]
+- {day: 7, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherEmojiQuestionMark)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0150]}
+- {day: 8, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherExclamationMarks)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0150]}
+- {day: 9, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher2EmojiQuestionMark)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0150]}
+- {day: 10, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher2EmojiQuestionMark)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0150]}
+- {day: 11, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher3EmojiQuestionMark)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0150]}
+- {day: 12, at: '22:00', what: 'a streak-saver icon, the sixth evening after the open (StreakSaverLauncher4Eyes)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0150]}
+back_to_default:
+  # Days 4 to 6 from the first run, 7 to 13 from the second.
+  days: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+  gap: >-
+    Each check after midnight once the streak was gone set the icon back to its default. The
+    simulator's rules list the icons that are shown, not the icon going back.
+  evidence: [EV-0151, EV-0150]
+quiet:
+- from: {day: 13, at: '01:16'}
+  to: {day: 14, at: '20:10'}
+  what: the check after the seventh midnight from the first open set no alarm, and none was held until the second
+  evidence: [EV-0150]
+not_seen: []
+screens:
+- day: 6
+  at: '20:10'
+  what: 'the first open, 6.7 days after the asks: the home path, "YOU ARE OFFLINE", streak 0; no ask for notifications, no banner, no widget promotion'
+  rule: null
+  gap: >-
+    The simulator's re-asks come at the end of a lesson, and it has no home message. The code's home
+    message for notifications that are off was due by the conditions read (EV-0109) and did not
+    show; offline that cannot say whether it needs the server.
+  evidence: [EV-0150]
+- day: 14
+  at: '20:10'
+  what: 'the second open, 14.7 days after the asks: "Welcome back! It’s so good to see you again!" with a mini review, then the sign-up''s profile ask, "Let’s create a profile so you can keep learning!", then the home path with no ask for notifications'
+  rule: null
+  gap: >-
+    The simulator has no rule for a screen at an open; the other install showed "Am I dreaming? You
+    came back!" at an open 31 days after its lesson (EV-0147). What picks the screen was not read.
+  evidence: [EV-0150]
+jobs:
+- what: >-
+    the sign-up's five unhinged timers (the next two midnights; 1, 3 and 7 days after the first
+    launch) each fired on its day and ran its worker, and none changed the icon
+  rule: null
+  gap: >-
+    The simulator has no rule for the icons of a streak of 0 on these timers. On this install they
+    showed nothing; the worker's condition did not decompile (EV-0144).
+  evidence: [EV-0151, EV-0150]

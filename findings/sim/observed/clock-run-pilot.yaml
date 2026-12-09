@@ -1,91 +1,128 @@
-# What our own install did by itself in three days without a network (the clock-run pilot, Q-042).
-# This file is observation, not simulation: one install, one run, the network off and the clock
-# moved forward in hops from the snapshot of 22:07 on 2026-12-03 (EV-0136, EV-0137). All times are on
-# the phone's clock, to the minute. Each icon check ran at the END of its alarm's one-hour window,
-# because the run hops there; on a real night Android may run it anywhere inside the window (EV-0141).
+# What our own install did by itself with no network, from the snapshot of 22:07 on 2026-12-03:
+# the month's run of Q-050 (EV-0145 to EV-0147), and the pilot of Q-042 (EV-0136, EV-0137), which
+# ran the first three of the same days from the same snapshot. This file is observation, not
+# simulation: one install, the network off throughout and the clock moved forward in hops. All
+# times are on the phone's clock, to the minute. Each icon check ran at the END of its alarm's
+# one-hour window, because the runs hop there; on a real night Android may run it anywhere inside
+# the window (EV-0141). Where the two runs read the same hour, the entry gives the month's run and
+# says where the pilot differed; each alias is one draw from its pool.
 #
-# The same install as a scenario is scenarios/clock-run-pilot.yaml. tests/test_sim_clock_run.py sets
-# one beside the other, entry by entry, with the keys of observed/q055-install.yaml:
-#   rule            the simulator's rule that stands for the entry; null when it has none
-#   within_minutes  how far the simulated event may lie from the observed time (1 if left out)
-#   simulated       a disagreement: the time the simulator has instead, with the reason in `gap`
+# The same install as a scenario is scenarios/clock-run-pilot.yaml. tests/test_sim_clock_run.py
+# sets one beside the other, as it does for each observed/clock-run-*.yaml:
+#   phone           each icon the phone showed: the rule that stands for it, or null and a `gap`
+#   within_minutes  how far the simulated event may lie from the observed time (1 if left out): 61
+#                   for a check at a full hour, 90 for a check after midnight, whose minute the
+#                   simulator takes as 00:30 (icon_midnight_check_time)
+#   simulated       a disagreement in time: the simulator's time instead, with the reason in `gap`
+#   back_to_default the checks that put the icon back to its default: no rule shows that
+#   quiet           spans in which the app held no alarm: the simulator has the phone do nothing
+#   not_seen        what the simulator has the phone do in the hours read that the phone did not
+#   screens, widget, shade, jobs  what the simulator does not model, each with its `gap`
 # A rule change that removes a disagreement fails the test until this file is brought along.
 scenario: clock-run-pilot
 start: '2026-12-02'
-# The phone has no network from the snapshot's minute. The last dump was read at 22:01 on 2026-12-06.
 cut_off: {day: 1, at: '22:07'}
-read_until: {day: 4, at: '22:01'}
-# Notifications the app posted in those three days: none. No notify call in the hooks, no enqueue
-# in Android's event log, no new channel.
-posts: {count: 0, evidence: [EV-0137]}
-# What the phone changed by itself: the launcher alias it enabled at each check of the icon.
+read_until: {day: 39, at: '04:03'}
+# Notifications the app posted: none in 30 days, nor in the eight after the open. No notify call in
+# the hooks, no notification_enqueue in Android's event log, no channel.
+posts: {count: 0, evidence: [EV-0137, EV-0145, EV-0147]}
 phone:
 - day: 2
   at: '01:59'
-  what: the frozen icon (StreakFrozenLauncher3FrozenFace)
+  what: the frozen icon (StreakFrozenLauncher3ExclamationMarks; the pilot's draw was StreakFrozenLauncher3FrozenFace)
   rule: R-ANDROID-ICON-FROZEN
-  simulated: '12:00'
-  gap: >-
-    The phone showed the frozen icon at its check after the first midnight, set for 00:59:30 and
-    run at the end of its window. The simulator has the frozen icon at the 12:00 check, and its
-    rule says the check after midnight is not modeled.
-  evidence: [EV-0137]
+  within_minutes: 90
+  evidence: [EV-0145, EV-0137]
 - day: 2
   at: '22:00'
-  what: a streak-saver icon (StreakSaverLauncherInterrobang)
+  what: a streak-saver icon (StreakSaverLauncherSiren)
   rule: R-ANDROID-ICON-NIGHT
   within_minutes: 61
-  evidence: [EV-0137]
+  evidence: [EV-0145, EV-0137]
 - day: 3
-  at: '01:54'
-  what: an icon of the pool for an inactive user (InactiveDarkLauncherLightBulb)
+  at: '01:36'
+  what: an icon of the pool for an inactive user (InactiveBoneLauncherBone; the pilot's, at 01:54, InactiveDarkLauncherLightBulb)
   rule: null
   gap: >-
-    At the check after the second midnight, set for 00:54:30. The simulator keeps one count of the
-    streak, which the second freeze holds at 1 through this day, and it has the frozen icon again
-    at 12:00 (listed under not_seen). On the phone the readable streak method gives 0 from the
-    first night and has no term for freezes (EV-0139); the method that picks the icon was not read.
-    No rule is built from one morning of one install.
-  evidence: [EV-0137, EV-0139]
+    The second check after midnight without a lesson. The simulator's freeze ledger covers this
+    missed day with the second freeze and has the frozen icon (listed under not_seen), and on the
+    two runs of the other installs that held two freezes the phone showed it (EV-0149, EV-0151).
+    This install showed an inactive icon in both runs. Its saved files hold no frozen day, and the
+    method that picks the icon did not decompile (EV-0139, EV-0144).
+  evidence: [EV-0145, EV-0137, EV-0139]
 - day: 3
   at: '22:00'
-  what: a streak-saver icon (StreakSaverLauncherEmojiQuestionMark)
+  what: a streak-saver icon (StreakSaverLauncher2Eyes)
   rule: R-ANDROID-ICON-NIGHT
   within_minutes: 61
-  evidence: [EV-0137]
-- day: 4
-  at: '01:44'
-  what: every launcher alias back to its default state
-  rule: null
+  evidence: [EV-0145, EV-0137]
+- {day: 4, at: '22:00', what: 'a streak-saver icon at the lost-streak check (StreakSaverLauncherInterrobang)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0145, EV-0137]}
+- {day: 5, at: '22:00', what: 'a streak-saver icon at the lost-streak check (StreakSaverLauncher3Hourglass)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0145]}
+- {day: 6, at: '22:00', what: 'a streak-saver icon at the lost-streak check (StreakSaverLauncher6Eyes)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0145]}
+- {day: 31, at: '22:00', what: 'a streak-saver icon after the open (StreakSaverLauncherHourglass)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+- {day: 32, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher6AlarmClock)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+- {day: 33, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher3AlarmClock)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+- {day: 34, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher3Hourglass)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+- {day: 35, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher2Hourglass)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+- {day: 36, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher2Interrobang)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+- {day: 37, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherInterrobang)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0147]}
+back_to_default:
+  # The checks after midnight from the day the streak was lost; the pilot's, at 01:44 on day 4, too.
+  days: [4, 5, 6, 7, 32, 33, 34, 35, 36, 37, 38]
   gap: >-
-    At the check after the third midnight, set for 00:44:30, with two alarms set for 21:00:30, one
-    of them for a lost streak. The simulator has a streak of 0 on this day and no rule for the icon
-    of a streak of 0.
-  evidence: [EV-0137]
-- day: 4
-  at: '22:00'
-  what: a streak-saver icon (StreakSaverLauncher6ExclamationMarks), at the lost-streak check
-  rule: null
-  gap: >-
-    At the two alarms of 21:00:30 the worker for a "flaky user" ran too. The simulator's 21:00 rule
-    needs a streak above 0, and its text says the lost-streak icons are not modeled.
-  evidence: [EV-0137]
-# What left the shade. The simulator keeps no shade, so this has no rule yet.
-shade:
-- what: the practice reminder and its group summary
-  posted: {day: 1, at: '20:01'}
-  left: {day: 4, at: '22:00'}
-  rule: null
-  gap: >-
-    The app's daily job cancels what it posted more than 48 hours before (EV-0138). It ran three
-    times in the run and the reminder left at the third, which the last hop had carried from 04:00
-    to 22:00. By the code's rule it would have left at 04:00 on this day.
-  evidence: [EV-0137, EV-0138]
-# What the simulator has the phone do in the hours that were read, and the phone did not do.
+    Each check after midnight once the streak was gone set every launcher alias back to its
+    default. The simulator's rules list the icons that are shown, not the icon going back.
+  evidence: [EV-0145, EV-0147, EV-0137]
+quiet:
+- from: {day: 7, at: '01:16'}
+  to: {day: 31, at: '04:08'}
+  what: the check after the seventh midnight from the lesson set no alarm, and none was held until the open
+  evidence: [EV-0145]
+- from: {day: 38, at: '01:14'}
+  to: {day: 39, at: '04:03'}
+  what: the check after the seventh midnight from the open set no alarm
+  evidence: [EV-0147]
 not_seen:
 - day: 3
-  at: '12:00'
+  at: '00:30'
   rule: R-ANDROID-ICON-FROZEN
   why: >-
-    No alarm was set for 12:00 on this day: the check after midnight set the next one for 21:00:30
-    (EV-0137). The phone showed an icon for an inactive user instead of a frozen one.
+    After the second midnight the phone showed an icon for an inactive user, in both runs (EV-0137,
+    EV-0145), where the simulator's second freeze keeps the frozen icon.
+screens:
+- day: 31
+  at: '04:08'
+  what: 'at the open: a full-page Duo, "Am I dreaming? You came back!" and one button, "LET''S GO!"'
+  rule: null
+  gap: >-
+    The simulator has no rule for a screen at an open. The other install showed "Welcome back!" at
+    an open 14.7 days after its sign-up and nothing at 6.7 days (EV-0150); what picks the screen was
+    not read.
+  evidence: [EV-0147]
+widget:
+  gap: >-
+    The simulator has no widget. Its card is a state, which Android rebuilds about hourly on a real
+    phone and which a hop does not move: in these runs it was rebuilt only at the icon checks and at
+    one update given by hand (EV-0146). The code's rule for the count of days away is read
+    (EV-0142): weeks on every seventh day, days on most odd days and on every fifth, and no last step.
+  cards:
+  - {day: 2, at: '01:59', card: '"Unfreeze your streak!", the number 1, Duo in ice', evidence: [EV-0146]}
+  - {day: 3, at: '01:36', card: '"No streak freezes!", no number', evidence: [EV-0146]}
+  - {day: 4, at: '01:36', card: '"Hello?", no number; a crack across it from the evening', evidence: [EV-0146]}
+  - {day: 5, at: '01:05', card: '"5 days abandoned"', evidence: [EV-0146]}
+  - {day: 7, at: '01:16', card: '"1 week without you"', evidence: [EV-0146]}
+  - {day: 31, at: '04:06', card: 'Duo pressed against the card, 31 days counted, by the update given by hand', evidence: [EV-0146]}
+  - {day: 31, at: '04:08', card: '"Ready to start learning?", at the open', evidence: [EV-0147]}
+  - {day: 33, at: '01:33', card: '"33 days without you"', evidence: [EV-0147]}
+  - {day: 37, at: '01:19', card: '"37 days waiting for you"', evidence: [EV-0147]}
+shade:
+- what: the practice reminder and its group summary
+  posted: {day: 1, at: '21:01'}
+  left: {day: 4, at: '04:00'}
+  rule: null
+  gap: >-
+    The simulator keeps no shade. The app's daily job cancels what it posted more than 48 hours
+    before (EV-0138); the reminder, last posted by the server's re-post at 21:01, left at the third
+    run, 55 hours on. In the pilot the last hop carried that run from 04:00 to 22:00 (EV-0137). A
+    rule would need to know which post replaces which, and that is still open (EV-0135).
+  evidence: [EV-0145, EV-0138, EV-0137]

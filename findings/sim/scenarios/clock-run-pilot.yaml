@@ -1,17 +1,19 @@
 # Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
 id: clock-run-pilot
-title: Our own Android install, cut off from the network for three days
+title: Our own Android install, cut off from the network for 38 days, with one open on day 31
 description: >-
-  The install of the clock-run pilot (Q-042): the trial user of q055-install as the snapshot of
-  22:07 on 2026-12-03 holds it, then three days with the phone on and no network, as the pilot ran
-  them with the clock moved forward. Up to the snapshot the history is the install's own: one
-  lesson, a night with the phone off, a contact at 20:01. From 22:07 the phone decides for itself
-  and nothing the server sends arrives. What the phone did is in
+  The install of the clock-run pilot (Q-042) and of the month's run from the same snapshot (Q-050):
+  the trial user of q055-install as the snapshot of 22:07 on 2026-12-03 holds it, then the phone on
+  and no network to the end, as the runs had it with the clock moved forward. Up to the snapshot
+  the history is the install's own: one lesson, a night with the phone off, a contact at 20:01.
+  From 22:07 the phone decides for itself and nothing the server sends arrives. The pilot ran
+  three of these days; the month's run ran 30 with nobody at the phone, then one open of the app
+  with no lesson on day 31, then eight more days. What the phone did is in
   findings/sim/observed/clock-run-pilot.yaml, and tests/test_sim_clock_run.py sets the two side by
   side.
 platform: android
 start: '2026-12-02'
-days: 5
+days: 40
 install_at: '02:57'
 profile:
   push_permission: true
@@ -38,3 +40,5 @@ contacts:
 - {day: 1, at: '20:01'}
 no_network:
 - {from: {day: 1, at: '22:07'}}
+opens:
+- {day: 31, at: '04:08'}

@@ -292,6 +292,17 @@ def test_a_streak_saver_after_a_missed_day_comes_only_when_a_freeze_covered_it(
 
 
 @PROPERTY
+@given(users(max_days=90))
+def test_the_icon_changes_only_within_six_days_of_the_last_open(user: Scenario) -> None:
+    """The icon's week (EV-0145, EV-0147, EV-0149 to EV-0151): no check more than six days on."""
+    opened = sorted({user.installed_at.date(), *(lesson.date() for lesson in user.lessons)})
+    for event in simulate(user, RULES):
+        if event.surface == "app_icon":
+            last = max(day for day in opened if day <= event.at.date())
+            assert (event.at.date() - last).days <= 6, event.rule
+
+
+@PROPERTY
 @given(users(streak_freezes=st.just(0), free_freeze_arm=st.just("CONTROL")))
 def test_without_a_freeze_no_day_is_frozen(user: Scenario) -> None:
     events = simulate(user, RULES)
@@ -334,6 +345,7 @@ ANDROID_RULES = (
     "R-ANDROID-REASK-SPREAD-OUT",
     "R-ANDROID-REASK-SHOW-MORE",
     "R-ANDROID-ICON-FROZEN",
+    "R-ANDROID-ICON-LOST-STREAK",
     "R-ANDROID-FREE-FREEZE-RETURN",
     "R-ANDROID-FREE-FREEZE-COOLDOWN",
     "R-ANDROID-FREE-FREEZE-MODEL-0",

@@ -1,0 +1,55 @@
+# What our own install did by itself after one tap on its reminder, with no network (Q-050,
+# EV-0148, EV-0149). The snapshot of 22:07 on 2026-12-03, the same as for clock-run-pilot; one tap
+# on the practice reminder at 22:08; then the clock moved forward in hops to 04:01 on 2026-12-12.
+# This file is observation, not simulation: one install, one run. All times are on the phone's
+# clock, to the minute, and each icon check ran at the END of its one-hour window. The keys are
+# those of observed/clock-run-pilot.yaml, whose header explains them.
+scenario: clock-run-tap
+start: '2026-12-02'
+cut_off: {day: 1, at: '22:07'}
+read_until: {day: 10, at: '04:01'}
+# The shade was empty in all 23 dumps after the tap; Android's event log has no notification_enqueue
+# of the app in the run.
+posts: {count: 0, evidence: [EV-0148, EV-0149]}
+phone:
+- {day: 2, at: '01:50', what: 'the frozen icon (StreakFrozenLauncher1ExclamationMarks)', rule: R-ANDROID-ICON-FROZEN, within_minutes: 90, evidence: [EV-0149]}
+- {day: 2, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherInterrobang)', rule: R-ANDROID-ICON-NIGHT, within_minutes: 61, evidence: [EV-0149]}
+- {day: 3, at: '01:10', what: 'the frozen icon again (StreakFrozenLauncher2ExclamationMarks)', rule: R-ANDROID-ICON-FROZEN, within_minutes: 90, evidence: [EV-0149]}
+- {day: 3, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherAlarmClock)', rule: R-ANDROID-ICON-NIGHT, within_minutes: 61, evidence: [EV-0149]}
+- {day: 4, at: '22:00', what: 'a streak-saver icon at the lost-streak check (StreakSaverLauncherInterrobang)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0149]}
+- {day: 5, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncherEyes)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0149]}
+- {day: 6, at: '22:00', what: 'a streak-saver icon (StreakSaverLauncher2Eyes)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0149]}
+- {day: 7, at: '22:00', what: 'a streak-saver icon, the sixth evening after the tap (StreakSaverLauncherInterrobang)', rule: R-ANDROID-ICON-LOST-STREAK, within_minutes: 61, evidence: [EV-0149]}
+back_to_default:
+  days: [4, 5, 6, 7, 8]
+  gap: >-
+    Each check after midnight once the streak was gone set the icon back to its default. The
+    simulator's rules list the icons that are shown, not the icon going back.
+  evidence: [EV-0149]
+quiet:
+- from: {day: 8, at: '01:35'}
+  to: {day: 10, at: '04:01'}
+  what: the check after the seventh midnight from the tap set no alarm; only the 04:00 job ran after it
+  evidence: [EV-0149]
+not_seen: []
+screens:
+- day: 1
+  at: '22:08'
+  what: >-
+    the tap: Android started the app's launch screen with a trampoline on top; two seconds later
+    the app started its lesson screen by itself, which closed at once with no network, and left the
+    home path under "YOU ARE OFFLINE"
+  rule: null
+  gap: >-
+    The simulator has no taps: the tap is the scenario's open, which is what moves the icon's week.
+    What a tap opens with a network was not seen.
+  evidence: [EV-0148]
+shade:
+- what: the practice reminder and its group summary
+  posted: {day: 1, at: '21:01'}
+  left: {day: 1, at: '22:08'}
+  rule: null
+  gap: >-
+    Both went with the tap (Android's reasons: a click, then the group's summary). The simulator
+    keeps no shade. The streak-saver icon stayed on: an open with no lesson does not take it back.
+  evidence: [EV-0148]

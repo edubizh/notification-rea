@@ -1,0 +1,41 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: clock-run-tap
+title: The same install, with one tap on the reminder the evening after its lesson, then nine days offline
+description: >-
+  The install of clock-run-pilot from the same snapshot of 22:07 on 2026-12-03, with one change: a
+  minute after the snapshot the user taps the practice reminder in the shade (Q-050). The tap opens
+  the app, and with no network no lesson runs, so it is an open with no lesson. Then nine days with
+  nobody at the phone and no network. What the phone did is in
+  findings/sim/observed/clock-run-tap.yaml, and tests/test_sim_clock_run.py sets the two side by
+  side.
+platform: android
+start: '2026-12-02'
+days: 11
+install_at: '02:57'
+profile:
+  push_permission: true
+  smart_scheduling: true
+  primer_answer: accept
+  android_13_plus: true
+  maker: google
+  reask_arm: CONTROL
+  streak_alarm_arm: CONTROL
+  targeted_local_resend: false
+  streak_saver_window_resend: false
+  local_practice_reminder: false
+  free_freeze_arm: CONTROL
+  email: false
+  streak_freezes: 2
+  reminder_delay_hours: 24
+  server_repost: true
+  churn_prevention: true
+lessons:
+- {day: 0, at: '03:07'}
+phone_off:
+- {from: {day: 0, at: '23:24'}, to: {day: 1, at: '20:01'}}
+contacts:
+- {day: 1, at: '20:01'}
+no_network:
+- {from: {day: 1, at: '22:07'}}
+opens:
+- {day: 1, at: '22:08'}

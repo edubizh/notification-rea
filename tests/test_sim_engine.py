@@ -653,3 +653,82 @@ def test_a_channel_that_reads_the_streak_keeps_the_rules_that_give_freezes() -> 
 def test_an_unknown_gift_is_rejected_when_rules_load() -> None:
     with pytest.raises(ValueError, match="gives"):
         rules({**FREE_FREEZE, "gives": "gems"})
+
+
+# --- an open of the app with no lesson (Q-050) --------------------------------------------------
+
+
+def test_a_scenario_lists_the_opens_of_the_app_in_time_order() -> None:
+    user = scenario([], days=9, opens=[{"day": 8, "at": "20:00"}, {"day": 3, "at": "04:08"}])
+    assert [f"{at:%d %H:%M}" for at in user.opens] == ["08 04:08", "13 20:00"]
+
+
+def test_an_open_while_the_phone_is_off_is_refused() -> None:
+    off = [{"from": {"day": 1, "at": "08:00"}, "to": {"day": 1, "at": "20:00"}}]
+    with pytest.raises(ValueError, match="open"):
+        scenario([], days=3, phone_off=off, opens=[{"day": 1, "at": "09:00"}])
+
+
+def test_an_open_without_a_network_is_allowed() -> None:
+    user = scenario(
+        [],
+        days=3,
+        no_network=[{"from": {"day": 0, "at": "10:00"}}],
+        opens=[{"day": 1, "at": "09:00"}],
+    )
+    assert user.is_offline(user.opens[0])
+
+
+def test_the_timeline_shows_the_open() -> None:
+    events = simulate(scenario([], days=2, opens=[{"day": 1, "at": "09:00"}]), rules())
+    assert [(e.day, f"{e.at:%H:%M}", e.emits) for e in events if e.kind == "user"] == [
+        (0, "09:00", "install"),
+        (1, "09:00", "open"),
+    ]
+
+
+def test_opened_within_days_counts_from_the_last_lesson_or_open() -> None:
+    lesson = [{"day": 0, "at": "09:10"}]
+    within = {"opened_within_days": 6}
+    # The lesson of day 0 holds to day 6. The open of day 8 holds from day 8 to day 14.
+    assert _days_fired(within, lesson, days=16) == [0, 1, 2, 3, 4, 5, 6]
+    user = scenario(lesson, days=16, opens=[{"day": 8, "at": "09:00"}])
+    events = simulate(user, rules({**DAILY_17, "when": within}))
+    assert [day for day, _, _ in sent(events)] == [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14]
+
+
+def test_an_open_counts_only_from_its_own_moment() -> None:
+    lesson = [{"day": 0, "at": "09:10"}]
+    user = scenario(lesson, days=16, opens=[{"day": 8, "at": "20:00"}])
+    events = simulate(user, rules({**DAILY_17, "when": {"opened_within_days": 6}}))
+    # At 17:00 on day 8 the open has not come yet, and on day 15 it is seven days back.
+    assert [day for day, _, _ in sent(events)] == [0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]
+
+
+def test_the_install_is_an_open_and_a_contact_is_not() -> None:
+    assert _days_fired({"opened_within_days": 2}, [], days=5) == [0, 1, 2]
+    user = scenario([], days=5, contacts=[{"day": 3, "at": "09:00"}])
+    events = simulate(user, rules({**DAILY_17, "when": {"opened_within_days": 2}}))
+    assert [day for day, _, _ in sent(events)] == [0, 1, 2]
+
+
+def test_streak_lost_holds_while_the_streak_is_0_after_a_lesson() -> None:
+    lessons = [{"days": [0, 1], "at": "09:10"}]
+    assert _days_fired({"streak_lost": True}, lessons, days=5) == [3, 4]
+    # Before the first lesson there is no streak to lose.
+    assert _days_fired({"streak_lost": True}, [{"day": 3, "at": "09:10"}], days=6) == [5]
+    assert _days_fired({"streak_lost": True}, [], days=4) == []
+    assert _days_fired({"streak_lost": False}, lessons, days=5) == [0, 1, 2]
+
+
+def test_a_freeze_puts_off_the_loss_of_the_streak() -> None:
+    user = scenario([{"day": 0, "at": "09:10"}], days=5)
+    ruleset = rules({**DAILY_17, "when": {"streak_lost": True}}, freezes={"start": 1})
+    # Day 1 is frozen, day 2 is the last on which the streak can be saved.
+    assert [day for day, _, _ in sent(simulate(user, ruleset))] == [3, 4]
+
+
+def test_a_rule_on_a_lost_streak_runs_after_the_rules_that_give_freezes() -> None:
+    lost = {**DAILY_17, "id": "R-LOST", "when": {"streak_lost": True}}
+    ruleset = rules(lost, FREE_FREEZE, freezes={"start": 0})
+    assert [rule.id for rule in ruleset.in_order] == ["R-FREE-FREEZE", "R-LOST"]

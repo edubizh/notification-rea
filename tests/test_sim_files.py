@@ -195,6 +195,33 @@ def test_with_notifications_off_the_spread_out_arm_asks_eight_times_on_its_ladde
     assert [day for day, _ in asked] == [0, 2, 4, 6, 13, 20, 34, 48]
 
 
+def test_the_icon_over_a_month_offline_has_a_week_and_starts_again_at_an_open() -> None:
+    """The clock runs' shape (EV-0145, EV-0147): a lesson on day 0, nobody at the phone, an open
+    with no lesson on day 31. The phone is off until 20:01 on day 1, so that day has 21:00 only."""
+    _, _, events = files.simulate_scenario(PATHS, "clock-run-pilot")
+    icons = [
+        (e.day, f"{e.at:%H:%M}", e.rule[len("R-ANDROID-ICON-") :])
+        for e in events
+        if e.surface == "app_icon"
+    ]
+    assert icons == [
+        (1, "21:00", "NIGHT"),
+        (2, "00:30", "FROZEN"),
+        (2, "21:00", "NIGHT"),
+        (3, "00:30", "FROZEN"),
+        (3, "21:00", "NIGHT"),
+        (4, "21:00", "LOST-STREAK"),
+        (5, "21:00", "LOST-STREAK"),
+        (6, "21:00", "LOST-STREAK"),
+        *[(day, "21:00", "LOST-STREAK") for day in range(31, 38)],
+    ]
+
+
+def test_the_frozen_icon_comes_at_a_stand_in_for_the_checks_random_minute() -> None:
+    check = files.load_ruleset(PATHS).params["icon_midnight_check_time"]
+    assert (check.value, check.confidence) == ("00:30", "inferred")
+
+
 def test_with_notifications_off_only_the_icon_and_the_asks_remain() -> None:
     _, _, events = files.simulate_scenario(PATHS, "android-notifications-off")
     assert {e.surface for e in events if e.kind != "user"} == {"in_app", "app_icon"}

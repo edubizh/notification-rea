@@ -161,6 +161,7 @@ _CONTEXT = {
     "network off": "phone: no network",
     "network on": "phone: network back",
     "contact": "app: contact with the server, no lesson",
+    "open": "user: opens the app, no lesson",
 }
 _PHONE = {
     "phone off": "off",

@@ -1,0 +1,40 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: clock-run-no-install
+title: Our Android install that said no to notifications, cut off from the network after its sign-up
+description: >-
+  The install of the second sign-up walk (Q-040): a trial user who declined the primer and the ask
+  at the end of its one lesson, so Android's permission was never granted. It holds no widget, and
+  its arms are control (Q-044). The snapshot q040-decline holds it at 02:56 on 2026-12-02; from
+  there the phone is on and has no network, as in the two offline runs of Q-050: its first week
+  with nobody at the phone, and two opens of the app with no lesson, 6.7 and 14.7 days after its
+  asks. The two freezes are those the other install of the same build held at its first lesson
+  (EV-0123); this one showed two frozen nights. What the phone did is in
+  findings/sim/observed/clock-run-no-install.yaml, and tests/test_sim_clock_run.py sets the two
+  side by side.
+platform: android
+start: '2026-12-02'
+days: 15
+install_at: '02:41'
+profile:
+  push_permission: false
+  smart_scheduling: true
+  primer_answer: decline
+  android_13_plus: true
+  maker: google
+  reask_arm: CONTROL
+  streak_alarm_arm: CONTROL
+  targeted_local_resend: false
+  streak_saver_window_resend: false
+  local_practice_reminder: false
+  free_freeze_arm: CONTROL
+  email: false
+  streak_freezes: 2
+  server_repost: true
+  churn_prevention: true
+lessons:
+- {day: 0, at: '02:48'}
+no_network:
+- {from: {day: 0, at: '02:56'}}
+opens:
+- {day: 6, at: '20:10'}
+- {day: 14, at: '20:10'}

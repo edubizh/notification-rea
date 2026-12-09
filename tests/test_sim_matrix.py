@@ -377,14 +377,17 @@ FREEZE_DIMENSIONS = {"streak_freezes", "free_freeze_arm", "return_probability", 
 
 
 def test_the_icon_changes_only_with_the_freezes(readings: dict[str, Reading]) -> None:
-    """A frozen day takes the frozen icon at 12:00 in place of the 12:00 and 18:00 ones."""
+    """A frozen day takes the frozen icon after midnight in place of the 12:00 and 18:00 ones, and
+    each frozen day puts off the evenings of a lost streak."""
+    icons = ("R-ANDROID-ICON-NIGHT", "R-ANDROID-ICON-FROZEN", "R-ANDROID-ICON-LOST-STREAK")
     for reading in readings.values():
         for rule_id in ("R-ANDROID-ICON-NOON", "R-ANDROID-ICON-EVENING"):
             assert changes(reading.variants[rule_id], MATRIX) == ()
-        for rule_id in ("R-ANDROID-ICON-NIGHT", "R-ANDROID-ICON-FROZEN"):
+        for rule_id in icons:
             assert set(changes(reading.variants[rule_id], MATRIX)) <= FREEZE_DIMENSIONS
     lapsed = readings["lapsed"].variants
     assert set(changes(lapsed["R-ANDROID-ICON-NIGHT"], MATRIX)) == FREEZE_DIMENSIONS
+    assert set(changes(lapsed["R-ANDROID-ICON-LOST-STREAK"], MATRIX)) == FREEZE_DIMENSIONS
 
 
 def test_the_server_reminder_changes_with_the_permission_the_switch_the_rate_and_the_freezes(

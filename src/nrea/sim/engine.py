@@ -62,6 +62,7 @@ def simulate(scenario: Scenario, ruleset: RuleSet) -> list[Event]:
         if back < scenario.end:
             events.append(_user_event(scenario, back, "network on"))
     events += [_user_event(scenario, at, "contact") for at in scenario.contacts]
+    events += [_user_event(scenario, at, "open") for at in scenario.opens]
     events += _posted([event for rule in ruleset.rules for event in fired[rule.id]])
     # Stable sort: at equal times the user's own action comes first, then rules in file order.
     return sorted(events, key=lambda e: (e.at, e.kind != "user"))
@@ -320,6 +321,15 @@ def _holds(
             ok = today.weekday() == want  # Monday is 0
         elif name == "days_since_install_min":
             ok = (today - scenario.installed_at.date()).days >= want
+        elif name == "opened_within_days":
+            # The install, a lesson and an open with no lesson open the app; a contact does not.
+            opened = [scenario.installed_at, *past_lessons, *(o for o in scenario.opens if o <= at)]
+            ok = (today - max(opened).date()).days <= want
+        elif name == "streak_lost":
+            length, used = ledger.streak(lesson_days, today)
+            lost = length == 0 and any(day < today for day in lesson_days)
+            ok = lost == want
+            assumed += used
         elif name == "after_rule":
             days_min, used = ruleset.resolve(want.get("days_min", 0), scenario.profile)
             assumed += used

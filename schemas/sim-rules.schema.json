@@ -90,6 +90,8 @@
           "description": "The day of the week at the moment of firing: 0 is Monday, 6 is Sunday."
         },
         "days_since_install_min": { "$ref": "#/$defs/number", "description": "At least this many calendar days have passed since the install." },
+        "opened_within_days": { "$ref": "#/$defs/number", "description": "At most this many calendar days have passed since the app was last opened: the install, a lesson, or an open the scenario lists. A contact is no open." },
+        "streak_lost": { "type": "boolean", "description": "The streak is 0 and there was a lesson before today, so a streak was lost." },
         "after_rule": {
           "type": "object",
           "description": "The named rule has fired before this moment, at least days_min calendar days earlier.",

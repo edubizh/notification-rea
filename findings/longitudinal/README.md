@@ -191,7 +191,7 @@ So once every rule fires on a timeline, the switches set the count, not the time
 **The icon.** Changed by the phone [confirmed: EV-0102, EV-0103, EV-0104, EV-0109, EV-0110].
 - No dimension changes it, not even the permission. Besides the re-asks, it is the one chain that still reaches a user with notifications off.
 - **The learner's hour sets its pace.** It changes at 12:00, 18:00 and 21:00 on a day still without a lesson. That is twice in 14 days for the morning learner, 27 times in 12 days for the 21:30 learner, and 66 times in 61 days for the 19:00 learner, whose lessons come after noon and 18:00 nearly every day.
-- In the rules, it stops with the streak: nothing changes the icon once the streak is 0. The lost-streak and zero-streak icons are not modeled yet (`findings/sim/README.md`).
+- In the rules, it stops with the streak: nothing changes the icon once the streak is 0. The lost-streak and zero-streak icons are not modeled yet (`findings/sim/README.md`). Since 2026-12-08 the lost-streak evenings are a rule, which ends six days after the last open ("The clock runs in the simulator", below).
 
 **The re-asks.** In the app, at the end of a lesson: SPREAD_OUT and SHOW_MORE [confirmed: EV-0086, EV-0094, EV-0095, EV-0109, EV-0110], CONTROL and PARITY [inferred from EV-0081, EV-0083, EV-0094, EV-0095, EV-0109, EV-0110].
 - Changed by the permission, while notifications are off, and the re-ask arm. Nothing else changes them.
@@ -224,7 +224,7 @@ The simulator now keeps the streak freezes a user holds. A freeze covers one mis
   - COOLDOWN gave the evening learner two freezes by day 4, so that learner's lapse starts as if they held two.
   - On the 61-day timeline of runs and gaps, with none at install, COOLDOWN covered 8 days and OLD_CONTROL 5. A user who holds two at install and is given none gets 2.
   - OLD_CONTROL and COOLDOWN give nothing below a return probability of 0.5, the model arms nothing below their lift, and CONTROL never gives one.
-- **The icon now changes with the freezes, and only with them.** On a frozen day the frozen icon at 12:00 takes the place of the 12:00 and 18:00 icons. The 21:00 icon comes as on any other day.
+- **The icon now changes with the freezes, and only with them.** On a frozen day the frozen icon at 12:00 takes the place of the 12:00 and 18:00 icons. The 21:00 icon comes as on any other day. Since 2026-12-08 the frozen icon comes at the check after midnight, as the clock runs showed it, and still in place of the 12:00 and 18:00 icons ("The clock runs in the simulator", below).
 - **The count rises.**
   - The busiest combinations: 45 to 51 for the late-evening learner, 37 to 48 for the morning learner who lapses, 35 to 45 for the evening one, 49 to 64 for the return, and 169 to 209 over 61 days.
   - Distinct transcripts: from 392 to 3,920 on four timelines, and to 2,352 for the evening lapse. The steady learner misses no day and goes from 104 to 520, told apart only by the gifts at app open.
@@ -404,9 +404,21 @@ For the simulator (Q-050's last slice):
 - The day after a lesson has its 12:00 and 18:00 steps on a device now, as the rules have them from the code [confirmed: EV-0102]; the frozen icon came at the check after midnight in all four runs that had a freeze [observed: EV-0137, EV-0145, EV-0149, EV-0151].
 - An active day was not seen and cannot be in a clock run. The simulator's rules for the days with a lesson stay on the code and on the sign-up's one lesson.
 
+### The clock runs in the simulator (2026-12-08, Q-050)
+
+The five runs are three scenarios and three observed files, and `tests/test_sim_clock_run.py` sets each scenario beside its file, as `tests/test_sim_replay.py` does for the real sends (`findings/sim/README.md`, "What the clock runs added"). No device was used for this.
+
+- **Where the simulator and the phones agree.** Neither install posted anything without a network, and neither does the simulated phone [observed: EV-0137, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. Of the 38 icons the phones showed, 37 have their simulated event: within 61 minutes for a check at a full hour, which the runs delivered at the end of its window, and within 90 minutes for a check after midnight. Where a phone held no alarm, the simulated phone does nothing.
+- **Two rules changed, each tested first:**
+  - The frozen icon comes at the check after midnight, at a stand-in minute of 00:30, and no longer at 12:00 [observed: EV-0137, EV-0145, EV-0149, EV-0151].
+  - Once the streak is lost, a streak-saver icon comes at 21:00 on the day of the last open of the app and on the six days after it, then nothing until the next open [observed: EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. An open with no lesson counts as much as a lesson, so a scenario now lists its opens, and a tap on a notification is one.
+- **What the change does to the outputs.** Every Android scenario with a lapse gains the lost-streak evenings. In the rules the frozen icon now also reaches a learner who practices later that day, since it comes before any lesson. The lifecycle model's dormant state is no longer empty: an open after 31 days brings seven evenings of icons (`findings/flows/lifecycle.md`). The matrix's counts of distinct transcripts and of notifications shown did not change, because the new rule reads only the freeze dimensions, which already split the groups, and an icon is not a notification shown. The numbers the report cites stand.
+- **One disagreement is named in the file.** After the second midnight without a lesson, the install that had not been opened since its lesson showed an icon for an inactive user in both its runs [observed: EV-0137, EV-0145]. The simulator's second freeze keeps the frozen icon, as the two other runs showed it [observed: EV-0149, EV-0151]. The method that picks the icon did not decompile [confirmed: EV-0144].
+- **Kept as data, not as rules:** the widget's count of days away, the shade's clean-up after 48 hours, the screens at an open and the sign-up's timers for a streak of 0. Each is in the observed files with the reason it has no rule (`findings/sim/README.md`).
+
 ### Still open
 
-- The rest of the clock run (Q-050, one slice left, with no device): the month, the tap and the no install's week in the replay test, and the rules they support. `findings/sim/observed/` has the pilot's three days only.
+- Two readings the clock runs left to the code (Q-045): the icon on the second morning without a lesson (above), and whether a start of the app that is no open, such as a push that wakes it, restarts the icon's week.
 - What a clock run could not reach: an active day, and the control arm's ask at a lesson's end. Both need a lesson on an install that is online on the real clock. The no install's asks are more than three days old by now, so one lesson on it would test for that ask (Q-040).
 - The fifth to eighth day without a lesson on the same install (Q-058): whether the pushes stop after the seventh day, as Duolingo says; whether the daily reminder stays at 20:01:34 or moves to 21:10, the minute of the second reconnect; and whether a streak saver came later on 2026-12-06. One more short reconnect reads it from Firebase's queue. No slice waits for it.
 - What moves the reminder's and the streak saver's hour, when the server books a freeze as used, and what picks the day's words: the server's own rules, seen only from outside. What could be made a rule from one install is one, labelled inferred; the rest is recorded as a disagreement (the section above).

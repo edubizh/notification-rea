@@ -709,9 +709,51 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 4
-  spent_slices: 3
+  spent_slices: 4
+  answer: 'Five offline clock runs on two installs of 6.106.7 (2508), both in the control arms, the network
+    off throughout and the clock moved forward in hops: the yes install for a month with one open on day
+    31, the same install after one tap on its reminder, and the install that declined the permission for
+    its first week and two opens. (1) No notification of its own: neither phone posted anything in up
+    to 38 days, so every notification these installs showed followed a push. (2) The icon: alarms at
+    12:00, 18:00 and 21:00 (30 s past the hour) on a day without a lesson while the streak is alive, and
+    one at a minute drawn after midnight, each inexact with a one-hour window. The check after the first
+    midnight without a lesson showed a frozen icon in all four runs that held freezes, and after the second
+    in two of them (an inactive icon in the other two), and set the next for 21:00. Once the streak was lost,
+    a lost-streak check at 21:00 showed a streak-saver icon each evening, undone by a check after midnight.
+    The checks ran on the day of the last open of the app, lesson or not, and the six days after it; the
+    check after the seventh midnight set no alarm and the app held none until the next open (five legs).
+    The same on the install without the permission. (3) The sign-up''s five timers for a streak of 0 (the
+    next two midnights; 1, 3 and 7 days after the first launch) fired and showed nothing on that install.
+    (4) Jobs: the icon and widget workers at every check, and a daily job near 04:00 that cancelled the
+    reminder 55 hours after its last post; the code cancels anything of the app posted more than 48 hours
+    before. (5) The widget was rebuilt at every check with a count of days away that has no last step
+    ("5 days abandoned", "1 week without you", "37 days waiting for you"); Android''s hourly rebuild does
+    not move with a hop. (6) At an open after days away a welcome-back screen ("Am I dreaming? You came
+    back!" at 31 days on one install, "Welcome back!" at 14.7 days on the other, nothing at 6.7 days), and
+    a tap on the reminder started a lesson by itself two seconds later. In the simulator the frozen icon
+    now comes after midnight and the lost-streak evenings end six days after the last open; the replay
+    test matches 37 of the 38 icons shown and names the one other (the second morning on the install
+    never opened since its lesson showed an inactive icon). Not reached: an active day and the ask at a
+    lesson''s end, because no lesson starts offline (Q-040); the phone''s own reminder and its copies at
+    one hour and at 23:50, none of which fired (the targeted one-hour copy is control on both installs,
+    Q-044; the other flags were not read); what decides the end of the week and the second morning''s
+    icon, which did not decompile (Q-045).'
+  confidence: observed
+  evidence:
+  - EV-0137
+  - EV-0138
+  - EV-0141
+  - EV-0142
+  - EV-0144
+  - EV-0145
+  - EV-0146
+  - EV-0147
+  - EV-0148
+  - EV-0149
+  - EV-0150
+  - EV-0151
 - id: Q-051
   question: What would Duolingo's servers send over the same timeline (types, cadence, copy escalation,
     the 'we will stop' rule)? Reconstruct it from the app code, resources, payload types, published sources

@@ -14,6 +14,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Parameter | Value | Label | Evidence | Note |
 |---|---|---|---|---|
 | reask_cap_spread_out | 8 | inferred | EV-0094, EV-0095 | The SPREAD_OUT arm allows 8 asks in all and 2 per hook (EV-0094). The four hooks are friend streak, streak freeze, streak extended and leaderboard, and the rotation skips one that does not apply (EV-0095). So 8 holds for a user to whom all four apply; with fewer, the cap is 2 per hook that applies. |
+| icon_midnight_check_time | 00:30 | inferred | EV-0102, EV-0144, EV-0109, EV-0141, EV-0137, EV-0145, EV-0149, EV-0151 | A stand-in for a minute the phone draws. The icon's check after midnight is set for 00:00 plus a random minute under 60, plus 30 seconds (EV-0102, EV-0144), and the release build sets it inexactly, so Android may run it up to an hour later (EV-0109); in a control Android ran it at the end of that hour (EV-0141). In the offline clock runs the checks after midnight were set for 00:01:30 to 00:59:30 and ran at the end of their windows, from 01:00 to 02:00 (EV-0137, EV-0145, EV-0149, EV-0151). 00:30 is the middle of the hour the code draws from, so an observed check lies within 90 minutes of it. |
 | streak_freezes | 2 | observed | EV-0123, EV-0042, EV-0015 | The streak freezes a user holds at install. The one new trial user we watched held two on the day of its first lesson: the app said so in the body of a widget request, about 20 hours after the sign-up and with no app open in between (EV-0123). That fits what Duolingo's retention PM says, that giving two free freezes at the start of a streak was a big win and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). One user on one build, and whether the two are there from the install or come with the first lesson was not seen. Freezes bought with gems, and freezes given when a later streak starts, are not modeled. |
 
 ## Timeline
@@ -147,19 +148,25 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
+| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 
 ### Day 16 (Wed 2026-01-21): at_risk_wau, inactive 3 days, streak 14, kept by a freeze
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
+| 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 
-### Days 17 to 18: nothing is sent
+### Day 17 (Thu 2026-01-22): at_risk_wau, inactive 4 days, streak 0
 
-State: at_risk_wau from day 17, current from day 18.
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 18: nothing is sent
+
+State: current from day 18.
 User: lesson at 19:00 on day 18.
 
 ### Day 19 (Sat 2026-01-24): current, streak 2
@@ -203,9 +210,39 @@ User: lesson at 19:00 on day 18.
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
 
-### Days 24 to 30: nothing is sent
+### Day 24 (Thu 2026-01-29): at_risk_wau, inactive 2 days, streak 0
 
-State: at_risk_wau from day 24, reactivated from day 30.
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 25 (Fri 2026-01-30): at_risk_wau, inactive 3 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 26 (Sat 2026-01-31): at_risk_wau, inactive 4 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 27 (Sun 2026-02-01): at_risk_wau, inactive 5 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 28 (Mon 2026-02-02): at_risk_wau, inactive 6 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Days 29 to 30: nothing is sent
+
+State: at_risk_wau from day 29, reactivated from day 30.
 User: lesson at 19:00 on day 30.
 
 ### Day 31 (Thu 2026-02-05): current, streak 2
@@ -257,9 +294,39 @@ User: lesson at 19:00 on day 30.
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
 
-### Days 37 to 45: nothing is sent
+### Day 37 (Wed 2026-02-11): at_risk_wau, inactive 2 days, streak 0
 
-State: at_risk_wau from day 37, at_risk_mau from day 43, reactivated from day 45.
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 38 (Thu 2026-02-12): at_risk_wau, inactive 3 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 39 (Fri 2026-02-13): at_risk_wau, inactive 4 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 40 (Sat 2026-02-14): at_risk_wau, inactive 5 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 41 (Sun 2026-02-15): at_risk_wau, inactive 6 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Days 42 to 45: nothing is sent
+
+State: at_risk_wau from day 42, at_risk_mau from day 43, reactivated from day 45.
 User: lesson at 19:00 on day 45.
 
 ### Day 46 (Fri 2026-02-20): current, streak 2
@@ -311,9 +378,39 @@ User: lesson at 19:00 on day 45.
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 |  | R-ANDROID-ICON-NIGHT |
 
-### Days 52 to 60: nothing is sent
+### Day 52 (Thu 2026-02-26): at_risk_wau, inactive 2 days, streak 0
 
-State: at_risk_wau from day 52, at_risk_mau from day 58, reactivated from day 60.
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 53 (Fri 2026-02-27): at_risk_wau, inactive 3 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 54 (Sat 2026-02-28): at_risk_wau, inactive 4 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 55 (Sun 2026-03-01): at_risk_wau, inactive 5 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Day 56 (Mon 2026-03-02): at_risk_wau, inactive 6 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
+
+### Days 57 to 60: nothing is sent
+
+State: at_risk_wau from day 57, at_risk_mau from day 58, reactivated from day 60.
 User: lesson at 19:00 on day 60.
 
 ## Totals
@@ -322,4 +419,4 @@ User: lesson at 19:00 on day 60.
 |---|---|---|
 | A-ANDROID-NOTIF-PRIMER | 1 | 0 |
 | A-ANDROID-SESSION-END-CONTEXTUAL | 8 | 0, 2, 4, 6, 13, 20, 34, 48 |
-| N-APP-ICON-STREAK App icon and name that change with the streak | 70 | 1-16, 19-23, 31-36, 46-51 |
+| N-APP-ICON-STREAK App icon and name that change with the streak | 86 | 1-17, 19-28, 31-41, 46-56 |

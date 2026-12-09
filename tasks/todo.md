@@ -2,25 +2,17 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-050`. One slice is left, with no device: the month, the tap's eight days and the no install's week as observed data beside their scenarios (`findings/sim/observed/`), then the rules they support, tests first, then Q-050's answer (STATUS, Next slices, item 1). If the session falls between the late evening of 2026-12-09 and 2026-12-11 and the Mac is plugged in, do the 15-minute reconnect first (Q-058; STATUS, Handoff, "The next reconnect").
+Next: `/kickoff Q-074`, the report's third slice, with no device (STATUS, Next slices, item 1). If the session falls between the late evening of 2026-12-09 and 2026-12-11 and the Mac is plugged in, do the 15-minute reconnect first (`/kickoff Q-058`; STATUS, Handoff, "The next reconnect").
 
-## Review of the last slice (Q-050, slice 3 of 4, 2026-12-08)
+## Review of the last slice (Q-050, slice 4 of 4, 2026-12-08)
 
-- **Asked for:** a tap and a lesson on the day after the lesson, and the install that said no on its re-ask days, all offline.
+- **Asked for:** the five clock runs in the simulator's replay, the rules they support with tests first, and Q-050's answer.
 - **Landed:**
-  - One tap on the reminder: it leads into a lesson, which closed at once offline; the shade emptied, the icon stayed (EV-0148).
-  - Eight days after the tap: the icon's week counts from the last open (EV-0149). Five legs on two installs now.
-  - The no install's first week from the sign-up's own minute: the icon's three steps, two frozen nights, three lost-streak evenings, then no alarm, with no permission; the five "unhinged" timers fired and showed nothing (EV-0151).
-  - Two opens of the no install, 6.7 and 14.7 days after its asks: no ask for notifications; "Welcome back!" and the profile ask at the second (EV-0150).
-  - A tap section and a new section in `findings/android/README.md`; a results section and two limits in `findings/longitudinal/README.md`; four catalog entries; seven lines in `docs/03-environment.md`; five lessons.
-  - 384 tests, `make check` green. The emulator is off with the day-4 install back.
-- **Not done, and why:**
-  - A lesson on either install: none starts offline. An active day and the ask at a lesson's end moved to Q-040's second slice, online on the real clock.
-  - The no install's opens on its days 2 and 3: the first load came up 6.7 days on. The first week was run untouched instead, which the opens would have disturbed.
-  - No widget card was read in these runs.
-- **What the plan had wrong:** a lesson offline; a snapshot saved online keeping its clock; an agent per lesson (none was used).
-- **What worked:** reading the alarm dump after the failed radio trick, which showed the 19-second gap; airplane mode before the clock in one command; a text read of the screen (`uiautomator`) for each open, with two screenshots looked at in all.
-- **What to watch:**
-  - The no install was online for half a second at each of three loads; only the first is shown not to have reached Firebase.
-  - A width cut in a summary shortened alias names; the notes were corrected from the dumps before anything was registered.
-  - None of this slice is audited. It goes to the P4 and P5 gates.
+  - The engine: `opens` in a scenario, and the conditions `opened_within_days` and `streak_lost`, with 10 engine tests.
+  - The rules: the frozen icon at the check after midnight (`icon_midnight_check_time`, 00:30, inferred), and `R-ANDROID-ICON-LOST-STREAK` (observed). A property test for the icon's week, the new rule in the reachability and matrix tests, and a test of the icon over the month.
+  - Three scenarios and three observed files; `tests/test_sim_clock_run.py` runs over every `observed/clock-run-*.yaml`. 37 of 38 icons matched, one disagreement named.
+  - Transcripts, lifecycle and matrix regenerated; the matrix's counts did not change, so the report's numbers stand.
+  - The simulator's notes (a new section), the longitudinal notes (a new section), two report lines, one decision-logic row, Q-050's answer.
+- **Declined, with reasons written down:** the widget's count of days away, the 48-hour clean-up, the screens at an open, the zero-streak timers. All are data in the observed files.
+- **Caught before commit:** a "within an hour" that is 90 minutes for the checks after midnight; "both installs' arms have none" where Q-044 shows only the targeted one-hour copy; "a frozen icon after each covered night" where two of four runs showed it after the second.
+- **What to watch:** none of this slice is audited (P5 gate). The no install's observed file joins two runs at the first open.

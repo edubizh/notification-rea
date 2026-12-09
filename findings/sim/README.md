@@ -13,7 +13,7 @@ The simulator replays the reconstructed notification rules over a synthetic user
 | `rules.yaml` | The rules and their open parameters. Schema: `schemas/sim-rules.schema.json`. |
 | `scenarios/<id>.yaml` | Synthetic users. Schema: `schemas/sim-scenario.schema.json`. |
 | `matrix.yaml` | The combination matrix: the profile dimensions, the combinations that cannot exist, and the timelines to replay. Schema: `schemas/sim-matrix.schema.json`. |
-| `observed/<id>.yaml` | What a real install was sent, entry by entry with its evidence: observation, not simulation. `tests/test_sim_replay.py` holds the scenario of the same id against it. |
+| `observed/<id>.yaml` | What a real install was sent, or what its phone did by itself in an offline clock run, entry by entry with its evidence: observation, not simulation. `tests/test_sim_replay.py` holds `q055-install` against the scenario of the same id, and `tests/test_sim_clock_run.py` does the same for every `clock-run-*`. |
 | `../longitudinal/transcripts/<id>.md` | Generated transcripts, one per scenario. Do not edit them. |
 | `../longitudinal/matrix.md` | The matrix, generated. Do not edit it. |
 | `src/nrea/sim/` | The engine (`engine.py`), the user state (`state.py`), a push on its way to a phone that is off (`delivery.py`), the renderer (`transcript.py`), the matrix (`matrix.py`). |
@@ -53,6 +53,8 @@ A rule says what it emits, when it can fire, and what must be true of the user a
 | `last_lesson_within_hours: N` | There is a lesson, and the latest one was at most N hours ago. |
 | `weekday: N` | The day of the week is N, where 0 is Monday and 6 is Sunday. |
 | `days_since_install_min: N` | At least N calendar days have passed since the install. |
+| `opened_within_days: N` | At most N calendar days have passed since the app was last opened: the install, a lesson, or an open that the scenario lists. A contact is no open. |
+| `streak_lost: true` | The streak is 0 and there was a lesson before today, so a streak was lost. |
 | `after_rule: {rule: R-…, days_min: N}` | The named rule fired earlier, at least N calendar days before (0 if left out). |
 | `profile: {key: value}` | The scenario's profile has these settings. A list means any one of its values; `{min: x}`, `{max: x}` or `{above: x}` compares a number. |
 
@@ -71,7 +73,9 @@ A rule can also remember its own events. `limit: {max: N, gaps_days: [a, b, …]
 - A scenario may list `no_network` spans (Q-050): the phone is on and has no network, as in an offline clock run. What the phone decides still fires in one, and a push waits for the network as it waits for a phone that is off. A notification the phone posts itself does not wait. A contact inside such a span is refused, and so is an overlap with a `phone_off` span. The scenario `clock-run-pilot` uses one, and `findings/sim/observed/clock-run-pilot.yaml` holds what the phone did in the pilot [observed: EV-0137]; `tests/test_sim_clock_run.py` sets the two side by side and names every disagreement.
 - A scenario may list `contacts`: moments at which the app reached the server without a lesson. A rule whose timing is written `{hours: N, contacts: true}` takes each as a new anchor. A contact is not an active day, so the stop still counts from the last lesson.
 
-Not modeled: a phone that is on without a network, which would still post its own notifications; and Firebase's limit of 100 waiting messages, past which it drops a device's whole queue [published: EV-0133].
+- A scenario may list `opens` (Q-050): moments at which the user opened the app and did no lesson, as with a tap on a notification. The phone knows of each, and the icon's week counts from the last one (`opened_within_days`). The server learns of an open only if the scenario also lists a contact at that moment. An open while the phone is off is refused.
+
+Not modeled: Firebase's limit of 100 waiting messages, past which it drops a device's whole queue [published: EV-0133].
 
 A **channel rule**, under `channels:` in `rules.yaml`, moves the events of the rules it applies to onto another channel while its conditions hold, for example the `_haptic` form of a channel, which vibrates. The transcript names the channel in the event's row, adds the channel rule's id after a plus sign in the Rule column, and lists its label and evidence in a Channels table.
 
@@ -112,7 +116,7 @@ Version 0 holds what public sources say (`findings/prior-art.md` section 5), wha
 
 ## What the Android rules model (P3, Q-056)
 
-These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [EV-0110]. Of these, only the primer and Android's dialog have been seen on a device, in two walks of the sign-up [EV-0112, EV-0116]; the rest wait for the clock run (Q-050). Each is `decided_by: client`, because the code shows that the phone decides.
+These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [EV-0110]. Of these, the primer and Android's dialog have been seen on a device, in two walks of the sign-up [EV-0112, EV-0116], and the icon's checks in five offline clock runs on two installs [EV-0137, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. The phone's own notifications did not fire in those runs [observed: EV-0137, EV-0145, EV-0151]; the targeted one-hour copy is control on both installs [observed: EV-0114], and whether their flags allow the others was not read. Each is `decided_by: client`, because the code shows that the phone decides.
 
 | Rule | Label | Open parameters and switches |
 |---|---|---|
@@ -122,7 +126,8 @@ These come from the code of Duolingo 6.106.7 (2508), as the P3 gate audited it [
 | The last streak saver at 23:50 | confirmed [EV-0078, EV-0080, EV-0110] | `streak_saver_window_resend` |
 | The streak alarm's offer at the end of a lesson, then the alarm daily at the time picked, while the streak is alive and not yet extended | confirmed [EV-0077, EV-0080, EV-0097 to EV-0100, EV-0109, EV-0110] | `streak_alarm_time` (a setting); `maker`, `streak_alarm_arm`, `streak_alarm_answer`, `exact_alarm` |
 | The home-screen icon at 12:00, 18:00 and 21:00 while the streak is alive and not yet extended | confirmed [EV-0102, EV-0103, EV-0104, EV-0109, EV-0110] | none; it needs no permission |
-| The frozen icon at 12:00 on the day after a frozen day, in place of the 12:00 and 18:00 icons | confirmed [EV-0103, EV-0111] | none |
+| The frozen icon at the check after midnight on the day after a frozen day, in place of the 12:00 and 18:00 icons | observed [EV-0103, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151] | `icon_midnight_check_time` (00:30, a stand-in for the minute the phone draws) |
+| A streak-saver icon at 21:00 once the streak is lost, on the day of the last open of the app and the six days after it, and nothing after that until the next open | observed [EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]; the check in the code, EV-0102, EV-0104 | none |
 | The free streak freeze at app open, one rule per arm: OLD_CONTROL and COOLDOWN above a return probability of 0.5, at least 8 or 4 days apart; MODEL_0_THRESHOLD and MODEL_1_THRESHOLD on a predicted lift of 0.0 or 0.01; nothing in CONTROL | inferred [EV-0108, EV-0110, EV-0111, EV-0015] | `free_freeze_arm`, `return_probability`, `freeze_lift`; `streak_freeze_max` (2, published) |
 | The end-of-lesson re-asks while notifications are off: CONTROL at most 2, 3 days apart and 3 days after the primer; PARITY 2, 2 days apart; SPREAD_OUT and SHOW_MORE on the ladder of 2, 7 and 14 days | CONTROL and PARITY inferred; SPREAD_OUT and SHOW_MORE confirmed [EV-0081, EV-0083, EV-0086, EV-0094, EV-0095, EV-0109, EV-0110] | `reask_arm`; `reask_cap_spread_out` (8) and `reask_cap_show_more` (12), inferred, because they hold only when all four hooks apply |
 | Channel rules: the practice push vibrates when the 2-hour response rate is 0.3 or less, or for the AR-WAU group (streak 0, last XP 3 to 6 days ago) | confirmed [EV-0106, EV-0109, EV-0110] | `response_rate_2h` |
@@ -165,18 +170,31 @@ One Android install was read for five days (`findings/longitudinal/README.md`, "
 - **Two simulated pushes were not seen:** the push for a used freeze, at 00:00 on the two days after a covered day. The phone was on and watched at the first of those minutes.
 - **The scenario's own run posts 9 notifications at the second reconnect, not 27,** because its streak savers do not interleave with the reminders and it has no second churn-prevention push.
 
+## What the clock runs added (Q-050)
+
+Five offline clock runs on two installs (`findings/longitudinal/README.md`, Part 1 and "The clock runs in the simulator") are three scenarios and three observed files: `clock-run-pilot` (the yes install's month, with one open on day 31, and the pilot's first three days of it), `clock-run-tap` (the same install after one tap on its reminder) and `clock-run-no-install` (the install that declined the permission: its first week, then two opens). `tests/test_sim_clock_run.py` sets each scenario beside its file.
+
+- **What agrees.** In all three the simulated phone posts nothing while it has no network, as the phones posted nothing [observed: EV-0137, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]. Of the 38 icons the phones showed, 37 have their simulated event: within 61 minutes for a check at a full hour, which the runs delivered at the end of its one-hour window, and within 90 minutes for a check after midnight, whose minute the phone draws. Where the phone held no alarm, the simulated phone does nothing either.
+- **What disagrees, and is named in the file.** After the second midnight without a lesson, the install that had not been opened since its lesson showed an icon for an inactive user in both its runs [observed: EV-0137, EV-0145], where the simulator's second freeze keeps the frozen icon, as the other two runs showed it [observed: EV-0149, EV-0151]. The method that picks the icon did not decompile [confirmed: EV-0144].
+- **Built, tests first.** The frozen icon moved from 12:00 to the check after midnight, at a stand-in minute of 00:30. A new rule gives a streak-saver icon at 21:00 once the streak is lost, on the day of the last open and the six days after it. For it the scenario learned `opens`, and the rules learned `opened_within_days` and `streak_lost`. The matrix's counts of transcripts and of notifications shown did not change: the new rule reads only the freeze dimensions, which already split the groups, and the icon is not a notification shown.
+- **Not built, on purpose:**
+  - The widget's count of days away. The code's rule is read [confirmed: EV-0142] and the runs saw the count [observed: EV-0146, EV-0147], but the simulator has no widget, and Android rebuilds the card about hourly, which no hop moves [observed: EV-0146]. The cards seen are data in the observed file.
+  - The shade's clean-up after 48 hours. The code's rule is read [confirmed: EV-0138] and the run to day 30 saw it at 04:00 [observed: EV-0145]. A rule would mark what is still posted 48 hours on, which needs to know which post replaces which, and that is open (EV-0135). It is data in the observed file.
+  - The screens at an open ("Am I dreaming? You came back!" at 31 days, "Welcome back!" at 14.7, nothing at 6.7) and the sign-up's timers for a streak of 0, which fired and showed nothing [observed: EV-0147, EV-0150, EV-0151]. One or two opens each, and what picks them was not read.
+
 ## What it does not model yet
 
 Each item names the question that will supply it.
 
 - **More of the streak freezes** (Q-057 modeled the count, its use on a missed day, the free freeze at app open and the frozen icon): freezes bought with gems, freezes given when a later streak starts, Earn Back and repair, the free freeze at the end of a lesson (award source `session_end`), whether a freeze the user holds keeps the streak saver back (H-14), and the `streak_frozen` flag that gives a practice push another sound [EV-0073].
 - **Pushes to a web user.** The reminder rules have no platform condition, so a web scenario with the permission granted would receive them. Which types Duolingo sends as web push is unknown (Q-055), so the one web scenario declines the permission, as the walk did.
-- **On Android:** the second notification ask at the end of the onboarding lesson for a user who said no, seen in one walk [EV-0112, EV-0115], and whether it counts toward the limits of the later asks; the widget, streak-goal and profile asks of the sign-up [EV-0112, EV-0116]; which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the icon's check at a random minute after midnight, and the lost-streak, broken-heart and zero-streak icons; taps and swipes on a notification, which skip the one-hour copy; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
+- **On Android:** the second notification ask at the end of the onboarding lesson for a user who said no, seen in one walk [EV-0112, EV-0115], and whether it counts toward the limits of the later asks; the widget, streak-goal and profile asks of the sign-up [EV-0112, EV-0116]; which hooks apply to a user, and so the real cap of the re-asks; the friend-streak asks and the friend-streak exception; the home message, the home banner and the widget's offer while notifications are off; the minute the icon's check after midnight draws, the icon going back to its default after midnight, and the broken-heart and zero-streak icons; what a tap or a swipe does to a notification, which skips the one-hour copy (a scenario's `opens` holds only that the app was opened); the screens at an open after days away; a second showing of the streak alarm's offer after a no; the drift of the phone's inexact alarms (Q-040, Q-044, Q-045, Q-050).
 - **What the smart-scheduling switch really does.** It is modeled as the 24-hour timing. No source describes it (Q-021, Q-035).
 - **Which copy is sent.** The bandit of the 2020 paper needs the template pool (Q-035, Q-053).
 - **More of email** (Q-051's third slice modeled the reminder email, its "last reminder" and the weekly progress email, below): the reminder emails that came back after the stop email in one log, the email an hour after onboarding, the seasonal campaigns, the Year in Review and the prompts to a lapsed user's friends (Q-055).
 - **Social and league notifications** (Q-032).
-- **The widget**, which is a surface with a state and not an event (Q-033).
+- **The widget**, which is a surface with a state and not an event, rebuilt about hourly by Android (Q-033, Q-050). Its count of days away is read in the code and seen in the clock runs, and kept as data in `observed/clock-run-pilot.yaml`.
+- **The shade.** Which notification replaces which, and so how long one stays posted; the app's own clean-up after 48 hours, at its 04:00 job, is read in the code and seen once (Q-050).
 - **A daily cap** across types (Q-055).
 - **What one real install showed and the rules still do not have** (Q-055; `findings/longitudinal/README.md`, "Real sends to our own install"):
   - what sets the streak saver's hour: three evenings gave 22:28, 20:03 and 20:03, and two readings fit the last two equally, so the rule keeps the published 22:00 [EV-0131, EV-0134]

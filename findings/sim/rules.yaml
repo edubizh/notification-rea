@@ -25,6 +25,10 @@
 # a contact, the push flagged churn prevention and the server's re-post after an hour. Each is
 # inferred from that one install. What was sent, entry by entry, is in observed/q055-install.yaml,
 # and tests/test_sim_replay.py holds the rules against it, disagreements included.
+# State after Q-050 (2026-12-08): five offline clock runs on two installs. The frozen icon moved to
+# the icon's check after midnight, and the evenings after a lost streak became a rule that ends six
+# days after the last open of the app. What the phones did is in observed/clock-run-*.yaml, and
+# tests/test_sim_clock_run.py holds the rules against it, disagreements included.
 version: 1
 params:
   reminder_delay_hours:
@@ -75,6 +79,11 @@ params:
     evidence: [EV-0098, EV-0109]
     setting: true
     note: 'The time the user picks for the streak alarm. The promotion''s default picker offers 20:00, 21:00, 22:00 and 23:00 (EV-0098), and in one arm a scrolling picker starts at 21:00 (EV-0109). Which time users pick is unknown, so 21:00 stands in until a scenario states its own.'
+  icon_midnight_check_time:
+    value: '00:30'
+    confidence: inferred
+    evidence: [EV-0102, EV-0144, EV-0109, EV-0141, EV-0137, EV-0145, EV-0149, EV-0151]
+    note: 'A stand-in for a minute the phone draws. The icon''s check after midnight is set for 00:00 plus a random minute under 60, plus 30 seconds (EV-0102, EV-0144), and the release build sets it inexactly, so Android may run it up to an hour later (EV-0109); in a control Android ran it at the end of that hour (EV-0141). In the offline clock runs the checks after midnight were set for 00:01:30 to 00:59:30 and ran at the end of their windows, from 01:00 to 02:00 (EV-0137, EV-0145, EV-0149, EV-0151). 00:30 is the middle of the hour the code draws from, so an observed check lies within 90 minutes of it.'
   reask_cap_spread_out:
     value: 8
     confidence: inferred
@@ -752,26 +761,57 @@ rules:
   reasoning: >-
     The third check of the day (EV-0102). From 21:00 it picks a streak-saver icon, drawn by weight,
     and on Google phones and on Samsung phones past a version check the name under it gains an
-    urgent emoji, one of ⁉️ 👀 ❓ 🚨 ‼️ ⏰ ⏳ (EV-0103). Not modeled: the check at a random minute
-    between 00:00 and 00:59, the lost-streak and broken-heart icons, and the icons of a streak of 0
-    on their 1-, 3- and 7-day timers (EV-0102, EV-0104, EV-0109).
+    urgent emoji, one of ⁉️ 👀 ❓ 🚨 ‼️ ⏰ ⏳ (EV-0103). In the offline clock runs the 21:00 check ran
+    at the end of its one-hour window and showed a streak-saver icon on every evening on which the
+    streak could still be saved (EV-0137, EV-0145, EV-0149, EV-0151). The evenings after the streak
+    is lost are R-ANDROID-ICON-LOST-STREAK. Not modeled: the broken-heart icon, the icon going back
+    to its default after midnight, and the icons of a streak of 0 on their 1-, 3- and 7-day timers,
+    which fired on one install and showed nothing (EV-0102, EV-0104, EV-0109, EV-0150, EV-0151).
 - id: R-ANDROID-ICON-FROZEN
   emits: N-APP-ICON-STREAK
   surface: app_icon
   decided_by: client
   platforms: [android]
-  at: {daily_at: '12:00'}
+  at: {daily_at: $icon_midnight_check_time}
   when: {lesson_today: false, streak_min: 1, streak_frozen: true}
-  confidence: confirmed
-  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111]
+  confidence: observed
+  evidence: [EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0137, EV-0145, EV-0149, EV-0151]
   reasoning: >-
     Before 21:00, a check of the icon picks a streak-frozen icon instead of a pre-streak-saver one
     when the streak is frozen, and sets the next check for 21:00 (EV-0103). The streak is frozen when
-    yesterday's XP summary shows a freeze and no extension (EV-0111). So on the day after a frozen day
-    the 12:00 check shows the frozen icon, no check comes at 18:00, and 21:00 brings the streak-saver
-    icon as on any other day (R-ANDROID-ICON-NIGHT). The simulator takes the app's XP summaries to
-    show the freeze by 12:00; when the app learns of it was not traced. The check after midnight,
-    which would show the frozen icon earlier, is not modeled.
+    yesterday's XP summary shows a freeze and no extension (EV-0111). The code also checks the icon
+    once after each midnight (EV-0102). In four offline clock runs on two installs, each holding two
+    freezes, that check showed the frozen icon after the first midnight without a lesson, and set
+    the next check for 21:00 (EV-0137, EV-0145, EV-0149, EV-0151). After the second midnight it
+    showed the frozen icon again on two runs (EV-0149, EV-0151) and an icon of the pool for an
+    inactive user on the two runs of the install that had not been opened since its lesson (EV-0137,
+    EV-0145); the method that picks the icon did not decompile, so the rule keeps the frozen icon
+    on both days and the observed file names the other two. So on the day after a frozen day the
+    frozen icon comes after midnight, no check comes at 12:00 or 18:00, and 21:00 brings the
+    streak-saver icon as on any other day (R-ANDROID-ICON-NIGHT). The minute is a stand-in.
+- id: R-ANDROID-ICON-LOST-STREAK
+  emits: N-APP-ICON-STREAK
+  surface: app_icon
+  decided_by: client
+  platforms: [android]
+  at: {daily_at: '21:00'}
+  when: {streak_lost: true, opened_within_days: 6}
+  confidence: observed
+  evidence: [EV-0102, EV-0104, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151]
+  reasoning: >-
+    The code keeps a lost-streak check at 21:00 beside the one for an unextended streak, and reads
+    it as one to six days after a lost streak (EV-0102, EV-0104). Which checks it sets, and so when
+    none is set, is decided in methods that did not decompile (EV-0144). In five legs of offline
+    clock runs on two installs, the evening checks went on after the streak was lost and showed a
+    streak-saver icon each evening, each undone after midnight, on the day of the last open of the
+    app and the six days after it; the check after the seventh midnight set no alarm, and the app
+    held none until the next open (EV-0145, EV-0147, EV-0149, EV-0150, EV-0151). An open with no
+    lesson counted as much as a lesson: a tap on the reminder put the end one day later (EV-0149),
+    an open 24 days after the checks had stopped started seven more evenings (EV-0147), and an open
+    on the last day of the week carried it to the sixth day after the open (EV-0150).
+    Whether a start of the app that is no open counts, such as a push that wakes it, was not
+    tested. It ran on the install that declined the permission as on the one that allowed it
+    (EV-0150, EV-0151).
 - id: R-ANDROID-REASK-CONTROL
   emits: A-ANDROID-SESSION-END-TURN-ON
   surface: in_app

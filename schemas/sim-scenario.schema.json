@@ -60,6 +60,11 @@
       "type": "array",
       "description": "Moments at which the app reached the server without a lesson. A rule whose timing counts contacts takes each as a new anchor.",
       "items": { "$ref": "#/$defs/moment" }
+    },
+    "opens": {
+      "type": "array",
+      "description": "Moments at which the user opened the app and did no lesson, as in a tap on a notification or a start from the launcher. The phone knows of each; the server only if the same moment is listed under `contacts`. Refused while the phone is off.",
+      "items": { "$ref": "#/$defs/moment" }
     }
   },
   "$defs": {

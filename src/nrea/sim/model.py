@@ -55,9 +55,13 @@ CONDITIONS = (
     "freezes_max",
     "weekday",
     "days_since_install_min",
+    "opened_within_days",
+    "streak_lost",
 )
 # The conditions that read the streak or the freezes held, and so the rules that give freezes.
-STREAK_CONDITIONS = frozenset({"streak_min", "streak_max", "streak_frozen", "freezes_max"})
+STREAK_CONDITIONS = frozenset(
+    {"streak_min", "streak_max", "streak_frozen", "freezes_max", "streak_lost"}
+)
 GIFTS = ("streak_freeze",)
 TIMEOUTS = ("midnight",)
 _PARAM_REF = re.compile(r"^\$([a-z_][a-z0-9_]*)([+-]\d+)?$")
@@ -352,6 +356,9 @@ class Scenario:
     contacts: tuple[datetime, ...] = ()
     # The spans in which the phone is on and has no network, as in an offline clock run.
     offline: tuple[tuple[datetime, datetime], ...] = ()
+    # The moments at which the user opened the app and did no lesson: the phone knows of each,
+    # the server only if the scenario also lists a contact.
+    opens: tuple[datetime, ...] = ()
 
     @property
     def end(self) -> datetime:
@@ -412,6 +419,7 @@ class Scenario:
             off=spans("phone_off"),
             contacts=tuple(sorted(moment(entry) for entry in doc.get("contacts") or ())),
             offline=spans("no_network"),
+            opens=tuple(sorted(moment(entry) for entry in doc.get("opens") or ())),
         )
         scenario._check_the_spans()
         return scenario
@@ -435,6 +443,7 @@ class Scenario:
         done = [("install", self.installed_at)]
         done += [("lesson", lesson) for lesson in self.lessons]
         done += [("contact", contact) for contact in self.contacts]
+        done += [("open", opened) for opened in self.opens]
         for action, at in done:
             if self.is_off(at):
                 raise ValueError(f"{self.id}: a {action} at {at} while the phone is off")
