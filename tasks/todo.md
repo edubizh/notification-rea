@@ -2,12 +2,12 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-080`, the audit of what Q-045 changed: `claim-audit` on `findings/android/README.md` and `findings/sim/README.md` (STATUS, Next slices, item 1). If the session falls between the late evening of 2026-12-09 and 2026-12-11 and the Mac is plugged in, do the 15-minute reconnect first (`/kickoff Q-058`).
+Next: `/kickoff Q-080`, slice 2 of 3: the carry-over in `workspace/audit/q080/slice2-carryover.md` first (copies of corrected statements in other files, the stale phone-extras table in the longitudinal notes, five evidence entries), then `claim-audit` by `scriptPath` with `focus` on `findings/psychology.md` and `findings/playbook.md`.
 
-## Review of the last slice (Q-045, slice 1 of 1, 2026-12-08)
+## Review of the last slice (Q-080, slice 1 of 3, 2026-12-08)
 
-- **Asked for:** the methods jadx could not decompile, read as smali: which pushes get the one-hour copy, what chains the 23:50 copy, which free-freeze arm uses which threshold, whether the control re-ask stops at two; and the icon's stop.
-- **Landed:** all four, confirmed in code (EV-0152 to EV-0157), plus the icon's week anchor and the frozen icon's input. Two audited readings corrected (the free-freeze comparison; "probably 15 types"). The simulator followed, tests first, and the matrix's counts moved (at-risk maximum 84 to 68).
-- **Checked by the chief in the smali:** `yp7.a`'s `cmpg-double`/`if-gtz` and its result register; the schedule worker's `resend_driver` branch and `xag.a`; `obm.b`'s `getHour() < 23` and its caller after `tjt.s`; `tyk`'s `ChronoUnit.DAYS.between … <= 6` with sessions > 0.
-- **Not read (parked inside the answer):** the second morning's saved records, the widget's freeze count, `StreakAlarmReceiver`'s switch, the free-freeze callers, the re-ask counter's reset.
-- **What to watch:** nothing of this is audited.
+- **Asked for:** audit the never-audited parts of the report (version 2 lines, Q-045 changes), the decision logic, the Android notes (Q-050, Q-045) and the notification catalog; list every unknown.
+- **Landed:** 100 claims, three votes each; 56 fix and 10 review, all applied or narrowed. Report §11 gained six unknowns (rows 17 to 22). The phone-extras numbers were recomputed after Q-045 (six a day, not seven).
+- **Checked by the chief:** EV-0129, EV-0131, EV-0132, EV-0135 and EV-0147 against the report's fixes; the simulator's day 5 of `android-everything-on`; the run B agent's diff.
+- **Not done:** copies of the corrected statements in files not yet audited, and five evidence entries (carry-over list).
+- **What to watch:** the carry-over list names one cited fact with no evidence entry found ("more than 5 days since the last such dialog").

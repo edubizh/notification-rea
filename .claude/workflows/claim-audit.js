@@ -1,7 +1,7 @@
 export const meta = {
   name: 'claim-audit',
   description: 'Adversarial audit of findings: split claims by file, three independent opus skeptics per batch, majority verdict',
-  whenToUse: 'Phase gates and P8 (Q-080). args: {files: ["findings/...", ...]} (defaults to the catalogs plus the main findings docs).',
+  whenToUse: 'Phase gates and P8 (Q-080). args: {files: ["findings/...", ...], focus?: {<file>: "the parts to take claims from first"}} (files default to the catalogs plus the main findings docs). At most two files.',
   phases: [
     { title: 'Extract', detail: 'pull atomic claims out of each file' },
     { title: 'Audit', detail: '3 skeptics per file, each with a different lens' },
@@ -64,7 +64,8 @@ const results = await pipeline(
   f => agent(
     `Extract the atomic factual claims from ${f} in the notification-rea repo, keeping what each one cites. Skip ` +
     `claims that are explicitly marked TBD. At most 25 claims; prefer the most consequential ones. If the file ` +
-    `does not exist or is empty, return {claims: []}.`,
+    `does not exist or is empty, return {claims: []}.` +
+    (args && args.focus && args.focus[f] ? `\nTake the claims from these parts first, then fill up with the rest: ${args.focus[f]}` : ''),
     { label: `extract:${f}`, phase: 'Extract', model: 'opus', effort: 'medium', schema: CLAIMS },
   ),
   (ex, f) => {

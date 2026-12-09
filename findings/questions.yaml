@@ -1240,6 +1240,6 @@ questions:
   phase: P8
   deliverable: findings/REPORT.md
   priority: must
-  status: open
-  budget_slices: 2
-  spent_slices: 0
+  status: in_progress
+  budget_slices: 3
+  spent_slices: 1
