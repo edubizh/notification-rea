@@ -49,9 +49,12 @@ phone:
     two runs of the other installs that held two freezes the phone showed it (EV-0149, EV-0151).
     This install showed an inactive icon in both runs. Its saved files hold no frozen day. Read as
     raw instructions (jadx's fallback mode), the frozen icon reads yesterday's saved day summary, frozen and not extended, on a
-    streak whose saved end date keeps it alive, and no count of freezes (EV-0157); which of those
-    records differed on this install was not read.
-  evidence: [EV-0145, EV-0137, EV-0139, EV-0157]
+    streak whose saved end date keeps it alive, and no count of freezes (EV-0157). Read over two
+    midnights on this install, offline, none of those saved records changed between the frozen
+    morning and this one, while the app's log showed a streak it works out itself, with a freeze
+    applied for each missed day (EV-0146, EV-0254). So the saved records do not explain the
+    difference, and what does is open.
+  evidence: [EV-0145, EV-0137, EV-0139, EV-0157, EV-0146, EV-0254]
 - day: 3
   at: '22:00'
   what: a streak-saver icon (StreakSaverLauncher2Eyes)

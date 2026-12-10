@@ -1,6 +1,6 @@
-# What the server sent to our own install over five days, and what the phone did with it (Q-055).
-# This file is observation, not simulation: every entry is read from Firebase's send times and from
-# the phone's own log, and cites its evidence. All times are on the phone's clock.
+# What the server sent to our own install over eight days, and what the phone did with it (Q-055,
+# Q-058). This file is observation, not simulation: every entry is read from Firebase's send times
+# and from the phone's own log, and cites its evidence. All times are on the phone's clock.
 #
 # The same install as a scenario is scenarios/q055-install.yaml. tests/test_sim_replay.py sets one
 # beside the other, entry by entry:
@@ -8,11 +8,18 @@
 #   within_minutes  how far the simulated event may lie from the observed time (1 if left out)
 #   simulated       a disagreement: the time the simulator has instead, with the reason in `gap`
 #   sent            how often the server sent the push before the phone confirmed it
+#   simulated_sent  with `simulated`: how often the simulator sends it, where that differs
+#   resend_driver   the payload's value where it is not `backend`
 # A rule change that removes a disagreement fails the test until this file is brought along.
 scenario: q055-install
 start: '2026-12-02'
-# The last minute that was read: the phone went offline again at 21:23:39 on 2026-12-06.
-read_until: {day: 4, at: '21:23'}
+# The last minute that was read: the phone went offline again at 23:10:00 on 2026-12-09.
+read_until: {day: 7, at: '23:10'}
+# The evening reminder's base time. From 2026-12-04 it was due every 24 hours after 20:01:34 on
+# 2026-12-03, when the app last wrote its copy of the user (EV-0134, EV-0243, EV-0244). Fed the
+# observed sends of the churn-prevention pushes, the distance rule gives each evening's send time
+# from this base to within `within_seconds`. That is a fit: the rule was read from these evenings.
+reminder_base: {from_day: 2, at: '20:01:35', within_seconds: 20, evidence: [EV-0134, EV-0243]}
 sends:
 - {day: 1, at: '03:07:12', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0126, EV-0127]}
 - {day: 1, at: '16:52:37', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0126]}
@@ -61,36 +68,146 @@ sends:
   gap: The same as on the evening before, to the second.
   evidence: [EV-0134]
 - {day: 4, at: '16:59:00', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0134]}
+# The second churn-prevention push of a day, from the day after the streak's last evening. The
+# rule's 18:32 is a stand-in for a slot on a half-hour grid: 18:02, 19:32, 19:02 and 18:32.
+- {day: 4, at: '18:02:03', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-SECOND, within_minutes: 61, sent: 6, evidence: [EV-0134]}
 - day: 4
-  at: '18:02:03'
+  at: '20:01:34'
+  type: practice
+  rule: R-PRACTICE-REMINDER
+  sent: 5
+  simulated: '20:41'
+  simulated_sent: 4
+  gap: >-
+    The reminder went out at its base time: the second churn-prevention push had come at 18:02,
+    so its last repeat, at 19:22, was 39 minutes old. The simulator has that push at the stand-in
+    18:32, whose last repeat, at 19:52, holds the reminder twice. Fed the observed sends, the
+    distance rule gives 20:01:35 (`reminder_base`). The phone came back at 21:10, after the
+    fifth send of the real reminder and after the fourth of the simulated one.
+  evidence: [EV-0134]
+# One hour after the nine pushes delivered at 21:10 the server sent a silent re-post for each, in
+# the order of the nine: seven practice pushes and the two streak savers of 12-04 and 12-05. Each
+# was sent once to a phone that was off, and posted nothing when it arrived three days later
+# (EV-0243, EV-0244). Which re-post names which push is taken from that order.
+- {day: 4, at: '22:10:49', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:50', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:51', type: remove_and_resend_silent, rule: R-SERVER-REPOST-STREAK-SAVER, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:54', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:55', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:55', type: remove_and_resend_silent, rule: R-SERVER-REPOST-STREAK-SAVER, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:57', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:57', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 4, at: '22:10:58', type: remove_and_resend_silent, rule: R-SERVER-REPOST-PRACTICE, sent: 1, evidence: [EV-0243]}
+- {day: 5, at: '17:34:08', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0243]}
+- {day: 5, at: '19:32:32', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-SECOND, within_minutes: 61, sent: 6, evidence: [EV-0243]}
+# Held twice, on the install as in the simulator: 20:41:45 against 20:41.
+- {day: 5, at: '20:41:45', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0243]}
+- {day: 6, at: '17:06:01', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0243]}
+- {day: 6, at: '19:02:16', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-SECOND, within_minutes: 61, sent: 6, evidence: [EV-0243]}
+- day: 6
+  at: '19:47:41'
+  type: year_in_review
+  rule: null
+  sent: 1
+  gap: >-
+    A campaign push, "Your 2026 stats are in", sent once and not repeated to the phone that was
+    off. One push to one install: data only, no rule. The phone showed it on the channel
+    `duolingo` (EV-0244).
+  evidence: [EV-0243]
+- day: 6
+  at: '20:21:35'
+  type: practice
+  rule: R-PRACTICE-REMINDER
+  sent: 6
+  simulated: '20:41'
+  gap: >-
+    Held once: the second churn-prevention push had come at 19:02, so at 20:21 its fifth send was
+    47 minutes old and its sixth had not gone out. The simulator has that push at the stand-in
+    18:32, whose last repeat, at 19:52, holds the reminder twice. Fed the observed sends, the
+    distance rule gives 20:21:35 (`reminder_base`).
+  evidence: [EV-0243]
+# The seventh day without a lesson. The simulator has Duolingo's stated stop here: no
+# churn-prevention push and a stop notice in the reminder's place. The install got three practice
+# pushes and none whose words say that reminders stop. Two things this does not settle: the eighth
+# day is unread (Q-059), and the phone had been online on 12-03 and 12-06 without a lesson, so the
+# server's count of days may not be ours.
+- day: 7
+  at: '17:15:41'
   type: practice
   churn_prevention: true
+  resend_driver: client
   rule: null
   sent: 6
   gap: >-
-    A second push flagged churn prevention, on the day after the streak's last evening. One day of
-    one install, and what brought it is not known, so the simulator has no rule for it. The
-    reconnect of Q-058 may show whether it came again.
-  evidence: [EV-0134]
-- {day: 4, at: '20:01:34', type: practice, rule: R-PRACTICE-REMINDER, sent: 5, evidence: [EV-0134]}
+    The simulator's churn-prevention pushes end with the reminders, on the published seventh day
+    (EV-0050, EV-0004). The install's did not.
+  evidence: [EV-0243]
+- day: 7
+  at: '18:32:26'
+  type: practice
+  churn_prevention: true
+  resend_driver: client
+  rule: null
+  sent: 6
+  gap: The second churn-prevention push of the seventh day; the same as the first.
+  evidence: [EV-0243]
+- day: 7
+  at: '20:41:52'
+  type: practice
+  resend_driver: client
+  rule: R-REMINDER-STOP-NOTICE
+  sent: 6
+  simulated: '20:01'
+  gap: >-
+    Where the simulator has the stop notice, at the reminder's base time, the install got one more
+    evening push, held twice as on 12-07: a message shaped as coming from Lily, "I have a
+    question. Are you ever coming back to practice Spanish?". Its words do not say that reminders
+    stop. The simulator's notice is not held, because it sends no churn-prevention push that day.
+  evidence: [EV-0243]
 # What the phone did by itself in the hours it was on.
 phone:
 - {day: 1, at: '21:09:01', what: the icon's 21:00 check, rule: R-ANDROID-ICON-NIGHT, within_minutes: 10, evidence: [EV-0130]}
-# The two moments at which the phone came back and Firebase handed over what had waited.
+- day: 7
+  at: '22:55:14'
+  what: one follow-up alarm for the tag practice, set for 23:55:13 with a window of 45 minutes
+  rule: null
+  gap: >-
+    The three practice pushes of 12-09 were the first this install received with
+    resend_driver=client, and the phone set its own one-hour copy for them: one alarm for the
+    tag, after the last of the three was posted. Moved offline past the alarm's window, the phone
+    posted the notification again (EV-0245). The scenario keeps server_repost on for all eight
+    days, so its phone sets no copy: who makes the copy is a value of each payload, the simulator
+    has it as one switch per user, and why the server changed it on the seventh day is not known.
+  evidence: [EV-0244, EV-0245]
+# The moments at which the phone came back and Firebase handed over what had waited.
 reconnects:
 - {day: 1, at: '20:01:02', messages: 12, posts: 2, evidence: [EV-0126]}
 - day: 4
   at: '21:10:45'
   messages: 53
   posts: 27
-  simulated: {messages: 53, posts: 9}
+  simulated: {messages: 58, posts: 10}
   gap: >-
     Fed the observed send times, the delivery rules give the phone's 53 messages and 27 posts
-    exactly. The scenario's own run posts 9, because its streak savers go out at 22:00 and not
-    two minutes after the reminder, so their sends do not interleave with the reminder's, and
-    because it has no second churn-prevention push on the last day. Its 53 messages are a
-    coincidence: six sends of a push for a used freeze stand where the six of that second push were.
+    exactly. The scenario's own run has ten pushes waiting where the install had nine: its
+    reminder of that evening is held to 20:41 and has four sends by 21:10, and it sends a push
+    for a used freeze, which the install did not get. It posts each of the ten once, because its
+    streak savers go out at 22:00 and its second churn-prevention push at 18:32, so no two
+    ladders of sends interleave.
   evidence: [EV-0134, EV-0135]
+- day: 7
+  at: '22:55:00'
+  messages: 64
+  posts: 16
+  simulated: {messages: 51, posts: 7}
+  gap: >-
+    Fed the observed send times, the delivery rules give the phone's 64 messages and 16 posts
+    exactly: nine silent re-posts sent once, which post nothing, nine practice pushes sent six
+    times each and one campaign push sent once. The posting rule was read from the reconnect of
+    12-06, so this one tests it. The scenario's own run has the nine re-posts, six practice
+    pushes on 12-07 and 12-08 and the stop notice on 12-09, where the install got nine practice
+    pushes and the campaign push; and its ladders do not interleave, so it posts each once.
+  evidence: [EV-0243, EV-0244]
 # What the simulator sends in the hours that were read, and the install did not get.
 not_seen:
 - day: 2

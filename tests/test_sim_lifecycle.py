@@ -8,7 +8,7 @@ from nrea.cli import main
 from nrea.paths import RepoPaths
 from nrea.sim import files
 from nrea.sim.engine import simulate
-from nrea.sim.lifecycle import STATES, firings, mermaid, render_lifecycle
+from nrea.sim.lifecycle import STATES, firings, mermaid, platform_cells, render_lifecycle
 from nrea.sim.model import RuleSet, Scenario
 
 from .conftest import REPO
@@ -158,9 +158,116 @@ def test_a_push_that_never_reached_the_phone_is_not_filed() -> None:
     assert firings([(scenario, events)]) == []
 
 
+def test_a_silent_push_that_posted_nothing_is_not_filed() -> None:
+    # The reminder arrives at 09:10 on day 1. Its silent re-post is due an hour later, when the
+    # phone is off; it arrives on day 2 and posts nothing, so the user got nothing from it.
+    repost = {
+        **REMINDER,
+        "id": "R-REPOST",
+        "at": {"follows": {"rules": ["R-REMINDER"], "minutes": 60}},
+        "when": {},
+        "silent": True,
+    }
+    rules = RuleSet.from_dict({"version": 1, "params": {}, "rules": [REMINDER, repost]})
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "A demo scenario",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 3,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"day": 0, "at": "09:10"}],
+            "phone_off": [{"from": {"day": 1, "at": "10:00"}, "to": {"day": 2, "at": "08:00"}}],
+        }
+    )
+    events = simulate(scenario, rules)
+    silent = [e.delivery for e in events if e.rule == "R-REPOST" and e.delivery is not None]
+    assert [(d.sends, d.posts) for d in silent] == [(1, 0)]
+    filed = {f.rule: f.inactive_days for f in firings([(scenario, events)])}
+    # The second day's reminder arrives while the phone is on, and so does its re-post.
+    assert filed == {"R-REMINDER": (1, 2), "R-REPOST": (2,)}
+
+
+def test_a_firing_names_its_surface_who_decides_and_the_platforms_of_its_scenarios() -> None:
+    android = run([{"day": 0, "at": "09:10"}], days=3)
+    scenario = Scenario.from_dict(
+        {
+            "id": "on-ios",
+            "title": "The same user on iOS",
+            "platform": "ios",
+            "start": "2026-01-05",
+            "days": 3,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"day": 0, "at": "09:10"}],
+        }
+    )
+    found = firings([android, (scenario, simulate(scenario, RULES))])
+    assert {(f.surface, f.decided_by, f.platforms) for f in found} == {
+        ("push", "server", ("android", "ios"))
+    }
+
+
+def test_the_platform_table_lists_each_platforms_events_by_surface_and_names_the_gaps() -> None:
+    # Android: new on day 0, then two days away, each with a reminder. iOS: one day, so only new.
+    android = run([{"day": 0, "at": "09:10"}], days=3)
+    one_day = Scenario.from_dict(
+        {
+            "id": "on-ios",
+            "title": "One day on iOS",
+            "platform": "ios",
+            "start": "2026-01-05",
+            "days": 1,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"day": 0, "at": "09:10"}],
+        }
+    )
+    cells = platform_cells([android, (one_day, simulate(one_day, RULES))])
+    assert cells["new"] == {
+        "android": "no rule fires",
+        "ios": "no rule fires",
+        "web": "no scenario",
+    }
+    assert cells["at_risk_wau"] == {
+        "android": "push: N-PRACTICE-REMINDER",
+        "ios": "no scenario",
+        "web": "no scenario",
+    }
+    assert set(cells) == set(STATES)
+
+
+def test_the_lifecycle_file_has_the_platform_table_and_says_what_each_column_rests_on() -> None:
+    text = render_lifecycle(PATHS)
+    assert "## By platform" in text
+    assert "| State | Android | iOS | Web |" in text
+    table = text.split("| State | Android | iOS | Web |")[1].split("## What the model leaves out")[
+        0
+    ]
+    rows = {line.split(" | ")[0]: line for line in table.splitlines() if line.startswith("| ")}
+    # The one web scenario declined the permission and stops practicing: no push, no rule.
+    assert rows["| at_risk_wau"].rstrip(" |").endswith("no rule fires")
+    # No scenario practices again after 30 days or more, on any platform.
+    assert rows["| resurrected"].count("no scenario") == 3
+
+
+def test_the_lifecycle_table_has_a_column_for_surface_decider_and_platform() -> None:
+    text = render_lifecycle(PATHS)
+    assert (
+        "| State | Event | Surface | Decided by | Platforms of the scenarios "
+        "| Where the scenarios place it (simulated) | The rule's label |"
+    ) in text
+    row = next(line for line in text.splitlines() if "| R-IOS-NOTIF-PRIMER |" in line)
+    assert "| in_app | client | ios |" in row
+    row = next(line for line in text.splitlines() if "| R-EMAIL-WEEKLY-PROGRESS |" in line)
+    assert "| email | server | android |" in row
+
+
 def test_the_lifecycle_file_says_what_is_simulated_and_what_a_label_covers() -> None:
     text = render_lifecycle(PATHS)
-    assert "| State | Event | Where the scenarios place it (simulated) | The rule's label |" in text
+    assert "| Where the scenarios place it (simulated) | The rule's label |" in text
     # The day boundaries are a reading of two sources that differ by a day (EV-0019, EV-0013).
     assert "[inferred from EV-0019, EV-0013]" in text
     assert "The transitions follow from the state definitions [published" not in text

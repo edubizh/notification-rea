@@ -592,9 +592,9 @@ One tap, on 2026-12-08, on this install as the snapshot of 22:07 on 2026-12-03 h
 
 ### Against the simulator
 
-The simulator's side of this table is simulated, from its rules; the other side is the one install [observed: EV-0124, EV-0126, EV-0127, EV-0129, EV-0130, EV-0131].
+The simulator's side of this table is simulated, from its rules as they were on 2026-12-03, before it had a rule for any of these sends; the other side is the one install [observed: EV-0124, EV-0126, EV-0127, EV-0129, EV-0130, EV-0131]. What its rules give since, for the same install, is in `findings/longitudinal/README.md`, "The simulator after these sends" and "The simulator after the week": the first reminder at 03:07, a churn-prevention push at 17:00 and the server's re-posts at 21:01.
 
-| The simulator has, for this install | Seen |
+| The simulator had, for this install | Seen |
 |---|---|
 | the first reminder 23.5 hours after the lesson, at about 02:37 | sent at 03:07:12, 24 hours after it |
 | the icon checked at 12:00, 18:00 and 21:00 | at 19:26 the icon of the 18:00 row; the 21:00 check ran at 21:09:01 and set the streak-saver icon; the next check set for 00:59:30 |
@@ -602,7 +602,7 @@ The simulator's side of this table is simulated, from its rules; the other side 
 | nothing else from the server that day | a second practice push, flagged churn prevention, at 16:52 US Eastern, the Mac's zone (the phone was off), which was 21:52 in the zone the user record then held [observed: EV-0126; the phone off: EV-0123, EV-0124] |
 | no one-hour copy for a control install | none set by the phone; the server sent one, and the showing reminder was posted again an hour after its delivery [observed: EV-0129] |
 
-The simulator has the day's shape right for this one install: a reminder, the icon's steps, a streak saver in the late evening. Four things differ: the delay before the first reminder (24 hours, not 23.5), the streak saver's minute (22:28, not 22:00), the one-hour copy, which the simulator ties to an arm of the phone and which came from the server, and the extra practice push, for which it has no rule (Q-055). The three days after it, read from Firebase's queue, are compared in `findings/longitudinal/README.md`: there the reminder and the streak saver both left the hours the simulator gives them [observed: EV-0134].
+The simulator had the day's shape right for this one install: a reminder, the icon's steps, a streak saver in the late evening. Four things differed: the delay before the first reminder (24 hours, not 23.5), the streak saver's minute (22:28, not 22:00), the one-hour copy, which the simulator tied to an arm of the phone and which came from the server, and the extra practice push, for which it had no rule (Q-055). Since 2026-12-06 the install's scenario states the delay that was measured, and the server's re-post and the extra practice push have rules; the streak saver's minute stays a named disagreement. The three days after it, read from Firebase's queue, are compared in `findings/longitudinal/README.md`: there the reminder and the streak saver both left the hours the simulator gives them [observed: EV-0134].
 
 ### Before the first push
 

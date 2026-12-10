@@ -25,6 +25,20 @@ def send_times(
     return (first, *(sent for sent in repeats if sent < until))
 
 
+def held(due: datetime, others: Sequence[datetime], minutes: float, step: float) -> datetime:
+    """When a push that is due at ``due`` goes out, if it keeps its distance from other sends.
+
+    It goes out once no other send is less than ``minutes`` old. Until then it is held ``step``
+    minutes and checked again. A send exactly ``minutes`` old no longer holds it, and one that has
+    not gone out yet does not hold it either. This is our reading of six evenings of one install
+    (EV-0134, EV-0243); the distance of 30 minutes is published (EV-0174).
+    """
+    at = due
+    while any(at - timedelta(minutes=minutes) < sent <= at for sent in others):
+        at += timedelta(minutes=step)
+    return at
+
+
 def posts(queues: Sequence[Sequence[datetime]]) -> list[int]:
     """How often the phone posts each notification when all of their sends arrive at once.
 

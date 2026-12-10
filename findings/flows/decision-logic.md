@@ -175,17 +175,17 @@ What this adds to the model:
 | Smart scheduling | a profile switch, on for a new user [confirmed: EV-0047] | On: the 23.5-hour rule. Off: the fixed time. That the switch is the 23.5-hour timing is our reading [inferred from EV-0022, EV-0042, EV-0047] |
 | Skip when already practiced | follows from the timing rule | Supported by the exact multi-day gaps [inferred from EV-0033] |
 
-Since 2026-12-06 the simulator also has, each behind a profile key and inferred from the one install: the six sends to a phone that is off, the server's re-post an hour after a delivery, one churn-prevention push a day, a reminder that counts from a contact, and a phone that comes back (`findings/sim/README.md`, "What the real sends to one install added"). What version 2 of this file asks of its next batch of rules, none of it built yet:
+Since 2026-12-06 the simulator also has, each behind a profile key and inferred from the one install: the six sends to a phone that is off, the server's re-post an hour after a delivery, one churn-prevention push a day (two once the streak is lost, since 2026-12-10), a reminder that counts from a contact, and a phone that comes back (`findings/sim/README.md`, "What the real sends to one install added"). What version 2 of this file asked of the next batch of rules, and what that batch did with each on 2026-12-10 (`findings/sim/README.md`, "What a week of real sends and our own payloads added"):
 
-| Rule | Change | Why |
-|---|---|---|
-| The reminder's distance | Hold the reminder 20 minutes at a time while another push to the phone, repeats included, is less than 30 minutes old | Fits six evenings to within 17 seconds [inferred from EV-0134, EV-0243]; the 30 minutes are published [EV-0174] |
-| Churn-prevention pushes | Two a day from the day after the streak is lost, the second at a stand-in 18:32 | Four days of four [observed: EV-0134, EV-0243]; the trigger (streak or day count) is one reading of two |
-| The server's re-post | One send, not six | Nine of nine [observed: EV-0243] |
-| The stop | Keep the published seventh day, and record the install's seven days without a stop as a disagreement, with the contact caveat | Section 2.2; two readings fit, so no rule (the practice of 2026-12-06) |
-| Who makes the one-hour copy | A value of the scenario by day, not a rule: `backend` on days one to six of the install, `client` on the seventh | Observed once [EV-0243]; the cause is unknown |
-| The campaign push | Data only | One push, one install [observed: EV-0243] |
-| The phone, for any kind | One notification per kind, replaced and alerted again by a repeat; a timeout of 48 hours without a timer; the one-hour copy for a kind without `backend`; a silent icon switch for `app_icon_update` | Our own payloads, offline [observed: EV-0246, EV-0248, EV-0252, EV-0253] |
+| Rule | Change | Why | In the simulator since 2026-12-10 |
+|---|---|---|---|
+| The reminder's distance | Hold the reminder 20 minutes at a time while another push to the phone, repeats included, is less than 30 minutes old | Fits six evenings to within 17 seconds [inferred from EV-0134, EV-0243]; the 30 minutes are published [EV-0174] | Built, against the churn-prevention pushes only: theirs are the sends that were seen to hold it. Fed the observed sends it gives the six evenings |
+| Churn-prevention pushes | Two a day from the day after the streak is lost, the second at a stand-in 18:32 | Four days of four [observed: EV-0134, EV-0243]; the trigger (streak or day count) is one reading of two | Built on the lost streak, which keeps the install's count at three pushes a day |
+| The server's re-post | One send, not six | Nine of nine [observed: EV-0243] | Built, and a re-post that arrives after the phone was off posts nothing [observed: EV-0244] |
+| The stop | Keep the published seventh day, and record the install's seven days without a stop as a disagreement, with the contact caveat | Section 2.2; two readings fit, so no rule (the practice of 2026-12-06) | Kept; the seventh day's three pushes are named disagreements in the observed file |
+| Who makes the one-hour copy | A value of the scenario by day, not a rule: `backend` on days one to six of the install, `client` on the seventh | Observed once [EV-0243]; the cause is unknown | Data in the observed file, not a value of the scenario: on the seventh day the simulator has the stop notice, whose copy is not modeled, so a value by day would change no event |
+| The campaign push | Data only | One push, one install [observed: EV-0243] | Data only |
+| The phone, for any kind | One notification per kind, replaced and alerted again by a repeat; a timeout of 48 hours without a timer; the one-hour copy for a kind without `backend`; a silent icon switch for `app_icon_update` | Our own payloads, offline [observed: EV-0246, EV-0248, EV-0252, EV-0253] | The one-hour copy now follows every practice push, one copy per tag [confirmed: EV-0079; observed: EV-0244]. The shade, the timeout and the icon switch are not built, with the reasons in the simulator's notes |
 
 ## 7. Unknowns
 

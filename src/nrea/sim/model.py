@@ -114,6 +114,12 @@ class Rule:
     gives: str = ""  # "streak_freeze": each event adds one to the freezes held
     # "midnight": the phone takes the notification down at the first midnight after it posts it
     timeout: str = ""
+    # {rules, minutes, step_minutes}: the rule keeps its distance. Its event is held step_minutes
+    # at a time while a send of the named rules, repeats included, is less than minutes old.
+    spacing: Mapping[str, Any] | None = None
+    # A silent push: the server sends it once, with no repeats, and it posts a notification again
+    # only if that is still showing, so it posts nothing once the phone has been off.
+    silent: bool = False
 
     @property
     def reads_streak(self) -> bool:
@@ -121,10 +127,11 @@ class Rule:
 
     @property
     def needs(self) -> tuple[str, ...]:
-        """The rules whose events this rule reads: the ones it follows or waits for."""
+        """The rules whose events this rule reads: it follows, awaits or keeps away from them."""
         follows = tuple(self.timing_value["rules"]) if self.timing == "follows" else ()
         waits = (self.when["after_rule"]["rule"],) if "after_rule" in self.when else ()
-        return follows + waits
+        spaced = tuple(self.spacing["rules"]) if self.spacing else ()
+        return follows + waits + spaced
 
 
 @dataclass(frozen=True)
@@ -263,7 +270,8 @@ def _references(rule: Rule) -> Iterator[Any]:
     """Every value of a rule that may name a parameter. Profile conditions name settings."""
     conditions = {name: value for name, value in rule.when.items() if name != "profile"}
     limit = (rule.limit.max, rule.limit.gaps_days) if rule.limit else ()
-    yield from _leaves((rule.timing_value, conditions, limit))
+    spacing = (rule.spacing["minutes"], rule.spacing["step_minutes"]) if rule.spacing else ()
+    yield from _leaves((rule.timing_value, conditions, limit, spacing))
 
 
 def _leaves(value: Any) -> Iterator[Any]:
@@ -303,6 +311,14 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
     timeout = doc.get("timeout", "")
     if timeout and timeout not in TIMEOUTS:
         raise ValueError(f"{rule_id}: unknown value of timeout: {timeout!r}")
+    if timing == "follows" and timing_value.get("latest") and "minutes" not in timing_value:
+        raise ValueError(f"{rule_id}: 'latest' goes with 'minutes', not with a clock time")
+    silent = bool(doc.get("silent", False))
+    if silent and doc["surface"] != "push":
+        raise ValueError(f"{rule_id}: only a push can be silent, not surface {doc['surface']!r}")
+    spacing = doc.get("spacing")
+    if spacing is not None and set(spacing) != {"rules", "minutes", "step_minutes"}:
+        raise ValueError(f"{rule_id}: spacing takes rules, minutes and step_minutes")
     return Rule(
         id=rule_id,
         emits=doc["emits"],
@@ -320,6 +336,8 @@ def _rule(doc: Mapping[str, Any]) -> Rule:
         else None,
         gives=gives,
         timeout=timeout,
+        spacing=dict(spacing) if spacing is not None else None,
+        silent=silent,
     )
 
 
@@ -489,3 +507,8 @@ class Event:
     def reaches(self) -> datetime | None:
         """When the event reaches the phone: at once, or when a phone that was off is back."""
         return self.at if self.delivery is None else self.delivery.arrived
+
+    @property
+    def send_times(self) -> tuple[datetime, ...]:
+        """Every moment it was sent: once, or with its repeats to a phone that was off."""
+        return (self.at,) if self.delivery is None else self.delivery.sent

@@ -1,11 +1,13 @@
-"""The simulator beside the real sends to our own install (Q-054, Q-055).
+"""The simulator beside the real sends to our own install (Q-054, Q-055, Q-058, Q-070).
 
-``findings/sim/observed/q055-install.yaml`` lists what the server sent to one install over five
-days, read from Firebase's send times (EV-0126, EV-0129, EV-0131, EV-0132, EV-0134), and what the
-phone posted (EV-0135). ``findings/sim/scenarios/q055-install.yaml`` is the same install as a
-scenario. The tests hold three things:
+``findings/sim/observed/q055-install.yaml`` lists what the server sent to one install over eight
+days, read from Firebase's send times (EV-0126, EV-0129, EV-0131, EV-0132, EV-0134, EV-0243), and
+what the phone posted (EV-0135, EV-0244). ``findings/sim/scenarios/q055-install.yaml`` is the same
+install as a scenario. The tests hold four things:
 
 * fed the observed send times, the delivery rules give the messages and the posts the phone saw;
+* fed the observed sends of the churn-prevention pushes, the distance rule gives the minute of
+  each evening's reminder;
 * every observed send has its simulated event, as close as the file says, or the file says what
   the simulator has instead;
 * the simulator sends nothing else in the hours that were read, except what the file lists.
@@ -22,7 +24,7 @@ from typing import Any
 from nrea import yamlio
 from nrea.paths import RepoPaths
 from nrea.sim import files
-from nrea.sim.delivery import posts, send_times
+from nrea.sim.delivery import held, posts, send_times
 from nrea.sim.model import Event
 
 from .conftest import REPO
@@ -35,6 +37,10 @@ READ_UNTIL = datetime.combine(
     SCENARIO.start + timedelta(days=OBSERVED["read_until"]["day"]),
     datetime.strptime(OBSERVED["read_until"]["at"], "%H:%M").time(),
 )
+# The kinds the server sent again and again to a phone that was off. A silent re-post and the
+# one campaign push were each sent once (EV-0243).
+REPEATED = ("practice", "streak_saver")
+SILENT = "remove_and_resend_silent"
 
 
 def moment(entry: dict[str, Any]) -> datetime:
@@ -42,14 +48,6 @@ def moment(entry: dict[str, Any]) -> datetime:
     clock = entry["at"] if len(entry["at"]) == 8 else entry["at"] + ":00"
     day = SCENARIO.start + timedelta(days=entry["day"])
     return datetime.combine(day, datetime.strptime(clock, "%H:%M:%S").time())
-
-
-def simulated(rule: str, day: int, surfaces: tuple[str, ...]) -> list[Event]:
-    return [
-        e
-        for e in EVENTS
-        if e.rule == rule and e.day == day and e.surface in surfaces and e.at <= READ_UNTIL
-    ]
 
 
 def pair() -> tuple[list[tuple[dict[str, Any], Event]], list[Event]]:
@@ -73,8 +71,10 @@ def pair() -> tuple[list[tuple[dict[str, Any], Event]], list[Event]]:
 # --- the delivery rules, fed the observed sends ------------------------------------------------
 
 
-# In these five days a push had more than one send exactly when the phone was off for it.
-WAITED = sorted((send for send in OBSERVED["sends"] if send["sent"] > 1), key=lambda s: moment(s))
+# What was sent while the phone was off, and so waited at Firebase for the next reconnect.
+WAITED = sorted(
+    (send for send in OBSERVED["sends"] if SCENARIO.is_off(moment(send))), key=lambda s: moment(s)
+)
 
 
 def reconnect_after(first: datetime) -> datetime:
@@ -82,40 +82,121 @@ def reconnect_after(first: datetime) -> datetime:
 
 
 def queue(send: dict[str, Any]) -> tuple[datetime, ...]:
-    """The sends the server's ladder gives a push, from its observed first send to its receipt."""
+    """The sends of a push from its observed first send to its receipt: on the server's ladder
+    for the kinds it repeats, one send for the others."""
     first = moment(send)
-    return send_times(first, LADDER, reconnect_after(first), SCENARIO.end)
+    ladder = LADDER if send["type"] in REPEATED else ()
+    return send_times(first, ladder, reconnect_after(first), SCENARIO.end)
 
 
-def waiting_at(reconnect: dict[str, Any]) -> list[tuple[datetime, ...]]:
-    """The sends of every notification that waited for this reconnect."""
+def waiting_at(reconnect: dict[str, Any], silent: bool) -> list[tuple[datetime, ...]]:
+    """The sends of everything that waited for this reconnect: the notifications or the silent
+    re-posts."""
     back = moment(reconnect)
-    return [queue(send) for send in WAITED if reconnect_after(moment(send)) == back]
+    return [
+        queue(send)
+        for send in WAITED
+        if reconnect_after(moment(send)) == back and (send["type"] == SILENT) == silent
+    ]
 
 
 def test_the_ladder_gives_each_observed_push_the_number_of_sends_it_had() -> None:
-    assert len(WAITED) == 11
+    assert len(WAITED) == 30
+    assert sum(send["type"] in REPEATED for send in WAITED) == 20
     for send in WAITED:
         assert len(queue(send)) == send["sent"], f"{send['at']} on day {send['day']}"
 
 
+def test_a_push_that_reached_a_phone_that_was_on_was_sent_once() -> None:
+    online = [send for send in OBSERVED["sends"] if not SCENARIO.is_off(moment(send))]
+    assert [send["sent"] for send in online] == [1] * 4
+
+
 def test_fed_the_observed_sends_the_phone_gets_the_messages_it_got() -> None:
     for reconnect in OBSERVED["reconnects"]:
-        assert sum(len(queue) for queue in waiting_at(reconnect)) == reconnect["messages"]
+        waiting = waiting_at(reconnect, silent=False) + waiting_at(reconnect, silent=True)
+        assert sum(len(queue) for queue in waiting) == reconnect["messages"]
 
 
 def test_fed_the_observed_sends_the_phone_posts_what_it_posted() -> None:
+    # A silent re-post that waited posts nothing: the phone had been off, and no notification
+    # was left to post again (EV-0244). So the posts are those of the notifications.
     for reconnect in OBSERVED["reconnects"]:
-        assert sum(posts(waiting_at(reconnect))) == reconnect["posts"]
+        assert sum(posts(waiting_at(reconnect, silent=False))) == reconnect["posts"]
+
+
+def test_the_third_reconnect_is_a_test_of_the_posting_rule_and_not_a_fit() -> None:
+    # The rule was read from the 27 posts of 2026-12-06 (EV-0135). Three days later it gives each
+    # of the ten notifications its number of posts, as the phone's own log has them (EV-0244).
+    third = OBSERVED["reconnects"][2]
+    assert (third["day"], third["messages"], third["posts"]) == (7, 64, 16)
+    assert posts(waiting_at(third, silent=False)) == [1, 2, 2, 1, 2, 1, 2, 2, 2, 1]
+    assert len(waiting_at(third, silent=True)) == 9
 
 
 def test_the_observed_file_counts_what_the_findings_count() -> None:
-    # 69 messages for 12 notifications and three silent re-posts (findings/longitudinal/README.md).
+    # 133 messages over eight days: 69 by 2026-12-06 and 64 at the reconnect of 2026-12-09
+    # (findings/longitudinal/README.md).
     sends = OBSERVED["sends"]
-    assert sum(send["sent"] for send in sends) == 69
-    assert sum(send["type"] == "practice" for send in sends) == 9
+    assert sum(send["sent"] for send in sends) == 133
+    assert sum(send["type"] == "practice" for send in sends) == 18
+    assert sum(send.get("churn_prevention", False) for send in sends) == 11
     assert sum(send["type"] == "streak_saver" for send in sends) == 3
-    assert sum(send["type"] == "remove_and_resend_silent" for send in sends) == 3
+    assert sum(send["type"] == SILENT for send in sends) == 12
+    assert sum(send["type"] == "year_in_review" for send in sends) == 1
+
+
+def test_the_file_sorts_its_sends_into_matched_disagreeing_and_unruled() -> None:
+    # The counts that findings/sim/README.md gives: 24 of 34 within the stated distance, seven
+    # named disagreements, three sends without a rule.
+    sends = OBSERVED["sends"]
+    unruled = [send for send in sends if send["rule"] is None]
+    disagreeing = [send for send in sends if "simulated" in send]
+    matched = [send for send in sends if send["rule"] is not None and "simulated" not in send]
+    assert (len(sends), len(matched), len(disagreeing), len(unruled)) == (34, 24, 7, 3)
+    by_rule = {rule: sum(send["rule"] == rule for send in matched) for rule in RULES_MATCHED}
+    assert by_rule == RULES_MATCHED
+
+
+# How many observed sends each rule matches within the stated distance.
+RULES_MATCHED = {
+    "R-PRACTICE-REMINDER": 4,
+    "R-CHURN-PREVENTION-PUSH": 6,
+    "R-CHURN-PREVENTION-SECOND": 3,
+    "R-SERVER-REPOST-PRACTICE": 9,
+    "R-SERVER-REPOST-STREAK-SAVER": 2,
+}
+
+
+def test_the_payloads_left_the_one_hour_copy_to_the_phone_on_the_seventh_day_only() -> None:
+    by_client = [send for send in OBSERVED["sends"] if send.get("resend_driver") == "client"]
+    assert [(send["day"], send["type"]) for send in by_client] == [(7, "practice")] * 3
+    assert all("resend_driver" not in send for send in OBSERVED["sends"] if send["day"] < 7)
+
+
+# --- the distance rule, fed the observed sends --------------------------------------------------
+
+
+def test_fed_the_observed_sends_the_distance_rule_gives_each_evening_reminder() -> None:
+    base = OBSERVED["reminder_base"]
+    minutes = RULES.params["reminder_spacing_minutes"].value
+    step = RULES.params["reminder_spacing_step_minutes"].value
+    others = [sent for send in WAITED if send.get("churn_prevention") for sent in queue(send)]
+    evenings = [
+        send
+        for send in OBSERVED["sends"]
+        if send["type"] == "practice"
+        and not send.get("churn_prevention")
+        and send["day"] >= base["from_day"]
+    ]
+    assert [send["day"] for send in evenings] == [2, 3, 4, 5, 6, 7]
+    waits = []
+    for send in evenings:
+        due = moment({"day": send["day"], "at": base["at"]})
+        out = held(due, others, minutes, step)
+        waits.append(round((out - due) / timedelta(minutes=1)))
+        assert abs(out - moment(send)) <= timedelta(seconds=base["within_seconds"]), send["at"]
+    assert waits == [0, 0, 0, 40, 20, 40]
 
 
 # --- the scenario beside the observed sends -----------------------------------------------------
@@ -140,13 +221,22 @@ def test_each_push_is_sent_as_often_as_the_server_sent_it() -> None:
     for entry, event in pairs:
         if "sent" in entry:
             sends = event.delivery.sends if event.delivery else 1
-            assert sends == entry["sent"], f"{entry['rule']} on day {entry['day']}"
+            expected = entry.get("simulated_sent", entry["sent"])
+            assert sends == expected, f"{entry['rule']} on day {entry['day']} at {entry['at']}"
+        # Only a disagreement may say that the simulator sends it another number of times.
+        assert "simulated_sent" not in entry or "simulated" in entry
 
 
-def test_an_observed_send_without_a_rule_says_why() -> None:
+def test_an_observed_entry_without_a_rule_says_why() -> None:
     unruled = [send for send in OBSERVED["sends"] if send["rule"] is None]
-    assert [(send["day"], send["at"]) for send in unruled] == [(4, "18:02:03")]
-    assert all(send["gap"] for send in unruled)
+    assert [(send["day"], send["at"]) for send in unruled] == [
+        (6, "19:47:41"),  # the campaign push
+        (7, "17:15:41"),  # the two churn-prevention pushes of the day the simulator stops
+        (7, "18:32:26"),
+    ]
+    by_itself = [entry for entry in OBSERVED["phone"] if entry["rule"] is None]
+    assert [(entry["day"], entry["at"]) for entry in by_itself] == [(7, "22:55:14")]
+    assert all(entry["gap"] for entry in [*unruled, *by_itself])
 
 
 def test_the_simulator_sends_nothing_else_in_the_hours_that_were_read() -> None:
@@ -173,11 +263,13 @@ def test_the_scenario_is_the_install_as_it_was_read() -> None:
     assert f"{SCENARIO.start:%Y-%m-%d}" == OBSERVED["start"]
     assert [f"{at:%d %H:%M}" for at in SCENARIO.lessons] == ["02 03:07"]
     assert [f"{at:%d %H:%M}" for at in SCENARIO.contacts] == ["03 20:01"]
-    # The phone is back at the minutes of the two reconnects.
+    # The phone is back at the minutes of the three reconnects, and off again at the last
+    # minute that was read.
     backs = [moment(r).replace(second=0) for r in OBSERVED["reconnects"]]
     assert [back for _, back in SCENARIO.off if back < SCENARIO.end] == backs
+    assert SCENARIO.off[-1][0] == READ_UNTIL
 
 
 def test_every_entry_of_the_observed_file_cites_evidence() -> None:
     entries = [*OBSERVED["sends"], *OBSERVED["phone"], *OBSERVED["reconnects"]]
-    assert all(entry["evidence"] for entry in entries)
+    assert all(entry["evidence"] for entry in [*entries, OBSERVED["reminder_base"]])

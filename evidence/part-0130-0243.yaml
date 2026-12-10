@@ -741,7 +741,10 @@ evidence:
     from users/<id>/streak_freeze_optimization_variables_<suffix>.json (hp70), choosing latest when today
     UTC is record_date+1 or +2, else previous at +2 or +1, index = freezes equipped, and award when lift
     >= 0.0 (MODEL_0) or >= 0.01 (MODEL_1). Not read: what callers do with TRUE, the APP_OPEN override
-    probability, the model no-lift fallback.'
+    probability, the model no-lift fallback. Amended 2026-12-10: yp7.d gates the decision before any arm
+    is read. In its smali, UserStreak.d(clock) below 1 (if-lt v5, v7 with v7 = 1) or freezes equipped
+    at 2 or more (if-ge v3, v15 with v15 = 2) leaves without a decision, so a user whose streak is 0 gets
+    no free freeze at app open.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q045-smali/apktool/smali_classes2/yp7.smali

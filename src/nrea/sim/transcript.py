@@ -204,6 +204,9 @@ def _waited(event: Event, scenario: Scenario, until_midnight: frozenset[str]) ->
         return f"{sent}, not delivered by the end of the scenario"
     later = scenario.day_of(delivery.arrived)
     on = f"on day {later} " if later != event.day else ""
+    if delivery.posts == 0:
+        # A silent re-post after the phone was off: the notification it names is gone.
+        return f"{sent}, arrives {on}at {delivery.arrived:%H:%M} and posts nothing"
     text = f"{sent}, arrives {on}at {delivery.arrived:%H:%M} and is posted {_times(delivery.posts)}"
     if later != event.day and event.rule in until_midnight:
         days = later - event.day

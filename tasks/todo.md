@@ -2,17 +2,19 @@
 
 (no slice in progress)
 
-Next: `/kickoff` with "Where the lanes stand" (`STATUS.md`, Now / Next), plugged in. On the device, the online block, which begins with a 15-minute read of the yes install's queue whatever the hour (after 21:00 on 2026-12-10 that read is Q-059). Without a device: the simulator batch (its list is the second table of section 6 in `findings/flows/decision-logic.md`), then D3, then report version 3.
+Next: `/kickoff Q-070` for its third and last slice, with no device: D3 read as final. A scenario that reaches `resurrected`; what is known per platform where no rule fires, from the web and iOS notes, in the generator's "What the model leaves out"; one `claim-audit` on `findings/flows/lifecycle.md` and the new section of `findings/sim/README.md`; then the answer. On the device, any day: the online block, which begins with a 15-minute read of the yes install's queue (after 21:00 on 2026-12-10 that read is Q-059).
 
-## Review of the last slices (thirtieth session, 2026-12-09 22:51 to 2026-12-10 00:11)
+## Review of the last slice (thirty-first session, 2026-12-10 from 00:13; Q-070, slice 2 of 3)
 
-- **Asked for:** in this order, Q-058's reconnect, the comparison of Q-046's sweeps with their predictions and Q-046's answer, run B offline, the online block, the writing lane and the gates; workflows of up to 16 Opus agents with a skeptic on every finding; hand off at half context.
-- **Landed, four slices, four commits:**
-  1. Q-058 answered: 64 messages read from Firebase's queue in a 15-minute reconnect, then one offline hop. EV-0243 to EV-0245. Q-059 registered for the eighth day.
-  2. Q-046 answered: 155 swept deliveries set beside their predictions by eight analysts and eight skeptics. EV-0246 to EV-0253. Android notes version 3, eight catalog entries.
-  3. Q-048 answered: run B, six minutes offline. EV-0254. The report's unknowns 6 and 19 rewritten.
-  4. Q-071 answered: D4 version 2, its final one, audited the same night (25 claims, 12 fixed, 3 reviewed).
-- **Tools, each with tests:** the evidence registry split into `index.yaml` and closed parts (`nrea.registry`, `nrea evidence rotate`); `nrea saved-fields` and `scripts/saved-fields.sh`; `nrea push-script` refuses a spec's placeholder.
-- **Checked by the chief:** every device step against a prediction written first; the live install's state from its files' write times before the network; three of the comparison's findings in the masked files; the eight registered summaries; the spacing reading against all six evenings by script; `make check` green before each commit (475 tests at the last).
-- **Not done:** the online block (Q-005, the lesson on the no install, Q-040's second slice, Q-041's capture); the simulator batch, D3 and report version 3; the gates P4 to P7 and P8. Not audited: tonight's new text outside D4 (the Q-058 and Q-046 sections of the notes, the catalog additions, the answers in `questions.yaml`). The chief did not read the 155 comparison rows one by one.
-- **Slips:** a numeric user id printed once to the chief's terminal by an ad-hoc reader (nothing reached a tracked file; the reader is now a tested tool). Twelve of 25 audited claims of D4 needed a fix the night they were written (the lesson of 2026-12-10).
+- **Asked for:** `/kickoff Q-070`. The slice chosen: the simulator batch that D4 version 2 lists, then D3 from the new rules.
+- **Landed, one commit:**
+  - [x] Data first: the sends of 2026-12-06 22:10 to 12-09 in the install's scenario and observed file (34 sends, 133 messages), and the replay test extended.
+  - [x] Server side, tests first: the reminder's distance (`spacing`), the second churn-prevention push, the silent re-post. The stop and the campaign push kept as data with named disagreements.
+  - [x] Phone side: the one-hour copy as one per tag, following every practice push (`latest`). The shade, the 48 hours and the icon switch not built, with reasons.
+  - [x] The four rules of `after-q080.md`: the free freeze's streak gate built; the icon gate stated as a limit; the re-post's citation and the frozen icon's reasoning corrected.
+  - [x] Regenerated transcripts, lifecycle and matrix (16 s); an Opus agent recomputed 82 rows of numbers in the prose, 16 corrected.
+  - [x] D3's generator: surface, decider and platform columns, a table by platform, silent re-posts that posted nothing left out.
+- **Changed against the plan:** who makes the one-hour copy by day is data, not a value of the scenario (it would change no simulated event). D3 was not read as final; that is the third slice.
+- **Checked by the chief:** the posting rule against the burst of 12-09 by hand before the test (16 posts); the six evenings against the distance rule by hand; the streak gate in `yp7.d`'s smali before EV-0152 was amended; every count in the new notes pinned by a test; the agent's moved list read row by row before applying.
+- **Not done:** D3's final read and audit; report version 3; the device lane. Nothing of this slice is audited.
+- **Slips:** the first draft of the notes miscounted the matched reminders and re-posts (caught by writing a test for the sentence; lesson of 2026-12-10).

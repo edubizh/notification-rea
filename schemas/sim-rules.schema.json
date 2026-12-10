@@ -153,10 +153,11 @@
                 "rules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/rule_id" } },
                 "minutes": { "$ref": "#/$defs/number" },
                 "clock": { "$ref": "#/$defs/clock" },
-                "before": { "$ref": "#/$defs/clock", "description": "With clock only: follow a source only if it reached the phone before this clock time." }
+                "before": { "$ref": "#/$defs/clock", "description": "With clock only: follow a source only if it reached the phone before this clock time." },
+                "latest": { "type": "boolean", "description": "With minutes only: the named rules share one follow-up. A source is followed only if no other one reaches the phone after it and before its follow-up is due, and of those that arrive together only the one sent last." }
               },
               "oneOf": [{ "required": ["minutes"] }, { "required": ["clock"] }],
-              "dependentRequired": { "before": ["clock"] }
+              "dependentRequired": { "before": ["clock"], "latest": ["minutes"] }
             }
           }
         },
@@ -173,6 +174,18 @@
         },
         "gives": { "enum": ["streak_freeze"], "description": "Each event adds one streak freeze to the count the user holds." },
         "timeout": { "enum": ["midnight"], "description": "The phone takes the notification down at the first midnight after it posts it." },
+        "spacing": {
+          "type": "object",
+          "description": "The rule keeps its distance: its event is held step_minutes at a time while a send of the named rules, repeats to a phone that is off included, is less than minutes old. A lesson during the hold ends it.",
+          "required": ["rules", "minutes", "step_minutes"],
+          "additionalProperties": false,
+          "properties": {
+            "rules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/rule_id" } },
+            "minutes": { "$ref": "#/$defs/number" },
+            "step_minutes": { "$ref": "#/$defs/number" }
+          }
+        },
+        "silent": { "type": "boolean", "description": "A silent push: the server sends it once, without repeats, and it posts a notification again only if that is still showing, so it posts nothing once the phone has been off." },
         "confidence": { "$ref": "#/$defs/confidence" },
         "evidence": { "$ref": "#/$defs/evidence" },
         "reasoning": { "type": "string", "minLength": 20, "description": "Why the rule has this form, and what it leaves open." }

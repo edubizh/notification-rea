@@ -26,7 +26,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 
 | Channel rule | Channel | Applies to | Decided by | Label | Evidence |
 |---|---|---|---|---|---|
-| R-ANDROID-HAPTIC-AR-WAU | haptic | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH | client | confirmed | EV-0109, EV-0110 |
+| R-ANDROID-HAPTIC-AR-WAU | haptic | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND | client | confirmed | EV-0109, EV-0110 |
 
 ## Timeline
 

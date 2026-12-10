@@ -174,10 +174,18 @@ def test_a_rule_alone_gets_the_events_it_gets_among_all_the_rules() -> None:
 def test_a_rule_alone_keeps_the_rules_it_reads_and_its_channel_rules() -> None:
     rules = files.load_ruleset(PATHS)
     resend = rules.for_rule("R-ANDROID-RESEND-PRACTICE")
+    # The copy follows every practice push. The reminder keeps its distance from the two
+    # churn-prevention pushes, and the second of those reads the streak, so the free freezes.
     assert {r.id for r in resend.rules} == {
         "R-ANDROID-RESEND-PRACTICE",
         "R-PRACTICE-REMINDER",
         "R-PRACTICE-REMINDER-FIXED",
+        "R-CHURN-PREVENTION-PUSH",
+        "R-CHURN-PREVENTION-SECOND",
+        "R-ANDROID-FREE-FREEZE-RETURN",
+        "R-ANDROID-FREE-FREEZE-COOLDOWN",
+        "R-ANDROID-FREE-FREEZE-MODEL-0",
+        "R-ANDROID-FREE-FREEZE-MODEL-1",
     }
     assert resend.channels == ()
     reminder = rules.for_rule("R-PRACTICE-REMINDER")

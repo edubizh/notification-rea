@@ -1,19 +1,21 @@
 # Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
 id: q055-install
-title: Our own Android install, as it was for five days
+title: Our own Android install, as it was for eight days
 description: >-
-  The one install whose real sends were read (Q-055): a trial user who allowed notifications,
-  did one lesson at 03:07 on 2026-12-02 and never opened the app again. The phone was off twice,
-  and each time it came back Firebase handed over what the server had sent meanwhile. At the first
-  return the app reached the server without a lesson, and from then on the reminder kept that
-  minute. The settings are the install's own, as read from it: control for the phone's own re-send,
-  the streak alarm and the re-asks; the server's re-post on; the push flagged churn prevention on;
-  two streak freezes; a reminder delay of 24 hours, as measured. The gaps of the first day are
-  left out, because nothing was due in them. What the server really sent is in
+  The one install whose real sends were read (Q-055, Q-058): a trial user who allowed
+  notifications, did one lesson at 03:07 on 2026-12-02 and never opened the app again. The phone
+  was off three times, and each time it came back Firebase handed over what the server had sent
+  meanwhile. At the first return the app reached the server without a lesson, and from then on the
+  reminder kept that minute as its base. The settings are the install's own, as read from it:
+  control for the phone's own re-send, the streak alarm and the re-asks; the server's re-post on;
+  the pushes flagged churn prevention on; two streak freezes; a reminder delay of 24 hours, as
+  measured. The gaps of the first day are left out, because nothing was due in them. On the last
+  day the install's pushes left the one-hour copy to the phone; the scenario keeps the server's
+  re-post on throughout, and the observed file says so. What the server really sent is in
   findings/sim/observed/q055-install.yaml, and tests/test_sim_replay.py sets the two side by side.
 platform: android
 start: '2026-12-02'
-days: 5
+days: 8
 install_at: '02:57'
 profile:
   push_permission: true
@@ -37,6 +39,7 @@ lessons:
 phone_off:
 - {from: {day: 0, at: '23:24'}, to: {day: 1, at: '20:01'}}
 - {from: {day: 2, at: '00:28'}, to: {day: 4, at: '21:10'}}
-- {from: {day: 4, at: '21:24'}}
+- {from: {day: 4, at: '21:24'}, to: {day: 7, at: '22:55'}}
+- {from: {day: 7, at: '23:10'}}
 contacts:
 - {day: 1, at: '20:01'}

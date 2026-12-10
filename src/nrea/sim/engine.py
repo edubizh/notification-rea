@@ -12,17 +12,22 @@ lists them among its assumptions.
 While the scenario's phone is off, nothing the phone decides fires. A push the server sends then
 waits: the server sends it again on its ladder until the phone confirms it, everything arrives at
 once when the phone is back, and the phone posts what arrived by the rule in ``delivery.posts``.
+A silent push is sent once, and posts nothing once the phone has been off.
+
+A rule may keep its distance from other rules' sends (``delivery.held``): its event goes out
+later, a step at a time, while one of their sends, repeats included, is too young. So it runs
+after them, and a lesson that comes during the hold ends it.
 """
 
 from __future__ import annotations
 
 import operator
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from nrea.sim.delivery import posts, send_times
+from nrea.sim.delivery import held, posts, send_times
 from nrea.sim.model import Assumed, Channel, Delivery, Event, Limit, Rule, RuleSet, Scenario
 from nrea.sim.state import Freezes, days_inactive, freezes, missed_after_a_lesson, streak
 
@@ -63,21 +68,35 @@ def simulate(scenario: Scenario, ruleset: RuleSet) -> list[Event]:
             events.append(_user_event(scenario, back, "network on"))
     events += [_user_event(scenario, at, "contact") for at in scenario.contacts]
     events += [_user_event(scenario, at, "open") for at in scenario.opens]
-    events += _posted([event for rule in ruleset.rules for event in fired[rule.id]])
+    silent = frozenset(rule.id for rule in ruleset.rules if rule.silent)
+    events += _posted(
+        [event for rule in ruleset.rules for event in fired[rule.id]], scenario, silent
+    )
     # Stable sort: at equal times the user's own action comes first, then rules in file order.
     return sorted(events, key=lambda e: (e.at, e.kind != "user"))
 
 
-def _posted(sent: Sequence[Event]) -> list[Event]:
+def _posted(sent: Sequence[Event], scenario: Scenario, silent: frozenset[str]) -> list[Event]:
     """The events, each late push with the number of times the phone posted it on arrival.
 
     Everything that waited for the same moment arrives at once, in the order of its first sends.
+    A silent push is no notification of its own: it is left out of that order, and it posts the
+    notification it names again only if the phone was on throughout, since a phone that was off
+    has none left to post again (EV-0244).
     """
     waited: dict[datetime, list[int]] = {}
-    for index, event in enumerate(sent):
-        if event.delivery is not None and event.delivery.arrived is not None:
-            waited.setdefault(event.delivery.arrived, []).append(index)
     out = list(sent)
+    for index, event in enumerate(sent):
+        delivery = event.delivery
+        if delivery is None or delivery.arrived is None:
+            continue
+        if event.rule in silent:
+            was_off = any(
+                first < delivery.arrived and event.at < back for first, back in scenario.off
+            )
+            out[index] = replace(event, delivery=replace(delivery, posts=0 if was_off else 1))
+        else:
+            waited.setdefault(delivery.arrived, []).append(index)
     for indexes in waited.values():
         indexes.sort(key=lambda index: sent[index].at)  # stable: rules in file order at a tie
         deliveries = [delivery for i in indexes if (delivery := sent[i].delivery) is not None]
@@ -128,7 +147,8 @@ class _Ledger:
 def _fire(rule: Rule, scenario: Scenario, ruleset: RuleSet, fired: Fired) -> list[Event]:
     events: list[Event] = []
     ledger = _Ledger(scenario, ruleset, fired, own=events if rule.gives else ())
-    candidates = sorted(_candidates(rule, scenario, ruleset, fired), key=lambda c: c[0])
+    due = _candidates(rule, scenario, ruleset, fired)
+    candidates = sorted(_spaced(rule, due, scenario, ruleset, fired), key=lambda c: c[0])
     for at, timing_assumed in candidates:
         if not scenario.installed_at <= at < scenario.end:
             continue
@@ -144,7 +164,7 @@ def _fire(rule: Rule, scenario: Scenario, ruleset: RuleSet, fired: Fired) -> lis
         # A push waits for a phone that is off or has no network. The phone's own posts do not.
         unreachable = off or scenario.is_offline(at)
         waits = unreachable and rule.surface == "push" and rule.decided_by != "client"
-        delivery, delivery_assumed = _waiting(at, scenario, ruleset) if waits else (None, ())
+        delivery, delivery_assumed = _waiting(at, rule, scenario, ruleset) if waits else (None, ())
         assumed = timing_assumed + condition_assumed + limit_assumed + delivery_assumed
         events.append(
             Event(
@@ -164,13 +184,47 @@ def _fire(rule: Rule, scenario: Scenario, ruleset: RuleSet, fired: Fired) -> lis
     return events
 
 
-def _waiting(at: datetime, scenario: Scenario, ruleset: RuleSet) -> tuple[Delivery, Assumed]:
+def _spaced(
+    rule: Rule,
+    due: Iterable[tuple[datetime, Assumed]],
+    scenario: Scenario,
+    ruleset: RuleSet,
+    fired: Fired,
+) -> Iterator[tuple[datetime, Assumed]]:
+    """The moments at which the rule's events go out, for a rule that keeps its distance.
+
+    Each is held while a send of the rules it names is too young. Only a held event assumes the
+    distance and the step. A lesson during the hold ends it: the event is not sent.
+    """
+    if rule.spacing is None:
+        yield from due
+        return
+    spec = rule.spacing
+    others = [
+        sent for rule_id in spec["rules"] for event in fired[rule_id] for sent in event.send_times
+    ]
+    minutes, minutes_assumed = ruleset.resolve(spec["minutes"], scenario.profile)
+    step, step_assumed = ruleset.resolve(spec["step_minutes"], scenario.profile)
+    for at, assumed in due:
+        out = held(at, others, minutes, step)
+        if out == at:
+            yield at, assumed
+        elif not any(at < lesson <= out for lesson in scenario.lessons):
+            yield out, assumed + minutes_assumed + step_assumed
+
+
+def _waiting(
+    at: datetime, rule: Rule, scenario: Scenario, ruleset: RuleSet
+) -> tuple[Delivery, Assumed]:
     """A push first sent at ``at`` to a phone that is off: its sends and its arrival.
 
-    The ladder is an assumption of the event only if it gave the push a second send.
+    The ladder is an assumption of the event only if it gave the push a second send. A silent
+    push has no repeats (EV-0243).
     """
-    ladder, assumed = ruleset.resolve(ruleset.resend_minutes, scenario.profile)
     arrived = scenario.back_on(at)
+    if rule.silent:
+        return Delivery(sent=(at,), arrived=arrived), ()
+    ladder, assumed = ruleset.resolve(ruleset.resend_minutes, scenario.profile)
     sent = send_times(at, ladder, arrived, scenario.end)
     return Delivery(sent=sent, arrived=arrived), (assumed if len(sent) > 1 else ())
 
@@ -262,14 +316,28 @@ def _following(
 ) -> Iterator[tuple[datetime, Assumed]]:
     """Minutes after each event of the source rules reached the phone, or at a clock time later
     on that day, and then only for a source that reached it before the clock time ``before``,
-    when one is given. A push that never arrives is not followed."""
-    for source in (event for rule_id in spec["rules"] for event in fired[rule_id]):
-        reached = source.reaches
-        if reached is None:
-            continue
+    when one is given. A push that never arrives is not followed.
+
+    With ``latest``, the sources share one follow-up: a source is followed only if no other one
+    reaches the phone after it and before its follow-up is due, and of those that arrive together
+    only the one sent last.
+    """
+    arrivals = sorted(
+        (
+            (reached, source.at, index)
+            for index, source in enumerate(
+                event for rule_id in spec["rules"] for event in fired[rule_id]
+            )
+            if (reached := source.reaches) is not None
+        ),
+    )
+    for position, (reached, _, _) in enumerate(arrivals):
         if "minutes" in spec:
             minutes, assumed = ruleset.resolve(spec["minutes"], scenario.profile)
-            yield reached + timedelta(minutes=minutes), assumed
+            due = reached + timedelta(minutes=minutes)
+            replaced = position + 1 < len(arrivals) and arrivals[position + 1][0] < due
+            if not (spec.get("latest") and replaced):
+                yield due, assumed
         else:
             clock, assumed = ruleset.resolve(spec["clock"], scenario.profile)
             at = datetime.combine(reached.date(), time.fromisoformat(clock))

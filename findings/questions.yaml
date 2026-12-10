@@ -1377,7 +1377,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 3
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-071
   question: Which decisions are made on the server and which on the client, and what is the best-evidenced
     model of server-side selection and timing (template bandit, send-time optimization, fatigue caps)?

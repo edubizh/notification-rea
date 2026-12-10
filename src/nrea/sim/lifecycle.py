@@ -79,7 +79,9 @@ LEFT_OUT = (
     "app's code lists push types for a lapse and a return (`reactivation`, `resurrection`, "
     "`continuous_resurrection`, `comeback_boost` and others) [confirmed: EV-0069, EV-0080]; "
     "when the server sends them was not seen, so they have no rule. The free streak freeze at "
-    "an open after days away has rules, and no scenario here meets their conditions.",
+    "app open needs a streak of at least 1 in the code [confirmed: EV-0152], so its rules do "
+    "not fire at the first lesson after a lost streak. And no scenario practices again after "
+    "30 days or more, so none reaches `resurrected`.",
     "- **After the stop (at-risk MAU, dormant).** Duolingo's retention lead describes a weekly "
     "progress email in the first weeks, campaigns tied to the seasons of the year, and prompts "
     "to a user's friends to bring them back [published: EV-0050]. Only the email has a rule, "
@@ -100,6 +102,9 @@ class Firing:
     evidence: tuple[str, ...]
     inactive_days: tuple[int, ...]  # 0 means the day ended active
     scenarios: tuple[str, ...]
+    surface: str = ""
+    decided_by: str = ""
+    platforms: tuple[str, ...] = ()  # of the scenarios in which it fired
 
     @property
     def when(self) -> str:
@@ -117,21 +122,25 @@ class Firing:
 def firings(runs: Iterable[tuple[Scenario, Sequence[Event]]]) -> list[Firing]:
     """File every sent or asked event under the end-of-day state of its day.
 
-    A push that never reached the phone in its scenario is left out: the user got nothing.
+    A push that never reached the phone in its scenario is left out, and so is a silent re-post
+    that found no notification to post again: the user got nothing.
     """
     days: dict[tuple[str, str], set[int]] = defaultdict(set)
     seen_in: dict[tuple[str, str], set[str]] = defaultdict(set)
+    seen_on: dict[tuple[str, str], set[str]] = defaultdict(set)
     first: dict[tuple[str, str], Event] = {}
     for scenario, events in runs:
         for event in events:
             if event.kind == "user":
                 continue
-            if event.delivery is not None and event.delivery.arrived is None:
+            delivery = event.delivery
+            if delivery is not None and (delivery.arrived is None or delivery.posts == 0):
                 continue
             state, inactive, _ = day_state(scenario, event.day)
             key = (state, event.rule)
             days[key].add(inactive)
             seen_in[key].add(scenario.id)
+            seen_on[key].add(scenario.platform)
             first.setdefault(key, event)
     order = list(STATES)
     return [
@@ -143,6 +152,9 @@ def firings(runs: Iterable[tuple[Scenario, Sequence[Event]]]) -> list[Firing]:
             evidence=first[(state, rule)].evidence,
             inactive_days=tuple(sorted(days[(state, rule)])),
             scenarios=tuple(sorted(seen_in[(state, rule)])),
+            surface=first[(state, rule)].surface,
+            decided_by=first[(state, rule)].decided_by,
+            platforms=tuple(sorted(seen_on[(state, rule)])),
         )
         # Within a state: by how long the user has been away, then by time of day.
         for state, rule in sorted(
@@ -191,9 +203,71 @@ def _one_per_id(here: Sequence[Firing]) -> list[Firing]:
     return list(merged.values())
 
 
+PLATFORMS = {"android": "Android", "ios": "iOS", "web": "Web"}
+# The order in which a cell of the platform table lists the surfaces: asks first.
+SURFACES = ("in_app", "os_dialog", "push", "local", "app_icon", "widget", "email")
+
+
+def platform_cells(runs: Sequence[tuple[Scenario, Sequence[Event]]]) -> dict[str, dict[str, str]]:
+    """For each state and platform, what that platform's scenarios are sent or asked, by surface.
+
+    "no scenario" says that no scenario of the platform reaches the state, so the model is silent
+    there. "no rule fires" says that one does, and gets nothing from the rules.
+    """
+    reached: dict[str, set[str]] = defaultdict(set)
+    for scenario, _ in runs:
+        for day in range(scenario.days):
+            reached[scenario.platform].add(day_state(scenario, day)[0])
+    met: dict[tuple[str, str], dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for firing in firings(runs):
+        for platform in firing.platforms:
+            ids = met[(firing.state, platform)][firing.surface]
+            if firing.emits not in ids:
+                ids.append(firing.emits)
+    cells: dict[str, dict[str, str]] = {}
+    for state in STATES:
+        cells[state] = {}
+        for platform in PLATFORMS:
+            by_surface = met.get((state, platform))
+            if by_surface:
+                cells[state][platform] = "; ".join(
+                    f"{surface}: {', '.join(by_surface[surface])}"
+                    for surface in SURFACES
+                    if surface in by_surface
+                )
+            else:
+                gap = "no rule fires" if state in reached[platform] else "no scenario"
+                cells[state][platform] = gap
+    return cells
+
+
+BY_PLATFORM = (
+    "## By platform",
+    "",
+    "What the scenarios of each platform are sent or asked in each state, by surface "
+    '(simulated). "no scenario" means that no scenario of that platform reaches the state, so '
+    'the cell says nothing about the product. "no rule fires" means that one reaches it and '
+    "gets nothing from the rules. What each column rests on:",
+    "",
+    "- **Android:** the app's code, two test installs and the real sends to one of them "
+    "(`findings/android/README.md`). Most scenarios are Android users, so this column is the "
+    "widest.",
+    "- **iOS:** public sources only, with no code read and no device "
+    "(`findings/ios/README.md`). Its one scenario is a new user's first nine days with one "
+    "missed day, so the later states have no scenario. The pushes in its column come from "
+    "rules that name no platform.",
+    "- **Web:** one walk of the sign-up, logged out, in which the visitor declined the "
+    "notification primer (`findings/web/README.md`). Its scenario follows that walk, so it "
+    "gets the asks and no push. Which pushes Duolingo sends to a browser that allowed them "
+    "is not known.",
+    "",
+)
+
+
 def render_lifecycle(paths: RepoPaths) -> str:
     """The whole of ``findings/flows/lifecycle.md``."""
-    found = firings(files.simulate_all(paths))
+    runs = list(files.simulate_all(paths))
+    found = firings(runs)
     names = files.catalog_names(paths)
     out = [
         "# Lifecycle flow model (D3)",
@@ -223,7 +297,15 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "- **An event is filed under the state its day ended in.** So a check that runs after "
         "midnight, on a day the user later practices, appears under `current`.",
         "- **A push that waited** for a phone that was off is filed under the day it was sent. "
-        "One that never reached the phone in its scenario is left out.",
+        "One that never reached the phone in its scenario is left out, and so is a silent "
+        "re-post that arrived after the phone had been off and posted nothing.",
+        "- **Surface, decider and platform.** The surface is where the user meets the event: "
+        "`push` for a notification the server sends, `local` for one the phone posts itself, "
+        '`app_icon`, `in_app`, `os_dialog` and `email`. "Decided by" is the rule\'s: the '
+        "server, the client, or unknown. The platform column lists the platforms of the "
+        "scenarios in which the rule fired, not every platform it may hold on: a rule without "
+        "a platform of its own fires for whichever scenario meets its conditions, and no "
+        "scenario here is a web user who allowed notifications.",
         "",
         "## States",
         "",
@@ -253,19 +335,28 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "## What fires in each state",
         "",
-        "| State | Event | Where the scenarios place it (simulated) | The rule's label "
+        "| State | Event | Surface | Decided by | Platforms of the scenarios "
+        "| Where the scenarios place it (simulated) | The rule's label "
         "| Evidence | Rule | Scenarios |",
-        "|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for state in STATES:
         here = [f for f in found if f.state == state]
         if not here:
-            out.append(f"| {state} | no rule of the simulator fires here | | | | | |")
+            out.append(f"| {state} | no rule of the simulator fires here | | | | | | | | |")
         for f in here:
             name = f"{f.emits} {names[f.emits]}" if f.emits in names else f.emits
             out.append(
-                f"| {state} | {name} | {f.when} | {f.confidence} | {', '.join(f.evidence)} "
+                f"| {state} | {name} | {f.surface} | {f.decided_by} | {', '.join(f.platforms)} "
+                f"| {f.when} | {f.confidence} | {', '.join(f.evidence)} "
                 f"| {f.rule} | {', '.join(f.scenarios)} |"
             )
+    out += ["", *BY_PLATFORM]
+    out += [f"| State | {' | '.join(PLATFORMS.values())} |", "|---|---|---|---|"]
+    cells = platform_cells(runs)
+    out += [
+        f"| {state} | {' | '.join(cells[state][platform] for platform in PLATFORMS)} |"
+        for state in STATES
+    ]
     out += ["", *LEFT_OUT]
     return "\n".join(out) + "\n"

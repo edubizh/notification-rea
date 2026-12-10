@@ -215,7 +215,11 @@ def test_only_a_push_sent_to_a_phone_that_is_off_waits(user: Scenario) -> None:
 @given(phones(push_permission=st.just(True)))
 def test_a_push_that_waited_arrives_when_the_phone_is_on_and_is_posted_then(user: Scenario) -> None:
     most = len(RULES.params["resend_minutes"].value) + 1
-    for delivery in (e.delivery for e in simulate(user, RULES) if e.delivery is not None):
+    silent = {rule.id for rule in RULES.rules if rule.silent}
+    for event in simulate(user, RULES):
+        delivery = event.delivery
+        if delivery is None:
+            continue
         assert 1 <= delivery.sends <= most
         assert list(delivery.sent) == sorted(delivery.sent)
         if delivery.arrived is None:
@@ -223,7 +227,43 @@ def test_a_push_that_waited_arrives_when_the_phone_is_on_and_is_posted_then(user
             continue
         assert not user.is_off(delivery.arrived)
         assert all(sent < delivery.arrived for sent in delivery.sent)
-        assert 1 <= delivery.posts <= delivery.sends
+        if event.rule in silent:
+            # Sent once, and nothing is left to post again on a phone that was off.
+            assert (delivery.sends, delivery.posts) == (1, 0)
+        else:
+            assert 1 <= delivery.posts <= delivery.sends
+
+
+CHURN_PUSHES = ("R-CHURN-PREVENTION-PUSH", "R-CHURN-PREVENTION-SECOND")
+
+
+def _too_close(user: Scenario) -> list[tuple[datetime, datetime]]:
+    """(a reminder's send, a churn-prevention send less than the distance before it)."""
+    events = simulate(user, RULES)
+    distance = timedelta(minutes=RULES.params["reminder_spacing_minutes"].value)
+    others = [sent for e in events if e.rule in CHURN_PUSHES for sent in e.send_times]
+    reminders = [e.at for e in events if e.rule == "R-PRACTICE-REMINDER"]
+    return [(at, sent) for at in reminders for sent in others if at - distance < sent <= at]
+
+
+@PROPERTY
+@given(phones(push_permission=st.just(True), churn_prevention=st.just(True)))
+def test_the_reminder_never_goes_out_within_the_distance_of_a_churn_prevention_send(
+    user: Scenario,
+) -> None:
+    # Repeats to a phone that is off count as sends (EV-0243).
+    assert _too_close(user) == []
+
+
+def test_the_generated_phones_reach_a_reminder_that_is_held() -> None:
+    held = ("reminder_spacing_step_minutes", "inferred")
+    find(
+        phones(push_permission=st.just(True), churn_prevention=st.just(True)),
+        lambda user: any(
+            held in e.assumes for e in simulate(user, RULES) if e.rule == "R-PRACTICE-REMINDER"
+        ),
+        settings=SEARCH,
+    )
 
 
 @PROPERTY
@@ -357,6 +397,7 @@ ANDROID_RULES = (
     "R-ANDROID-HAPTIC-AR-WAU",
     "R-STREAK-FREEZE-USED",
     "R-CHURN-PREVENTION-PUSH",
+    "R-CHURN-PREVENTION-SECOND",
     "R-SERVER-REPOST-PRACTICE",
     "R-SERVER-REPOST-STREAK-SAVER",
     "R-EMAIL-PRACTICE-REMINDER",

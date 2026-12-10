@@ -29,6 +29,11 @@
 # the icon's check after midnight, and the evenings after a lost streak became a rule that ends six
 # days after the last open of the app. What the phones did is in observed/clock-run-*.yaml, and
 # tests/test_sim_clock_run.py holds the rules against it, disagreements included.
+# State after Q-058 and Q-046 (2026-12-10): three more days of real sends to the same install, and
+# our own payloads delivered offline. From them come a reminder that keeps its distance from other
+# sends (`spacing`), a second churn-prevention push once the streak is lost, a silent re-post that
+# is sent once (`silent`), and one follow-up per tag for the phone's own copy (`latest`). Each is
+# inferred from the one install. The free freeze now needs a streak (EV-0152).
 version: 1
 params:
   reminder_delay_hours:
@@ -51,7 +56,22 @@ params:
     value: '17:00'
     confidence: inferred
     evidence: [EV-0126, EV-0134, EV-0118]
-    note: 'A stand-in for an hour that moved. The push flagged churn prevention was first sent at 16:52, 17:31, 16:21 and 16:59 on four days in a row, on the phone''s clock (EV-0126, EV-0134). 17:00 is the reminder time that install stores (EV-0118); whether that is why is not known. On the first of the four days the server''s record of the user said GMT, and the push still came near 17:00 on the phone''s clock (EV-0126).'
+    note: 'A stand-in for an hour that moved. The push flagged churn prevention was first sent at 16:52, 17:31, 16:21 and 16:59 on four days in a row, on the phone''s clock (EV-0126, EV-0134), and the first of the day at 17:34, 17:06 and 17:15 on the three days after (EV-0243). 17:00 is the reminder time that install stores (EV-0118); whether that is why is not known. On the first of the seven days the server''s record of the user said GMT, and the push still came near 17:00 on the phone''s clock (EV-0126).'
+  churn_prevention_second_time:
+    value: '18:32'
+    confidence: inferred
+    evidence: [EV-0134, EV-0243]
+    note: 'A stand-in for an hour that moved on a grid. The second push flagged churn prevention was first sent at 18:02:03, 19:32:32, 19:02:16 and 18:32:26 on four days in a row (EV-0134, EV-0243): each within 32 seconds after the second or the thirty-second minute of an hour, which reads like a job that runs every half hour. 18:32 is one of the four, and each of them lies within an hour of it. What picks the slot is not known. No send of this push came less than 31 minutes after another send to the phone (EV-0134, EV-0243), so it may keep the same distance as the reminder; that is not modeled.'
+  reminder_spacing_minutes:
+    value: 30
+    confidence: published
+    evidence: [EV-0174, EV-0134, EV-0243]
+    note: 'The distance the reminder keeps from other sends. A former lead of Duolingo''s Notifications team describes, in her own account, an experiment that was launched: "non-urgent notifications didn''t send within 30 minutes of each other" (EV-0174). She does not say which kinds count as non-urgent, nor what happens to a notification that is too close. On the one install whose sends we read, the evening reminder went out at its usual second on the three evenings on which the last other send was 70, 140 and 39 minutes old, and 20 or 40 minutes late on the three on which that send was 12, 14 and 9 minutes old (EV-0134, EV-0243). The 14 minutes are a campaign push''s; the youngest churn-prevention send of that evening was 27 minutes old, so either holds the reminder.'
+  reminder_spacing_step_minutes:
+    value: 20
+    confidence: inferred
+    evidence: [EV-0134, EV-0243]
+    note: 'How long a held reminder waits before it is checked again. Ours alone, from three evenings of one install: the reminder due at 20:01:35 went out at 20:41:45, 20:21:35 and 20:41:52, and with a step of 20 minutes the distance rule gives those three and the three unheld evenings to within 17 seconds (EV-0134, EV-0243). No source names a step. A fixed delay of 20 or 40 minutes drawn some other way would fit the three evenings as well.'
   stop_after_days:
     value: 7
     confidence: published
@@ -161,12 +181,16 @@ rules:
   surface: push
   decided_by: server
   at: {after_last_session_hours: {hours: $reminder_delay_hours, contacts: $contact_moves_reminder}}
+  spacing:
+    rules: [R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND]
+    minutes: $reminder_spacing_minutes
+    step_minutes: $reminder_spacing_step_minutes
   when:
     push_permission: true
     inactive_days_max: $stop_after_days-1
     profile: {smart_scheduling: true}
   confidence: published
-  evidence: [EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047]
+  evidence: [EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174]
   reasoning: >-
     Duolingo's retention PM says the practice reminder is sent 23.5 hours after the user practiced
     the day before (EV-0042). Its VP of Growth gave the same figure in 2017 (EV-0043), and the CEO
@@ -184,7 +208,18 @@ rules:
     R-PRACTICE-REMINDER-FIXED applies. Not modeled yet: which copy template is chosen. The rule
     also counts from a contact that a scenario lists, which is not published: it is our reading of
     four reminders to one install, behind the parameter contact_moves_reminder, and an event that
-    counts from a contact names that parameter in its Assumes column.
+    counts from a contact names that parameter in its Assumes column. The reminder also keeps a
+    distance: when a churn-prevention push was sent to the phone less than 30 minutes before,
+    repeats to a phone that is off included, it is held 20 minutes and checked again. The 30
+    minutes are a former team lead's own account of a launched experiment (EV-0174); that the
+    reminder is the push that waits, the step of 20 minutes and the list of pushes it waits for
+    are our reading of six evenings of one install, on which the rule gives the six send times
+    to within 17 seconds (EV-0134, EV-0243). Only the churn-prevention pushes are on the list,
+    because only their sends were seen to hold it. Whether a streak saver, a silent re-post or a
+    campaign push would hold it is not known, and the streak saver itself went out two minutes
+    after the reminder on two evenings (EV-0134). A held event names the two spacing parameters
+    in its Assumes column. A lesson during the hold ends it, since the reminder then counts from
+    that lesson. The fixed-time reminder is not spaced: no send of that kind was seen.
 - id: R-PRACTICE-REMINDER-FIXED
   emits: N-PRACTICE-REMINDER
   surface: push
@@ -313,58 +348,103 @@ rules:
     On the one install whose sends we read, the server sent a second push of the type practice on
     each of the four days after the lesson, flagged is_churn_prevention_extra in its payload: first
     sent at 16:52, 17:31, 16:21 and 16:59, with words of its own, besides that day's reminder
-    (EV-0126, EV-0134). That much is observed. The rest is our reading, hence inferred: that it
+    (EV-0126, EV-0134), and on each of the next three, at 17:34, 17:06 and 17:15 (EV-0243). That
+    much is observed. The rest is our reading, hence inferred: that it
     comes on every day without a lesson so far, from the first day after the last active one; that
-    it ends when the reminders end (EV-0020), which the fifth to eighth day would show (Q-058);
-    and its hour, a stand-in near the reminder time the install stores (EV-0118). Who gets it is
+    it ends when the reminders end (EV-0020); and its hour, a stand-in near the reminder time the
+    install stores (EV-0118). On that install it did not end on the seventh day without a lesson,
+    which got two such pushes and no stop notice (EV-0243); the rule keeps the published stop, and
+    observed/q055-install.yaml records the seventh day as a disagreement. Who gets it is
     not known. That install was a new trial user with one lesson, so the profile key
-    churn_prevention says whether a scenario's user is sent it. Not modeled: a second such push
-    at 18:02 on the fourth day, the day after the streak's last evening (EV-0134).
+    churn_prevention says whether a scenario's user is sent it. Once the streak is lost a second
+    one comes each day, R-CHURN-PREVENTION-SECOND.
+- id: R-CHURN-PREVENTION-SECOND
+  emits: N-PRACTICE-REMINDER
+  surface: push
+  decided_by: server
+  platforms: [android]
+  at: {daily_at: $churn_prevention_second_time}
+  when:
+    push_permission: true
+    lesson_today: false
+    streak_lost: true
+    inactive_days_max: $stop_after_days-1
+    profile: {churn_prevention: true}
+  confidence: inferred
+  evidence: [EV-0134, EV-0243, EV-0126, EV-0131]
+  reasoning: >-
+    On the one install whose sends we read, a second push flagged is_churn_prevention_extra came
+    on each of the four days after the streak's last evening, first sent at 18:02, 19:32, 19:02
+    and 18:32, and on none of the three days before (EV-0126, EV-0134, EV-0243). That much is
+    observed. The trigger is one reading of two: on that install the streak was lost on the same
+    day on which the fourth day without a lesson began, so a lost streak and a count of days
+    cannot be told apart. The rule takes the lost streak, for one reason: with it the install's
+    count is three on every one of its seven days, the reminder, the first churn-prevention push
+    and either the streak saver, while there was a streak to save, or this push (EV-0131,
+    EV-0134, EV-0243); one campaign push on the sixth day is beside that count. Its hour is a stand-in on a half-hour grid. Like the first one it is taken to end
+    with the reminders, which the install's seventh day did not show (EV-0243). Who gets it is
+    not known, so it sits behind the same profile key. One of the four carried a two-hour timer
+    and the words "Claim a bonus chest with a quick lesson!" (EV-0243); the simulator does not
+    model what a push says.
 - id: R-SERVER-REPOST-PRACTICE
   emits: N-PRACTICE-REMINDER
   surface: push
   decided_by: server
   platforms: [android]
-  at: {follows: {rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH], minutes: 60}}
+  at:
+    follows:
+      rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND]
+      minutes: 60
+  silent: true
   when:
     push_permission: true
     lesson_today: false
     profile: {server_repost: true}
   confidence: inferred
-  evidence: [EV-0129, EV-0119, EV-0126, EV-0131, EV-0080]
+  evidence: [EV-0129, EV-0119, EV-0126, EV-0131, EV-0080, EV-0243, EV-0244]
   reasoning: >-
     One hour after the phone confirmed a practice push, the server sent a silent push of the type
     remove_and_resend_silent that names it, and the phone posted the notification again with a new
     alert. Seen for two practice pushes on one evening of one install, each to within 0.2 seconds
-    of the hour after its receipt, although both had arrived hours late (EV-0129). That install's
+    of the hour after its receipt, although both had arrived hours late (EV-0129), and again for
+    the seven practice pushes delivered together three days later, one silent push for each
+    (EV-0243). That install's
     payloads say resend_driver=backend, its arm of notif_port_android_remove_resend_to_backend_v2
     is backend, and it is control for the phone's own copy, R-ANDROID-RESEND-PRACTICE (EV-0119,
     EV-0126). The profile key server_repost says whether a scenario's user is in that state. The
     rule counts from the arrival, so a push that waited for a phone that was off is posted again
-    an hour after the phone is back. Inferred: that this holds beyond the one install, and that a
-    lesson since keeps the re-post back, which is taken over from the phone's own copy and was not
-    seen (EV-0080). The phone posts the copy only while the notification is still showing: the
-    re-post for a reminder that a later push had replaced posted nothing (EV-0129). The simulator
-    does not keep the shade, so it lists every re-post. No second re-post came an hour after the
-    first (EV-0131).
+    an hour after the phone is back. It is silent: the server sent each of nine such pushes once
+    to a phone that was off, where a practice push is sent six times (EV-0243), and when they
+    arrived three days later, after a restart, the phone logged for each that it had no
+    notification to post again and posted nothing (EV-0244). Inferred: that this holds beyond the
+    one install. The phone posts the copy only while the notification is still showing (EV-0080):
+    the re-post for a reminder that a later push had replaced posted nothing (EV-0129). The
+    simulator does not keep the shade, so it lists every re-post that reaches a phone that was
+    on, and it reads a lesson since the push as the notification gone, as it does for the phone's
+    own copy; whether the server still sends the silent push after a lesson was not seen. No
+    second re-post came an hour after the first (EV-0131).
 - id: R-SERVER-REPOST-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: push
   decided_by: server
   platforms: [android]
   at: {follows: {rules: [R-STREAK-SAVER], minutes: 60}}
+  silent: true
   when:
     push_permission: true
     lesson_today: false
     profile: {server_repost: true}
   confidence: inferred
-  evidence: [EV-0131, EV-0132, EV-0119, EV-0080]
+  evidence: [EV-0131, EV-0132, EV-0119, EV-0243, EV-0244]
   reasoning: >-
     The same re-post for the streak saver. On one evening of one install the streak saver was
     delivered at 22:28:34, and at 23:28:35 the server had the phone post it again (EV-0131,
     EV-0132). Nothing came at 23:50 on that install, which is control for the phone's last copy
-    (EV-0119, EV-0132). Inferred as R-SERVER-REPOST-PRACTICE is, with one evening behind it, and
-    with the same condition taken over from the phone's own copy (EV-0080).
+    (EV-0119, EV-0132). Two streak savers delivered days late, together with seven practice
+    pushes, each got its silent push an hour after the delivery, sent once (EV-0243), and those
+    posted nothing when they arrived after a restart (EV-0244). Inferred as
+    R-SERVER-REPOST-PRACTICE is, and with the same reading of a lesson since as the notification
+    gone.
 # Email (Q-051, Q-052). These three rules need `email: true` in the profile: an account with an
 # email address, and the email switches as a new user has them, all on (EV-0047). None of our test
 # installs has an account, and no email has reached an inbox of ours.
@@ -624,43 +704,62 @@ rules:
   surface: local
   decided_by: client
   platforms: [android]
-  at: {follows: {rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED], minutes: 60}}
+  at:
+    follows:
+      rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND]
+      minutes: 60
+      latest: true
   when:
     push_permission: true
     lesson_today: false
     profile: {targeted_local_resend: false, server_repost: false}
   confidence: inferred
-  evidence: [EV-0078, EV-0079, EV-0092, EV-0155, EV-0156]
+  evidence: [EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245]
   reasoning: >-
     For each push it shows and has not dropped, the phone runs a scheduling worker under the
-    push's tag (EV-0079). Read as raw instructions, in jadx's fallback mode (EV-0156): when the payload has no resend_driver, or the
+    push's tag, and a later push of the same tag replaces that work (EV-0079). Read as raw
+    instructions, in jadx's fallback mode (EV-0156): when the payload has no resend_driver, or the
     value "client", and the user is not in notif_android_targeted_local_resend, the worker sets a
     copy for one hour later, for any type; any other value of resend_driver only cancels the
     copies. The server_repost switch stands for that value: the one install whose sends we read
-    had resend_driver=backend, its phone set no copy, and the server sent one (EV-0126, EV-0129;
-    R-SERVER-REPOST-PRACTICE). So in the simulator one user gets one copy or the other, never
-    both; that is an assumption, since whether the server re-posts a push it left to the phone
-    is not known (Q-046). That the
+    had resend_driver=backend for six days, its phone set no copy, and the server sent one
+    (EV-0126, EV-0129; R-SERVER-REPOST-PRACTICE). So in the simulator one user gets one copy or
+    the other, never both; that is an assumption, since whether the server re-posts a push it
+    left to the phone is not known. That the
     server sets the value by the arm of notif_port_android_remove_resend_to_backend_v2 is
-    inferred, because the phone never reads that experiment (EV-0155). When the copy is due the
+    inferred, because the phone never reads that experiment (EV-0155). On a device the copy was
+    seen twice: for a payload of our own without resend_driver, offline (EV-0239), and for the
+    three practice pushes the server sent with resend_driver=client on the install's seventh day,
+    which arrived together and got one alarm for the tag practice, an hour ahead, and one copy
+    (EV-0244, EV-0245). So the rule follows every push of the type practice, the two
+    churn-prevention pushes among them, and makes one copy per hour for the tag: a later practice
+    push before the copy is due replaces it, and pushes that arrive together share one
+    (`latest`). When the copy is due the
     phone posts it only if the push is still showing and the freezes held have not changed
-    (EV-0155). The simulator has no shade, and reads a lesson since the push as the push gone;
-    that is our reading. The copy is inexact unless exact alarms and notif_resend_use_exact_alarm_v2
-    allow it (EV-0092); the simulator keeps the hour exact. The copies of other types (the
-    churn-prevention push, the stop notice) are not modeled.
+    (EV-0155, EV-0239). The simulator has no shade, and reads a lesson since the push as the push
+    gone; that is our reading. The copy is inexact unless exact alarms and
+    notif_resend_use_exact_alarm_v2 allow it (EV-0092): in both runs its alarm had a window of 45
+    minutes and fired when the clock was moved past the window's end (EV-0239, EV-0245), so when
+    Android fires it on a real clock was not seen. The simulator keeps the hour exact. Not modeled: the
+    copies of other types (the stop notice, a campaign push), and whether a push of another tag
+    replaces the alarm.
 - id: R-ANDROID-RESEND-PRACTICE-TARGETED
   emits: N-PRACTICE-REMINDER
   surface: local
   decided_by: client
   platforms: [android]
-  at: {follows: {rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED], minutes: 60}}
+  at:
+    follows:
+      rules: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND]
+      minutes: 60
+      latest: true
   when:
     push_permission: true
     lesson_today: false
     days_since_install_min: 15
     profile: {targeted_local_resend: true, server_repost: false}
   confidence: inferred
-  evidence: [EV-0110, EV-0155, EV-0156]
+  evidence: [EV-0110, EV-0155, EV-0156, EV-0079]
   reasoning: >-
     In the treatment of notif_android_targeted_local_resend the same worker sets the copy only for
     15 types, practice among them, and only when two of the user's dates are more than 14 days
@@ -669,13 +768,14 @@ rules:
     needs 15 calendar days since the install, a stand-in for 14 days and a moment. Such a copy is
     dropped when it finds the streak extended (EV-0155), which the simulator reads as a lesson
     since. Version 1 of this rule had the reverse, "within 14 days of activity", from the
-    decompiled helper (EV-0110).
+    decompiled helper (EV-0110). As in R-ANDROID-RESEND-PRACTICE, the churn-prevention pushes are
+    of the type practice, and the pushes of that tag share one copy (EV-0079).
 - id: R-ANDROID-RESEND-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: local
   decided_by: client
   platforms: [android]
-  at: {follows: {rules: [R-STREAK-SAVER], minutes: 60}}
+  at: {follows: {rules: [R-STREAK-SAVER], minutes: 60, latest: true}}
   when:
     push_permission: true
     lesson_today: false
@@ -685,13 +785,14 @@ rules:
   reasoning: >-
     The same one-hour copy as R-ANDROID-RESEND-PRACTICE, for the streak saver, on the same
     conditions: a payload that leaves the re-send to the phone, outside the targeted re-send's
-    treatment (EV-0156), and the push still showing (EV-0155).
+    treatment (EV-0156), and the push still showing (EV-0155). Streak savers that arrive together
+    share one copy, as the pushes of one tag do (EV-0079).
 - id: R-ANDROID-RESEND-STREAK-SAVER-TARGETED
   emits: N-STREAK-SAVER
   surface: local
   decided_by: client
   platforms: [android]
-  at: {follows: {rules: [R-STREAK-SAVER], minutes: 60}}
+  at: {follows: {rules: [R-STREAK-SAVER], minutes: 60, latest: true}}
   when:
     push_permission: true
     lesson_today: false
@@ -794,6 +895,9 @@ rules:
     alarms inexactly, so Android may run them late (EV-0109, EV-0110). The icon needs no
     notification permission, and a lesson puts it back to a standard one (EV-0109). On the day after
     a frozen day the check picks the frozen icon instead (R-ANDROID-ICON-FROZEN, EV-0103, EV-0111).
+    Not modeled, here and in the other icon rules: the code runs the check only while the app's
+    icon feature flag is on (EV-0104). Both test installs showed the icons, and what turns the
+    flag off was not read, so the rules apply to every Android user.
 - id: R-ANDROID-ICON-EVENING
   emits: N-APP-ICON-STREAK
   surface: app_icon
@@ -846,7 +950,12 @@ rules:
     showed the frozen icon again on two runs (EV-0149, EV-0151) and an icon of the pool for an
     inactive user on the two runs of the install that had not been opened since its lesson (EV-0137,
     EV-0145). Read as raw instructions (jadx's fallback mode, EV-0157), the frozen icon reads yesterday's saved day summary and no count of
-    freezes (EV-0157); which saved record differed on that install was not read, so the rule
+    freezes (EV-0157). The saved records do not explain the difference: read on that install
+    over two midnights, offline, none of them changed between the frozen morning and the inactive
+    one, while the app's own log showed a streak it works out itself, with one freeze applied for
+    each missed day (EV-0146, EV-0254). The inactive icon went with a last open more than two
+    days old on that install (EV-0254); the install that declined, not opened since its sign-up,
+    showed the frozen icon on both mornings (EV-0151). So the rule
     keeps the frozen icon on both days and the observed file names the other two. So on the day after a frozen day the
     frozen icon comes after midnight, no check comes at 12:00 or 18:00, and 21:00 brings the
     streak-saver icon as on any other day (R-ANDROID-ICON-NIGHT). The minute is a stand-in.
@@ -965,6 +1074,7 @@ rules:
   at: {before_each_lesson_minutes: 1}
   when:
     profile: {free_freeze_arm: OLD_CONTROL, return_probability: {max: 0.5}}
+    streak_min: 1
     freezes_max: $streak_freeze_max-1
   limit: {gaps_days: [8]}
   gives: streak_freeze
@@ -980,7 +1090,9 @@ rules:
     wait 7 days and whose COOLDOWN arm waits 3 (EV-0152). CONTROL runs the same test only on a
     probability its caller passes in, without fetching one, and what the caller does with the
     result was not read (EV-0152), so the simulator gives CONTROL nothing. The gates read: a
-    streak of at least 1, fewer than 2 freezes held, no decision yet today (EV-0152). Inferred:
+    streak of at least 1, fewer than 2 freezes held, no decision yet today (EV-0152). The streak
+    gate is a condition of all four rules since 2026-12-10: as the app opens for a lesson, the
+    streak must be alive, so the first lesson after a lost streak brings no gift. Inferred:
     that the wait counts from the last gift, and that the decision gives the freeze it allows.
 - id: R-ANDROID-FREE-FREEZE-COOLDOWN
   emits: N-FREE-STREAK-FREEZE
@@ -990,6 +1102,7 @@ rules:
   at: {before_each_lesson_minutes: 1}
   when:
     profile: {free_freeze_arm: COOLDOWN, return_probability: {max: 0.5}}
+    streak_min: 1
     freezes_max: $streak_freeze_max-1
   limit: {gaps_days: [4]}
   gives: streak_freeze
@@ -1011,6 +1124,7 @@ rules:
   at: {before_each_lesson_minutes: 1}
   when:
     profile: {free_freeze_arm: MODEL_0_THRESHOLD, freeze_lift: {min: 0.0}}
+    streak_min: 1
     freezes_max: $streak_freeze_max-1
   limit: {gaps_days: [8]}
   gives: streak_freeze
@@ -1031,6 +1145,7 @@ rules:
   at: {before_each_lesson_minutes: 1}
   when:
     profile: {free_freeze_arm: MODEL_1_THRESHOLD, freeze_lift: {min: 0.01}}
+    streak_min: 1
     freezes_max: $streak_freeze_max-1
   limit: {gaps_days: [8]}
   gives: streak_freeze
@@ -1043,7 +1158,7 @@ rules:
 channels:
 - id: R-ANDROID-HAPTIC-LOW-RATE
   channel: haptic
-  applies_to: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH]
+  applies_to: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND]
   platforms: [android]
   when:
     profile: {response_rate_2h: {max: 0.3}}
@@ -1058,7 +1173,7 @@ channels:
     gates the fetch and was not resolved (EV-0109).
 - id: R-ANDROID-HAPTIC-AR-WAU
   channel: haptic
-  applies_to: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH]
+  applies_to: [R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND]
   platforms: [android]
   when:
     streak_max: 0
