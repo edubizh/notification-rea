@@ -65,8 +65,8 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226]
-  open_questions: [Q-050, Q-054, Q-058]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252]
+  open_questions: [Q-050, Q-054, Q-059]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
     the notification service marks eligible. Delivery is server_push because that paper describes a
@@ -105,6 +105,19 @@ notifications:
     activity with a small trampoline on top (action practice), and two seconds later the app started its
     lesson screen by itself; without a network that screen closed at once. The click took the reminder
     and its group's summary out of the shade, and the streak-saver icon stayed on.
+    Days five to seven without a lesson, read from Firebase's queue on 2026-12-09 (one install,
+    EV-0243): three practice pushes a day, each sent six times: two flagged churn prevention, first
+    sent between 17:06 and 19:32, the second of a day just after a :02 or a :32; and the evening
+    reminder at 20:41:45, 20:21:35 and 20:41:52. All six evenings since 12-04 fit one reading, which
+    is inferred from EV-0134 and EV-0243: due at 20:01:35, sent if the last other send to the phone
+    is at least 30 minutes old, otherwise held 20 minutes and checked again. No stop notice by the
+    seventh day. From 12-07 the payloads carry an actions key naming a "Start lesson" button, which
+    the notification did not show (EV-0244); one push of 12-07 carried a two-hour bonus-chest timer.
+    The three pushes of 12-09 say resend_driver client, and the phone set its own one-hour follow-up
+    and, moved offline past the alarm's window, posted the push again (EV-0244, EV-0245). With a
+    payload of our own, offline: shown on id_practice_reminders_v2_haptic with "Remind me later" and
+    a 48-hour timeout; a one-hour follow-up alarm with no resend_driver or with client, none with
+    backend (EV-0239, EV-0252).
 - id: N-REMINDER-STOP-NOTICE
   name: The "we'll stop sending these" notice
   surfaces: [android_push, ios_push, email]
@@ -125,14 +138,18 @@ notifications:
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: published
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053]
-  open_questions: [Q-035, Q-050, Q-051]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0243]
+  open_questions: [Q-035, Q-050, Q-051, Q-059]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
     they feel bad" (EV-0020). Both of his quotes are spoken, so the live push string may differ. The
     retention lead says what stops is the practice reminder (EV-0050), and email goes on: the weekly
     progress email, and by one log the reminder emails themselves (EV-0053). The email logs come from
     new signups, so they show the notice counted from signup, not from a last lesson.
+    Not seen on our own Android install: on its fifth, sixth and seventh day without a lesson the
+    server sent three practice pushes a day and no stop notice, up to 22:55 on the seventh day
+    (EV-0243). The eighth day is not read, and the phone's two contacts without a lesson may have
+    restarted the count (Q-059).
 - id: N-STREAK-SAVER
   name: Streak saver
   surfaces: [android_push, ios_push]
@@ -166,8 +183,8 @@ notifications:
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Saver row.'
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: observed
-  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0199, EV-0222, EV-0117]
-  open_questions: [Q-042, Q-050, Q-054, Q-058]
+  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0199, EV-0222, EV-0117, EV-0243, EV-0252]
+  open_questions: [Q-042, Q-050, Q-054, Q-059]
   notes: >-
     Duolingo's former CPO calls it the first big win of the streak work (EV-0013). The retention PM
     says a push at 10 PM sounds like spam, but users see this one "by and large as a positive
@@ -207,6 +224,11 @@ notifications:
     condition "not extended that day" are published (EV-0042): the observed sends came at 22:28 and
     20:03 (EV-0131, EV-0134), and the streak was never extended on a watched evening, so the condition
     was not tested. What sets its hour is not known.
+    None was sent on the fifth to seventh day without a lesson, when the streak was gone (EV-0243).
+    With a payload of our own, offline at 21:25: shown on id_streak_saver_wobble_ding_haptic at
+    importance 4 with "Save Streak"; it ended at local midnight only when the payload had both
+    client_hint and timer, and the countdown view was drawn only with the payload's layout keys; both
+    icon alarms were set again and the icon kept. The drop before 20:00 was not tried (EV-0252).
 - id: N-STREAK-FREEZE-USED
   name: Streak freeze used
   surfaces: [ios_push, android_push]
@@ -221,7 +243,7 @@ notifications:
     [confirmed: EV-0223].
   user_controls: 'iOS Reminders settings (Dec 2024): a Streak Freeze Used row.'
   confidence: published
-  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146, EV-0223]
+  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146, EV-0223, EV-0243, EV-0248]
   open_questions: [Q-032, Q-035, Q-057]
   notes: >-
     Only the existence of the type is published, and only for iOS. On Android it is also a row of the
@@ -233,6 +255,10 @@ notifications:
     as a placeholder (R-STREAK-FREEZE-USED). By the count in the server's payloads, our own install used
     both of its freezes (2, then 1, then 0), while its saved user kept 2 (EV-0146); no push of this type reached it in the three days read from Firebase's
     queue; one with a lifetime shorter than the gap could have expired unseen (EV-0134).
+    None was in the queue of the fifth to seventh day either (EV-0243). With a payload of our own,
+    offline, the phone showed streak_freeze_used on the channel id_streak_saver and the other five
+    freeze and gift kinds on the General channel, each with no button and a 48-hour timeout
+    (EV-0248). So the phone can show it; whether the server sends it is still not seen.
 - id: N-FREE-STREAK-FREEZE
   name: A free streak freeze at app open
   surfaces: [in_app]
@@ -282,9 +308,13 @@ notifications:
     code of 6.106.7 (EV-0069). The trigger is not published.
   user_controls: 'iOS Reminders settings (Dec 2024): an Early Bird Reward row. Its push switch is off in the screenshot.'
   confidence: published
-  evidence: [EV-0022, EV-0069]
+  evidence: [EV-0022, EV-0069, EV-0252]
   open_questions: [Q-032, Q-035]
-  notes: Only the existence of the type is known. What it says and when it is sent are in the copy topic (Q-035).
+  notes: >-
+    Only the existence of the type is known. What it says and when it is sent are in the copy topic
+    (Q-035). With a payload of our own, offline, the Android app showed early_bird on the General
+    channel with no button, and with is_high_priority on that channel's high-priority twin (EV-0252).
+    That is what the phone does with such a push, not a sign that the server sends one.
 - id: N-NIGHT-OWL-REWARD
   name: Night Owl reward
   surfaces: [ios_push, android_push]
@@ -294,9 +324,13 @@ notifications:
     code of 6.106.7 (EV-0069). The trigger is not published.
   user_controls: 'iOS Reminders settings (Dec 2024): a Night Owl Reward row. Its push switch is off in the screenshot.'
   confidence: published
-  evidence: [EV-0022, EV-0069]
+  evidence: [EV-0022, EV-0069, EV-0252]
   open_questions: [Q-032, Q-035]
-  notes: Only the existence of the type is known. What it says and when it is sent are in the copy topic (Q-035).
+  notes: >-
+    Only the existence of the type is known. What it says and when it is sent are in the copy topic
+    (Q-035). With a payload of our own, offline, the Android app showed night_owl on the General
+    channel with no button (EV-0252). That is what the phone does with such a push, not a sign that
+    the server sends one.
 - id: N-WEEKLY-PROGRESS-EMAIL
   name: Weekly progress email
   surfaces: [email]
@@ -513,7 +547,7 @@ notifications:
     field named emailFollow is true for a new user.
   psych_levers: [social_proof]
   confidence: confirmed
-  evidence: [EV-0049, EV-0047, EV-0001]
+  evidence: [EV-0049, EV-0047, EV-0001, EV-0247]
   open_questions: [Q-032, Q-052]
   notes: >-
     The help center says a followed user "will be notified that they have a new follower" and does
@@ -521,6 +555,10 @@ notifications:
     Android app, read since, has push types named follow and follow_back_nudge on a channel id_followers,
     and a follow-back button (EV-0069, EV-0071, EV-0080; findings/android/README.md); when the server
     sends them was not seen, so the push surface is not added here.
+    With a payload of our own, offline, the Android app showed follow on the channel id_followers,
+    under the follower's id and with a "Follow back" button, which was absent when the payload said
+    the user already follows; contact came on the General channel with a "Follow" button (EV-0247).
+    That is what the phone does with such a push, not a sign that the server sends one.
 - id: N-FRIEND-WINBACK-PROMPT
   name: Prompt to bring a lapsed friend back
   surfaces: [in_app]
@@ -543,18 +581,36 @@ notifications:
     here is a placeholder until the app is read. What the lapsed friend then receives is not stated.
 - id: N-YEAR-IN-REVIEW
   name: Year in Review
-  surfaces: [in_app, email]
-  delivery: unknown
+  surfaces: [in_app, email, android_push]
+  delivery: server_push
   lifecycle_stages: [any]
-  trigger: The end of the calendar year.
-  timing: December. It began as an email in December 2019 and is now an in-app experience with an email and a push version.
+  trigger: >-
+    The end of the calendar year (EV-0058, EV-0050). On our one Android install, a trial user with one
+    lesson and six days away, the server sent a push of type year_in_review once (EV-0243).
+  timing: >-
+    December. It began as an email in December 2019 and is now an in-app experience with an email and
+    a push version (EV-0058, EV-0050). Our install's push was sent at 19:47:41 US Eastern on
+    2026-12-08, once, with none of the six repeats a practice push gets, and 13 minutes after another
+    push had gone out (EV-0243).
+  conditions:
+  - 'Sent to a user who had done one lesson and had not opened the app for six days (one install, EV-0243). Who is chosen is not known.'
+  payload_fields: [type, title, body, deeplink, resend_driver, notif_grouping_condition, stale_notif_condition, should_track_v2]
+  android_channel: duolingo
+  copy_examples:
+  - 'Your 2026 stats are in / Celebrate your best streak, how long you spent learning, and so much more! (EV-0243)'
+  deep_link: 'https://www.duolingo.com/year-in-review/2026?via=push (EV-0243)'
   psych_levers: [fresh_start, social_proof]
-  confidence: published
-  evidence: [EV-0058, EV-0050]
+  confidence: observed
+  evidence: [EV-0058, EV-0050, EV-0243, EV-0244, EV-0253, EV-0069]
   open_questions: [Q-051, Q-052]
   notes: >-
     The retention lead names it as a way to reach people who used the app "for a few days in April"
-    (EV-0050). Which platforms carry the push version is not stated.
+    (EV-0050); our install got it after one lesson. The label observed covers the one push to one
+    install (EV-0243) and what the phone did with it (EV-0244); the email and the in-app version are
+    published only (EV-0058, EV-0050). The type string is not among the 65 push types of the app
+    version on the phone (EV-0069): the phone showed it by its default path, on the General channel,
+    with no button, as it does with a made-up type string of our own (EV-0244, EV-0253). So a campaign
+    like this needs no app update. The push links to the web year in review, not into the app.
 - id: N-WELCOME-EMAIL
   name: Welcome email
   surfaces: [email]
@@ -746,7 +802,7 @@ notifications:
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0120, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0225]
+  evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0120, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0225, EV-0244, EV-0252]
   open_questions: [Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508). Two of its steps were seen on one device, on one
@@ -776,3 +832,9 @@ notifications:
     the icon goes back to a standard one; the "extended" variant is switched off in this build (EV-0109).
     This answers Q-039 and checks H-19: the hours hold, while the 1-, 3- and 7-day timers belong to the
     zero-streak icons. It is a cue that costs no push.
+    The server can also set it: a push of type app_icon_update that we wrote ourselves, delivered
+    offline, was never shown and switched the icon at once to the one its body named, with the app
+    in the background and the icon's alarms left as they were (EV-0252). Whether the server sends
+    such a push was not seen. And the end of the icon's week was seen on the real clock: at the boot
+    of the seventh day after the last open the app held no alarm and the icon was the default one
+    (EV-0244).

@@ -774,9 +774,52 @@ questions:
   phase: P4
   deliverable: findings/android/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
+  answer: 'Nearly every kind is shown. ONE install (the yes install on duo-root: a trial user, notifications
+    allowed, the streak lost), offline throughout, the app''s process alive in the background, the
+    device on the snapshot''s clock; a prediction from the code for every delivery, checked in smali
+    before it; nine deliveries by hand (EV-0239) and 155 in seven sweeps, each sweep set beside its
+    spec by an analyst and checked row by row by a skeptic (EV-0246 to EV-0253). Of the 155 predictions
+    115 held, 12 held in part and none failed; 28 could not be tested as delivered. (1) Shown: 64 of
+    the 66 kinds posted a notification, 49 of them on the General channel and 15 on a channel of their
+    own (practice, streak_earnback, passive_aggressive, streak_saver, streak_freeze_used, resurrection,
+    resurrected_quest, follow, follow_back_nudge, leaderboards, passed, new_year_promo, the chess invite,
+    preload and prefetch). Every post is tag = type and id 0 (follow: the follower''s id) with a group
+    summary, so one notification per kind; a repeat is a cancel and a new post that alerts again.
+    (2) Never shown: app_icon_update, which switched the launcher icon at once to the one its body
+    names; remove_and_resend_silent posted its original again when that was still showing. (3) Buttons
+    on five kinds only: Remind me later (practice, resurrection), Save Streak (streak_saver), Follow
+    (contact), Follow back (follow). (4) Dropped, as seen: should_drop_notification true; the kudos
+    kinds without a readable aps block; preload with an empty title; a repeat of the last id and a
+    practice push of another day (by hand, EV-0239); a process started by the delivery itself shows
+    nothing offline (EV-0238). (5) Timers: 48 hours in the shade for every notification without a
+    timer; the streak saver ends at midnight only with client_hint and timer; with resend_driver absent
+    or client the phone sets its own copy one hour ahead for any kind, with backend none; is_high_priority
+    moves the child to a twin channel at importance 4 with a heads-up; has_decorators false makes it
+    silent. passive_aggressive and streak_saver set the icon''s alarms again; feed, quest and gift kinds
+    start refresh workers. (6) The two causes of the 12 partial rows, both read in smali: the default
+    timeout is 48 hours where one group''s spec said none, and the streak saver''s countdown view needs
+    the payload''s layout keys. (7) Not tested on the device, so code readings only: the drop of 44
+    kinds while the app is open (15 variants went out in the background), the streak saver''s drop
+    before 20:00, and a tap. Ten variants carried a placeholder of the spec as a literal value, a fault
+    of the sweep. None of this says what the server sends; of these kinds our install has received
+    practice, streak_saver and the silent re-post, and one type the app does not know, year_in_review,
+    which the phone showed by the default path (EV-0243, EV-0244).'
+  confidence: observed
+  evidence:
+  - EV-0238
+  - EV-0239
+  - EV-0246
+  - EV-0247
+  - EV-0248
+  - EV-0249
+  - EV-0250
+  - EV-0251
+  - EV-0252
+  - EV-0253
+  - EV-0199
 - id: Q-047
   question: What do the parts of the Android code say that the report's unknowns list as unread and readable
     statically (rows 8, 10, 18, 20, 24, 26, 27 and 28 of its section 11, and workspace/audit/q080/after-q080.md)?

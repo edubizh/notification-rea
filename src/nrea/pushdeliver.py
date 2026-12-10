@@ -15,6 +15,7 @@ id is read at delivery from a file under workspace/.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -27,6 +28,8 @@ UID = "@UID@"
 # Firebase's own names: its servers refuse them as data keys, so a real push cannot carry them.
 TRANSPORT = ("from", "message_type", "collapse_key")
 TRANSPORT_PREFIXES = ("google.", "gcm.")
+# A value that is nothing but words in angle brackets is a note of the spec's author, not a value.
+PLACEHOLDER = re.compile(r"<[^<>]+>")
 
 
 class PayloadError(ValueError):
@@ -49,6 +52,11 @@ def as_strings(payload: Mapping[str, object]) -> dict[str, str]:
             raise PayloadError(f"the value of {key} is {value!r}: leave the key out instead")
         if "\n" in text or "\r" in text or "\0" in text:
             raise PayloadError(f"the value of {key} has a line break")
+        if PLACEHOLDER.fullmatch(text):
+            raise PayloadError(
+                f"the value of {key} is a placeholder ({text}): write the value itself, "
+                "or null in a variant to leave the key out"
+            )
         out[key] = text
     return out
 

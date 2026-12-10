@@ -113,6 +113,15 @@ def test_a_payload_without_a_type_is_allowed_and_one_with_transport_keys_is_not(
             script_for({"type": "practice", key: "x"})
 
 
+def test_a_placeholder_left_in_a_spec_is_refused() -> None:
+    # 2026-12-09: ten variants of the sweeps carried a spec's placeholder as a literal value, so
+    # the phone was handed the words and those variants tested nothing.
+    for value in ("<omit the key>", "<same value as the previous delivery of this spec>"):
+        with pytest.raises(pushdeliver.PayloadError, match="placeholder"):
+            pushdeliver.as_strings({"type": "practice", "title": value})
+    assert pushdeliver.as_strings({"title": "<b>3</b> days"})["title"] == "<b>3</b> days"
+
+
 def test_a_user_placeholder_needs_the_user(tmp_path: Path) -> None:
     with pytest.raises(pushdeliver.PayloadError, match="@UID@"):
         script_for({"type": "practice", "$target": "@UID@"})
