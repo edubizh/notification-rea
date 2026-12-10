@@ -130,7 +130,10 @@ def test_days_inactive_counts_calendar_days_since_the_last_active_day() -> None:
         ({0, 7}, 7, "current"),  # back on the 7th inactive day: still inside the week
         ({0, 8}, 8, "reactivated"),
         ({0, 29}, 29, "reactivated"),
-        ({0, 30}, 30, "resurrected"),
+        # "last active more than 30 days ago" (EV-0019): exactly 30 days ago is still reactivated,
+        # and the day before such a return was the last at-risk MAU day, not a dormant one.
+        ({0, 30}, 30, "reactivated"),
+        ({0, 31}, 31, "resurrected"),
         ({0}, 1, "at_risk_wau"),
         ({0}, 7, "at_risk_wau"),  # "their first 7 days of inactivity" (EV-0019)
         ({0}, 8, "at_risk_mau"),

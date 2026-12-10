@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import re
+from datetime import date, timedelta
+from itertools import pairwise
 from typing import Any
 
 import pytest
@@ -8,8 +11,20 @@ from nrea.cli import main
 from nrea.paths import RepoPaths
 from nrea.sim import files
 from nrea.sim.engine import simulate
-from nrea.sim.lifecycle import STATES, firings, mermaid, platform_cells, render_lifecycle
+from nrea.sim.lifecycle import (
+    LEFT_OUT,
+    STATES,
+    TRANSITIONS,
+    crossings,
+    firings,
+    mermaid,
+    platform_cells,
+    render_lifecycle,
+    unexercised,
+    unplaced,
+)
 from nrea.sim.model import RuleSet, Scenario
+from nrea.sim.state import lifecycle_state
 
 from .conftest import REPO
 
@@ -117,7 +132,26 @@ def test_each_state_note_is_one_line_so_the_diagram_stays_short() -> None:
     notes = [line for line in diagram.splitlines() if line.lstrip().startswith("note ")]
     assert len(notes) == len({line.split(":")[0] for line in notes})
     assert "end note" not in diagram
-    assert len(diagram.splitlines()) <= 1 + len(STATES) * 2 + 13
+    assert len(diagram.splitlines()) <= 1 + len(STATES) * 2 + len(TRANSITIONS)
+    assert len(diagram.splitlines()) <= 38  # the guard's limit is 40 with the fence lines
+
+
+def test_the_transitions_are_exactly_those_the_state_definitions_allow() -> None:
+    # A user practices on day 0, comes back after any gap up to 40 days, and then either
+    # practices the next day too or stays away for good. Every pair of states on two days in a
+    # row is a transition of the diagram, and the diagram has no other.
+    start = date(2026, 1, 5)
+    seen = {("[*]", "new")}
+    for gap in range(1, 41):
+        for stays in (True, False):
+            active = {start, start + timedelta(days=gap)}
+            if stays:
+                active.add(start + timedelta(days=gap + 1))
+            states = [
+                lifecycle_state(active, start + timedelta(days=day)) for day in range(gap + 42)
+            ]
+            seen |= {(a, b) for a, b in pairwise(states) if a != b}
+    assert seen == {(source, target) for source, target, _ in TRANSITIONS}
 
 
 def test_the_committed_lifecycle_file_matches_the_rules_and_scenarios() -> None:
@@ -249,8 +283,153 @@ def test_the_lifecycle_file_has_the_platform_table_and_says_what_each_column_res
     rows = {line.split(" | ")[0]: line for line in table.splitlines() if line.startswith("| ")}
     # The one web scenario declined the permission and stops practicing: no push, no rule.
     assert rows["| at_risk_wau"].rstrip(" |").endswith("no rule fires")
-    # No scenario practices again after 30 days or more, on any platform.
-    assert rows["| resurrected"].count("no scenario") == 3
+    # One Android scenario practices again after 30 days or more, and gets nothing that day.
+    assert rows["| resurrected"].startswith("| resurrected | no rule fires |")
+    assert rows["| resurrected"].count("no scenario") == 2
+
+
+def test_an_android_scenario_reaches_every_state() -> None:
+    cells = platform_cells(files.simulate_all(PATHS))
+    assert [state for state in STATES if cells[state]["android"] == "no scenario"] == []
+
+
+def test_a_crossing_holds_what_fires_on_the_day_a_scenario_changes_state() -> None:
+    # Day 0 is new. Days 1 and 2 are inactive, each with a reminder: the state changes on day 1.
+    made = crossings([run([{"day": 0, "at": "09:10"}], days=3)])
+    assert set(made) == {("[*]", "new"), ("new", "at_risk_wau")}
+    assert made[("[*]", "new")].by_surface == {}
+    assert made[("new", "at_risk_wau")].by_surface == {"push": ("N-PRACTICE-REMINDER",)}
+    assert made[("new", "at_risk_wau")].scenarios == ("demo",)
+
+
+def test_a_crossing_leaves_out_a_push_that_never_reached_the_phone() -> None:
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "A demo scenario",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 3,
+            "install_at": "09:00",
+            "profile": {"push_permission": True},
+            "lessons": [{"day": 0, "at": "09:10"}],
+            "phone_off": [{"from": {"day": 0, "at": "12:00"}}],
+        }
+    )
+    made = crossings([(scenario, simulate(scenario, RULES))])
+    assert made[("new", "at_risk_wau")].by_surface == {}
+
+
+def test_every_change_of_state_in_the_scenarios_is_a_transition_of_the_diagram() -> None:
+    structural = {(source, target) for source, target, _ in TRANSITIONS}
+    assert set(crossings(files.simulate_all(PATHS))) <= structural
+
+
+def test_the_diagram_numbers_its_transitions_and_a_table_says_what_fires_at_each() -> None:
+    text = render_lifecycle(PATHS)
+    diagram = text.split("```mermaid")[1].split("```")[0]
+    table = text.split("## At each transition")[1].split("\n## ")[0]
+    for number, (source, target, label) in enumerate(TRANSITIONS, start=1):
+        assert f"    {source} --> {target}: {label} (T{number})\n" in diagram
+        assert f"\n| T{number} | " in table
+    rows = {line.split(" | ")[0]: line for line in table.splitlines() if line.startswith("| T")}
+    # The first missed day after a return of one day, which only the scenario resurrected has.
+    missed = next(
+        n for n, t in enumerate(TRANSITIONS, 1) if t[:2] == ("resurrected", "at_risk_wau")
+    )
+    assert "| resurrected |" in rows[f"| T{missed}"]
+    assert "push: N-PRACTICE-REMINDER, N-STREAK-SAVER" in rows[f"| T{missed}"]
+    # A transition that a scenario makes and that brings nothing, and one that none makes.
+    back = next(n for n, t in enumerate(TRANSITIONS, 1) if t[:2] == ("dormant", "resurrected"))
+    assert rows[f"| T{back}"].rstrip(" |").endswith("no rule fires")
+    # The scenarios make 12 of the 14 transitions (findings/longitudinal/README.md).
+    assert (len(TRANSITIONS), table.count("no scenario makes it |")) == (14, 2)
+
+
+def test_every_catalog_entry_is_placed_or_listed_as_not_placed() -> None:
+    found = firings(files.simulate_all(PATHS))
+    entries = files.catalog_entries(PATHS)
+    placed = {f.emits for f in found}
+    missing = {u.entry.id for u in unplaced(entries, files.load_ruleset(PATHS), found)}
+    assert placed | missing == {entry.id for entry in entries}
+    assert not placed & missing
+    section = render_lifecycle(PATHS).split(
+        "## What the catalogs hold that the model does not place"
+    )[1]
+    for entry_id in missing:
+        assert f"| {entry_id}" in section
+
+
+def test_an_entry_that_is_not_placed_names_its_rules_or_says_that_it_has_none() -> None:
+    found = firings(files.simulate_all(PATHS))
+    by_id = {
+        u.entry.id: u
+        for u in unplaced(files.catalog_entries(PATHS), files.load_ruleset(PATHS), found)
+    }
+    assert by_id["N-WEB-PUSH"].rules == ()
+    assert "R-ANDROID-FREE-FREEZE-RETURN" in by_id["N-FREE-STREAK-FREEZE"].rules
+    assert by_id["A-WEB-OS-NOTIF-PERMISSION"].rules == ("R-WEB-OS-NOTIF-PERMISSION",)
+    text = render_lifecycle(PATHS)
+    row = next(line for line in text.splitlines() if line.startswith("| N-WEB-PUSH "))
+    assert "| no rule |" in row
+
+
+def test_what_the_model_leaves_out_agrees_with_the_tables() -> None:
+    runs = files.simulate_all(PATHS)
+    found = firings(runs)
+    ruleset = files.load_ruleset(PATHS)
+    text = "\n".join(LEFT_OUT)
+    # Every catalog id the section names is one the model does not place.
+    absent = {u.entry.id: u for u in unplaced(files.catalog_entries(PATHS), ruleset, found)}
+    named = set(re.findall(r"\b[NA]-[A-Z0-9]+(?:-[A-Z0-9]+)+", text))
+    assert named and named <= set(absent)
+    # The one it says has a rule that no scenario exercises, and the ones it says have none.
+    assert absent["A-WEB-OS-NOTIF-PERMISSION"].rules
+    assert all(not absent[i].rules for i in named - {"A-WEB-OS-NOTIF-PERMISSION"})
+    # "No rule fires on the day a user comes back."
+    made = crossings(runs)
+    back = [key for key in made if key[1] in ("reactivated", "resurrected")]
+    assert {key[1] for key in back} == {"reactivated", "resurrected"}
+    assert all(made[key].by_surface == {} for key in back)
+    # "its rules ... are among the rules that no scenario exercises", "no resurrection time".
+    silent = {rule.id for rule in unexercised(ruleset, runs)}
+    assert {r.id for r in ruleset.rules if r.emits == "N-FREE-STREAK-FREEZE"} <= silent
+    assert not any("resurrection" in key for rule in ruleset.rules for key in rule.when)
+    # "The stop and the weekly email have rules."
+    emitted = {rule.emits for rule in ruleset.rules}
+    assert {"N-REMINDER-STOP-NOTICE", "N-WEEKLY-PROGRESS-EMAIL"} <= emitted
+    # The sections by platform, and what the scenarios of iOS and the web are.
+    for heading in ("### Android", "### iOS", "### Web"):
+        assert heading in text
+    scenarios = files.load_scenarios(PATHS)
+    ios = [s for s in scenarios.values() if s.platform == "ios"]
+    web = [s for s in scenarios.values() if s.platform == "web"]
+    assert len(ios) == len(web) == 1
+    lesson_days = {lesson.date() for lesson in ios[0].lessons}
+    assert ios[0].days == 9 and ios[0].days - len(lesson_days) == 2  # "two of them without"
+    assert len({lesson.date() for lesson in web[0].lessons}) == 4  # "four evenings of lessons"
+    assert not web[0].profile.get("email")  # "the web scenario has none"
+
+
+def test_a_rule_that_no_scenario_exercises_is_listed_with_what_it_asks_of_the_profile() -> None:
+    flagged = {
+        **REMINDER,
+        "id": "R-FLAGGED",
+        "when": {"profile": {"some_arm": "EXPERIMENT"}},
+    }
+    rules = RuleSet.from_dict({"version": 1, "params": {}, "rules": [REMINDER, flagged]})
+    scenario, _ = run([{"day": 0, "at": "09:10"}], days=3)
+    silent = unexercised(rules, [(scenario, simulate(scenario, rules))])
+    assert [rule.id for rule in silent] == ["R-FLAGGED"]
+    # In the repo: the arms and flags no scenario has, each with its row.
+    runs = files.simulate_all(PATHS)
+    listed = [rule.id for rule in unexercised(files.load_ruleset(PATHS), runs)]
+    assert "R-ANDROID-REASK-PARITY" in listed
+    assert "R-PRACTICE-REMINDER" not in listed
+    section = render_lifecycle(PATHS).split("### Rules that no scenario exercises")[1]
+    for rule_id in listed:
+        assert f"| {rule_id} |" in section
+    assert "reask_arm: PARITY" in section
 
 
 def test_the_lifecycle_table_has_a_column_for_surface_decider_and_platform() -> None:

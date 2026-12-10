@@ -13,8 +13,10 @@ from dataclasses import dataclass, replace
 
 from nrea.paths import RepoPaths
 from nrea.sim import files
-from nrea.sim.model import Event, Scenario
-from nrea.sim.state import AT_RISK_MAU_DAYS, AT_RISK_WAU_DAYS
+from nrea.sim.files import CatalogEntry
+from nrea.sim.matrix import Matrix
+from nrea.sim.model import Event, Rule, RuleSet, Scenario
+from nrea.sim.state import AT_RISK_MAU_DAYS, AT_RISK_WAU_DAYS, RESURRECTED_AFTER_DAYS
 from nrea.sim.transcript import day_ranges, day_state
 
 # state id -> (label in the diagram, meaning, the stage name used in docs/00-mission.md)
@@ -34,25 +36,35 @@ STATES: Mapping[str, tuple[str, str, str]] = {
     "dormant": ("Dormant", f"Inactive, day {AT_RISK_MAU_DAYS + 1} on", "churned"),
     "reactivated": (
         "Reactivated",
-        f"Active again after {AT_RISK_WAU_DAYS + 1} to {AT_RISK_MAU_DAYS} days",
+        f"Active again, last active {AT_RISK_WAU_DAYS + 1} to {RESURRECTED_AFTER_DAYS} days ago",
         "back",
     ),
     "resurrected": (
         "Resurrected",
-        f"Active again after {AT_RISK_MAU_DAYS + 1} days or more",
+        f"Active again, last active more than {RESURRECTED_AFTER_DAYS} days ago",
         "resurrected",
     ),
 }
 
-# The transitions follow from the state definitions. The label is what the user does.
+# The transitions follow from the state definitions, and a test derives them from the state
+# function. The label is what the user does; a day number counts the days since the last practice.
 TRANSITIONS = (
     ("[*]", "new", "installs"),
     ("new", "current", "practices the next day"),
     ("new", "at_risk_wau", "misses a day"),
     ("current", "at_risk_wau", "misses a day"),
     ("at_risk_wau", "current", f"practices within {AT_RISK_WAU_DAYS} days"),
+    # A state is the state at a day's end. On day 8 the user is still at-risk WAU in the
+    # morning, and a lesson that day is one by a user who was not active in the past week, so
+    # they are reactivated without a day as at-risk MAU. Day 30 has no such case: a lesson that
+    # day still makes the user reactivated, and resurrected begins the day after dormant does.
+    ("at_risk_wau", "reactivated", f"practices on day {AT_RISK_WAU_DAYS + 1}"),
     ("at_risk_wau", "at_risk_mau", f"day {AT_RISK_WAU_DAYS + 1} without practice"),
-    ("at_risk_mau", "reactivated", "practices"),
+    (
+        "at_risk_mau",
+        "reactivated",
+        f"practices on days {AT_RISK_WAU_DAYS + 2} to {RESURRECTED_AFTER_DAYS}",
+    ),
     ("at_risk_mau", "dormant", f"day {AT_RISK_MAU_DAYS + 1} without practice"),
     ("dormant", "resurrected", "practices"),
     ("reactivated", "current", "keeps practicing"),
@@ -62,32 +74,149 @@ TRANSITIONS = (
 )
 
 
-# A state with no rule is a gap in the rules, not a finding about the product. This section says
-# what is known about those states and has no rule (Q-080).
+# A state with no rule is a gap in the rules, not a finding about the product. This section says,
+# platform by platform, what the findings hold where no rule fires, and what is not known (Q-080,
+# Q-070). A test checks that every catalog id it names is one the model does not place.
 LEFT_OUT = (
     "## What the model leaves out",
     "",
     "A state with no rule is a gap in the rules. It does not say that Duolingo sends or shows "
-    "nothing there.",
+    "nothing there. This section says, platform by platform, what the findings hold for the "
+    'cells that read "no rule fires" or "no scenario", and what is not known.',
     "",
-    "- **On a return (reactivated, resurrected).** No rule fires on the day a user comes back. "
-    'On our two installs, offline, an open after days away brought a screen of its own: "Am I '
-    'dreaming? You came back!" 31 days after the lesson on one [observed: EV-0147], and '
-    '"Welcome back!" followed by the profile ask 14.7 days after the sign-up on the other '
-    "[observed: EV-0150]. The open also started the icon's week again, which the icon rule "
-    "covers. The "
-    "app's code lists push types for a lapse and a return (`reactivation`, `resurrection`, "
-    "`continuous_resurrection`, `comeback_boost` and others) [confirmed: EV-0069, EV-0080]; "
-    "when the server sends them was not seen, so they have no rule. The free streak freeze at "
-    "app open needs a streak of at least 1 in the code [confirmed: EV-0152], so its rules do "
-    "not fire at the first lesson after a lost streak. And no scenario practices again after "
-    "30 days or more, so none reaches `resurrected`.",
-    "- **After the stop (at-risk MAU, dormant).** Duolingo's retention lead describes a weekly "
-    "progress email in the first weeks, campaigns tied to the seasons of the year, and prompts "
-    "to a user's friends to bring them back [published: EV-0050]. Only the email has a rule, "
-    "with placeholder days. No push or email was received by us in these states.",
-    "- **The widget** counts the days away with no last step [observed: EV-0147]. It is a "
-    "surface and not an event, so it is not in the table.",
+    "### Android",
+    "",
+    "- **On the day of a return (reactivated, resurrected).** No rule fires on the day a user "
+    "comes back: the transitions into `reactivated` and `resurrected` in the table of "
+    "transitions. What our two installs showed came at an open of the app with no lesson, "
+    "offline and with the device's clock moved forward, so by the model's own definition "
+    "neither install changed state. One showed "
+    '"Am I dreaming? You came back!" with the button "LET\'S GO!" at an open 31 days after '
+    # The app's string has a typographic apostrophe, kept as it is.
+    'its one lesson [observed: EV-0147]. The other showed "Welcome back! It’s so good to see '  # noqa: RUF001
+    'you again!" with the button "START MINI REVIEW" at an open 14 days and 17 hours after '
+    "its sign-up's asks and 8 days after an earlier open, and closing that screen led to the "
+    "ask to create a profile [observed: EV-0150]. Both texts are in the app's code "
+    "[confirmed: EV-0214]; what picks between the two screens was not read. After the first "
+    "of these opens the icon's checks ran again on seven evenings, which the icon rule covers "
+    "[observed: EV-0147]. The model counts only a lesson as activity. The app's own names "
+    "for the two screens, `OnboardingResurrectWelcomeFragment` and "
+    "`ReactivatedWelcomeActivity`, suggest that the product treats an open after a lapse as "
+    "a return [inferred from EV-0214, EV-0150].",
+    "- **Pushes for a return.** The app's code handles six push kinds whose names point to a "
+    "lapse or a return: `reactivation`, `resurrection`, `resurrected_quest`, "
+    "`continuous_resurrection`, `comeback_boost` and `friends_resurrection` [confirmed: "
+    "EV-0237]. Handed to the phone offline as payloads we wrote ourselves, each was shown as "
+    "a notification [observed: EV-0253]; that shows what the phone does with them, not that "
+    "the server sends them. When the server sends them is not known. None of the six was "
+    "among the 64 messages of the queue read on 2026-12-09, which were sent from the evening "
+    "of the install's fourth day without a lesson to the evening of its seventh [observed: "
+    "EV-0243]; that install was never opened in those days, and no later day has been read. "
+    "So they have no rule.",
+    "- **Two code paths at an open after a lapse.** The free streak freeze at an app open "
+    "needs a streak of at least 1 and fewer than two freezes [confirmed: EV-0152], so its "
+    "rules give nothing at an open with no streak, and they are among the rules that no "
+    "scenario exercises. The code lets the count of the re-asks at a lesson's end be reset "
+    "only within 10 minutes of a new resurrection time in the app's saved record, at most "
+    "once per such time [confirmed: EV-0213]; the callers of that step were not read, so "
+    "when it runs is not known. The simulator has no resurrection time, so no rule models "
+    "the reset.",
+    "- **After the first week, on the phone (at-risk MAU, dormant).** The rules give an "
+    "Android scenario two things here: the icon's week after an open, and the weekly progress "
+    "email on placeholder days. What a phone does by itself was run offline with the clock "
+    "moved forward, on one install: from 2026-12-03 to 2027-01-02 on its clock it posted no "
+    "notification, and it held no alarm after the icon check of the seventh midnight "
+    '[observed: EV-0145]. Its widget\'s card then stood at "1 week without you" to the end of '
+    "that run, which is the run's doing: a clock move does not trigger Android's hourly "
+    "update of a widget. One update given by hand on day 31 built a card that counted 31 "
+    "days [observed: EV-0146], and after one open of the app that day the card was rebuilt "
+    'at the icon\'s checks and counted on, as far as "37 days waiting for you" [observed: '
+    "EV-0147]. The count's rule in the code has no last step [confirmed: EV-0142]; that the "
+    "widget of a phone left alone keeps counting is our reading of the three [inferred from "
+    "EV-0142, EV-0146, EV-0147]. The widget is a surface and not an event, so it has no rule "
+    "(N-WIDGET-STREAK).",
+    "- **After the first week, from the server.** This is not known from our own install. Its "
+    "queue was read up to the evening of its seventh day without a lesson: three practice "
+    "pushes on that day and no stop notice by then [observed: EV-0243]. The eighth day and "
+    "after are unread (Q-059). The simulator keeps the published stop on the seventh day "
+    "also in the scenario of that install, as a named disagreement "
+    "(`findings/sim/README.md`). No email could reach us in any state: our test users are "
+    "trial users without an account, on the web [observed: EV-0047, EV-0233] and on Android "
+    "[observed: EV-0150, EV-0243]. "
+    "Published: Duolingo's retention lead says in 2025 that the practice reminders are turned "
+    "off at seven days, and describes a weekly progress email in the first weeks, campaigns "
+    "tied to the seasons of the year, and prompts to a user's friends to bring them back "
+    "[published: EV-0050]. One writer's log of 2024 has a stop email on day 8, reminder "
+    "emails again three days later, and a second stop email on day 18 [published: EV-0053]. "
+    "The stop and the weekly email have rules; the campaigns and the prompts to friends have "
+    "none (N-YEAR-IN-REVIEW, N-FRIEND-WINBACK-PROMPT).",
+    "- **The sign-up.** On its first day the model gives an Android scenario the primer and "
+    "Android's own dialog, and in some scenarios the streak-alarm promotion or the re-ask at "
+    "a lesson's end. The ask catalog holds six more asks that the two walks of the Android "
+    "sign-up met, each in at least one walk, and none has a rule: A-ANDROID-DAILY-GOAL, "
+    "A-ANDROID-ONBOARDING-WIDGET, A-ANDROID-FIRST-LESSON-NOTIF-ASK, A-ANDROID-STREAK-GOAL, "
+    "A-ANDROID-SESSION-END-WIDGET and A-ANDROID-CREATE-PROFILE [observed: EV-0112, EV-0116]. "
+    "Their moments and their order are in `findings/catalog/asks.yaml`.",
+    "",
+    "### iOS",
+    "",
+    "Everything about iOS comes from public sources; no code was read and no device was used "
+    "(`findings/ios/README.md`). The pushes in the iOS column come from rules that name no "
+    "platform. That an iOS user gets them on the same days is the model's assumption: no "
+    "public source read gives when an iOS reminder arrives (Q-061).",
+    "",
+    "- **Beyond the first day, from Duolingo's own posts.** The Reminders screen in a "
+    "walkthrough of December 2024, whose screenshots are iOS, lists a practice reminder with "
+    "smart scheduling and a reminder time, Streak Freeze Used, Streak Saver, Early Bird "
+    "Reward, Night Owl Reward and a weekly progress email [published: EV-0022]. The two "
+    "rewards have no rule (N-EARLY-BIRD-REWARD, N-NIGHT-OWL-REWARD). The home-screen widget, "
+    "on iOS since July 2022, shows the streak and whether the day's lesson is done, with a "
+    'Duo who looks "more and more desperate as it nears midnight" [published: EV-0010].',
+    "- **From the press.** A report of January 2026 says, citing users' posts, that the app "
+    "used a Live Activity to show an offer for its paid subscription; the outlet could not "
+    "reproduce it and carries no statement by Duolingo [published: EV-0163]. What the Live "
+    "Activity shows otherwise, no source read says.",
+    "- **Campaigns.** Duolingo's blog shows its Super Bowl push of February 2024 on an iPhone "
+    "[published: EV-0187], and a talk by two of its engineers names earlier sends of the "
+    "same service for Halloween, the year in review and a New Year comeback [published: "
+    "EV-0188].",
+    '- **Not known.** What an iOS user is shown after "Don\'t Allow", and whether the app '
+    "asks again (Q-060). For a return and for the time after the first week no source read "
+    "says anything about iOS in particular: the retention lead's statements above name no "
+    "platform [published: EV-0050].",
+    "",
+    "### Web",
+    "",
+    "The web column rests on the site's scripts and on five passes over the site, none with "
+    "an account (`findings/web/README.md`). Its scenario follows the walk of 2026-11-30, in "
+    "which the visitor declined the notification primer [observed: EV-0040], and adds four "
+    "evenings of lessons that no pass had. So it is asked on its first day and gets nothing "
+    "after.",
+    "",
+    "- **A browser that allows notifications.** In two walks of 2026-12-09 the permission was "
+    "granted through Chrome's debugging interface, never by a person's click on Allow. The "
+    "page then subscribed to push and sent `POST /api/1/me/register_device`, which was "
+    "answered with 200 [observed: EV-0234, EV-0241], and one later load of the home page "
+    "subscribed and registered again with no click [observed: EV-0242]. The service worker "
+    'shows a push with the payload\'s title, body and icon, or else "Duolingo" and a '
+    "practice line [confirmed: EV-0034]. No web push was received by us, and which "
+    "notification types are sent over Web Push, and how often, is not known. That is why no "
+    "scenario is a web user with the permission: the reminder rules name no platform, so "
+    "such a scenario would be given the phone's pushes on no evidence. The browser's own "
+    "dialog has a rule that no scenario exercises (A-WEB-OS-NOTIF-PERMISSION).",
+    "- **The home message.** In the site's code a home message named "
+    "`turningNotificationsOn` is a candidate while the permission is `default` [confirmed: "
+    "EV-0036]. On three loads by one trial user, nine days after it had declined the primer, "
+    "the page named that message as a candidate and the server's reply was empty, so nothing "
+    "was shown [observed: EV-0233]. It has no rule (A-WEB-HOME-TURN-ON-NOTIFICATIONS).",
+    "- **The streak nudge and email.** The scripts hold six text ids of a streak nudge, "
+    "`se_streak_nudge_title_1` to `3` and `se_streak_nudge_body_1` to `3` [confirmed: "
+    "EV-0038]; that it shows at a session's end is our reading of the prefix `se_` [inferred "
+    "from EV-0038]. No lesson was played in any pass, so it was not seen, and it has no rule "
+    "(N-WEB-STREAK-NUDGE). The settings page's code lists six general email switches and a "
+    "practice reminder by email with a reminder time [confirmed: EV-0049]. The model's email "
+    "rules need a profile with email on, and the web scenario has none: the trial user of "
+    "the walk had no email address [observed: EV-0047].",
 )
 
 
@@ -119,22 +248,28 @@ class Firing:
         return " and ".join(parts)
 
 
-def firings(runs: Iterable[tuple[Scenario, Sequence[Event]]]) -> list[Firing]:
-    """File every sent or asked event under the end-of-day state of its day.
+def _reached_the_user(event: Event) -> bool:
+    """Whether the event is something the user was sent or asked, and got.
 
     A push that never reached the phone in its scenario is left out, and so is a silent re-post
     that found no notification to post again: the user got nothing.
     """
+    if event.kind == "user":
+        return False
+    delivery = event.delivery
+    return delivery is None or (delivery.arrived is not None and delivery.posts != 0)
+
+
+def firings(runs: Iterable[tuple[Scenario, Sequence[Event]]]) -> list[Firing]:
+    """File every sent or asked event that reached the user under the end-of-day state of its
+    day."""
     days: dict[tuple[str, str], set[int]] = defaultdict(set)
     seen_in: dict[tuple[str, str], set[str]] = defaultdict(set)
     seen_on: dict[tuple[str, str], set[str]] = defaultdict(set)
     first: dict[tuple[str, str], Event] = {}
     for scenario, events in runs:
         for event in events:
-            if event.kind == "user":
-                continue
-            delivery = event.delivery
-            if delivery is not None and (delivery.arrived is None or delivery.posts == 0):
+            if not _reached_the_user(event):
                 continue
             state, inactive, _ = day_state(scenario, event.day)
             key = (state, event.rule)
@@ -170,7 +305,11 @@ def mermaid(found: Sequence[Firing]) -> str:
         f'    state "{label}: {meaning}" as {state}'
         for state, (label, meaning, _) in STATES.items()
     ]
-    lines += [f"    {source} --> {target}: {label}" for source, target, label in TRANSITIONS]
+    # The number links a transition to its row in the table of transitions.
+    lines += [
+        f"    {source} --> {target}: {label} (T{number})"
+        for number, (source, target, label) in enumerate(TRANSITIONS, start=1)
+    ]
     for state in STATES:
         here = [f for f in found if f.state == state]
         if here:
@@ -230,15 +369,112 @@ def platform_cells(runs: Sequence[tuple[Scenario, Sequence[Event]]]) -> dict[str
         for platform in PLATFORMS:
             by_surface = met.get((state, platform))
             if by_surface:
-                cells[state][platform] = "; ".join(
-                    f"{surface}: {', '.join(by_surface[surface])}"
-                    for surface in SURFACES
-                    if surface in by_surface
-                )
+                cells[state][platform] = _by_surface(by_surface)
             else:
                 gap = "no rule fires" if state in reached[platform] else "no scenario"
                 cells[state][platform] = gap
     return cells
+
+
+def _by_surface(met: Mapping[str, Sequence[str]]) -> str:
+    """One cell: the ids by surface, the asks first."""
+    return "; ".join(
+        f"{surface}: {', '.join(met[surface])}" for surface in SURFACES if surface in met
+    )
+
+
+@dataclass(frozen=True)
+class Crossing:
+    """One transition as the scenarios make it: which make it, and what fires on that day."""
+
+    scenarios: tuple[str, ...]
+    by_surface: Mapping[str, tuple[str, ...]]  # the ids in the order in which they first fire
+
+    @property
+    def cell(self) -> str:
+        return _by_surface(self.by_surface) or "no rule fires"
+
+
+def crossings(
+    runs: Iterable[tuple[Scenario, Sequence[Event]]],
+) -> dict[tuple[str, str], Crossing]:
+    """What reaches the user on each day on which a scenario changes state, by transition.
+
+    The key is the state of the day before and the state of the day; a scenario's first day is
+    the transition from the start, ``[*]``. Events are counted as in ``firings``.
+    """
+    who: dict[tuple[str, str], set[str]] = defaultdict(set)
+    met: dict[tuple[str, str], dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for scenario, events in runs:
+        states = [day_state(scenario, day)[0] for day in range(scenario.days)]
+        changed = {
+            day: ("[*]" if day == 0 else states[day - 1], state)
+            for day, state in enumerate(states)
+            if day == 0 or states[day - 1] != state
+        }
+        for key in changed.values():
+            who[key].add(scenario.id)
+        for event in events:
+            made = changed.get(event.day)
+            if made is None or not _reached_the_user(event):
+                continue
+            ids = met[made][event.surface]
+            if event.emits not in ids:
+                ids.append(event.emits)
+    return {
+        key: Crossing(
+            scenarios=tuple(sorted(who[key])),
+            by_surface={surface: tuple(ids) for surface, ids in met.get(key, {}).items()},
+        )
+        for key in who
+    }
+
+
+@dataclass(frozen=True)
+class Unplaced:
+    """A catalog entry that no table of the model holds."""
+
+    entry: CatalogEntry
+    rules: tuple[str, ...]  # the rules that emit it; none of them fired in a scenario
+
+
+def unplaced(
+    entries: Iterable[CatalogEntry], ruleset: RuleSet, found: Sequence[Firing]
+) -> list[Unplaced]:
+    """The catalog entries that no scenario was sent or asked, each with the rules it has."""
+    placed = {firing.emits for firing in found}
+    return [
+        Unplaced(entry, tuple(rule.id for rule in ruleset.rules if rule.emits == entry.id))
+        for entry in entries
+        if entry.id not in placed
+    ]
+
+
+def unexercised(ruleset: RuleSet, runs: Iterable[tuple[Scenario, Sequence[Event]]]) -> list[Rule]:
+    """The rules that fire in no scenario, in the order of the rules file."""
+    fired = {event.rule for _, events in runs for event in events if event.kind != "user"}
+    return [rule for rule in ruleset.rules if rule.id not in fired]
+
+
+def _asks_of_profile(rule: Rule) -> str:
+    """The profile values a rule's condition names, as text."""
+
+    def show(value: object) -> str:
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if isinstance(value, Mapping):
+            return " ".join(f"{bound} {limit}" for bound, limit in value.items())
+        return str(value)
+
+    asked = rule.when.get("profile") or {}
+    return ", ".join(f"{key}: {show(value)}" for key, value in asked.items()) or "none"
+
+
+def _in_matrix(rule: Rule, matrix: Matrix) -> bool:
+    """Whether the matrix can meet the rule: its platform, and every profile value it asks for."""
+    dimensions = {dimension.key for dimension in matrix.dimensions}
+    on_platform = not rule.platforms or matrix.platform in rule.platforms
+    return on_platform and set(rule.when.get("profile") or {}) <= dimensions
 
 
 BY_PLATFORM = (
@@ -253,13 +489,16 @@ BY_PLATFORM = (
     "(`findings/android/README.md`). Most scenarios are Android users, so this column is the "
     "widest.",
     "- **iOS:** public sources only, with no code read and no device "
-    "(`findings/ios/README.md`). Its one scenario is a new user's first nine days with one "
-    "missed day, so the later states have no scenario. The pushes in its column come from "
-    "rules that name no platform.",
-    "- **Web:** one walk of the sign-up, logged out, in which the visitor declined the "
-    "notification primer (`findings/web/README.md`). Its scenario follows that walk, so it "
-    "gets the asks and no push. Which pushes Duolingo sends to a browser that allowed them "
-    "is not known.",
+    "(`findings/ios/README.md`). Its one scenario is a new user's first nine days, two of "
+    "them without a lesson, so the later states have no scenario. The pushes in its column "
+    "come from rules that name no platform.",
+    "- **Web:** the site's scripts and five passes over the site, none with an account "
+    "(`findings/web/README.md`). Its one scenario follows the logged-out walk of the sign-up "
+    "in which the visitor declined the notification primer, so it gets the asks and no push. "
+    "Which pushes Duolingo sends to a browser that allowed them is not known.",
+    "",
+    'What the findings hold for a cell that reads "no rule fires" or "no scenario" is in '
+    '"What the model leaves out", by platform.',
     "",
 )
 
@@ -278,8 +517,10 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "It shows where in a user's lifecycle each reconstructed rule fires. Every scenario is "
         "replayed, and each event is filed under the state of the day it falls on. A rule that "
-        "no scenario exercises does not appear. What the rules cover so far, and what they "
-        "leave out, is in `findings/sim/README.md`.",
+        "no scenario exercises is not in the tables of states and transitions; those rules, "
+        "and the catalog entries that have no place in them, are listed in a section of their "
+        "own. What the rules cover so far, and what they leave out, is in "
+        "`findings/sim/README.md`.",
         "",
         "**How to read it.** Everything here is simulated, and a simulated event is never "
         "evidence.",
@@ -313,9 +554,12 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "The day boundaries are our reading of two accounts by Duolingo that differ by a day: "
         'one puts a user at risk for "their first 7 days of inactivity" and dormant once '
         '"inactive for 30 days" (EV-0019); the other gives days 1 to 6 and dormant from day '
-        "31 (EV-0013). The model takes the first. A day counts as active here when it has a "
-        "lesson, which is also our choice [inferred from EV-0019, EV-0013]. The last column "
-        "maps the states to the stage names of `docs/00-mission.md`, and is ours.",
+        "31 (EV-0013). The model takes the first, also for a user who comes back: that account "
+        "calls them reactivated when they were active in the past month but not in the past "
+        "week, and resurrected when they were last active more than 30 days ago (EV-0019). A "
+        "day counts as active here when it has a lesson, which is also our choice [inferred "
+        "from EV-0019, EV-0013]. The last column maps the states to the stage names of "
+        "`docs/00-mission.md`, and is ours.",
         "",
         "| State | Meaning | Stage |",
         "|---|---|---|",
@@ -327,7 +571,15 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "A transition's label is what the user does. The transitions are derived from the "
         "state definitions above, with the same day boundaries [inferred from EV-0019, "
-        "EV-0013]. The notes list where the scenarios place each event.",
+        "EV-0013]. A day number in a label counts the days since the last practice. A state "
+        "is the state at a day's end, so a user who practices on day "
+        f"{AT_RISK_WAU_DAYS + 1} goes from at-risk WAU to reactivated without a day as "
+        f"at-risk MAU. Day {AT_RISK_MAU_DAYS + 1} has no such case: a lesson on that day "
+        "still makes the user reactivated, and one a day later, after a first dormant day, "
+        "makes them resurrected. The notes list where the scenarios place each event. The "
+        "number on a "
+        'transition is its row in the table "At each transition", which holds what fires on '
+        "the day of the transition: a list of ids does not fit on an arrow.",
         "",
         "```mermaid",
         mermaid(found).rstrip("\n"),
@@ -351,6 +603,7 @@ def render_lifecycle(paths: RepoPaths) -> str:
                 f"| {f.when} | {f.confidence} | {', '.join(f.evidence)} "
                 f"| {f.rule} | {', '.join(f.scenarios)} |"
             )
+    out += ["", *_at_each_transition(runs)]
     out += ["", *BY_PLATFORM]
     out += [f"| State | {' | '.join(PLATFORMS.values())} |", "|---|---|---|---|"]
     cells = platform_cells(runs)
@@ -358,5 +611,109 @@ def render_lifecycle(paths: RepoPaths) -> str:
         f"| {state} | {' | '.join(cells[state][platform] for platform in PLATFORMS)} |"
         for state in STATES
     ]
+    out += ["", *_not_placed(paths, runs, found, names)]
     out += ["", *LEFT_OUT]
     return "\n".join(out) + "\n"
+
+
+def _at_each_transition(runs: Sequence[tuple[Scenario, Sequence[Event]]]) -> list[str]:
+    """The table of transitions: which scenarios make each, and what fires on that day."""
+    made = crossings(runs)
+    everyone = {scenario.id for scenario, _ in runs}
+    out = [
+        "## At each transition",
+        "",
+        "The diagram labels a transition with what the user does, and with a number. This table "
+        "gives, for each number, what the scenarios that make the transition are sent or asked "
+        "on the day they make it (simulated): the first day in the new state, with the events "
+        "filed as above. The ids are those of the catalogs: `N-` in "
+        "`findings/catalog/notifications.yaml` (D1), `A-` in `findings/catalog/asks.yaml` (D2). "
+        'A cell lists what any of the named scenarios gets, not what each gets. "no scenario '
+        'makes it" means that the scenarios do not take this path, so the row says nothing '
+        'about the product. "no rule fires" means that one takes it and gets nothing from the '
+        "rules that day.",
+        "",
+        "| # | From | To | What the user does | Scenarios that make it "
+        "| What fires that day, by surface (simulated) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for number, (source, target, label) in enumerate(TRANSITIONS, start=1):
+        crossing = made.get((source, target))
+        if crossing is None:
+            who, cell = "none", "no scenario makes it"
+        else:
+            cell = crossing.cell
+            who = (
+                f"all {len(everyone)}"
+                if set(crossing.scenarios) == everyone
+                else ", ".join(crossing.scenarios)
+            )
+        start = "(start)" if source == "[*]" else source
+        out.append(f"| T{number} | {start} | {target} | {label} | {who} | {cell} |")
+    return out
+
+
+def _not_placed(
+    paths: RepoPaths,
+    runs: Sequence[tuple[Scenario, Sequence[Event]]],
+    found: Sequence[Firing],
+    names: Mapping[str, str],
+) -> list[str]:
+    """What the tables do not hold: catalog entries without a place, and rules that never fire."""
+    entries = files.catalog_entries(paths)
+    ruleset = files.load_ruleset(paths)
+    matrix = files.load_matrix(paths)
+    missing = unplaced(entries, ruleset, found)
+    in_d1 = [entry for entry in entries if entry.catalog == "D1"]
+    in_d2 = [entry for entry in entries if entry.catalog == "D2"]
+    absent = {u.entry.id for u in missing}
+    out = [
+        "## What the catalogs hold that the model does not place",
+        "",
+        f"The notification catalog (D1) has {len(in_d1)} entries and the ask catalog (D2) has "
+        f"{len(in_d2)}. The tables above place "
+        f"{sum(entry.id not in absent for entry in in_d1)} and "
+        f"{sum(entry.id not in absent for entry in in_d2)} of them. The other {len(missing)} "
+        'are listed here, so that every entry is either placed or named. "no rule" means that '
+        "the simulator has no rule for the entry. A rule id means that the rule exists and "
+        "fires in no scenario. Neither says that the product does not send or show the entry. "
+        "The stages are the catalog's own, where an entry gives them, and the label is the "
+        "catalog's label for the entry as a whole.",
+        "",
+        "| Entry | Catalog | Surfaces or platform | The catalog's stages | The catalog's label "
+        "| Rules |",
+        "|---|---|---|---|---|---|",
+    ]
+    for u in missing:
+        entry = u.entry
+        name = f"{entry.id} {entry.name}" if entry.name else entry.id
+        out.append(
+            f"| {name} | {entry.catalog} | {', '.join(entry.where)} "
+            f"| {', '.join(entry.stages) or 'not given'} | {entry.confidence} "
+            f"| {', '.join(u.rules) or 'no rule'} |"
+        )
+    silent = unexercised(ruleset, runs)
+    out += [
+        "",
+        "### Rules that no scenario exercises",
+        "",
+        f"{len(silent)} of the {len(ruleset.rules)} rules fire in no scenario. Most need an "
+        "experiment arm or a flag that no scenario has; a rule can also stay silent in a "
+        "scenario that has its profile values, when its other conditions or its timing are not "
+        'met. "In the matrix" says whether the matrix of combinations '
+        "(`findings/longitudinal/matrix.md`) is of the rule's platform and has every profile "
+        "value the rule asks for among its dimensions.",
+        "",
+        "| Rule | Event | Surface | Decided by | Platform | The rule's label | Evidence "
+        "| Profile values the rule asks for | In the matrix |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for rule in silent:
+        name = f"{rule.emits} {names[rule.emits]}" if rule.emits in names else rule.emits
+        out.append(
+            f"| {rule.id} | {name} | {rule.surface} | {rule.decided_by} "
+            f"| {', '.join(rule.platforms) or 'any'} | {rule.confidence} "
+            f"| {', '.join(rule.evidence)} | {_asks_of_profile(rule)} "
+            f"| {'yes' if _in_matrix(rule, matrix) else 'no'} |"
+        )
+    return out

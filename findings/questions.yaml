@@ -1375,9 +1375,66 @@ questions:
   phase: P7
   deliverable: findings/flows/lifecycle.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
+  answer: 'The model is findings/flows/lifecycle.md (D3). It is generated from the simulator''s 46
+    rules and 15 scenarios, so it cannot drift from the transcripts; everything in it is simulated,
+    and each event carries the label and the evidence of its rule. (1) States: Duolingo''s seven
+    growth-model states, with the day boundaries of EV-0019 to the day: at-risk WAU on days 1 to 7
+    without a lesson, at-risk MAU on days 8 to 29, dormant from day 30; a user who comes back is
+    current within 7 days, reactivated when last active 8 to 30 days ago and resurrected after more
+    than 30. That a day is active when it has a lesson is our choice. (2) Transitions: 14, derived
+    from the state function by a test, numbered in the Mermaid diagram and listed with what the
+    scenarios are sent or asked on the day of each; the scenarios make 12 of the 14. (3) What the
+    rules place where: the asks on the first day, by platform; the reminder, the icon''s steps and
+    email while a user is current; on days 1 to 7 without a lesson everything the rules have (the
+    reminder, the churn-prevention pushes, the streak saver, the push for a used freeze, the icon,
+    the streak alarm, the phone''s own copies, the emails, and the stop notice on day 7); after that
+    only the icon''s week after an open and a weekly email on placeholder days; nothing on the day of
+    a return, and the whole chain of a first missed day again from the day after. (4) Surfaces and
+    platforms: every row names its surface, who decides and the platforms of its scenarios. Android
+    is the wide column (the code, two installs, the real sends to one); iOS has one scenario, from
+    public sources; the web has one, which declined the primer. (5) What the model does not place is
+    listed in the file: 29 of the 49 catalog entries (26 have no rule, 3 have rules that no scenario
+    meets), 11 rules that no scenario exercises, and, by platform, what the findings hold where no
+    rule fires: on Android two welcome-back screens seen at opens with no lesson, six push kinds for
+    a return that the phone showed from our own payloads and that we never saw the server send, and
+    the widget''s count of days away; on iOS the settings screen''s list of reminders, the widget
+    and a press report of a Live Activity used for an ad; on the web a subscription and a
+    register_device call after a grant through the debugging interface, a home message that was a
+    candidate and was not shown, and a streak nudge in the scripts. Unknown and stated as such, on
+    every platform: what the server sends after the seventh day without a lesson (our one install
+    had no stop notice by its seventh evening, Q-059) and at a return; any received web push or
+    email; the timing on iOS. Audited on 2026-12-10: 25 claims of D3, three skeptics each, 20
+    upheld, 3 fixed, 2 reviewed, all applied; one fix moved a return on day 30 from resurrected to
+    reactivated, as EV-0019 has it. The label is inferred: where an event is placed is the
+    simulator''s, and the rules behind the events carry labels from published and confirmed to
+    inferred.'
+  confidence: inferred
+  evidence:
+  - EV-0019
+  - EV-0013
+  - EV-0147
+  - EV-0150
+  - EV-0214
+  - EV-0237
+  - EV-0253
+  - EV-0243
+  - EV-0145
+  - EV-0146
+  - EV-0142
+  - EV-0050
+  - EV-0053
+  - EV-0022
+  - EV-0010
+  - EV-0163
+  - EV-0234
+  - EV-0241
+  - EV-0242
+  - EV-0036
+  - EV-0233
+  - EV-0038
 - id: Q-071
   question: Which decisions are made on the server and which on the client, and what is the best-evidenced
     model of server-side selection and timing (template bandit, send-time optimization, fatigue caps)?
@@ -1556,6 +1613,18 @@ questions:
   - EV-0145
   - EV-0148
   - EV-0151
+- id: Q-075
+  question: 'What does the report (D9) say in its version 3, once it holds the week of real sends,
+    our own payloads, D4''s final model and D3''s final tables: is section 11 (the unknowns) up to
+    date after Q-046, Q-047, Q-048, Q-058 and Q-070, and do the psychology file (D7) and the
+    playbook (D8) agree with three pushes a day, the bonus-chest timer, the sender Lily and no
+    stop notice by the seventh day?'
+  phase: P7
+  deliverable: findings/REPORT.md
+  priority: must
+  status: open
+  budget_slices: 2
+  spent_slices: 0
 - id: Q-080
   question: Has every claim in findings/ survived an adversarial audit, and is every remaining unknown
     listed explicitly?

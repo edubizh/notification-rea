@@ -1,0 +1,25 @@
+# Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
+id: resurrected
+title: A user comes back after 35 days away for one day, misses the next, then practices three more
+description: >-
+  The user practices for six days and disappears for 34. On day 40 they do one lesson, miss day
+  41, practice on days 42 to 44 and stop. It is the only scenario that reaches the state
+  resurrected, and the only one in which a user who has just come back misses the very next day
+  (the scenario returning keeps practicing after its return). It tests what the rules give on the
+  day of a return after a long lapse, on the missed day after it, and once the user is current
+  again. The profile is the one of the scenario returning.
+platform: android
+start: '2026-01-05'
+days: 50
+install_at: '12:00'
+profile:
+  push_permission: true
+  smart_scheduling: true
+  primer_answer: accept
+  android_13_plus: true
+  email: true
+lessons:
+- {day: 0, at: '12:10'}
+- {days: [1, 5], at: '12:30'}
+- {day: 40, at: '09:00'}
+- {days: [42, 44], at: '09:15'}

@@ -7,6 +7,7 @@ matrix's reading: ``findings/longitudinal/matrix.md``.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from nrea import yamlio
@@ -46,6 +47,45 @@ def load_scenarios(paths: RepoPaths) -> dict[str, Scenario]:
 def catalog_names(paths: RepoPaths) -> dict[str, str]:
     """Readable names for notification ids. Ask ids describe themselves and have no name field."""
     return {n["id"]: n["name"] for n in yamlio.load(paths.notifications)["notifications"]}
+
+
+@dataclass(frozen=True)
+class CatalogEntry:
+    """One entry of the notification catalog (D1) or the ask catalog (D2), as D3 lists it."""
+
+    id: str
+    name: str  # empty for an ask
+    catalog: str  # "D1" or "D2"
+    where: tuple[str, ...]  # a notification's surfaces, or an ask's platform
+    stages: tuple[str, ...]  # the catalog's lifecycle stages; only some notifications give them
+    confidence: str
+
+
+def catalog_entries(paths: RepoPaths) -> list[CatalogEntry]:
+    """Every entry of the two catalogs, notifications first, each in its file's order."""
+    entries = [
+        CatalogEntry(
+            id=n["id"],
+            name=n["name"],
+            catalog="D1",
+            where=tuple(n.get("surfaces", ())),
+            stages=tuple(n.get("lifecycle_stages", ())),
+            confidence=n["confidence"],
+        )
+        for n in yamlio.load(paths.notifications)["notifications"]
+    ]
+    entries += [
+        CatalogEntry(
+            id=a["id"],
+            name="",
+            catalog="D2",
+            where=(a["platform"],),
+            stages=(),
+            confidence=a["confidence"],
+        )
+        for a in yamlio.load(paths.asks)["asks"]
+    ]
+    return entries
 
 
 def simulate_scenario(paths: RepoPaths, scenario_id: str) -> tuple[Scenario, RuleSet, list[Event]]:

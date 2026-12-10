@@ -15,6 +15,10 @@ from datetime import date, datetime, time, timedelta
 # then At Risk MAU for up to 22 further days, then Dormant.
 AT_RISK_WAU_DAYS = 7
 AT_RISK_MAU_DAYS = AT_RISK_WAU_DAYS + 22
+# EV-0019: a user who is active again is resurrected when "last active more than 30 days ago",
+# and reactivated when active in the past month but not in the past week. The day before a
+# lesson 30 days after the last one is the last at-risk MAU day, so no return skips a state here.
+RESURRECTED_AFTER_DAYS = AT_RISK_MAU_DAYS + 1
 
 LIFECYCLE_STATES = (
     "new",
@@ -124,7 +128,9 @@ def lifecycle_state(active_days: Collection[date], today: date) -> str:
         gap = (today - max(earlier)).days
         if gap <= AT_RISK_WAU_DAYS:
             return "current"
-        return "reactivated" if gap <= AT_RISK_MAU_DAYS else "resurrected"
+        # Resurrected is "last active more than 30 days ago" (EV-0019), so a lesson exactly
+        # RESURRECTED_AFTER_DAYS days after the last one still makes the user reactivated.
+        return "reactivated" if gap <= RESURRECTED_AFTER_DAYS else "resurrected"
     gap = (today - max(earlier)).days
     if gap <= AT_RISK_WAU_DAYS:
         return "at_risk_wau"

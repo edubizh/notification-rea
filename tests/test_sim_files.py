@@ -8,7 +8,7 @@ from nrea import yamlio
 from nrea.paths import RepoPaths
 from nrea.sim import files
 from nrea.sim.engine import simulate
-from nrea.sim.model import Scenario
+from nrea.sim.model import CONDITIONS, Scenario
 
 from .conftest import REPO
 
@@ -310,3 +310,38 @@ def test_email_outlasts_the_push_reminders_after_a_stop() -> None:
 def test_a_user_without_an_email_address_gets_no_email() -> None:
     assert emails("android-everything-on") == []
     assert emails("clock-run") == []
+
+
+def test_a_return_after_35_days_brings_nothing_that_day_and_the_whole_chain_the_next() -> None:
+    # The numbers of "A return after 35 days" in findings/longitudinal/README.md.
+    _, _, events = files.simulate_scenario(PATHS, "resurrected")
+    sent = [e for e in events if e.kind != "user"]
+    # The stop notice on the seventh day without a lesson, then two weekly emails, then nothing.
+    stop = [e.day for e in sent if e.emits == "N-REMINDER-STOP-NOTICE"]
+    assert stop == [12, 12]
+    assert [(e.day, e.rule) for e in sent if 12 < e.day < 40] == [
+        (14, "R-EMAIL-WEEKLY-PROGRESS"),
+        (21, "R-EMAIL-WEEKLY-PROGRESS"),
+    ]
+    # The lesson of day 40 comes 35 days after the last one, and the rules give nothing that day.
+    assert rules_on_day("resurrected", 40) == []
+    # The missed day after it: the chain of any first missed day, from 23.5 hours after the lesson.
+    assert rules_on_day("resurrected", 41) == [
+        ("08:30", "R-PRACTICE-REMINDER"),
+        ("12:00", "R-ANDROID-ICON-NOON"),
+        ("17:00", "R-EMAIL-PRACTICE-REMINDER"),
+        ("18:00", "R-ANDROID-ICON-EVENING"),
+        ("21:00", "R-ANDROID-ICON-NIGHT"),
+        ("22:00", "R-STREAK-SAVER"),
+    ]
+    assert rules_on_day("resurrected", 41) == [
+        (at, rule) if rule != "R-PRACTICE-REMINDER" else ("08:30", rule)
+        for at, rule in rules_on_day("resurrected", 6)
+    ]
+    # Both freezes went in the first lapse, so the second lost streak has no freeze push, and
+    # the icon rule for a lost streak fires from the second day without a lesson.
+    assert [e.day for e in sent if e.emits == "N-STREAK-FREEZE-USED"] == [7, 8]
+    lost = [e.day for e in sent if e.rule == "R-ANDROID-ICON-LOST-STREAK" and e.day > 40]
+    assert lost == [46, 47, 48, 49]
+    # No condition of a rule is a lifecycle state.
+    assert not any("state" in condition or "lifecycle" in condition for condition in CONDITIONS)
