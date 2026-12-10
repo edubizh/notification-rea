@@ -178,6 +178,6 @@ If the app refuses connections through the proxy, it is pinning. Record that as 
 | Path | What | Committed? |
 |---|---|---|
 | `workspace/` | APKs, the jadx output tree, rea bundles, HARs, dumps, screenshots, recordings | **Never.** It is gitignored and the guard enforces that. |
-| `evidence/index.yaml` | The registry of all evidence: metadata, hashes, short sanitized excerpts | yes |
+| `evidence/index.yaml`, `evidence/part-*.yaml` | The registry of all evidence: metadata, hashes, short sanitized excerpts. New entries go to `index.yaml`; past 256 KiB its oldest entries move to a closed part named for their ids (`uv run nrea evidence rotate`, and by itself at every `add`), so no file nears the guard's 512 KiB. Read it with `nrea.registry.entries`, never one file alone | yes |
 | `findings/` | Deliverables | yes |
 | `~/.notification-rea/` | The Chrome profile and any other session state | outside the repo |

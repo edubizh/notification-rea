@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from typing import Any
 
-from nrea import yamlio
+from nrea import registry, yamlio
 from nrea.paths import RepoPaths
 
 PHASES = ("P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8")
@@ -23,7 +23,7 @@ def summary(paths: RepoPaths) -> str:
     questions = _safe(lambda: yamlio.load(paths.questions), "questions")
     notifications = _safe(lambda: yamlio.load(paths.notifications), "notifications")
     asks = _safe(lambda: yamlio.load(paths.asks), "asks")
-    evidence = _safe(lambda: yamlio.load(paths.evidence_index), "evidence")
+    evidence = _safe(lambda: {"evidence": registry.entries(paths)}, "evidence")
 
     lines = ["# notification-rea status", ""]
     by_phase: dict[str, Counter[str]] = defaultdict(Counter)

@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from nrea import yamlio
+from nrea import registry, yamlio
 from nrea.paths import RepoPaths
 from nrea.sim import files
 from nrea.sim.model import Event, Scenario
@@ -171,7 +171,7 @@ def test_an_observation_without_a_rule_says_why(run: Run) -> None:
 
 
 def test_every_entry_cites_evidence_that_exists(run: Run) -> None:
-    known = {e["id"] for e in yamlio.load(PATHS.evidence_index)["evidence"]}
+    known = {e["id"] for e in registry.entries(PATHS)}
     entries = [
         run.observed["posts"],
         run.observed["back_to_default"],

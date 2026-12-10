@@ -17,7 +17,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from nrea import yamlio
+from nrea import registry, yamlio
 from nrea.paths import RepoPaths
 
 
@@ -82,9 +82,11 @@ def _add_unlocked(
     today: dt.date | None,
 ) -> str:
     doc = yamlio.load(paths.evidence_index) or {"version": 1, "evidence": []}
-    entries: list[dict[str, Any]] = doc.setdefault("evidence", [])
+    if doc.get("evidence") is None:
+        doc["evidence"] = []
+    entries: list[dict[str, Any]] = doc["evidence"]
     entry: dict[str, Any] = {
-        "id": next_id(entries),
+        "id": next_id(registry.entries(paths)),
         "kind": kind,
         "title": title,
         "collected": (today or dt.date.today()).isoformat(),
@@ -106,7 +108,14 @@ def _add_unlocked(
         raise ValueError("evidence entry refused, nothing was written: " + "; ".join(problems))
     entries.append(entry)
     yamlio.dump(paths.evidence_index, doc)
+    registry.rotate(paths)
     return str(entry["id"])
+
+
+def rotate(paths: RepoPaths, *, limit: int | None = None) -> list[Path]:
+    """Move the open file's oldest entries into closed parts, under the registry's lock."""
+    with _locked(paths):
+        return registry.rotate(paths, limit=limit)
 
 
 def _attach(paths: RepoPaths, entry: dict[str, Any], artifact: str) -> None:
@@ -137,11 +146,18 @@ def amend(
     if summary is None and title is None and artifact is None:
         raise ValueError(f"nothing to amend in {ev_id}")
     with _locked(paths):
-        doc = yamlio.load(paths.evidence_index) or {"version": 1, "evidence": []}
-        found = [e for e in doc.get("evidence", []) if e.get("id") == ev_id]
-        if len(found) != 1:
+        held = [
+            (path, doc, e)
+            for path in registry.files(paths)
+            if path.exists()
+            for doc in [yamlio.load(path) or {}]
+            for e in doc.get("evidence") or []
+            if e.get("id") == ev_id
+        ]
+        if len(held) != 1:
             raise ValueError(f"{ev_id} is not in the registry, nothing was written")
-        entry = dict(found[0])
+        path, doc, target = held[0]
+        entry = dict(target)
         if summary is not None:
             entry["summary"] = summary
         if title is not None:
@@ -151,9 +167,9 @@ def amend(
         problems = _schema_problems(paths, entry)
         if problems:
             raise ValueError("amendment refused, nothing was written: " + "; ".join(problems))
-        found[0].clear()
-        found[0].update(entry)
-        yamlio.dump(paths.evidence_index, doc)
+        target.clear()
+        target.update(entry)
+        yamlio.dump(path, doc)
 
 
 def _schema_problems(paths: RepoPaths, entry: dict[str, Any]) -> list[str]:

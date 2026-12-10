@@ -1185,6 +1185,51 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
+  status: answered
+  budget_slices: 1
+  spent_slices: 1
+  answer: 'For the fifth to seventh day, yes; the eighth was not read (Q-059). ONE install (one lesson
+    at 03:07 on 2026-12-02, never opened), one reconnect from 22:55:00 to 23:10:00 on 2026-12-09, after
+    73 hours offline: Firebase handed over 64 messages in three seconds, each with its send time, and
+    no sign of a dropped queue (EV-0243). (1) The pushes did not stop: on 12-07, 12-08 and 12-09 the
+    server sent three practice pushes a day, each six times: two flagged churn prevention, first sent
+    between 17:06 and 19:32, and one in the evening. No stop notice was sent on the fifth day or by
+    22:55 on the seventh; the last push, at 20:41:52 on 12-09, is a message from Lily asking whether
+    the user is ever coming back. The eighth day is unread, and the phone''s contacts of 12-03 and 12-06,
+    which were no lessons, may have restarted the count. (2) The reminder neither stayed at 20:01:34
+    nor moved to 21:10: it came at 20:41:45, 20:21:35 and 20:41:52. All six evenings since 12-04 fit
+    one reading, which is inferred: due at 20:01:35, every 24 hours from the app''s last write of its
+    user copy; sent if the last other send to the phone is at least 30 minutes old, otherwise held for
+    20 minutes and checked again (computed times within 17 seconds of the six sends). So the receipts
+    of 12-06 did not move it. (3) No streak saver came later on 12-06 or on any of the three days.
+    (4) Also in the queue: nine silent re-posts at 22:10 on 12-06, one hour after the deliveries of
+    21:10, each sent once; one year-in-review push on 12-08, sent once; from 12-07 an actions key
+    naming a Start lesson button, and on 12-07 a push with a two-hour bonus-chest timer. (5) The three
+    pushes of 12-09 say resend_driver client where every earlier one said backend; the phone set its
+    own one-hour follow-up alarm at the delivery (EV-0244), and moved offline past that alarm''s window
+    it posted the notification again from a new process without a network (EV-0245). (6) At the boot
+    of the seventh day, before the network, the app held no alarm and the icon was the default one
+    (EV-0244). The simulator expected one churn-prevention push a day, a reminder at 20:01:34 or 21:10
+    and a stop notice on 12-09: its rules are to be changed in the next simulator batch, each as inferred
+    from this one install or as a recorded disagreement.'
+  confidence: observed
+  evidence:
+  - EV-0243
+  - EV-0244
+  - EV-0245
+  - EV-0134
+- id: Q-059
+  question: On the eighth day without a lesson and after it, what does the server send to our Android
+    install? Does a stop notice come at all, and does the count of days restart at a contact that is
+    no lesson (the phone was online on 12-03, 12-06 and 12-09)? Is the reminder of 2026-12-10 due at
+    20:01:35 again, or 20 or 40 minutes later after another send, as the reading of six evenings says?
+    Does the server re-post an hour after the deliveries of 22:55 on 2026-12-09 for the pushes it drives,
+    and not for the three it left to the phone? One short reconnect from the snapshot q058-day7-offline
+    reads it from Firebase's queue, if a session falls after 21:00 on 2026-12-10; no slice waits for
+    it.
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: could
   status: open
   budget_slices: 1
   spent_slices: 0

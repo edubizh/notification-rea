@@ -81,6 +81,23 @@ def _cmd_evidence_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_evidence_rotate(args: argparse.Namespace) -> int:
+    paths = RepoPaths.discover()
+    try:
+        made = evidence.rotate(paths, limit=args.limit)
+    except (ValueError, OSError) as refused:
+        print(f"error: {refused}", file=sys.stderr)
+        return 1
+    for part in made:
+        print(f"wrote {part.relative_to(paths.root)}")
+    if not made:
+        print("nothing to rotate: the open file is under the limit")
+    report = validate.validate(paths, check_artifacts=False)
+    for e in report.errors:
+        print(f"error: {e}", file=sys.stderr)
+    return 0 if report.ok else 1
+
+
 def _cmd_evidence_amend(args: argparse.Namespace) -> int:
     paths = RepoPaths.discover()
     try:
@@ -267,6 +284,9 @@ def build_parser() -> argparse.ArgumentParser:
     em.add_argument("--title")
     em.add_argument("--artifact", help="path under workspace/ (sha256 recorded if it exists)")
     em.set_defaults(func=_cmd_evidence_amend)
+    er = esub.add_parser("rotate", help="move the open file's oldest entries into closed parts")
+    er.add_argument("--limit", type=int, help="bytes the open file may keep (default: 256 KiB)")
+    er.set_defaults(func=_cmd_evidence_rotate)
 
     h = sub.add_parser("sanitize-har", help="redact secrets/identifiers from a HAR")
     h.add_argument("src")

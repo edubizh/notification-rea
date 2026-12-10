@@ -28,7 +28,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from nrea import yamlio
+from nrea import registry, yamlio
 from nrea.paths import RepoPaths
 from nrea.sim.matrix import Matrix
 from nrea.sim.model import RuleSet
@@ -223,16 +223,23 @@ def _validate_sim(
 def validate(paths: RepoPaths, *, check_artifacts: bool = True) -> Report:
     report = Report()
 
-    evidence_doc = _load(report, paths.evidence_index, "evidence")
+    # The registry is the open file and its closed parts (nrea.registry); each is checked alone,
+    # and their entries are then read as one list.
+    entries: list[dict[str, Any]] = []
+    evidence_ok = True
+    for path in registry.files(paths):
+        label = "evidence" if path == paths.evidence_index else f"evidence ({path.name})"
+        doc = _load(report, path, label)
+        if doc is None or not _check_schema(report, label, _schema(paths, "evidence"), doc):
+            evidence_ok = False
+            continue
+        entries.extend(doc["evidence"])
     questions_doc = _load(report, paths.questions, "questions")
     notif_doc = _load(report, paths.notifications, "notifications")
     asks_doc = _load(report, paths.asks, "asks")
 
     evidence_kinds: dict[str, str] = {}
-    if evidence_doc is not None and _check_schema(
-        report, "evidence", _schema(paths, "evidence"), evidence_doc
-    ):
-        entries = evidence_doc["evidence"]
+    if evidence_ok:
         _dupes(report, "evidence", (e["id"] for e in entries))
         evidence_kinds = {e["id"]: e["kind"] for e in entries}
         for entry in entries:

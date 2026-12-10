@@ -379,7 +379,7 @@ Two patterns across both lists [inferred from the two lists]:
 
 - **More users than one.** The received pushes are one trial user who stayed away (Q-043, Q-055). An active learner's day, a user with an account, and email may read differently.
 - **The phone's arms.** Offline, where no push came to follow, the two installs posted nothing of their own (Q-050). Sections 2.15 and 2.17 describe what the code can do in other arms, with the undecompiled methods read as raw instructions (Q-045); our own payloads delivered offline (Q-046) would show it on a device.
-- **The stop.** Whether the pushes stopped on our install's seventh day, 2026-12-09 (Q-058). If they did not, sentence 10 of section 1 weakens.
+- **The stop.** The pushes had not stopped by 22:55 on our install's seventh day, 2026-12-09, and no stop notice had been sent: three practice pushes went out on each of the fifth, sixth and seventh day [observed: EV-0243]. The eighth day is not read, and the phone's two contacts without a lesson may have restarted the count (Q-059). So for the stop, sentence 10 of section 1 rests on what Duolingo says and not on anything this install showed.
 - **Whether a held freeze keeps the streak saver back** (H-14). On our install it did not, on the two evenings with a freeze held. If that holds, forgiveness lengthens the push chain in 2.8.
 - **How many users are in each arm.** Two installs were read, and both sat at the quiet end (Q-044). If the loud arms are closed or small, the second pattern of section 4 describes experiments, not the product.
 - **What follows the stop.** If pushes of another kind continue, sentence 10 of section 1 weakens (Q-055).

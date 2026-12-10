@@ -32,7 +32,7 @@ Progress is tracked in [STATUS.md](STATUS.md) and [findings/questions.yaml](find
 
 ## How it works
 
-- **Evidence first.** Every claim cites an entry in [`evidence/index.yaml`](evidence/index.yaml) and carries a confidence label: `confirmed`, `observed`, `published` or `inferred`. Machine checks enforce this: JSON Schemas plus `nrea validate`.
+- **Evidence first.** Every claim cites an entry in the registry under [`evidence/`](evidence/) (`index.yaml` and its closed parts) and carries a confidence label: `confirmed`, `observed`, `published` or `inferred`. Machine checks enforce this: JSON Schemas plus `nrea validate`.
 - **A question-driven queue with budgets.** This keeps the investigation from disappearing down rabbit holes ([plan](docs/01-plan.md)).
 - **Simulated over time, not waited for.** What the app does on its own is observed on an emulator with the clock fast-forwarded offline. What the servers would send is reconstructed from code, resources and published sources, and labeled `inferred` ([ADR 0004](docs/adr/0004-simulation-and-test-accounts.md)).
 - **AI-run.** A Fable-class "chief engineer" session plans and synthesizes. Opus specialist agents and workflows gather and audit the evidence ([orchestration](docs/07-orchestration.md), [CLAUDE.md](CLAUDE.md)).
