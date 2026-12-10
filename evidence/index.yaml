@@ -304,3 +304,37 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q046-compare/g3.checked.md
   sha256: 3bccfacd8525e6d8bd5ce3b2085b0d791fd830cfe233c0af3b707bf9676201f4
   collected_by: claim-auditor
+- id: EV-0254
+  kind: device-observation
+  title: 'Clock run B, offline: saved streak files untouched over two midnights; the phone applies freezes
+    itself; a push start leaves the last-active time (Q-048)'
+  collected: '2026-12-09'
+  source: duo-root (Android 13), the yes install of Q-040 run A, snapshot q055-day1-offline, offline;
+    scripts/clock-run.sh guard, until and deliver; single fields of the app's saved files read as root,
+    ids masked; the device's whole log; run folder workspace/longitudinal/clock-runs/q048-fields-20261209
+  summary: 'ONE install (the yes install, never opened since its lesson of 2026-12-02), one run of six
+    minutes, OFFLINE with a moved clock: snapshot q055-day1-offline loaded twice, device clock 2026-12-03
+    22:07 EST at each load, six days behind the real date; airplane mode, a packet block, no ping and
+    automatic time off, checked before every clock move; no hooks, the device''s whole log recorded; predictions
+    written before the run. Part 2, three clock moves by the stepper (+3 h 51 min to the check after the
+    first midnight, on to 22:00, on to the check after the second midnight). The icon: a frozen alias
+    at 01:59 on 12-04, a streak-saver alias at 22:00, an inactive alias (InactiveChicken) at 01:33 on
+    12-05. At each check the app rewrote only its icon record and its widget state. Not rewritten at any
+    stop: the saved streak states (end date 2026-12-02, last extended 2026-12-02), the saved day summaries
+    (one day, 2026-12-02, not frozen), the saved user (two freezes) and the last-active record (last_user_active_timestamp
+    2026-12-02 02:58:30, the first launch, in shared_prefs). In the icon record only the alias name changed;
+    its inactive counters read the same at all stops. The app''s own log, at each widget request, prints
+    the streak it works with: after the first midnight a current streak with end date 2026-12-03 and numStreakFreezes
+    1; after the second, end date 2026-12-04 and numStreakFreezes 0, previous streak null. So the phone
+    applies the freezes itself, one for each missed day, in a state that is in none of the files read,
+    while the saved user keeps two. The last-active time was 47 h 01 min old at the frozen check and 70
+    h 35 min at the inactive one. Part 1, snapshot loaded again: no Duolingo process; one payload of ours
+    (type practice, ADR 0005) handed to the app''s Firebase receiver started one; 25 seconds later last_user_active_timestamp
+    and its file''s write time were unchanged, and the one icon alarm (00:59:30 on 12-04) was the same;
+    the payload was not shown, as in EV-0238. The snapshot q058-day7-offline was loaded again before the
+    power-off; the moved clock never met the network.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/longitudinal/clock-runs/q048-fields-20261209/q048-notes.md
+  sha256: 9510b453de9c8cbe887344dfacf0f9bd9d5774d7d01220b617279661bbf25107
+  collected_by: chief

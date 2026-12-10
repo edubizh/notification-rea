@@ -10,7 +10,17 @@ import argparse
 import sys
 from pathlib import Path
 
-from nrea import clockrun, evidence, guard, notiflog, pushdeliver, sanitize, status, validate
+from nrea import (
+    clockrun,
+    evidence,
+    guard,
+    notiflog,
+    pushdeliver,
+    sanitize,
+    savedfields,
+    status,
+    validate,
+)
 from nrea.paths import RepoPaths
 from nrea.sim import files as sim_files
 from nrea.sim import lifecycle as sim_lifecycle
@@ -163,6 +173,15 @@ def _cmd_clock_brief(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_saved_fields(args: argparse.Namespace) -> int:
+    folder = Path(args.folder)
+    if not folder.is_dir():
+        print(f"saved-fields: {args.folder} is not a folder", file=sys.stderr)
+        return 2
+    print(savedfields.render(folder, everything=args.all))
+    return 0
+
+
 def _cmd_push_script(args: argparse.Namespace) -> int:
     """Print the device script for one payload of ours (ADR 0005); the user id stays off stderr."""
     try:
@@ -310,6 +329,11 @@ def build_parser() -> argparse.ArgumentParser:
     cb = sub.add_parser("clock-brief", help="one dump of a clock run in five lines")
     cb.add_argument("dump", help="a dump folder of scripts/clock-run.sh")
     cb.set_defaults(func=_cmd_clock_brief)
+
+    sf = sub.add_parser("saved-fields", help="single fields of pulled app files, ids masked")
+    sf.add_argument("folder", help="a private folder of files pulled by scripts/saved-fields.sh")
+    sf.add_argument("--all", action="store_true", help="every field, not only those of interest")
+    sf.set_defaults(func=_cmd_saved_fields)
 
     ps = sub.add_parser(
         "push-script", help="the device script for one push payload of ours (offline only)"
