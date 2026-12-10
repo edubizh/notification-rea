@@ -1,28 +1,18 @@
 # Current slice
 
-**Thirtieth session, 2026-12-09, from 22:51.** Slices in series, each ending in `/handoff`. Hand off at half context.
+(no slice in progress)
 
-## Slice 3: Run B, offline (Q-048, budget 1 of 1; the report's unknown 19)
+Next: `/kickoff` with "Where the lanes stand" (`STATUS.md`, Now / Next), plugged in. On the device, the online block, which begins with a 15-minute read of the yes install's queue whatever the hour (after 21:00 on 2026-12-10 that read is Q-059). Without a device: the simulator batch (its list is the second table of section 6 in `findings/flows/decision-logic.md`), then D3, then report version 3.
 
-Deliverable: `findings/android/README.md` (the icon's sections), the report's unknown 19. Predictions: `workspace/longitudinal/clock-runs/q048-fields-20261209/predictions.md`, written before the run.
+## Review of the last slices (thirtieth session, 2026-12-09 22:51 to 2026-12-10 00:25)
 
-Order on the device (one emulator; the state that must survive is `q058-day7-offline`; no new snapshot; Mac quiet, plugged in):
-
-- [ ] Boot held, load `q055-day1-offline`, `guard`, frida-server again, hooks and log into the run folder
-- [ ] Part 2 first: the saved fields before the first midnight, after the first check, after the second (single fields, ids masked; write times of the app's files at each stop)
-- [ ] Load the snapshot again. Part 1: the last-active time and the alarms, then one payload of ours to the cold process, then both again
-- [ ] Load `q058-day7-offline`, power off
-- [ ] Register the observation (clock offset, network off); the notes, the report's row 19, Q-048's answer; `/handoff`
-
-Done when: each prediction is marked held or failed from a field read on the device, and the second morning's record is either named or its absence from the files read is stated.
-
-## Done in this session
-
-1. Q-058, the reconnect (answered): 64 messages, EV-0243 to EV-0245, Q-059 registered, the registry split into parts. Commit db11bdc.
-2. Q-046 (answered): the sweeps beside their predictions, EV-0246 to EV-0253, the Android notes version 3, eight catalog entries.
-
-## After it, in this order (STATUS, "Where the lanes stand")
-
-4. The online block: Q-005, one lesson on the no install, Q-040's second slice with Q-041's capture.
-5. The writing lane: one simulator batch, D4 final, D3, report version 3.
-6. The gates P4 to P7, then P8.
+- **Asked for:** in this order, Q-058's reconnect, the comparison of Q-046's sweeps with their predictions and Q-046's answer, run B offline, the online block, the writing lane and the gates; workflows of up to 16 Opus agents with a skeptic on every finding; hand off at half context.
+- **Landed, four slices, four commits:**
+  1. Q-058 answered: 64 messages read from Firebase's queue in a 15-minute reconnect, then one offline hop. EV-0243 to EV-0245. Q-059 registered for the eighth day.
+  2. Q-046 answered: 155 swept deliveries set beside their predictions by eight analysts and eight skeptics. EV-0246 to EV-0253. Android notes version 3, eight catalog entries.
+  3. Q-048 answered: run B, six minutes offline. EV-0254. The report's unknowns 6 and 19 rewritten.
+  4. Q-071 answered: D4 version 2, its final one, audited the same night (25 claims, 12 fixed, 3 reviewed).
+- **Tools, each with tests:** the evidence registry split into `index.yaml` and closed parts (`nrea.registry`, `nrea evidence rotate`); `nrea saved-fields` and `scripts/saved-fields.sh`; `nrea push-script` refuses a spec's placeholder.
+- **Checked by the chief:** every device step against a prediction written first; the live install's state from its files' write times before the network; three of the comparison's findings in the masked files; the eight registered summaries; the spacing reading against all six evenings by script; `make check` green before each commit (474 tests).
+- **Not done:** the online block (Q-005, the lesson on the no install, Q-040's second slice, Q-041's capture); the simulator batch, D3 and report version 3; the gates P4 to P7 and P8. Not audited: tonight's new text outside D4 (the Q-058 and Q-046 sections of the notes, the catalog additions, the answers in `questions.yaml`). The chief did not read the 155 comparison rows one by one.
+- **Slips:** a numeric user id printed once to the chief's terminal by an ad-hoc reader (nothing reached a tracked file; the reader is now a tested tool). Twelve of 25 audited claims of D4 needed a fix the night they were written (the lesson of 2026-12-10).

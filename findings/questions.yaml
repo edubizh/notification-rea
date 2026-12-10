@@ -794,8 +794,8 @@ questions:
     (contact), Follow back (follow). (4) Dropped, as seen: should_drop_notification true; the kudos
     kinds without a readable aps block; preload with an empty title; a repeat of the last id and a
     practice push of another day (by hand, EV-0239); a process started by the delivery itself shows
-    nothing offline (EV-0238). (5) Timers: 48 hours in the shade for every notification without a
-    timer; the streak saver ends at midnight only with client_hint and timer; with resend_driver absent
+    nothing offline (EV-0238). (5) Timers: a timeout of 48 hours on every notification without a
+    timer (the field, not a removal seen at 48 hours); the streak saver ends at midnight only with client_hint and timer; with resend_driver absent
     or client the phone sets its own copy one hour ahead for any kind, with backend none; is_high_priority
     moves the child to a twin channel at importance 4 with a heads-up; has_decorators false makes it
     silent. passive_aggressive and streak_saver set the icon''s alarms again; feed, quest and gift kinds
@@ -1272,8 +1272,8 @@ questions:
     (4) Also in the queue: nine silent re-posts at 22:10 on 12-06, one hour after the deliveries of
     21:10, each sent once; one year-in-review push on 12-08, sent once; from 12-07 an actions key
     naming a Start lesson button, and on 12-07 a push with a two-hour bonus-chest timer. (5) The three
-    pushes of 12-09 say resend_driver client where every earlier one said backend; the phone set its
-    own one-hour follow-up alarm at the delivery (EV-0244), and moved offline past that alarm''s window
+    pushes of 12-09 say resend_driver client where every earlier one said backend; the phone set one
+    follow-up alarm of its own, for the tag, after the last of them was posted (EV-0244), and moved offline past that alarm''s window
     it posted the notification again from a new process without a network (EV-0245). (6) At the boot
     of the seventh day, before the network, the app held no alarm and the icon was the default one
     (EV-0244). The simulator expected one churn-prevention push a day, a reminder at 20:01:34 or 21:10
@@ -1384,9 +1384,48 @@ questions:
   phase: P7
   deliverable: findings/flows/decision-logic.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'The server decides nearly everything a user sees, push by push, and the phone shows it
+    and can be told to add to it; the model is in findings/flows/decision-logic.md, version 2, section
+    8. It rests on public statements of 2017 to 2026, the 2020 dataset, the Android code of 6.106.7,
+    133 messages the server sent to ONE test install over eight days, and our own payloads delivered
+    offline; every rule taken from the install is inferred. (1) Timing: the stated rule is 23.5 hours
+    after the last practice (EV-0042, EV-0043), with no published method behind the CEO''s "AI system"
+    of 2024 (EV-0169). Our install''s reminder came 24 hours after one sync of the user that was no
+    practice, at the same second daily, and 20 or 40 minutes late on the evenings when another push
+    had gone out in the half hour before; a former team lead describes a 30-minute spacing (EV-0174),
+    and that reading fits all six evenings (EV-0134, EV-0243). (2) Selection: a template bandit in
+    2020 (EV-0003); in 2026 each push carries a template id, a sender, a layout and sometimes a reward,
+    the set changes when the streak is lost, and words repeat within a day across two streams. (3)
+    Volume and fatigue: Duolingo states two streak notifications a day at most and a stop after five
+    or seven days (EV-0042, EV-0020, EV-0004, EV-0050, EV-0169); our install drew three pushes on
+    each of seven days without a lesson, a third kind flagged churn prevention among them, each sent
+    up to six times to a phone that was off and shown again an hour after its delivery, and no stop
+    notice by the seventh evening (the eighth day is unread, Q-059). (4) The split: the payload moves
+    it. One key says who makes the one-hour copy (the server for six days, the phone on the seventh),
+    others choose the channel''s loudness, silence or a drop, and a type the app does not know is still
+    shown, which the server used for a campaign push. The phone''s own layer (icon, widget, alarms,
+    re-asks) needs no push and sits behind arms our installs were not in. Version 2''s new text was
+    audited on 2026-12-10: 25 claims, three skeptics each, 10 upheld, 12 fixed, 3 reviewed, all
+    applied. Unknown and stated as such: why any push was sent, who gets which, and anything about
+    a user who practices.'
+  confidence: inferred
+  evidence:
+  - EV-0003
+  - EV-0033
+  - EV-0042
+  - EV-0050
+  - EV-0169
+  - EV-0174
+  - EV-0126
+  - EV-0134
+  - EV-0243
+  - EV-0244
+  - EV-0245
+  - EV-0156
+  - EV-0252
 - id: Q-072
   question: Which psychological levers does each notification and ask use, and what retention rationale
     explains the design?
