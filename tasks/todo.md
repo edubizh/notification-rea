@@ -4,7 +4,7 @@
 
 Next: `/kickoff` with "Where the lanes stand" (`STATUS.md`, Now / Next), plugged in. On the device, the online block, which begins with a 15-minute read of the yes install's queue whatever the hour (after 21:00 on 2026-12-10 that read is Q-059). Without a device: the simulator batch (its list is the second table of section 6 in `findings/flows/decision-logic.md`), then D3, then report version 3.
 
-## Review of the last slices (thirtieth session, 2026-12-09 22:51 to 2026-12-10 00:25)
+## Review of the last slices (thirtieth session, 2026-12-09 22:51 to 2026-12-10 00:11)
 
 - **Asked for:** in this order, Q-058's reconnect, the comparison of Q-046's sweeps with their predictions and Q-046's answer, run B offline, the online block, the writing lane and the gates; workflows of up to 16 Opus agents with a skeptic on every finding; hand off at half context.
 - **Landed, four slices, four commits:**

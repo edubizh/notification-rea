@@ -129,7 +129,7 @@ Only install prompts were meant to appear here (ADR 0004). What else is listed a
 
 ## Handoff
 
-**The thirtieth session** (2026-12-09 22:51 to 2026-12-10 00:30; max effort; plugged in throughout; two workflows, 20 Opus agents). Four slices in series, each with its own commit: Q-058, Q-046, Q-048 and Q-071 are answered, and Q-059 is new. It stopped at a slice boundary on the chief's own estimate of half context. **The emulator is off, the live install is `q058-day7-offline`, nothing is running, and the tree is clean.** `make check` is green with 475 tests.
+**The thirtieth session** (2026-12-09 22:51 to 2026-12-10 00:11; max effort; plugged in throughout; two workflows, 20 Opus agents). Four slices in series, each with its own commit: Q-058, Q-046, Q-048 and Q-071 are answered, and Q-059 is new. It stopped at a slice boundary on the chief's own estimate of half context. **The emulator is off, the live install is `q058-day7-offline`, nothing is running, and the tree is clean.** `make check` is green with 475 tests.
 
 What is left for the Definition of Done, in the order of "Where the lanes stand": the online block on the device (Q-005, Q-040, Q-041; it begins with a read of the yes install's queue, which after 21:00 on 2026-12-10 is Q-059); the simulator batch, D3 (Q-070) and report version 3; the gates P4 to P7; P8 over what is new since Q-080, which is most of this session.
 
