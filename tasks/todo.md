@@ -2,21 +2,21 @@
 
 (no slice in progress)
 
-Next, with no device: `/kickoff Q-075`, its second and last slice: `claim-audit` on the lines new in version 3 of the report, the psychology file and the playbook (two files a run, by `scriptPath`, with `focus` from STATUS → Handoff), every fix and review applied, the answer, then `/phase-gate P7`. Hold the Mac awake for the run (`tasks/lessons.md`, 2026-12-10). On the device, any day before about 2026-12-14 and plugged in: the 15-minute read of the yes install's queue (`/kickoff Q-059`), which also opens the online block.
+Next, with no device: `/phase-gate P7`. All six questions of P7 are answered. Its audit: one `claim-audit` run by `scriptPath` on the report and the psychology file, with `focus` on the lines that the last commit of Q-075 changed, since every other line of D3, D4, D7, D8 and D9 was in an audit on 2026-12-10 and those corrections were not. Then the P6 gate, which is ready too. Hold the Mac awake for the run (`tasks/lessons.md`, 2026-12-10). On the device, any day before about 2026-12-14 and plugged in: the 15-minute read of the yes install's queue (`/kickoff Q-059`), which also opens the online block.
 
-## Review of the last slice (thirty-third session, 2026-12-10 from 16:52; Q-075, slice 1 of 2)
+## Review of the last slice (thirty-fourth session, 2026-12-10 from 20:27; Q-075, slice 2 of 2)
 
-- **Asked for:** `/kickoff Q-075`. The slice: the report's version 3, with the psychology file and the playbook brought into agreement with the week of real sends.
+- **Asked for:** `/kickoff Q-075`. The slice: the audit of the lines new in version 3 of the report, the psychology file and the playbook, every fix, and the answer.
 - **Landed, one commit:**
-  - [x] Five Opus agents, each with one map under `workspace/audit/s33/`: the report against the week of sends and against the code and platform work, the unknowns sweep, the psychology file and the playbook against the week.
-  - [x] The report as version 3: header and coverage; the summary; the chains table with four new rows; days five to seven; D3's diagram and transitions, with a test that holds the copy against the generator; what the phone does with each kind; the re-asks' gates, the calendar, the web walks, iOS; D4's model in nine lines; sections 8 to 10; section 12.
-  - [x] Section 11 from the sweep: 12 rows as they were, 15 narrowed, row 26 given to a new unknown, the settled items in the first paragraph; no row names an answered question as its owner without saying so.
-  - [x] The playbook as version 3: 27 dated sentences corrected, principle 26 added, five practices added to the list not to copy.
-  - [x] The psychology file as version 3: sentences 2, 3, 9, 10, 12 and 13, the levers the week touches, sections 3 to 6.
-  - [x] The mapping agent's four side findings (EV-0237 for the lapse kinds, the `N-WEB-PUSH` label in the catalog, EV-0017's re-onboarding, `ContinuousResurrectionWorker`).
-  - [x] `make check` green; STATUS, lessons, handoff.
-- **Found on the way:** the psychology file still said the free freeze goes to users the server expects back (reversed since Q-045, three lines below its own corrected bullet); the report's "no reader of the widget's timeline was found", "a reset whose trigger was not traced" and five more "not read" sentences that Q-047 had settled; the simulator's notes still said the words "hardened".
-- **Changed against the plan:** the chief wrote most of the report from the primary sections before the maps arrived, because the Mac's idle sleep held the agents for two and a half hours; the maps then served as the checklist.
-- **Checked by the chief:** the summaries of the evidence entries new to the three files, read in the registry (EV-0243 to EV-0245 in full; some thirty more by title or summary); the playbook map's quotes against eight entries; `nrea validate` after each batch of edits.
-- **Not done, and where it goes:** the audit of every new line (slice 2); about 30 stale "not read" sentences in other files, the disagreements between sources, and the maps' rows left out (STATUS → Handoff; the P4 and P5 gates); Q-059's read (on battery).
-- **Slips:** agents started on battery without a look at the idle sleep, which cost the slice about two hours; one overreaching sentence written and withdrawn ("the one push of the week that offers something"); a sub-bullet first placed under the wrong heading in 2.23, moved.
+  - [x] Two `claim-audit` runs by `scriptPath`, side by side, eight Opus agents each: the report's sections 1 to 4 with the psychology file, and the report's sections 5 to 11 with the playbook. 103 claims, three votes on every one.
+  - [x] Results saved under `workspace/audit/s34/`; every FIX and REVIEW read by the chief with its reasons.
+  - [x] All 73 flagged claims applied or narrowed: the report 39, the psychology file 20, the playbook 14.
+  - [x] The same statements corrected where other files repeat them: D4 (model lines 2, 6 and 8, the sender, the multiple), the longitudinal notes, the simulator's notes, the notification catalog.
+  - [x] Rows 38 to 41 of last session's psychology map.
+  - [x] The three files' own audit lines, the report's section 10 and its deliverables table.
+  - [x] Q-075 answered in `findings/questions.yaml`; `make check` green; STATUS, lessons, handoff.
+- **Found on the way:** "the phone's layer brings two to four times what the server sends" read the table the wrong way round (the column is the total: 2.2 to 3.6 times; the phone's own part is 1.2 to 2.6), in four files and through one number sweep; the bonus chest's words are the label of the push's timer, not its body; in nine of the twelve pushes with a "sender" the name is the push's own title.
+- **Changed against the plan:** no appliers. The chief made every edit, because each one needed a judgment on the wording and a look at the registry, and the claims' own text served as the anchor for the edits. `/phase-gate P7` moved to the next session: it needs an audit run of its own, and this session had two.
+- **Checked by the chief:** the registry entry behind every citation added (EV-0040, EV-0119, EV-0124, EV-0130, EV-0131, EV-0133, EV-0145, EV-0150, EV-0152, EV-0153, EV-0157, EV-0166, EV-0188, EV-0210, EV-0213, EV-0215 to EV-0218, EV-0225, EV-0233, EV-0234, EV-0241 to EV-0245, EV-0248, EV-0252 to EV-0254); the nine titles of days five to seven and the timer's label against the queue table of the run; the simulator's counts in the psychology file against the regenerated transcript and the number sweep of 2026-12-10; the alert and muting lines by a count in the run's log.
+- **Not done, and where it goes:** the corrections themselves are not audited (the P7 gate); "to within 17 seconds" in D4 and the rules, an amendment of EV-0243's summary, a source for Android's calendar alerts, five additions and five new instances from last session's maps (STATUS → Handoff); Q-059's read (on battery).
+- **Slips:** a first helper script was written under a name an agent then overwrote in the shared scratchpad; two sentences were written from the skeptics' reasons before the run's own table was opened, and one of them had to be corrected (the lifetime of the pushes of days five to seven, which the entry does state).

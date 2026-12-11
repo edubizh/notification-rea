@@ -1622,9 +1622,56 @@ questions:
   phase: P7
   deliverable: findings/REPORT.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'Version 3 of findings/REPORT.md (2026-12-10), as inferred: a synthesis in which every
+    statement carries its own label and ids. (1) What it holds that version 2 did not: the whole
+    week of real sends to one install (133 messages for 34 pushes: three pushes about practice or
+    the streak on each of seven days and one campaign push; no stop notice received by 22:55 on the
+    seventh day), what the phone did with payloads of our own for each of the 66 kinds (64 posted a
+    notification), the code read on 2026-12-09, the decision model of D4 in nine lines, and the
+    diagram of D3 with its 14 transitions, which a test holds against the generator. (2) Section 11
+    is up to date after Q-046, Q-047, Q-048, Q-058 and Q-070: 28 rows, rewritten from a sweep of
+    every unknown the findings state (12 as they were, 15 narrowed, one new: who gets the
+    bonus-chest push, the messages from Lily and the campaign push), with what those questions
+    settled in its first paragraph, and each row naming its open question or saying that none is
+    open. (3) The psychology file and the playbook are version 3 and agree with the report on the
+    four points: three pushes a day where Duolingo describes two; one push of the fifth day with a
+    two-hour timer labelled as a bonus chest, whose countdown was not seen; three evening reminders
+    shaped as messages from Lily (12 of the 18 practice pushes carried a name and an avatar, and
+    only Lily''s names a sender); and no stop notice received by the seventh day, with four readings
+    and the eighth day unread (Q-059). (4) The lines new in version 3 were audited the day they
+    were written, in two claim-audit runs: 103 claims with three votes each, 30 upheld, 50 fixed, 23
+    reviewed (the report 53: 14, 25, 14; the psychology file 25: 5, 17, 3; the playbook 25: 11, 8,
+    6). Every fix and review was applied or narrowed, also where the decision logic, the
+    longitudinal notes, the simulator''s notes and the catalog repeat the statement. The main
+    corrections: no stop notice was received, not shown to be unsent (one with a short lifetime
+    could have expired while the phone was off); the reminder''s 20-minute hold is a fit to three
+    evenings that needs the repeats sent to a phone that was off; the server''s re-post was seen for
+    the pushes of the first four days only; with the phone''s whole layer on a simulated user gets
+    2.2 to 3.6 times what the server''s rules alone send, where the files said the layer brings two
+    to four times; one sender for iOS and Android is shown for one campaign service only; the
+    phone uploads its token at every new token, not at most once a day; that the calendar event
+    repeats is inferred. (5) Limits: the audit is a sample of the new lines and the corrections
+    were not audited again; the real sends are one trial user who stayed away; no email or web push
+    was received; iOS is public sources only. Left out on purpose: five small additions to the
+    report and five new instances for the psychology file from the maps of the session before
+    (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2).'
+  confidence: inferred
+  evidence:
+  - EV-0069
+  - EV-0126
+  - EV-0129
+  - EV-0131
+  - EV-0134
+  - EV-0215
+  - EV-0243
+  - EV-0244
+  - EV-0245
+  - EV-0252
+  - EV-0253
+  - EV-0254
 - id: Q-080
   question: Has every claim in findings/ survived an adversarial audit, and is every remaining unknown
     listed explicitly?

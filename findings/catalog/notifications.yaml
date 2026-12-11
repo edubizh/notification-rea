@@ -609,8 +609,9 @@ notifications:
     (EV-0050); our install got it after one lesson. The label observed covers the one push to one
     install (EV-0243) and what the phone did with it (EV-0244); the email and the in-app version are
     published only (EV-0058, EV-0050). The type string is not among the 65 push types of the app
-    version on the phone (EV-0069): the phone showed it by its default path, on the General channel,
-    with no button, as it does with a made-up type string of our own (EV-0244, EV-0253). So a campaign
+    version on the phone (EV-0069): the phone showed it on the General channel, with no button, as
+    it does with a made-up type string of our own (EV-0244, EV-0253); that both take the code's
+    default path is inferred from those two. So a campaign
     like this needs no app update. The push links to the web year in review, not into the app.
 - id: N-WELCOME-EMAIL
   name: Welcome email
@@ -726,8 +727,9 @@ notifications:
   surfaces: [local_android]
   delivery: local_scheduled
   trigger: >-
-    The app writes a recurring event into the phone's calendar through Android's calendar provider,
-    with alert reminders on it [confirmed: EV-0215]; that the user's calendar app then raises the
+    The app writes an event into the phone's calendar through Android's calendar provider, with
+    alert reminders on it [confirmed: EV-0215]; that the event recurs is our reading of the code
+    that renames today's occurrence [inferred from EV-0215]; that the user's calendar app then raises the
     alerts is Android's calendar behavior, not app code [inferred from EV-0215; platform behavior].
     Who writes the first event, and with which time of day, recurrence and reminder minutes, was not
     read: the writer's callers (sc4, gu) are unread [confirmed: EV-0215]. The stored arms of the two
