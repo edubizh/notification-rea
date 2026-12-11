@@ -1622,9 +1622,9 @@ questions:
   phase: P7
   deliverable: findings/REPORT.md
   priority: must
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-080
   question: Has every claim in findings/ survived an adversarial audit, and is every remaining unknown
     listed explicitly?

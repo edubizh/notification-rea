@@ -467,7 +467,8 @@ notifications:
   - 'Learning a language requires practice every day. (the fallback body when the payload has none; the fallback title is "Duolingo")'
   deep_link: >-
     A click opens / in a new window. The code's attempt to focus an open tab compares the tab's
-    absolute URL with "/", which cannot match. There is no link per notification.
+    absolute URL with "/", which by our reading never matches (inferred from the code, EV-0034).
+    There is no link per notification.
   user_controls: The browser's permission. The site's own settings are not analyzed yet (Q-021).
   confidence: confirmed
   evidence: [EV-0034, EV-0035]

@@ -237,7 +237,7 @@ Each item names the question that will supply it.
   - the stop: three practice pushes on the seventh day without a lesson and no stop notice by that evening [EV-0243]
   - whether a re-post has anything left to post again when another push of its kind came in between [EV-0126, EV-0129, EV-0135]
   - the phone dropping a streak saver that arrives before 20:00 [EV-0068]
-  - the words, which changed by the day and hardened once the streak was gone [EV-0126, EV-0134]
+  - the words, which changed once the streak was gone and then came from what reads as one set of templates, two of them sent twice in four days [EV-0126, EV-0134, EV-0243]
   - the timezone the phone reports, which the server's record follows [EV-0125, EV-0126]
   - what a phone does as it boots: on the install the icon caught up with the step it had missed [EV-0124, EV-0135]
   - which contact with the server moves the reminder: a scenario has to list the ones that count [EV-0128, EV-0135]

@@ -478,3 +478,27 @@ def test_onboarding_asks_are_listed_in_the_order_they_happen() -> None:
 def test_within_a_state_firings_are_ordered_by_how_long_the_user_has_been_away() -> None:
     at_risk = [f.emits for f in firings(files.simulate_all(PATHS)) if f.state == "at_risk_wau"]
     assert at_risk.index("N-PRACTICE-REMINDER") < at_risk.index("N-REMINDER-STOP-NOTICE")
+
+
+def test_the_report_holds_the_lifecycle_diagram_and_its_transitions_as_generated() -> None:
+    # The report (D9) repeats D3's diagram and its table of transitions in its own words.
+    # A copy made by hand drifts, so each row is held against the generated one: the same
+    # arrow, the same catalog ids, and the same reading where nothing fires (Q-075).
+    report = (REPO / "findings" / "REPORT.md").read_text(encoding="utf-8")
+    part = report.split("**The whole lifecycle")[1].split("\n## ")[0]
+    diagram = part.split("```mermaid")[1].split("```")[0]
+    generated = render_lifecycle(PATHS).split("## At each transition")[1].split("\n## ")[0]
+    ids = re.compile(r"\b[NA]-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+
+    def rows(text: str) -> dict[str, str]:
+        found = [line for line in text.splitlines() if re.match(r"\| T\d+ \| ", line)]
+        return {line.split(" | ")[0].removeprefix("| "): line for line in found}
+
+    ours, theirs = rows(part), rows(generated)
+    assert list(ours) == [f"T{n}" for n in range(1, len(TRANSITIONS) + 1)] == list(theirs)
+    for number, (source, target, label) in enumerate(TRANSITIONS, start=1):
+        assert f"    {source} --> {target}: {label} (T{number})\n" in diagram
+        mine, generated_row = ours[f"T{number}"], theirs[f"T{number}"]
+        assert set(ids.findall(mine)) == set(ids.findall(generated_row)), f"T{number}"
+        for nothing in ("no rule fires", "no scenario makes it"):
+            assert (nothing in mine) == (nothing in generated_row), f"T{number}: {nothing}"
