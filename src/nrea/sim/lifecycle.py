@@ -166,20 +166,22 @@ LEFT_OUT = (
     "public source read gives when an iOS reminder arrives (Q-061).",
     "",
     "- **Beyond the first day, from Duolingo's own posts.** The Reminders screen in a "
-    "walkthrough of December 2024, whose screenshots are iOS, lists a practice reminder with "
-    "smart scheduling and a reminder time, Streak Freeze Used, Streak Saver, Early Bird "
-    "Reward, Night Owl Reward and a weekly progress email [published: EV-0022]. The two "
+    "walkthrough of December 2024, whose screenshots are iOS by their look (our reading), "
+    "lists, for one account, a practice reminder with smart scheduling and a reminder time, "
+    "Streak Freeze Used, Streak Saver, Early Bird Reward, Night Owl Reward and a weekly "
+    "progress email [published: EV-0022, EV-0171]. The two "
     "rewards have no rule (N-EARLY-BIRD-REWARD, N-NIGHT-OWL-REWARD). The home-screen widget, "
     "on iOS since July 2022, shows the streak and whether the day's lesson is done, with a "
     'Duo who looks "more and more desperate as it nears midnight" [published: EV-0010].',
-    "- **From the press.** A report of January 2026 says, citing users' posts, that the app "
-    "used a Live Activity to show an offer for its paid subscription; the outlet could not "
-    "reproduce it and carries no statement by Duolingo [published: EV-0163]. What the Live "
-    "Activity shows otherwise, no source read says.",
-    "- **Campaigns.** Duolingo's blog shows its Super Bowl push of February 2024 on an iPhone "
-    "[published: EV-0187], and a talk by two of its engineers names earlier sends of the "
-    "same service for Halloween, the year in review and a New Year comeback [published: "
-    "EV-0188].",
+    "- **From one witness and the press.** One first-hand report of 2025-12-30 (UTC) and two "
+    "press reports of January 2026, which cite users' posts, say that the app used a Live "
+    "Activity to show an ad, by the press an offer for its paid subscription; neither outlet "
+    "could reproduce it, and neither carries a statement by Duolingo [published: EV-0163, "
+    "EV-0165, EV-0166, EV-0194]. What the Live Activity shows otherwise, no source read says.",
+    "- **Campaigns.** Duolingo's blog has an image of its Super Bowl push of February 2024 on "
+    "an iPhone [published: EV-0187], and a talk by two of its engineers names themed sends "
+    "to real users that tested the system before it, for Halloween, the year in review and "
+    "a New Year comeback [published: EV-0188].",
     '- **Not known.** What an iOS user is shown after "Don\'t Allow", and whether the app '
     "asks again (Q-060). For a return and for the time after the first week no source read "
     "says anything about iOS in particular: the retention lead's statements above name no "

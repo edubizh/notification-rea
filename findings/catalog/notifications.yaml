@@ -149,7 +149,8 @@ notifications:
     Not seen on our own Android install: on its fifth, sixth and seventh day without a lesson the
     server sent three practice pushes a day and no stop notice, up to 22:55 on the seventh day
     (EV-0243). The eighth day is not read, and the phone's two contacts without a lesson may have
-    restarted the count (Q-059).
+    restarted the count (Q-059). The push surfaces are our reading; no source read names a platform
+    for the notice.
 - id: N-STREAK-SAVER
   name: Streak saver
   surfaces: [android_push, ios_push]
@@ -246,8 +247,8 @@ notifications:
   evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146, EV-0223, EV-0243, EV-0248]
   open_questions: [Q-032, Q-035, Q-057]
   notes: >-
-    Only the existence of the type is published, and only for iOS. On Android it is also a row of the
-    notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
+    Only a settings row of this name is published, in Duolingo's 2024 walkthrough, whose screenshots
+    are iOS by their look (EV-0022). On Android it is also a row of the notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
     plain Streak Saver channel, while the streak_saver type goes to the wobble-ding variant
     [confirmed: EV-0223]. Whether the server sends this type was not read (EV-0223). Inferred from
     the row's name and from how a streak freeze works (EV-0015): it is probably sent after a missed day has consumed a freeze. Whether that is at
@@ -306,7 +307,7 @@ notifications:
   trigger: >-
     Known as an iOS settings row named "Early Bird Reward", and as the push type early_bird in the Android
     code of 6.106.7 (EV-0069). The trigger is not published.
-  user_controls: 'iOS Reminders settings (Dec 2024): an Early Bird Reward row. Its push switch is off in the screenshot.'
+  user_controls: 'iOS Reminders settings (Dec 2024): an Early Bird Reward row. Its push icon is grey, read as off, in this screenshot of one account.'
   confidence: published
   evidence: [EV-0022, EV-0069, EV-0252]
   open_questions: [Q-032, Q-035]
@@ -322,7 +323,7 @@ notifications:
   trigger: >-
     Known as an iOS settings row named "Night Owl Reward", and as the push type night_owl in the Android
     code of 6.106.7 (EV-0069). The trigger is not published.
-  user_controls: 'iOS Reminders settings (Dec 2024): a Night Owl Reward row. Its push switch is off in the screenshot.'
+  user_controls: 'iOS Reminders settings (Dec 2024): a Night Owl Reward row. Its push icon is grey, read as off, in this screenshot of one account.'
   confidence: published
   evidence: [EV-0022, EV-0069, EV-0252]
   open_questions: [Q-032, Q-035]

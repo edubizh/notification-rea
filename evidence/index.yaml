@@ -338,3 +338,71 @@ evidence:
   artifact: workspace/longitudinal/clock-runs/q048-fields-20261209/q048-notes.md
   sha256: 9510b453de9c8cbe887344dfacf0f9bd9d5774d7d01220b617279661bbf25107
   collected_by: chief
+- id: EV-0255
+  kind: publication
+  title: 'Apple Developer Documentation: Asking permission to use notifications (explicit prompt once;
+    provisional grants quietly without a prompt)'
+  collected: '2026-12-12'
+  source: https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications
+    (JSON https://developer.apple.com/tutorials/data/documentation/usernotifications/asking-permission-to-use-notifications.json)
+    (fetched 2026-12-12)
+  summary: 'Apple Developer Documentation article (User Notifications, no page date given; fetched as
+    JSON 2026-12-12). What it says: apps "must obtain permission" to alert, sound or badge. "The first
+    time your app makes this authorization request, the system prompts the person to grant or deny the
+    request and records that response. Subsequent authorization requests don''t prompt the person." It
+    advises asking in context rather than at first launch. Provisional authorization (the .provisional
+    option): "this code doesn''t prompt the person for permission to receive notifications. Instead, the
+    first time you call this method, it automatically grants authorization". Status stays provisional
+    until the person keeps or turns off a notification. Provisional notifications are delivered quietly,
+    with no sound, banner or lock-screen appearance, only in Notification Center history, with Keep and
+    Turn Off buttons. Keep then Deliver Immediately: "doesn''t give your app permission to show alerts,
+    play sounds, or badge the app icon", and notifications stay in history "unless they change their notification
+    settings". "People can change your app''s authorization settings at any time." What it does NOT say:
+    nothing about the alert''s button labels or whether they can be customized. It does not say that an
+    app holding provisional authorization can later request full authorization, nor that such a request
+    shows the standard prompt. It names Settings as a way to change authorization, so it does not say
+    that alerts can only be enabled through the prompt. The UNAuthorizationOptions.provisional reference
+    page (same date; iOS 12.0+) has only an abstract and adds nothing.'
+  platform: ios
+  artifact: workspace/osint/p6gate/asking-permission-to-use-notifications.json
+  sha256: 2cd2a04b07f4bd8a554e387c5f7fdbc547d23e4911d9f18fbe6dd71a8c2abd83
+  excerpt: 'The first time your app makes this authorization request, the system prompts the person to
+    grant or deny the request and records that response. [...] Unlike explicitly requesting authorization,
+    this code doesn’t prompt the person for permission to receive notifications. [...] The system authorizes
+    your app to send notifications, but it doesn’t give your app permission to show alerts, play sounds,
+    or badge the app icon.
+
+    '
+  collected_by: osint-researcher
+- id: EV-0256
+  kind: publication
+  title: 'Apple Human Interface Guidelines: Privacy (standard permission alert shows the app''s purpose
+    string; one-button pre-alert screen guidance)'
+  collected: '2026-12-12'
+  source: https://developer.apple.com/design/human-interface-guidelines/privacy (JSON https://developer.apple.com/tutorials/data/design/human-interface-guidelines/privacy.json)
+    (fetched 2026-12-12)
+  summary: 'Apple Human Interface Guidelines, Privacy (change log: latest entry June 21, 2023; fetched
+    as JSON 2026-12-12). Requesting permission: "The system provides a standard alert that lets people
+    view each request you make. You supply copy that describes why your app needs access, and the system
+    displays your description in the alert." The alert shows that purpose string "after your app name
+    and before the buttons people use to grant or deny their permission". Its list of things that need
+    permission does not name notifications. Pre-alert screens: "you can display a custom screen or window
+    before the system alert appears". The guidelines are scoped to "camera, microphone, location, contact,
+    calendar, and tracking". "Include only one button and make it clear that it opens the system alert."
+    Using a term like "Allow" for the custom button is called manipulation: "Use a term like ''Continue''
+    or ''Next'' to title the single button". "Don''t include additional actions in your custom screen
+    or window, unless needed to obtain a legal consent", for example no close or cancel. For tracking
+    requests: no custom screen "that could confuse or mislead people". Prohibited examples include "displaying
+    an image of the alert, and annotating the screen behind the alert", which cause rejection. What it
+    does NOT say: it never states that a system alert''s button titles cannot be customized, and it does
+    not describe the notification authorization alert or say whether its pre-alert rules cover notifications.'
+  platform: ios
+  artifact: workspace/osint/p6gate/hig-privacy.json
+  sha256: 9c637c45ac3a1c5414a4b7b6f606dbcd69a642fc01bf252bbdee0644fc299dd3
+  excerpt: 'You supply copy that describes why your app needs access, and the system displays your description
+    in the alert. [...] Include only one button and make it clear that it opens the system alert. [...]
+    Use a term like “Continue” or “Next” to title the single button in your custom screen or window, clarifying
+    that its action is to open the system alert.
+
+    '
+  collected_by: osint-researcher

@@ -573,15 +573,19 @@ evidence:
     comes before the system microphone and speech-recognition modals (140-141). The Edit Profile Settings
     chapter holds two Reminders settings screens (201, a time picker at 5:00 PM with Done; 202, practice
     reminder options with a smart scheduling toggle and Restore Default). ''Remind Me to Practice'' is
-    the site''s generated alt text; an iOS system dialog cannot carry a custom button label, so it is
-    most likely the primer''s button (inference). The recorder completed a trial purchase, so the position
+    the site''s generated alt text; that it is the primer''s button and not the system dialog''s is
+    an inference (Apple''s pages read on 2026-12-12 do not say in so many words that the alert''s
+    buttons cannot be renamed, EV-0256). The recorder completed a trial purchase, so the position
     of the ask after the paywall may depend on that branch; the decline path is unobserved. One capture,
     chapters drawn by the site editor, hypothesis-grade only. Bears on H-05 (a notification warmup screen
     comes before the first lesson in this capture); the widget ask follows the notification ask in this
     capture. Amended 2026-12-09 (Q-080): the page has drifted to 207 screens in 23 chapters, so positions
     are now those of the archived 12-09 list (the streak goal is at 57, not 34-35); the second widget
     prompt, the Reminders settings screens, the contacts, photo and microphone asks were added, chapter
-    placement is marked as our reading, and H-05 is narrowed to this capture.'
+    placement is marked as our reading, and H-05 is narrowed to this capture. Amended 2026-12-12 (the
+    P6 gate): the sentence on the button was narrowed to what Apple''s pages carry; and the ATT Warmup
+    chapter holds no screen of the app''s own, its one screen (9) being the system tracking modal over
+    the survey screen (8).'
   platform: ios
   collected_by: osint-researcher
   artifact: workspace/osint/amend-20261209/EV-0023.md

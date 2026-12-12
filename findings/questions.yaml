@@ -1311,21 +1311,36 @@ questions:
   budget_slices: 2
   spent_slices: 2
   answer: 'From public sources only, in two slices; no iOS code and no device. Second slice, 2026-12-09:
-    each source was fetched again by a skeptic, who registered what survived. (1) The App Store listing
-    of 2026-12-09 needs iOS 18.0 and names no notification feature (EV-0168). (2) Duolingo''s own
-    walkthrough shows an iOS primer with the same line and the same mock dialog as the web primer, and
-    its mock dialog names icon badges (EV-0171, EV-0040). A third-party walkthrough puts the notification
-    ask at screens 25 and 26, after a purchase confirmation and before the first lesson; it is one
-    recording, and the page does not state the platform (EV-0172). (3) A Live Activity was reported to
-    show a "Super offer" ad in late December 2025: one first-hand report without a screenshot (EV-0165,
-    EV-0167), press coverage that could not reproduce it (EV-0163, EV-0166), Apple''s guideline against
-    ads in Live Activities (EV-0164), and no statement by Duolingo found. (4) Not established by any
-    public source read: provisional authorization, behaviour under Focus and the notification summary,
-    the icon badge today (the only figure is of 2017, EV-0043; iOS lets a user switch badges off per
-    app, EV-0173), and what a Live Activity normally shows. This project has no first-hand iOS
-    observation. The notes are findings/ios/README.md, version 1.'
+    the iOS sources were fetched again by a skeptic, who registered what survived (EV-0163 to EV-0173).
+    At the P6 gate, 2026-12-12, Apple''s own pages on the permission were added (EV-0255, EV-0256).
+    (1) The App Store listing of 2026-12-09 needs iOS 18.0 and names no notification feature (EV-0168).
+    (2) Duolingo''s own walkthrough of 2024 shows a primer, iOS by the look of its screenshots, which
+    is our reading (EV-0022, EV-0171). Its line is the line of the web and Android primers (EV-0040,
+    EV-0083), and it is built the same way, over a mock of the platform''s own dialog. The mock iOS
+    dialog reads "alerts, sounds, and icon badges" (EV-0171): that is the mock''s text, not evidence
+    that the app sets a badge. One third-party recording, probably iOS (the page does not state the
+    platform; video uploaded 2026-11-09), puts the notification ask at screens 25 and 26, after a
+    free-trial checkout and a "successful purchase message" and before the first lesson; it is one
+    recording of one branch (EV-0172). (3) Around the turn of 2025 to 2026 a Live Activity was
+    reported to show an ad: one first-hand report of 2025-12-30 (UTC), without a screenshot or the
+    ad''s words (EV-0165, EV-0194), and press of 2026-01-02 and 2026-01-05 that cites users'' posts,
+    calls it a "Super offer" and could not reproduce it (EV-0163, EV-0166). Apple''s design guidance
+    as served on 2026-12-09 says "Don''t use a Live Activity to display ads or promotions"; it is
+    not the App Review rules, and the date of that wording is not shown (EV-0164, EV-0167). No
+    statement by Duolingo was found. (4) Not established by any public source read: whether the real
+    system dialog follows the primer (Apple''s documentation names ways to the permission without
+    the prompt, EV-0255), provisional authorization, what a decline does and any re-ask, behaviour
+    under Focus and the scheduled summary, the icon badge today (the only figures are from an
+    interview of 2017 that names no platform, EV-0043; iOS lets a user switch badges off per app,
+    EV-0173), and what a Live Activity normally shows. This project has no first-hand iOS
+    observation. The notes are findings/ios/README.md, version 1, audited at the P6 gate
+    (2026-12-12).'
   confidence: published
   evidence:
+  - EV-0022
+  - EV-0040
+  - EV-0043
+  - EV-0083
   - EV-0163
   - EV-0164
   - EV-0165
@@ -1335,6 +1350,9 @@ questions:
   - EV-0171
   - EV-0172
   - EV-0173
+  - EV-0194
+  - EV-0255
+  - EV-0256
 - id: Q-061
   question: Do iOS and Android share notification types, copy and timing (one backend)? What differs?
   phase: P6
@@ -1343,22 +1361,32 @@ questions:
   status: answered
   budget_slices: 1
   spent_slices: 1
-  answer: 'One sender for both mobile platforms is inferred, not shown. What supports it: in a talk
-    of 2024, Duolingo engineers describe one campaign service that splits into Apple batches of 500
-    iOS users and Google batches of 250 Android users only at its last step (EV-0188; one campaign, the
-    Super Bowl push, not the daily reminders). The Android parser reads a key with the name of Apple''s
-    payload dictionary, aps, for the two kudos kinds (EV-0184). The Android app and the web''s service
-    worker read the same track and $target keys and log the same "notification received" event, and
-    the preference fields name a kind and a channel, never a platform (EV-0186). The help center''s
-    notification answers name no platform (EV-0189), and the data of the 2020 paper has no platform
-    column (EV-0190). What is specific to a platform: one kind id names Android (feed_comment_android);
-    an unused nyp_live_activity kind and live-activity events sit in the Android code (EV-0185);
-    Android has its own notif_android experiments; and on iOS there is the Live Activity (EV-0192,
-    EV-0193, EV-0194). One iOS push with readable words was found, the Super Bowl one (EV-0187), and
-    it is not in our Android material. Words and timing across the two platforms could not be compared:
-    this project has no first-hand iOS observation. The notes are findings/ios/README.md, version 1.'
+  answer: 'One sender for both mobile platforms is inferred, not shown. What points to it: in a talk
+    of 2024 a Duolingo engineer, Zhen Zhou, describes the campaign service built for the Super Bowl
+    push, which puts 500 iOS users or 250 Android users in a batch and whose last tier calls "the
+    batch APNS/FCM API" (EV-0188). It is a campaign service with a cluster of its own, tested before
+    the ad with themed sends to real users; whether the daily reminders use it the talk does not say.
+    The parser of Android 6.106.7 reads a key with the name of Apple''s payload dictionary, aps, for
+    the two kudos kinds (EV-0184). The Android app and the web''s service worker read the same track
+    and $target keys, and each logs a "notification received" event built from track, to which
+    Android adds fields of its own (EV-0186). None of Android''s 28 switch fields (17 push, 9 email,
+    smsAll, whatsappAll) names a platform (EV-0186). The four notification answers of the help
+    center''s FAQ name no platform (EV-0189), and the data of the 2020 paper has no platform column
+    (EV-0190). The same marks fit a sender for each OS that shares one schema with the other. What is
+    specific to a platform: one kind id names Android (feed_comment_android); a kind
+    nyp_live_activity that no branch of the Android code names (its generic path not traced) and six
+    live-activity events that the code never logs sit in Android''s base APK (EV-0185); most
+    experiment ids found in the Android code name Android (EV-0185); Live Activities are Apple''s
+    (EV-0164), and the iOS app had one by the reports of an ad in it (EV-0192, EV-0193, EV-0194;
+    inferred). One iOS push with readable words was found, in an image of the Super Bowl one
+    (EV-0187); its words are not in our Android build, but campaign copy comes from the server and
+    the same campaign batched Android users (EV-0188), so that is no platform difference. Words and
+    timing across the two platforms could not be compared: this project has no first-hand iOS
+    observation. The notes are findings/ios/README.md, version 1, audited at the P6 gate
+    (2026-12-12).'
   confidence: inferred
   evidence:
+  - EV-0164
   - EV-0184
   - EV-0185
   - EV-0186
@@ -1766,7 +1794,14 @@ questions:
     version 3 (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2). (6) The yes
     install''s stored arm for the re-send after the app rewrote its experiments on 2026-12-09: one
     field, read offline from the snapshot q058-day7-offline, which tests whether a changed arm
-    explains the switch to resend_driver client on the seventh day.'
+    explains the switch to resend_driver client on the seventh day. (7) What the P6 gate left
+    (workspace/audit/s36): no catalog entry for the Live Activity that was reported to show an ad;
+    EV-0179 and EV-0170 to set against EV-0188 (whether the talk of 2024 says its campaign service
+    is not the reminder pipeline, and that its themed sends were tests), the image of EV-0014 to
+    transcribe and the travel choice id to add to EV-0039; what the iOS notes hold and the report
+    does not (the list at the end of answers-and-copies-p6.md, items 4 to 7); Apple''s reference
+    page on a full request after a provisional grant, not read; and the gate''s own corrections,
+    which are not audited.'
   phase: P8
   deliverable: findings/REPORT.md
   priority: should
