@@ -1379,21 +1379,24 @@ questions:
   budget_slices: 3
   spent_slices: 3
   answer: 'The model is findings/flows/lifecycle.md (D3). It is generated from the simulator''s 46
-    rules and 15 scenarios, so it cannot drift from the transcripts; everything in it is simulated,
-    and each event carries the label and the evidence of its rule. (1) States: Duolingo''s seven
-    growth-model states, with the day boundaries of EV-0019 to the day: at-risk WAU on days 1 to 7
+    rules and 15 scenarios, so it cannot drift from the transcripts; every event in its tables is
+    simulated and carries the label and the evidence of its rule, and its last section reports
+    findings with their own labels. (1) States: Duolingo''s seven growth-model states, with day
+    boundaries read from EV-0019 (EV-0013 differs by a day; the reading is ours): at-risk WAU on days 1 to 7
     without a lesson, at-risk MAU on days 8 to 29, dormant from day 30; a user who comes back is
     current within 7 days, reactivated when last active 8 to 30 days ago and resurrected after more
     than 30. That a day is active when it has a lesson is our choice. (2) Transitions: 14, derived
     from the state function by a test, numbered in the Mermaid diagram and listed with what the
     scenarios are sent or asked on the day of each; the scenarios make 12 of the 14. (3) What the
-    rules place where: the asks on the first day, by platform; the reminder, the icon''s steps and
-    email while a user is current; on days 1 to 7 without a lesson everything the rules have (the
-    reminder, the churn-prevention pushes, the streak saver, the push for a used freeze, the icon,
-    the streak alarm, the phone''s own copies, the emails, and the stop notice on day 7); after that
+    rules place where: the asks on the first day, by platform; while a user is current, among
+    others the reminder, the push for a used freeze, the icon''s steps and email; on days 1 to 7
+    without a lesson the most the scenarios draw (the reminder, the churn-prevention pushes, the
+    streak saver, the push for a used freeze, the icon, the streak alarm, the phone''s own copies,
+    the emails, and the stop notice on day 7, each on its own days within the seven); after that
     only the icon''s week after an open and a weekly email on placeholder days; nothing on the day of
-    a return, and the whole chain of a first missed day again from the day after. (4) Surfaces and
-    platforms: every row names its surface, who decides and the platforms of its scenarios. Android
+    a return, and, in the one scenario that misses the day after its return, the chain of a first
+    missed day again. (4) Surfaces and platforms: every row of the table of states names its
+    surface, who decides and the platforms of its scenarios. Android
     is the wide column (the code, two installs, the real sends to one); iOS has one scenario, from
     public sources; the web has one, which declined the primer. (5) What the model does not place is
     listed in the file: 29 of the 49 catalog entries (26 have no rule, 3 have rules that no scenario
@@ -1410,7 +1413,8 @@ questions:
     upheld, 3 fixed, 2 reviewed, all applied; one fix moved a return on day 30 from resurrected to
     reactivated, as EV-0019 has it. The label is inferred: where an event is placed is the
     simulator''s, and the rules behind the events carry labels from published and confirmed to
-    inferred.'
+    inferred. This answer was held against the file at the P7 gate (2026-12-12): 32 statements,
+    6 narrowed.'
   confidence: inferred
   evidence:
   - EV-0019
@@ -1444,30 +1448,40 @@ questions:
   status: answered
   budget_slices: 2
   spent_slices: 2
-  answer: 'The server decides nearly everything a user sees, push by push, and the phone shows it
-    and can be told to add to it; the model is in findings/flows/decision-logic.md, version 2, section
-    8. It rests on public statements of 2017 to 2026, the 2020 dataset, the Android code of 6.106.7,
-    133 messages the server sent to ONE test install over eight days, and our own payloads delivered
-    offline; every rule taken from the install is inferred. (1) Timing: the stated rule is 23.5 hours
+  answer: 'The server sends every push with its finished words and says, push by push, how it is
+    delivered; the phone shows what arrives, adds what the payload tells it to, and runs a layer of
+    its own (the icon, the widget, the asks); the model is in findings/flows/decision-logic.md,
+    version 2, section 8. It rests on public statements of 2017 to 2026, the 2020 dataset, the
+    Android code of 6.106.7, 133 messages that reached ONE test install over eight days (at least
+    as many were sent), and our own payloads delivered offline; every rule taken from the install
+    is inferred. (1) Timing: the stated rule is 23.5 hours
     after the last practice (EV-0042, EV-0043), with no published method behind the CEO''s "AI system"
     of 2024 (EV-0169). Our install''s reminder came 24 hours after one sync of the user that was no
     practice, at the same second daily, and 20 or 40 minutes late on the evenings when another push
     had gone out in the half hour before; a former team lead describes a 30-minute spacing (EV-0174),
-    and that reading fits all six evenings (EV-0134, EV-0243). (2) Selection: a template bandit in
-    2020 (EV-0003); in 2026 each push carries a template id, a sender, a layout and sometimes a reward,
-    the set changes when the streak is lost, and words repeat within a day across two streams. (3)
+    and a rule of ours fits all six evenings: a 30-minute distance from any other send, the repeats
+    to a phone that was off included, checked in 20-minute steps, fitted to the three evenings on
+    which anything was held (EV-0134, EV-0243). (2) Selection: a template bandit in 2020 (EV-0003);
+    in 2026 each practice push carried a template id, 12 of the 18 a name and an avatar (three of
+    them Lily''s, the only ones that name a sender) and one a timer labelled as a reward; the set
+    changes when the streak is lost, and words repeat within a day across two streams. (3)
     Volume and fatigue: Duolingo states two streak notifications a day at most and a stop after five
-    or seven days (EV-0042, EV-0020, EV-0004, EV-0050, EV-0169); our install drew three pushes on
-    each of seven days without a lesson, a third kind flagged churn prevention among them, each sent
-    up to six times to a phone that was off and shown again an hour after its delivery, and no stop
-    notice by the seventh evening (the eighth day is unread, Q-059). (4) The split: the payload moves
-    it. One key says who makes the one-hour copy (the server for six days, the phone on the seventh),
-    others choose the channel''s loudness, silence or a drop, and a type the app does not know is still
-    shown, which the server used for a campaign push. The phone''s own layer (icon, widget, alarms,
-    re-asks) needs no push and sits behind arms our installs were not in. Version 2''s new text was
+    or seven days (EV-0042, EV-0020, EV-0004, EV-0050, EV-0169); our install received three pushes
+    about practice or the streak on each of seven days without a lesson, a third kind flagged churn
+    prevention among them, and one campaign push; those sent while the phone was off went out up to
+    six times each; for the pushes of the first four days the server sent a silent re-post an hour
+    after their delivery, which posted again what was still showing on the one evening watched;
+    and no stop notice was received by the seventh evening (the eighth day is unread, Q-059). (4)
+    The split: the payload moves it. One key says who makes the one-hour copy (the server for six
+    days, the phone on the seventh), others, seen only with payloads of our own, choose a channel
+    of higher importance, a silent post or a drop, and a type the app does not know is still
+    shown, which the server used for a campaign push. The phone''s own layer needs no push: the
+    icon''s week and the widget''s count ran on our installs; the streak alarm, a reminder of its
+    own and the re-asks sit behind arms our installs were not in. Version 2''s new text was
     audited on 2026-12-10: 25 claims, three skeptics each, 10 upheld, 12 fixed, 3 reviewed, all
     applied. Unknown and stated as such: why any push was sent, who gets which, and anything about
-    a user who practices.'
+    a user who practices. This answer was held against the file at the P7 gate (2026-12-12): 31
+    statements, 8 corrected.'
   confidence: inferred
   evidence:
   - EV-0003
@@ -1510,7 +1524,9 @@ questions:
     13 fixed, 5 reviewed, all applied. Limits: no notification has been received, the phone-side paths
     have not been seen at work (Q-050), both installs read were control in the loudest experiments
     (Q-044), and no effect size exists for anything known only from the code. A refresh after the first
-    received push and the clock run goes with the report''s third slice (Q-074).'
+    received push and the clock run goes with the report''s third slice (Q-074). Superseded:
+    findings/psychology.md is version 3 since 2026-12-10, with 23 levers and a section on those
+    with little evidence, written after the week of real sends; see Q-075.'
   confidence: inferred
   evidence:
   - EV-0042
@@ -1559,7 +1575,9 @@ questions:
     and more intensity for those who respond least. claim-audit judged 25 claims with three votes each:
     6 upheld, 12 fixed, 7 reviewed, all applied. Limits: no principle has been tried on a product of
     ours, no notification has been received, the Android principles rest on one build, two walks and
-    an unverified simulator (Q-050), and nothing known only from the code has an effect size.'
+    an unverified simulator (Q-050), and nothing known only from the code has an effect size.
+    Superseded: findings/playbook.md is version 3 since 2026-12-10, with 26 principles and 18
+    practices not to copy, written after the week of real sends; see Q-075.'
   confidence: inferred
   evidence:
   - EV-0042
@@ -1598,7 +1616,10 @@ questions:
     16 unknowns, each with its question and what would resolve it. Version 1 (2026-12-02) was audited
     on 25 claims, 16 corrected; the lines new in version 2 are not audited (Q-080). Its limits: the real
     sends are one trial user who stayed away, the clock runs are offline on two control installs, no
-    email or web push has been received, and iOS is public sources only.'
+    email or web push has been received, and iOS is public sources only. Superseded:
+    findings/REPORT.md is version 3 since 2026-12-10 (the whole week of real sends, 28 unknowns,
+    the psychology file and the playbook version 3; see Q-075), and version 2''s new lines were
+    audited in Q-080.'
   confidence: inferred
   evidence:
   - EV-0042
@@ -1629,23 +1650,25 @@ questions:
     statement carries its own label and ids. (1) What it holds that version 2 did not: the whole
     week of real sends to one install (133 messages for 34 pushes: three pushes about practice or
     the streak on each of seven days and one campaign push; no stop notice received by 22:55 on the
-    seventh day), what the phone did with payloads of our own for each of the 66 kinds (64 posted a
-    notification), the code read on 2026-12-09, the decision model of D4 in nine lines, and the
+    seventh day), what the phone did, on one install in one state and offline, with payloads of our
+    own for each of the 66 kinds (64 posted a notification), the code read on 2026-12-09, the decision model of D4 in nine lines, and the
     diagram of D3 with its 14 transitions, which a test holds against the generator. (2) Section 11
     is up to date after Q-046, Q-047, Q-048, Q-058 and Q-070: 28 rows, rewritten from a sweep of
     every unknown the findings state (12 as they were, 15 narrowed, one new: who gets the
-    bonus-chest push, the messages from Lily and the campaign push), with what those questions
-    settled in its first paragraph, and each row naming its open question or saying that none is
+    bonus-chest push, the messages from Lily and the campaign push), with what Q-046, Q-047, Q-048
+    and Q-058 (and Q-024) settled in its first paragraph, and each row naming its open question or saying that none is
     open. (3) The psychology file and the playbook are version 3 and agree with the report on the
     four points: three pushes a day where Duolingo describes two; one push of the fifth day with a
     two-hour timer labelled as a bonus chest, whose countdown was not seen; three evening reminders
     shaped as messages from Lily (12 of the 18 practice pushes carried a name and an avatar, and
-    only Lily''s names a sender); and no stop notice received by the seventh day, with four readings
-    and the eighth day unread (Q-059). (4) The lines new in version 3 were audited the day they
+    only Lily''s names a sender); and no stop notice received by the seventh day, with three
+    readings in the report and the psychology file and four in the playbook, which counts a notice
+    that expired unseen as one, and the eighth day unread (Q-059). (4) The lines new in version 3 were audited the day they
     were written, in two claim-audit runs: 103 claims with three votes each, 30 upheld, 50 fixed, 23
     reviewed (the report 53: 14, 25, 14; the psychology file 25: 5, 17, 3; the playbook 25: 11, 8,
-    6). Every fix and review was applied or narrowed, also where the decision logic, the
-    longitudinal notes, the simulator''s notes and the catalog repeat the statement. The main
+    6). Every fix and review was applied or narrowed, and carried into the decision logic, the
+    longitudinal notes, the simulator''s notes and the catalog where the statement was found; three
+    copies that had been missed were corrected at the P7 gate. The main
     corrections: no stop notice was received, not shown to be unsent (one with a short lifetime
     could have expired while the phone was off); the reminder''s 20-minute hold is a fit to three
     evenings that needs the repeats sent to a phone that was off; the server''s re-post was seen for
@@ -1653,11 +1676,19 @@ questions:
     2.2 to 3.6 times what the server''s rules alone send, where the files said the layer brings two
     to four times; one sender for iOS and Android is shown for one campaign service only; the
     phone uploads its token at every new token, not at most once a day; that the calendar event
-    repeats is inferred. (5) Limits: the audit is a sample of the new lines and the corrections
-    were not audited again; the real sends are one trial user who stayed away; no email or web push
-    was received; iOS is public sources only. Left out on purpose: five small additions to the
-    report and five new instances for the psychology file from the maps of the session before
-    (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2).'
+    repeats is inferred. (5) Limits: the audit is a sample of the new lines; the real sends are one
+    trial user who stayed away; no email or web push was received; iOS is public sources only. Left
+    out on purpose: some additions to the report and some new instances for the psychology file
+    from the maps of the session before (workspace/audit/s33, delta-code.md part 2 and d7-week.md
+    part 2); which ones is recorded only there. (6) At the P7 gate (2026-12-12) the corrections
+    themselves were audited, again as a sample: 100 claims drawn from the corrected lines of the
+    three files, three votes each, 55 upheld, 33 fixed, 12 reviewed (the report 50: 26, 19, 5; the
+    psychology file 25: 15, 6, 4; the playbook 25: 14, 8, 3), and one auditor each on the corrected
+    lines of D4 and the copies in other files (33 claims, 22 upheld) and on the answers of Q-070,
+    Q-071 and this one (95 statements, 76 upheld; of this answer''s 32, five were narrowed). All
+    were applied or narrowed. What that audit corrected most: a mechanism or a rule where two or
+    three cases had been seen, a scope dropped from a simulated number, and a field in a record
+    written as an event.'
   confidence: inferred
   evidence:
   - EV-0069
@@ -1719,3 +1750,26 @@ questions:
   - EV-0134
   - EV-0158
   - EV-0159
+- id: Q-081
+  question: 'What is left to apply from the audits of P7 and P8, and does it hold once applied?
+    (1) Eighteen evidence summaries or titles to amend from their artifacts: the twelve listed in
+    workspace/audit/q080/after-q080.md, and EV-0243 (the communication object and the titles the
+    findings quote), EV-0069 (the kinds for a return), EV-0215 (its title says the calendar event
+    recurs), EV-0244 (19 of 30 posts marked muted, not the others), EV-0132 (the lifetime of the
+    re-post of 23:28) and EV-0119 (which install holds which arm). (2) Two readings to register:
+    Android''s own documentation of who posts a calendar event''s alert, and the handler''s reading
+    of the actions key, with why a push that named Start lesson showed the snooze. (3) Four places
+    where files disagree: the reminder''s distance rule to within 17 seconds or 20; three, four or
+    five confirmed pushes not repeated; 21 of 66 kinds shown or 44 dropped while the app is open;
+    R-CHURN-PREVENTION-PUSH without EV-0243 in its list. (4) The stale not-read sentences outside
+    D7 to D9 (workspace/audit/s33/unknowns-sweep.md, part 4). (5) The additions left out of report
+    version 3 (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2). (6) The yes
+    install''s stored arm for the re-send after the app rewrote its experiments on 2026-12-09: one
+    field, read offline from the snapshot q058-day7-offline, which tests whether a changed arm
+    explains the switch to resend_driver client on the seventh day.'
+  phase: P8
+  deliverable: findings/REPORT.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0

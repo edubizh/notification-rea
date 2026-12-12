@@ -180,7 +180,7 @@ The notification catalog (D1) has 24 entries and the ask catalog (D2) has 25. Th
 | N-PROMOTION-EMAIL Special promotions email | D1 | email | not given | confirmed | no rule |
 | N-RESEARCH-EMAIL Research participation email | D1 | email | not given | confirmed | no rule |
 | N-SCHOOLS-EMAIL Schools emails | D1 | email | not given | confirmed | no rule |
-| N-CALENDAR-EVENT Recurring Duolingo event in the phone's calendar, with alerts (titled "Do my Duolingo" when no title is given) | D1 | local_android | not given | confirmed | no rule |
+| N-CALENDAR-EVENT Duolingo event in the phone's calendar, with alerts, recurring by our reading (titled "Do my Duolingo" when no title is given) | D1 | local_android | not given | confirmed | no rule |
 | A-WEB-OS-NOTIF-PERMISSION | D2 | web | not given | confirmed | R-WEB-OS-NOTIF-PERMISSION |
 | A-WEB-HOME-TURN-ON-NOTIFICATIONS | D2 | web | not given | confirmed | no rule |
 | A-ANDROID-DAILY-GOAL | D2 | android | not given | observed | no rule |

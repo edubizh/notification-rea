@@ -672,7 +672,7 @@ asks:
   platform: android
   asks_for: other
   moment: >-
-    Not read. The code writes a recurring calendar event with alerts (N-CALENDAR-EVENT), and the
+    Not read. The code writes a calendar event with alerts, recurring by our reading (N-CALENDAR-EVENT), and the
     callers that write the first one were not read [confirmed: EV-0215]. The stored arms of the two
     walked installs differ on a calendar opt-in copy test, so this build carries a calendar opt-in
     [inferred from EV-0118]. The onboarding walk that accepted every ask met no calendar ask
