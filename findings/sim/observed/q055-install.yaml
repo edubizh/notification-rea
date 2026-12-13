@@ -128,9 +128,9 @@ sends:
   evidence: [EV-0243]
 # The seventh day without a lesson. The simulator has Duolingo's stated stop here: no
 # churn-prevention push and a stop notice in the reminder's place. The install got three practice
-# pushes and none whose words say that reminders stop. Two things this does not settle: the eighth
-# day is unread (Q-059), and the phone had been online on 12-03 and 12-06 without a lesson, so the
-# server's count of days may not be ours.
+# pushes and none whose words say that reminders stop. The eighth day, read on 2026-12-12, brought
+# the stop notice at 19:01:35 on 12-10, and a push receipt did not restart the count (Q-059,
+# EV-0259); the simulator's rule is not yet changed.
 - day: 7
   at: '17:15:41'
   type: practice

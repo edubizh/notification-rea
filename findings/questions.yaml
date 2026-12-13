@@ -1255,14 +1255,14 @@ questions:
   status: answered
   budget_slices: 1
   spent_slices: 1
-  answer: 'For the fifth to seventh day, yes; the eighth was not read (Q-059). ONE install (one lesson
+  answer: 'For the fifth to seventh day, yes; the eighth was not read here (it was read on 2026-12-12 and brought the stop notice, Q-059). ONE install (one lesson
     at 03:07 on 2026-12-02, never opened), one reconnect from 22:55:00 to 23:10:00 on 2026-12-09, after
     73 hours offline: Firebase handed over 64 messages in three seconds, each with its send time, and
     no sign of a dropped queue (EV-0243). (1) The pushes did not stop: on 12-07, 12-08 and 12-09 the
     server sent three practice pushes a day, each six times: two flagged churn prevention, first sent
     between 17:06 and 19:32, and one in the evening. No stop notice was sent on the fifth day or by
     22:55 on the seventh; the last push, at 20:41:52 on 12-09, is a message from Lily asking whether
-    the user is ever coming back. The eighth day is unread, and the phone''s contacts of 12-03 and 12-06,
+    the user is ever coming back. The eighth day is unread in this answer (Q-059 read it), and the phone''s contacts of 12-03 and 12-06,
     which were no lessons, may have restarted the count. (2) The reminder neither stayed at 20:01:34
     nor moved to 21:10: it came at 20:41:45, 20:21:35 and 20:41:52. All six evenings since 12-04 fit
     one reading, which is inferred: due at 20:01:35, every 24 hours from the app''s last write of its
@@ -1297,9 +1297,45 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: 'Yes, a stop notice came, on the eighth day. ONE install (one lesson at 03:07 on 2026-12-02,
+    never opened since), one slice: a fourth reconnect on 2026-12-12, online from 21:11:22 to 21:26:22,
+    read Firebase''s queue for the three days since 23:10 on 12-09. It held 7 messages, each with its
+    send time, and no sign of a dropped queue (EV-0259). What was received is what is known; a message
+    with a short lifetime could have expired unseen. (1) The stop notice. One push of the type passive_aggressive
+    from the server, "Fine. I get it." with "You’re over Spanish. I’ll pause the reminders.", first
+    sent at 19:01:35 on 2026-12-10, the eighth day without a lesson, and sent six times to the phone
+    that was off. A reminder had come on each of the seven days before it. The 2025 account of a series
+    of seven notifications and a stop at seven days fits that (EV-0050; the fit is inferred); the
+    five days told in 2022, 2024 and 2025 do not. Its words are not the CEO''s quote. (2) After it.
+    No practice push was received from 12-10 to 21:11 on 12-12, the churn-prevention pushes included,
+    which had come daily since 12-03. How long the pause lasts was not seen. One silent_tracking_push
+    came on 12-12 at 12:01:05, a kind this build does not hold (EV-0258); what it is for is not known.
+    (3) The count. A push receipt without a lesson did not restart it: the phone confirmed pushes
+    on 12-06 and 12-09. Whether it runs from the lesson or from the app''s last write of its user
+    copy on 12-03 is open, since both give 12-10; other kinds of contact were not tested. (4) The
+    reminder''s minute on 12-10 could not be tested, since no reminder was sent. The notice went out
+    one hour to the second before the minute at which the six evening reminders had been due (20:01:35);
+    why is not known. (5) The server''s re-post. None was sent after the deliveries of 22:55 on 12-09,
+    neither for the seven pushes that said resend_driver backend nor for the three that said client;
+    the expectation for the seven failed. The notice said client, and the phone set its own one-hour
+    follow-up for it (EV-0260). The stored arm for moving the re-send to the server was backend on
+    12-02 and in the copy fetched on 12-09 (EV-0257), so a changed arm does not explain the switch
+    as far as the phone''s copy tells; a rule by the count of days and a change for everyone still
+    fit. (6) On the phone. The notice was posted once, on the high-importance channel, as a message
+    with no button, and the icon stayed the default one (EV-0260). Three of the five expectations
+    written before the network came on failed. Not done: the simulator still has the stop on the
+    seventh day at the reminder''s hour, and the install''s replay data end on the seventh day (Q-082).
+    Not audited.'
+  confidence: observed
+  evidence:
+  - EV-0259
+  - EV-0260
+  - EV-0257
+  - EV-0258
+  - EV-0243
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata
     and privacy label, published teardowns and recordings): permission prompt timing, provisional authorization,
@@ -1436,7 +1472,7 @@ questions:
     register_device call after a grant through the debugging interface, a home message that was a
     candidate and was not shown, and a streak nudge in the scripts. Unknown and stated as such, on
     every platform: what the server sends after the seventh day without a lesson (our one install
-    had no stop notice by its seventh evening, Q-059) and at a return; any received web push or
+    had no stop notice by its seventh evening and got it on the eighth day, Q-059) and at a return; any received web push or
     email; the timing on iOS. Audited on 2026-12-10: 25 claims of D3, three skeptics each, 20
     upheld, 3 fixed, 2 reviewed, all applied; one fix moved a return on day 30 from resurrected to
     reactivated, as EV-0019 has it. The label is inferred: where an event is placed is the
@@ -1499,7 +1535,7 @@ questions:
     prevention among them, and one campaign push; those sent while the phone was off went out up to
     six times each; for the pushes of the first four days the server sent a silent re-post an hour
     after their delivery, which posted again what was still showing on the one evening watched;
-    and no stop notice was received by the seventh evening (the eighth day is unread, Q-059). (4)
+    and no stop notice was received by the seventh evening (the eighth day was read on 2026-12-12 and brought it, Q-059). (4)
     The split: the payload moves it. One key says who makes the one-hour copy (the server for six
     days, the phone on the seventh), others, seen only with payloads of our own, choose a channel
     of higher importance, a silent post or a drop, and a type the app does not know is still
@@ -1691,7 +1727,7 @@ questions:
     shaped as messages from Lily (12 of the 18 practice pushes carried a name and an avatar, and
     only Lily''s names a sender); and no stop notice received by the seventh day, with three
     readings in the report and the psychology file and four in the playbook, which counts a notice
-    that expired unseen as one, and the eighth day unread (Q-059). (4) The lines new in version 3 were audited the day they
+    that expired unseen as one, and the eighth day unread at the time (read on 2026-12-12, Q-059). (4) The lines new in version 3 were audited the day they
     were written, in two claim-audit runs: 103 claims with three votes each, 30 upheld, 50 fixed, 23
     reviewed (the report 53: 14, 25, 14; the psychology file 25: 5, 17, 3; the playbook 25: 11, 8,
     6). Every fix and review was applied or narrowed, and carried into the decision logic, the
@@ -1791,10 +1827,11 @@ questions:
     five confirmed pushes not repeated; 21 of 66 kinds shown or 44 dropped while the app is open;
     R-CHURN-PREVENTION-PUSH without EV-0243 in its list. (4) The stale not-read sentences outside
     D7 to D9 (workspace/audit/s33/unknowns-sweep.md, part 4). (5) The additions left out of report
-    version 3 (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2). (6) The yes
-    install''s stored arm for the re-send after the app rewrote its experiments on 2026-12-09: one
-    field, read offline from the snapshot q058-day7-offline, which tests whether a changed arm
-    explains the switch to resend_driver client on the seventh day. (7) What the P6 gate left
+    version 3 (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2). (6) Done on
+    2026-12-12 with Q-059''s read, and nothing is left of it: the yes install''s stored arm for the
+    re-send is still backend in the copy the app fetched on 2026-12-09 (EV-0257), so a changed arm
+    does not explain the switch to resend_driver client on the seventh day, as far as the phone''s
+    copy tells. (7) What the P6 gate left
     (workspace/audit/s36): no catalog entry for the Live Activity that was reported to show an ad;
     EV-0179 and EV-0170 to set against EV-0188 (whether the talk of 2024 says its campaign service
     is not the reminder pipeline, and that its themed sends were tests), the image of EV-0014 to
@@ -1804,6 +1841,24 @@ questions:
     which are not audited.'
   phase: P8
   deliverable: findings/REPORT.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0
+- id: Q-082
+  question: 'What does the simulator need after the read of the eighth to tenth day (Q-059), and
+    do the deliverables hold once it is built? (1) The stop: on the one install the notice came on
+    the eighth day without a lesson, one hour before the reminder''s minute, with no churn-prevention
+    push that day and no practice push in the two days read after it, while the rule has the published
+    seventh day at the reminder''s hour. Decide what becomes a rule behind a profile key and what
+    stays a named disagreement. (2) The server''s re-post: none was sent after 2026-12-09, for pushes
+    that said backend either. (3) The install''s replay data: the stop notice and the silent push
+    as entries of findings/sim/observed/q055-install.yaml, with the counts the tests pin. (4) Regenerate
+    the transcripts, the matrix and D3, whose text on what follows the first week is from before
+    the read, then check every number in the prose. (5) An audit of what the slice of Q-059 wrote,
+    in the longitudinal notes, D4, the catalog, the report, the psychology file and the playbook.'
+  phase: P5
+  deliverable: findings/sim/README.md
   priority: should
   status: open
   budget_slices: 2
