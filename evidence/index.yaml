@@ -261,7 +261,7 @@ evidence:
     h inexact follow-up alarm with no driver or client, none with backend, which also removed the pending
     one. practice_remind_me_later, early_bird, night_owl (2 each): shown on duolingo, no button, +1 h
     alarm; is_high_priority put the child on duolingo_high_priority (importance 4), the summary stayed
-    on duolingo. passive_aggressive (2): duolingo_haptic, no button, unhinged icon worker at once, both
+    on duolingo. passive_aggressive (2): duolingo_haptic for the base payload and duolingo_haptic_high_priority (importance 4) for the variant with is_high_priority (rows 07 and 08 of the artifact; added 2026-12-13), no button, unhinged icon worker at once, both
     icon alarms re-set, alias kept. streak_saver (3) at 21:25: id_streak_saver_wobble_ding_haptic (importance
     4), ''Save Streak'', midnight timeout only with client_hint, icon alarms re-set, alias kept. streak_earnback
     (2): id_practice_reminders_v2, no button, eligibility flag reaches the launch intent. app_icon_update
@@ -408,8 +408,8 @@ evidence:
   collected_by: osint-researcher
 - id: EV-0257
   kind: device-observation
-  title: 'The yes install''s stored re-send arm, fetched 2026-12-09 and read offline on 2026-12-12: still
-    backend, now treated (Q-059, Q-081)'
+  title: 'The yes install''s stored re-send arm, written 2026-12-09 while online, read offline on 2026-12-12:
+    still backend, now treated (Q-059, Q-081)'
   collected: '2026-12-12'
   source: duo-root (Android 13), the yes install of Q-040 run A; experiments.json in the app's files dir,
     pulled as root with the network held and read by name, arm fields only; run folder q059-reconnect-20261212
@@ -421,13 +421,17 @@ evidence:
     treated. notif_port_android_remove_resend_to_backend_v2 is condition backend, destiny backend, eligible
     True, treated True; on 2026-12-02 it was backend, backend, True, False. The eight other entries whose
     name holds resend or remove_and are control, as on 2026-12-02. Of the 64 entries listed for this install
-    on 2026-12-02, none changed its condition or destiny. Four notification experiments went from treated
-    False to True (notif_port_android_remove_resend_to_backend_v2, notif_android_fallback_communication_assets_v3,
+    on 2026-12-02, none changed its condition or destiny. Of those 64, four notification experiments went
+    from treated False to True (notif_port_android_remove_resend_to_backend_v2, notif_android_fallback_communication_assets_v3,
     notif_android_ssla_new_animated_assets, notif_streak_saver_live_animated_assets_test_v2), and android_onboarding_goal_labels
-    went from eligible and treated to neither. Limits. The file is the phone's copy of what the server
-    assigned at that fetch, not the server's own record. The three practice pushes of 2026-12-09 that
-    said resend_driver client were sent between 17:15 and 22:02 that day, before the fetch. What treated
-    records, and when between 2026-12-02 and the fetch each flag was set, was not read.
+    went from eligible and treated to neither. The other 494 entries were not listed on 2026-12-02, so
+    whether any of them changed was not read. Limits. The file is the phone's copy, not the server's own
+    record. It was written at 22:55:10 on 2026-12-09, about a second after the first of that evening's
+    64 deliveries and while the app was posting them (EV-0243, EV-0244); whether that write was a fetch
+    of the server's assignment or the app marking arms it had just used was not read. The three practice
+    pushes of 2026-12-09 that said resend_driver client were sent between 17:15 and 22:02 that day, before
+    the write. What treated records, and when between 2026-12-02 and the write each flag was set, was
+    not read (amended 2026-12-13 after an audit, Q-082).
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-arms.md
@@ -435,8 +439,8 @@ evidence:
   collected_by: chief
 - id: EV-0258
   kind: apk-static
-  title: 'Android 6.106.7: the string silent_tracking is nowhere in the build''s dex or resources, so
-    no push kind of that name (Q-059)'
+  title: 'Android 6.106.7: the string silent_tracking is in no dex, decoded resource or native library
+    of the build, so no push kind of that name (Q-059)'
   collected: '2026-12-12'
   source: ripgrep with fixed strings over the apktool smali tree of base.apk (10 smali folders, 89,166
     .smali files) and over the jadx tree, sources and resources; 2026-12-12
@@ -447,17 +451,19 @@ evidence:
     of the dex, so this build has no push kind whose id is silent_tracking_push; a push of that type is
     one the build does not know by name. base.apk holds eleven dex files, the ten of the smali tree and
     one under assets/audience_network, in which the strings tool finds no silent_tracking either; the
-    three split APKs hold no dex file (unzip -l, the same day). Limit, a string built at run time from
-    parts would not be found.
+    three split APKs hold no dex file (unzip -l, the same day). Added on 2026-12-13 (Q-082), a byte search
+    without regard to case finds no silent_tracking in the 30 native libraries of the arm64 split or in
+    base.apk's resources.arsc, where a control string matched in both; the two density splits hold no
+    library. Limit, a string built at run time from parts would not be found.
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-silent-tracking-search.md
-  sha256: ac7781bac74223b5abfa52173682e2abc0414671144816d71e07b615d58fcd30
+  sha256: 7a62a55b4785b692d15b03ae411fb149f8f534f8ba96b6228e215eb2309fdea4
   collected_by: chief
 - id: EV-0259
   kind: device-observation
-  title: 'Reconnect of 2026-12-12: Firebase''s queue for 12-09 23:10 to 12-12 21:11, 7 messages; the stop
-    notice on the eighth day, no re-post, no practice push (Q-059)'
+  title: 'Reconnect of 2026-12-12: Firebase''s queue of 12-09 23:10 to 12-12 21:11, 7 messages; the stop
+    notice sent on day 8, no server re-post, no practice push (Q-059)'
   collected: '2026-12-12'
   source: duo-root (Android 13), the yes install of Q-040 run A; scripts/harvest-rig.sh with observe-only
     Frida hooks read by scripts/harvest-events.py, the device's whole log; run folder q059-reconnect-20261212
@@ -469,8 +475,9 @@ evidence:
     and 21:11:30, each with its send time, and nothing more in the 15 minutes; no delivery without a type,
     which a dropped queue would give. (1) One push of type passive_aggressive, title ''Fine. I get it.'',
     body ''You’re over Spanish. I’ll pause the reminders.'', sent six times under one notification id,
-    with retry_count 0 to 5, at 19:01:35, 19:06:44, 19:17:45, 19:18:45, 19:33:45 and 20:21:56 on 2026-12-10,
-    the eighth day without a lesson. Its keys: resend_driver client; is_high_priority true, with google.original_priority
+    with retry_count 0 to 5, at 19:01:35, 19:06:44, 19:17:45, 19:18:45, 19:33:45 and 20:21:56 on 2026-12-10
+    in the install''s zone (US Eastern; 00:01:35 to 01:21:56 on 2026-12-11 in UTC), the eighth calendar
+    day in that zone without a lesson. Its keys: resend_driver client; is_high_priority true, with google.original_priority
     and google.delivered_priority normal; google.ttl 2419200; stale_notif_condition after_two; notif_grouping_condition
     type; num_streak_freezes 0; streak_earnback_eligible false; a communication object whose name is the
     title; collapsed and expanded payloads with one image. It has none of actions, is_churn_prevention_extra,
@@ -478,13 +485,18 @@ evidence:
     practice push of 12-09 carried. (2) One push of type silent_tracking_push, sent once at 12:01:05 on
     2026-12-12, with no title, body, timezone or resend_driver; its track object says is_silent true.
     (3) Not in the queue: any remove_and_resend_silent (ten pushes with a notification were delivered
-    at 22:55 on 12-09, seven of them with resend_driver backend, and none drew one); any push of type
-    practice sent on 12-10, 12-11 or 12-12 up to 21:11; any streak_saver or year_in_review. Neither of
-    the two types was among the 133 messages this install had received before (the earlier runs'' event
-    files hold neither string). The six evening reminders before were due at 20:01:35 (EV-0134, EV-0243);
-    the first send of the stop notice is one hour before that minute and second. Limits: this is what
+    at 22:55 on 12-09, seven of them with resend_driver backend, and none was received for any of them);
+    any push of type practice sent on 12-10, 12-11 or 12-12 up to 21:11; any streak_saver or year_in_review.
+    Neither of the two types was among the 133 real messages this install had received before (the event
+    files of the three earlier runs with real deliveries hold neither string; payloads of our own of the
+    type passive_aggressive were handed to a snapshot of the install in the Q-046 sweeps of 2026-12-09
+    and are not deliveries from the server). The evening reminders of 12-04 to 12-06 were first sent at
+    20:01:35, 20:01:35 and 20:01:34 (EV-0134), those of 12-07 to 12-09 at 20:41:45, 20:21:35 and 20:41:52
+    (EV-0243), 40, 20 and 40 minutes after 20:01:35; that all six were due at 20:01:35 is our reading.
+    The first send of the stop notice is one hour before that minute and second. Limits: this is what
     was received; a message with a lifetime shorter than its wait would have expired unseen (the seven
-    received had 28 days).'
+    received had 28 days). That no queue was dropped rests on one absent signal, a delivery without a
+    type; none of the seven carries a collapse key (amended 2026-12-13 after an audit, Q-082).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-queue.md
@@ -492,8 +504,8 @@ evidence:
   collected_by: chief
 - id: EV-0260
   kind: device-observation
-  title: 'Reconnect of 2026-12-12, the phone: the stop notice posted once on the high-importance channel,
-    no button, a one-hour follow-up set, icon unchanged (Q-059)'
+  title: 'Reconnect of 2026-12-12, the phone: stop notice posted once for its six deliveries, high-importance
+    channel, no button, follow-up set, icon unchanged (Q-059)'
   collected: '2026-12-12'
   source: duo-root (Android 13), the yes install of Q-040 run A; observe-only Frida hooks, dumpsys alarm,
     notification and package in three dumps (21:10, 21:13, 21:26), the device's whole log, stat on the
@@ -524,26 +536,30 @@ evidence:
   collected_by: chief
 - id: EV-0261
   kind: device-observation
-  title: Of 140 real deliveries to the yes install only the stop notice's six sends carried is_high_priority;
-    none carried an intended date (Q-082)
+  title: Of the 140 real deliveries the hooks recorded on the yes install, only the stop notice's six
+    sends carried is_high_priority; none an intended date (Q-082)
   collected: '2026-12-12'
   source: duo-root (Android 13), the yes install of Q-040 run A; the observe-only Frida hook files of
     the four runs with real deliveries (q043-harvest-20261203a, q055-reconnect-20261206, q058-reconnect-20261209,
     q059-reconnect-20261212), counted with scripts/harvest-events.py --payload
-  summary: ONE install, a count over what it RECEIVED, made on 2026-12-12 from the hook files of every
-    run in which real pushes were delivered; the hook records every key of each delivery's data map. Deliveries
+  summary: ONE install, a count over what it RECEIVED, made on 2026-12-12 from the hook files of the four
+    runs in which the hooks recorded real pushes (the nine hook files of the Q-046 sweeps of 2026-12-09
+    hold payloads of our own, 24 of 165 with is_high_priority and 2 with intendedReceiveDate by an auditor's
+    count, and are left out); the hook records every key of each delivery's data map. Deliveries
     per run, 16 on 2026-12-03, 53 on 12-06, 64 on 12-09 and 7 on 12-12, 140 in all, each with a send time.
     The key is_high_priority is in none of the 133 deliveries before 2026-12-12. It is in six of the seven
     of that day, the six sends of the passive_aggressive push (the stop notice), each with the value true,
     and not in the silent_tracking_push. No delivery of the 140 has a key whose name holds 'intended'
     (searched without regard to case; the code's key for an intended receive date is intendedReceiveDate).
     The key resend_driver is in 127 of the 140, and missing in the 13 silent deliveries (twelve remove_and_resend_silent
-    and the silent_tracking_push). Four earlier hook files of 2026-12-02 hold no delivery. It says nothing
-    about pushes that were sent and never received, or about other installs.
+    and the silent_tracking_push). Four earlier hook files of 2026-12-02 hold no delivery. Counted the
+    same way on 2026-12-13 (Q-082), has_decorators is in 12 of the 140, each time with the value true,
+    the twelve silent re-posts, and no delivery has a key whose name holds drop. The 140 deliveries are
+    36 pushes. It says nothing about pushes that were sent and never received, or about other installs.
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q082-payload-key-counts.md
-  sha256: 8ac905877c60511495d9f016fe1b17615cccc88bc2c881988cf03c0639c3ab59
+  sha256: 20c57db36898579dfcb8c1eb9691a474f8c03ff229e9e29ab1075e24e8dc6c8c
   collected_by: chief
 - id: EV-0262
   kind: device-observation
@@ -559,21 +575,24 @@ evidence:
     for the stop notice (a passive_aggressive push with resend_driver client, EV-0259, EV-0260): an inexact
     alarm, SHOW_FOLLOW_UP_NOTIFICATION, for 22:11:30.963 with a window of 45 minutes. Android killed the
     app''s process that had set it at 21:44:34 (empty for 1944 s) and started a new one at 22:13:34 for
-    WorkManager''s job service; nothing was posted then, and the alarm was still pending in reads of 22:14,
+    WorkManager''s job service, for the job that WorkManager''s own lines name as CalendarEventOTAWorker,
+    the hourly calendar job; nothing was posted then, and the alarm was still pending in reads of 22:14,
     22:18 and 22:34. At 22:54:43.528, 43 min 12 s after the alarm''s time and 1 min 47 s before its window''s
-    end, the app started FollowUpNotificationWorker and logged ''Re-pinging user with follow-up notification
-    (tag=passive_aggressive, id=0)''. It cancelled the notification and its group summary and posted both
+    end, the app enqueued FollowUpNotificationWorker, started it at 22:54:43.549 and logged ''Re-pinging
+    user with follow-up notification (tag=passive_aggressive, id=0)'' at .551. It cancelled the notification and its group summary and posted both
     again: id 0 on duolingo_high_priority with the same title and text, id -1 on duolingo. Android logged
     notification_alert for id 0 at 22:54:43.857 and muted the summary. The record in the dump of 22:58:34:
     mImportance HIGH, mIsInterruptive true, one airtime of 5705 ms in its stats, a timeout field of 48
     hours. No alarm of the app was left, so the copy set no further follow-up; no launcher alias was enabled
     (the default icon). The app wrote its widget state and WorkManager''s database at 22:54:43, and not
-    its Notifications record or its copy of the user. A prediction written into the watch log at 21:33,
+    its Notifications record or its copy of the user; a RefreshWidgetWorker started in the same moment,
+    an UnhingedAppIconUpdateWorker was scheduled after the re-ping, and a request of the app for the user
+    failed at 22:54:43.564 for want of a network (lines added to the artifact on 2026-12-13, Q-082). A prediction written into the watch log at 21:33,
     before the alarm''s time, held. Not seen: a tap; a copy after the notice was swiped away (it was still
-    in the shade); a phone in deep doze; whether the first post or the copy showed as a heads-up (read
-    from dumps and the log, not from the screen).'
+    in the shade); a phone in deep doze; whether the copy is also posted when the phone is online; whether
+    the first post or the copy showed as a heads-up (read from dumps and the log, not from the screen).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-follow-up.md
-  sha256: bb0f2389490ae8cf18d5b39f2161716f573969691b928cf7f15bf6776689dc83
+  sha256: 94046971d4eebd7c2b16f789903775d582dbe09ebfb92ec4ad291c1f2708f097
   collected_by: chief

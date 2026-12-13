@@ -1,6 +1,7 @@
-# What the server sent to our own install over eleven days, and what the phone did with it (Q-055,
-# Q-058, Q-059). This file is observation, not simulation: every entry is read from Firebase's send
-# times and from the phone's own log, and cites its evidence. All times are on the phone's clock.
+# What our own install received over eleven days, each message with the server's send time, and
+# what the phone did with it (Q-055, Q-058, Q-059). This file is observation, not simulation: every
+# entry is read from Firebase's send times and from the phone's own log, and cites its evidence. A
+# push sent with a lifetime shorter than its wait is not in it. All times are on the phone's clock.
 #
 # The same install as a scenario is scenarios/q055-install.yaml. tests/test_sim_replay.py sets one
 # beside the other, entry by entry:
@@ -14,8 +15,10 @@
 # A rule change that removes a disagreement fails the test until this file is brought along.
 scenario: q055-install
 start: '2026-12-02'
-# The last minute that was read. The phone went offline at 21:26:22 on 2026-12-12 and stayed on,
-# on the real clock, for its own follow-up alarm; it was powered off at 23:00:19 (EV-0262).
+# The last minute at which the phone was read. The server's sends were read to 21:26:22 on
+# 2026-12-12, when the network went off; the phone stayed on, on the real clock, for its own
+# follow-up alarm, and was powered off at 23:00:19 (EV-0262). The simulator has no send of the
+# server's between those two minutes, so the not-seen list does not lean on the difference.
 read_until: {day: 10, at: '23:00'}
 # The evening reminder's base time. From 2026-12-04 it was due every 24 hours after 20:01:34 on
 # 2026-12-03, when the app last wrote its copy of the user (EV-0134, EV-0243, EV-0244). Fed the
@@ -134,13 +137,15 @@ sends:
 # (`stop_after_days: 8`), and with it this day's three pushes have their rules. That day is the
 # scenario's statement, not a rule that was tested: the rule set keeps the published 7.
 - {day: 7, at: '17:15:41', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0243]}
-# The install's second push came in the stand-in's own slot that day: 18:32:26 against 18:32.
+# The stand-in 18:32 is the minute of this very push (churn_prevention_second_time), so this
+# match is a fit and tests nothing.
 - {day: 7, at: '18:32:26', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-SECOND, within_minutes: 61, sent: 6, evidence: [EV-0243]}
-# Held twice, on the install as in the simulator: 20:41:52 against 20:41. A message shaped as
+# Sent at 20:41:52, 40 minutes after the base 20:01:35; the distance rule, read from these
+# evenings, holds it twice, to 20:41 in the simulator. A message shaped as
 # coming from Lily, "I have a question. Are you ever coming back to practice Spanish?".
 - {day: 7, at: '20:41:52', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0243]}
-# The eighth day without a lesson: the stop notice, and no other push with words from that day or
-# from the two days read after it (EV-0259).
+# The eighth day without a lesson: the stop notice, and no other push with words sent on that
+# day, on the next or on 2026-12-12 up to 21:11 (EV-0259).
 - day: 8
   at: '19:01:35'
   type: passive_aggressive
@@ -149,8 +154,9 @@ sends:
   sent: 6
   simulated: '20:01'
   gap: >-
-    One hour before the reminder's base time, to the second: the reminders had been due at
-    20:01:35, and the simulator sends the notice at that minute. "Fine. I get it." with "You’re
+    One hour before the reminder's base time, to the second: 20:01:35, at which the reminders
+    were sent on 12-04 and 12-05 (EV-0134) and from which the distance rule, our reading, holds
+    those of 12-07 to 12-09; the simulator sends the notice at that minute. "Fine. I get it." with "You’re
     over Spanish. I’ll pause the reminders." Nothing held it: no other push was received from
     that day. One notice to one install gives no rule for the hour, and why it came an hour
     early is not known.

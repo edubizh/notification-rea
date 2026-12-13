@@ -4,14 +4,15 @@ title: Our own Android install, as it was for eleven days
 description: >-
   The one install whose real sends were read (Q-055, Q-058, Q-059): a trial user who allowed
   notifications, did one lesson at 03:07 on 2026-12-02 and never opened the app again. The phone
-  was off four times, and each time it came back Firebase handed over what the server had sent
-  meanwhile. At the first return the app reached the server without a lesson, and from then on the
+  was off five times; each of the first four times it came back, Firebase handed over what the
+  server had sent meanwhile and was still queued. At the first return the app reached the server without a lesson, and from then on the
   reminder kept that minute as its base. The settings are the install's own, as read from it:
   control for the phone's own re-send, the streak alarm and the re-asks; the server's re-post on;
   the pushes flagged churn prevention on; two streak freezes; a reminder delay of 24 hours and a
   stop on the eighth day without a lesson, both as measured. The gaps of the first day are left
   out, because nothing was due in them. From the seventh day the install's pushes left the
-  one-hour copy to the phone, and the server sent no re-post after that evening's return; the
+  one-hour copy to the phone, and no re-post was received for what that evening's return
+  delivered (EV-0259); the
   scenario keeps the server's re-post on throughout, and the observed file says so. After the
   fourth read the phone stayed on without a network, on the real clock, until it was powered off.
   What the server really sent is in findings/sim/observed/q055-install.yaml, and
@@ -35,6 +36,8 @@ profile:
   email: false
   streak_freezes: 2
   reminder_delay_hours: 24
+  # Measured on this install from one stop notice, first sent on its eighth day without a lesson
+  # (EV-0259); not the user's choice, and it carries no label in the transcript.
   stop_after_days: 8
   server_repost: true
   churn_prevention: true

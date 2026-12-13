@@ -126,14 +126,17 @@ notifications:
   trigger: The user has gone several days in a row without practicing.
   timing: >-
     Push: after 5 days without practice (CEO, 2022) or 7 days (CEO, 2023; retention lead, 2025).
-    No source says which day carries the notice. On our one Android install it was sent on the eighth
-    day without a lesson, after a reminder on each of the seven days before, at 19:01:35, one hour
-    before the minute at which the evening reminders had been due; no practice push was received
-    that day or in the two days read after it (EV-0259). Email: a "last reminder" on day 7 or 8 after
+    No source says which day carries the notice. On our one Android install it was first sent at
+    19:01:35 on the eighth day without a lesson, by the install's own calendar, and received on the
+    tenth, after a reminder for each of the seven days before (EV-0127, EV-0134, EV-0243, EV-0259).
+    That is one hour, to the second, before 20:01:35, at which the reminders of the second and
+    third day were sent (EV-0134); that the later ones were due at that second too is our reading.
+    No practice push was received from that day or from the two days and two hours read after it
+    (EV-0259). Email: a "last reminder" on day 7 or 8 after
     signup, in two logs of new signups who did no lessons (2024, 2026).
   suppression:
   - It is described as the last reminder "for now". What restarts the push reminders is not stated.
-  - On our install a push receipt without a lesson did not restart the count to the notice (the phone confirmed pushes on the fourth and the seventh day; EV-0243, EV-0259).
+  - On our install the deliveries of the fourth day, which the server knew of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). For those of the seventh day it is not shown that the server registered them (EV-0211).
   - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
   copy_examples:
   - "Fine. I get it. / You’re over Spanish. I’ll pause the reminders. (Android push of the type passive_aggressive received by our install, sent 2026-12-10)"
@@ -143,8 +146,8 @@ notifications:
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0243, EV-0259, EV-0260, EV-0262]
-  open_questions: [Q-035, Q-050, Q-051, Q-082]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0259, EV-0260, EV-0262]
+  open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
     they feel bad" (EV-0020). Both of his quotes are spoken, so the live push string may differ. The
@@ -152,17 +155,26 @@ notifications:
     progress email, and by one log the reminder emails themselves (EV-0053). The email logs come from
     new signups, so they show the notice counted from signup, not from a last lesson.
     On our own Android install: on its fifth, sixth and seventh day without a lesson the server sent
-    three practice pushes a day and no stop notice, up to 22:55 on the seventh day (EV-0243). On the
-    eighth day the notice came, as a server push of the type passive_aggressive, a kind the build
-    holds as a sibling of the practice reminder (EV-0121), with words that are not the CEO's quote.
-    It was sent six times to the phone that was off, marked is_high_priority, with resend_driver
-    client and no actions key (EV-0259). The phone posted it once on its high-importance channel as
-    a message with no button, and set its own one-hour follow-up alarm (EV-0260). Left on, offline
-    and on the real clock, the phone posted the notice again with a new alert when that alarm was
-    delivered, 43 minutes after its time and inside its window of 45 (EV-0262). Whether the count
-    ran from the lesson or from the app's last write of its user copy is open: both give that day.
-    How long the pause lasts was not seen. The Android push is observed on one install; the iOS
-    push surface is our reading, and no source read names a platform for the notice.
+    three practice pushes a day, and no stop notice was received up to 22:55 on the seventh day
+    (EV-0243). On the eighth day the notice was first sent, as a server push of the type
+    passive_aggressive, a kind the build holds as a sibling of the practice reminder (EV-0121), with
+    words that are not the CEO's quote. It was sent six times to the phone that was off, marked
+    is_high_priority, with resend_driver client and no actions key (EV-0259). The phone received it
+    on the tenth day, posted it once for its six deliveries on its high-importance channel as a
+    message with no button, and set its own one-hour follow-up alarm (EV-0260). Left on, with the
+    network off and on the real clock, the phone posted the notice again with a new alert when that
+    alarm was delivered, 43 minutes after its time and inside its window of 45 (EV-0262; one alarm,
+    on an emulator). What the count ran from is open (inferred; the arithmetic is in Q-059's
+    answer): the sign-up and the lesson were nine minutes apart, in the one session in which the
+    app was ever open, and the notice's day is the eighth after them (EV-0127); the app last wrote its copy of the user at
+    20:01:34 on the first day without a lesson, and the notice's first send is seven days less one
+    hour after that, to within a second (EV-0135, EV-0259). One install cannot separate the two.
+    How long the pause lasts was not seen. The label observed covers the Android push on one
+    install of 6.106.7 (2508); that this push is the notice Duolingo describes is read from its
+    words and from what followed it. The trigger and the days are published, the email surface is
+    published (EV-0052, EV-0053), and the iOS push surface is inferred: the server sends the
+    notice, and the public accounts speak of a phone and of push notifications without naming iOS
+    or Android (EV-0004, EV-0020, EV-0029).
 - id: N-STREAK-SAVER
   name: Streak saver
   surfaces: [android_push, ios_push]

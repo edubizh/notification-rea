@@ -121,7 +121,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 20:01 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0004, EV-0020, EV-0259, EV-0243 | contact_moves_reminder (inferred), resend_minutes (observed) | R-REMINDER-STOP-NOTICE |
+| 20:01 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0004, EV-0020, EV-0259, EV-0243, EV-0127, EV-0134 | contact_moves_reminder (inferred), resend_minutes (observed) | R-REMINDER-STOP-NOTICE |
 
 ### Days 9 to 10: nothing is sent
 

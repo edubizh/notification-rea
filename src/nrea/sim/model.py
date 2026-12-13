@@ -4,7 +4,10 @@ Everything loads from plain dicts, which come from ``findings/sim/rules.yaml`` a
 ``findings/sim/scenarios/*.yaml``. A value in a rule is either a literal or a reference to a named
 parameter, written ``$name`` or ``$name-1``. Parameters hold the values the evidence leaves open
 (the stop day, the streak-saver hour), each with its own confidence label and evidence. A parameter
-marked as a setting is the user's own choice (the reminder time): a scenario's profile may set it.
+marked as a setting is one a scenario's profile may state: the user's own choice (the reminder
+time), or a value that was measured for the scenario's install (the reminder's delay, the stop
+day). A value the scenario states carries no assumption label on the events it shapes; the
+scenario file says where it was measured.
 
 A rule may read another rule's events: it can follow them (the phone's one-hour copy of a push) or
 wait until one has happened (the streak alarm after its opt-in). Rules therefore run in dependency
