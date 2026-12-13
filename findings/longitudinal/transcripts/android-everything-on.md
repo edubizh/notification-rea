@@ -14,7 +14,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Parameter | Value | Label | Evidence | Note |
 |---|---|---|---|---|
 | reminder_delay_hours | 23.5 | published | EV-0042, EV-0043, EV-0004, EV-0033 | Duolingo's retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user's previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). With one lesson it cannot tell a delay of 24 hours from the clock time of the day before. Three more reminders of that install were timed (EV-0134, 2026-12-06): 20:01:35, 20:01:35 and 20:01:34 on the next three days, which is 24, 48 and 72 hours after the app last wrote its copy of the user, at a contact that was no lesson, and nowhere near the lesson's hour. So on that install the gap the server kept was 24 hours. The published 23.5 stays the value here. It is marked as a setting so that a scenario of an install whose delay was measured can state it, as q055-install does with 24; it is no choice of the user's. At 24 hours a learner who practices at the same minute every day gets no reminder in the simulator, because the lesson comes first at a tie. |
-| stop_after_days | 7 | published | EV-0004, EV-0050, EV-0020, EV-0033 | The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. |
+| stop_after_days | 7 | published | EV-0004, EV-0050, EV-0020, EV-0033, EV-0243, EV-0259 | The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. One measurement of our own is a day later: by the send times of what it received, the one install whose sends we read was sent a reminder on each of the seven days after its lesson and the stop notice on the eighth, 2026-12-10 (EV-0243, EV-0259). Two readings give that day and cannot be told apart on that install: seven reminders and then the notice, counted in days without a lesson; or seven days counted from 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, which is also what the reminder's hour followed. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; that is our reading. So the published 7 stays the value. It is marked as a setting so that a scenario of an install whose stop was measured can state it, as q055-install does with 8; it is no choice of the user's. |
 | local_reminder_time | 17:00 | inferred | EV-0085, EV-0047 | The minute of the day that the phone stores for each course language, at which its own practice reminder fires (EV-0085). That this minute is the user's reminder time, 17:00 for a new user (EV-0047), is our reading of the names. |
 | streak_saver_time | 22:00 | published | EV-0042, EV-0013 | Duolingo's retention PM, 2024: the streak saver goes out "at 10:00 at night" if the streak has not been extended. Read in a third-party transcript of the podcast, not checked against the audio. The device's local time is assumed (Q-033, Q-050). One measurement of our own: on the first evening without a lesson, the streak saver to a new trial user was sent at 22:28:34 on the phone's clock, 28 minutes after the published hour; the user held two freezes (EV-0131). Two more evenings were timed (EV-0134, 2026-12-06): 20:03:33 on both, each 1 minute 58 seconds after that day's reminder, with one freeze held and with none. So the hour is not one fixed minute for a user. Two readings fit those two evenings equally: the streak saver follows the reminder by two minutes, or both count from the same contact with the app. Three evenings of one install do not give the rule, and that install's streak has ended, so it will send no fourth. The value stays at the published 22:00, and observed/q055-install.yaml records the three evenings as disagreements (Q-054). |
 | freeze_used_time | 00:00 | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | A placeholder: the moment the missed day ends and its freeze is used (EV-0015). The push type streak_freeze_used exists in the app and in its settings (EV-0069, EV-0111), and as an iOS settings row (EV-0022), but no source gives the time it is sent. Our own install used both of its freezes on 2026-12-04 and 2026-12-05 and no push of that type reached it; every push that did arrive had a lifetime of 28 days, so one with a short lifetime could have expired unseen (EV-0134). The server's own count of freezes took its second step between 16:21 and 20:01 on the day after the missed one, not at midnight (EV-0134). |
@@ -74,7 +74,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 08:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 09:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 09:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-NOON |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
@@ -90,7 +90,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 00:00 | N-STREAK-FREEZE-USED Streak freeze used | push | server | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | freeze_used_time (inferred), streak_freezes (observed) | R-STREAK-FREEZE-USED |
 | 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 08:00 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 09:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 09:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 20:00 | user: lesson | | | | | | |
 
@@ -102,7 +102,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 | streak_freezes (observed) | R-ANDROID-ICON-EVENING |
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 | 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 | 22:00 | N-STREAK-ALARM Streak alarm | local | client | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-STREAK-ALARM |
@@ -116,7 +116,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 | 00:30 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111, EV-0157, EV-0137, EV-0145, EV-0149, EV-0151 | icon_midnight_check_time (inferred), streak_freezes (observed) | R-ANDROID-ICON-FROZEN |
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
-| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0104, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-ICON-NIGHT |
 | 22:00 | N-STREAK-SAVER Streak saver | push | server | published | EV-0042, EV-0013, EV-0068, EV-0069, EV-0132, EV-0135, EV-0159 | streak_saver_time (published), streak_freezes (observed) | R-STREAK-SAVER |
 | 22:00 | N-STREAK-ALARM Streak alarm | local | client | confirmed | EV-0077, EV-0080, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110 | streak_freezes (observed) | R-ANDROID-STREAK-ALARM |
@@ -128,7 +128,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 10 (Thu 2026-01-15): at_risk_wau, inactive 4 days, streak 0
@@ -137,7 +137,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 11 (Fri 2026-01-16): at_risk_wau, inactive 5 days, streak 0
@@ -146,7 +146,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 12 (Sat 2026-01-17): at_risk_wau, inactive 6 days, streak 0
@@ -155,14 +155,14 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 17:00 | N-PRACTICE-REMINDER Daily practice reminder | local | client | confirmed | EV-0080, EV-0085, EV-0109, EV-0110 | local_reminder_time (inferred) | R-ANDROID-LOCAL-PRACTICE-REMINDER |
 | 19:30 | N-PRACTICE-REMINDER Daily practice reminder, haptic channel | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER + R-ANDROID-HAPTIC-AR-WAU |
-| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245 |  | R-ANDROID-RESEND-PRACTICE |
+| 20:30 | N-PRACTICE-REMINDER Daily practice reminder | local | client | inferred | EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262 |  | R-ANDROID-RESEND-PRACTICE |
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151 |  | R-ANDROID-ICON-LOST-STREAK |
 
 ### Day 13 (Sun 2026-01-18): at_risk_wau, inactive 7 days, streak 0
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
-| 19:30 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | unknown | inferred | EV-0004, EV-0020 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
+| 19:30 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | server | inferred | EV-0004, EV-0020, EV-0259, EV-0243 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
 
 ### Days 14 to 15: nothing is sent
 

@@ -143,7 +143,7 @@ notifications:
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0243, EV-0259, EV-0260]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0243, EV-0259, EV-0260, EV-0262]
   open_questions: [Q-035, Q-050, Q-051, Q-082]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
@@ -157,7 +157,9 @@ notifications:
     holds as a sibling of the practice reminder (EV-0121), with words that are not the CEO's quote.
     It was sent six times to the phone that was off, marked is_high_priority, with resend_driver
     client and no actions key (EV-0259). The phone posted it once on its high-importance channel as
-    a message with no button, and set its own one-hour follow-up alarm (EV-0260). Whether the count
+    a message with no button, and set its own one-hour follow-up alarm (EV-0260). Left on, offline
+    and on the real clock, the phone posted the notice again with a new alert when that alarm was
+    delivered, 43 minutes after its time and inside its window of 45 (EV-0262). Whether the count
     ran from the lesson or from the app's last write of its user copy is open: both give that day.
     How long the pause lasts was not seen. The Android push is observed on one install; the iOS
     push surface is our reading, and no source read names a platform for the notice.

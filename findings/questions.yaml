@@ -1321,14 +1321,17 @@ questions:
     why is not known. (5) The server''s re-post. None was sent after the deliveries of 22:55 on 12-09,
     neither for the seven pushes that said resend_driver backend nor for the three that said client;
     the expectation for the seven failed. The notice said client, and the phone set its own one-hour
-    follow-up for it (EV-0260). The stored arm for moving the re-send to the server was backend on
+    follow-up for it (EV-0260). Left on, offline and on the real clock, the phone posted the notice
+    again with a new alert when that alarm was delivered, at 22:54:43, 43 minutes after its time
+    and inside its window; the emulator was powered off at 23:00:19 (EV-0262, read in the next
+    session). The stored arm for moving the re-send to the server was backend on
     12-02 and in the copy fetched on 12-09 (EV-0257), so a changed arm does not explain the switch
     as far as the phone''s copy tells; a rule by the count of days and a change for everyone still
     fit. (6) On the phone. The notice was posted once, on the high-importance channel, as a message
     with no button, and the icon stayed the default one (EV-0260). Three of the five expectations
-    written before the network came on failed. Not done: the simulator still has the stop on the
-    seventh day at the reminder''s hour, and the install''s replay data end on the seventh day (Q-082).
-    Not audited.'
+    written before the network came on failed. Built since, the same evening (Q-082): the scenario
+    q055-install states the eighth day as its stop, and the install''s replay data run to the
+    tenth day. Not audited.'
   confidence: observed
   evidence:
   - EV-0259
@@ -1336,6 +1339,7 @@ questions:
   - EV-0257
   - EV-0258
   - EV-0243
+  - EV-0262
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata
     and privacy label, published teardowns and recordings): permission prompt timing, provisional authorization,
@@ -1825,7 +1829,8 @@ questions:
     of the actions key, with why a push that named Start lesson showed the snooze. (3) Four places
     where files disagree: the reminder''s distance rule to within 17 seconds or 20; three, four or
     five confirmed pushes not repeated; 21 of 66 kinds shown or 44 dropped while the app is open;
-    R-CHURN-PREVENTION-PUSH without EV-0243 in its list. (4) The stale not-read sentences outside
+    R-CHURN-PREVENTION-PUSH without EV-0243 in its list (the last of the four was done on 2026-12-12
+    with Q-082). (4) The stale not-read sentences outside
     D7 to D9 (workspace/audit/s33/unknowns-sweep.md, part 4). (5) The additions left out of report
     version 3 (workspace/audit/s33, delta-code.md part 2 and d7-week.md part 2). (6) Done on
     2026-12-12 with Q-059''s read, and nothing is left of it: the yes install''s stored arm for the
@@ -1860,6 +1865,6 @@ questions:
   phase: P5
   deliverable: findings/sim/README.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1

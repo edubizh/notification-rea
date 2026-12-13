@@ -64,7 +64,8 @@ def simulate(scenario: Scenario, ruleset: RuleSet) -> list[Event]:
             events.append(_user_event(scenario, back, "phone on"))
     for first, back in scenario.offline:
         events.append(_user_event(scenario, first, "network off"))
-        if back < scenario.end:
+        # A span that ends where the phone goes off does not bring the network back.
+        if back < scenario.end and not scenario.is_off(back):
             events.append(_user_event(scenario, back, "network on"))
     events += [_user_event(scenario, at, "contact") for at in scenario.contacts]
     events += [_user_event(scenario, at, "open") for at in scenario.opens]

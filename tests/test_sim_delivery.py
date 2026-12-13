@@ -358,3 +358,19 @@ def test_the_timeline_shows_the_network_going_and_coming_back() -> None:
     user = one_lesson(days=3, no_network=[span((1, "08:00"), (1, "20:00"))])
     shown = [(e.day, f"{e.at:%H:%M}", e.emits) for e in simulate(user, ruleset()) if e.day == 1]
     assert shown == [(1, "08:00", "network off"), (1, "20:00", "network on")]
+
+
+def test_a_phone_powered_off_without_a_network_does_not_get_it_back() -> None:
+    # The span without a network ends where the phone goes off: nothing comes back at that
+    # minute. The network is there again when the phone is.
+    user = one_lesson(
+        days=3,
+        no_network=[span((1, "08:00"), (1, "12:00"))],
+        phone_off=[span((1, "12:00"), (1, "20:00"))],
+    )
+    shown = [(e.day, f"{e.at:%H:%M}", e.emits) for e in simulate(user, ruleset()) if e.day == 1]
+    assert shown == [
+        (1, "08:00", "network off"),
+        (1, "12:00", "phone off"),
+        (1, "20:00", "phone on"),
+    ]

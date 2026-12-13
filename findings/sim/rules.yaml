@@ -34,6 +34,11 @@
 # sends (`spacing`), a second churn-prevention push once the streak is lost, a silent re-post that
 # is sent once (`silent`), and one follow-up per tag for the phone's own copy (`latest`). Each is
 # inferred from the one install. The free freeze now needs a streak (EV-0152).
+# State after Q-059 (2026-12-12, built in Q-082): the same install's eighth to tenth day. The stop
+# notice came on the eighth day, as a push from the server, an hour before the reminder's minute,
+# and no practice push was received after it. The stop day is now a setting that a scenario may
+# state (q055-install: 8); the published 7 stays the value. The notice's hour and the server's
+# re-posts that did not come after 2026-12-09 are disagreements in observed/q055-install.yaml.
 version: 1
 params:
   reminder_delay_hours:
@@ -75,8 +80,9 @@ params:
   stop_after_days:
     value: 7
     confidence: published
-    evidence: [EV-0004, EV-0050, EV-0020, EV-0033]
-    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7.'
+    evidence: [EV-0004, EV-0050, EV-0020, EV-0033, EV-0243, EV-0259]
+    setting: true
+    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. One measurement of our own is a day later: by the send times of what it received, the one install whose sends we read was sent a reminder on each of the seven days after its lesson and the stop notice on the eighth, 2026-12-10 (EV-0243, EV-0259). Two readings give that day and cannot be told apart on that install: seven reminders and then the notice, counted in days without a lesson; or seven days counted from 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, which is also what the reminder''s hour followed. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; that is our reading. So the published 7 stays the value. It is marked as a setting so that a scenario of an install whose stop was measured can state it, as q055-install does with 8; it is no choice of the user''s.'
   streak_saver_time:
     value: '22:00'
     confidence: published
@@ -249,7 +255,7 @@ rules:
 - id: R-REMINDER-STOP-NOTICE
   emits: N-REMINDER-STOP-NOTICE
   surface: push
-  decided_by: unknown
+  decided_by: server
   at: {after_last_session_hours: {hours: $reminder_delay_hours, contacts: $contact_moves_reminder}}
   when:
     push_permission: true
@@ -257,19 +263,29 @@ rules:
     inactive_days_max: $stop_after_days
     profile: {smart_scheduling: true}
   confidence: inferred
-  evidence: [EV-0004, EV-0020]
+  evidence: [EV-0004, EV-0020, EV-0259, EV-0243]
   reasoning: >-
     Labeled inferred since the audit of 2026-12-08 (Q-080): the stop and its last message are
-    published, the day of that message and who sends it are not.
+    published, the day of that message is not.
     The CEO describes a last message which says that the reminders will stop for now, after 5 days
     (2022) or 7 days (2023) without practice. It is modeled as the send of the stop day itself, at
     the usual reminder time, and as the last practice reminder. Whether it comes on that day or on
     the next is not stated. This rule says nothing about email or about other kinds of push. It is
-    the rule for a user with smart scheduling on.
+    the rule for a user with smart scheduling on. The notice was received once, on one install
+    (EV-0259): a push from the server of the type passive_aggressive, first sent at 19:01:35 on
+    the eighth day without a lesson, after a reminder for each of the seven days before
+    (EV-0243), and sent six times on the practice push's ladder to the phone that was off. So
+    decided_by says server. On that install the day is one later than this rule's value, and the
+    scenario q055-install states it (stop_after_days). The hour is one hour before the minute and
+    second at which that install's reminders had been due. One notice gives no rule for that:
+    the simulator keeps the reminder's minute, and observed/q055-install.yaml records the hour
+    as a disagreement. No practice push of any kind was received from the notice's day or from
+    the two days read after it, which is what the reminder's and the churn-prevention pushes'
+    rules give. How long the pause lasts, and what ends it besides a lesson, was not seen.
 - id: R-REMINDER-STOP-NOTICE-FIXED
   emits: N-REMINDER-STOP-NOTICE
   surface: push
-  decided_by: unknown
+  decided_by: server
   at: {daily_at: $reminder_time}
   when:
     push_permission: true
@@ -277,13 +293,15 @@ rules:
     inactive_days_max: $stop_after_days
     profile: {smart_scheduling: false}
   confidence: inferred
-  evidence: [EV-0004, EV-0020]
+  evidence: [EV-0004, EV-0020, EV-0259]
   reasoning: >-
     Labeled inferred, as R-REMINDER-STOP-NOTICE is, and because no source speaks of fixed-time
     reminders (Q-080).
     The same notice as R-REMINDER-STOP-NOTICE, for a user with smart scheduling off. The CEO describes
     the stop and its last message for reminders in general (EV-0004, EV-0020), so the notice is taken
-    to end the fixed-time reminders as well, at the time those reminders come.
+    to end the fixed-time reminders as well, at the time those reminders come. The one notice that
+    was received went to an install with smart scheduling on, as a push from the server
+    (EV-0259); that a user with the switch off gets it the same way is assumed.
 - id: R-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: push
@@ -343,7 +361,7 @@ rules:
     inactive_days_max: $stop_after_days-1
     profile: {churn_prevention: true}
   confidence: inferred
-  evidence: [EV-0126, EV-0134, EV-0118, EV-0020]
+  evidence: [EV-0126, EV-0134, EV-0118, EV-0020, EV-0243, EV-0259]
   reasoning: >-
     On the one install whose sends we read, the server sent a second push of the type practice on
     each of the four days after the lesson, flagged is_churn_prevention_extra in its payload: first
@@ -352,9 +370,10 @@ rules:
     much is observed. The rest is our reading, hence inferred: that it
     comes on every day without a lesson so far, from the first day after the last active one; that
     it ends when the reminders end (EV-0020); and its hour, a stand-in near the reminder time the
-    install stores (EV-0118). On that install it did not end on the seventh day without a lesson,
-    which got two such pushes and no stop notice (EV-0243); the rule keeps the published stop, and
-    observed/q055-install.yaml records the seventh day as a disagreement. Who gets it is
+    install stores (EV-0118). On that install it came through the seventh day without a lesson,
+    twice on that day (EV-0243), and none was received from the eighth, the day of the stop
+    notice, or from the two days read after it (EV-0259): it ended with the reminders, as the
+    rule has it, on the stop day that the scenario q055-install states. Who gets it is
     not known. That install was a new trial user with one lesson, so the profile key
     churn_prevention says whether a scenario's user is sent it. Once the streak is lost a second
     one comes each day, R-CHURN-PREVENTION-SECOND.
@@ -371,7 +390,7 @@ rules:
     inactive_days_max: $stop_after_days-1
     profile: {churn_prevention: true}
   confidence: inferred
-  evidence: [EV-0134, EV-0243, EV-0126, EV-0131]
+  evidence: [EV-0134, EV-0243, EV-0126, EV-0131, EV-0259]
   reasoning: >-
     On the one install whose sends we read, a second push flagged is_churn_prevention_extra came
     on each of the four days after the streak's last evening, first sent at 18:02, 19:32, 19:02
@@ -382,7 +401,8 @@ rules:
     count is three on every one of its seven days, the reminder, the first churn-prevention push
     and either the streak saver, while there was a streak to save, or this push (EV-0131,
     EV-0134, EV-0243); one campaign push on the sixth day is beside that count. Its hour is a stand-in on a half-hour grid. Like the first one it is taken to end
-    with the reminders, which the install's seventh day did not show (EV-0243). Who gets it is
+    with the reminders. On the install it did: one on the seventh day (EV-0243), and none
+    received from the eighth, the day of the stop notice (EV-0259). Who gets it is
     not known, so it sits behind the same profile key. One of the four carried a two-hour timer
     and the words "Claim a bonus chest with a quick lesson!" (EV-0243); the simulator does not
     model what a push says.
@@ -401,7 +421,7 @@ rules:
     lesson_today: false
     profile: {server_repost: true}
   confidence: inferred
-  evidence: [EV-0129, EV-0119, EV-0126, EV-0131, EV-0080, EV-0243, EV-0244]
+  evidence: [EV-0129, EV-0119, EV-0126, EV-0131, EV-0080, EV-0243, EV-0244, EV-0259]
   reasoning: >-
     One hour after the phone confirmed a practice push, the server sent a silent push of the type
     remove_and_resend_silent that names it, and the phone posted the notification again with a new
@@ -422,7 +442,14 @@ rules:
     simulator does not keep the shade, so it lists every re-post that reaches a phone that was
     on, and it reads a lesson since the push as the notification gone, as it does for the phone's
     own copy; whether the server still sends the silent push after a lesson was not seen. No
-    second re-post came an hour after the first (EV-0131).
+    second re-post came an hour after the first (EV-0131). After the phone's return of
+    2026-12-09 none came at all: ten pushes with a notification were delivered that evening,
+    seven of them with resend_driver=backend, and the queue read three days later held no silent
+    re-post (EV-0259). Why is not known. A stop by the count of days and a change on the server
+    both fit, and the pushes first sent that day said resend_driver=client. The rule is kept as
+    it is: the scenario q055-install has one switch for the whole run and keeps it on, and
+    observed/q055-install.yaml lists the nine re-posts the simulator sends that evening as not
+    seen.
 - id: R-SERVER-REPOST-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: push
@@ -714,7 +741,7 @@ rules:
     lesson_today: false
     profile: {targeted_local_resend: false, server_repost: false}
   confidence: inferred
-  evidence: [EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245]
+  evidence: [EV-0078, EV-0079, EV-0092, EV-0155, EV-0156, EV-0239, EV-0244, EV-0245, EV-0260, EV-0262]
   reasoning: >-
     For each push it shows and has not dropped, the phone runs a scheduling worker under the
     push's tag, and a later push of the same tag replaces that work (EV-0079). Read as raw
@@ -739,10 +766,16 @@ rules:
     (EV-0155, EV-0239). The simulator has no shade, and reads a lesson since the push as the push
     gone; that is our reading. The copy is inexact unless exact alarms and
     notif_resend_use_exact_alarm_v2 allow it (EV-0092): in both runs its alarm had a window of 45
-    minutes and fired when the clock was moved past the window's end (EV-0239, EV-0245), so when
-    Android fires it on a real clock was not seen. The simulator keeps the hour exact. Not modeled: the
+    minutes and fired when the clock was moved past the window's end (EV-0239, EV-0245). On a
+    real clock one such alarm was seen, the copy of the stop notice on the same install: set for
+    one hour after the post with the same window, it was delivered 43 minutes after its time,
+    with the phone offline, and the phone posted the notice again with a new alert and set no
+    further alarm (EV-0260, EV-0262). The simulator keeps the hour exact. Not modeled: the
     copies of other types (the stop notice, a campaign push), and whether a push of another tag
-    replaces the alarm.
+    replaces the alarm. The stop notice's copy has no rule for two reasons: the one install that
+    showed it had the server's re-post on for six days and then pushes that said client, which
+    one switch per user cannot follow, and what the notice's payload says for a user whose
+    pushes name the server is not known.
 - id: R-ANDROID-RESEND-PRACTICE-TARGETED
   emits: N-PRACTICE-REMINDER
   surface: local
