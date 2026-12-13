@@ -261,14 +261,16 @@ evidence:
     h inexact follow-up alarm with no driver or client, none with backend, which also removed the pending
     one. practice_remind_me_later, early_bird, night_owl (2 each): shown on duolingo, no button, +1 h
     alarm; is_high_priority put the child on duolingo_high_priority (importance 4), the summary stayed
-    on duolingo. passive_aggressive (2): duolingo_haptic for the base payload and duolingo_haptic_high_priority (importance 4) for the variant with is_high_priority (rows 07 and 08 of the artifact; added 2026-12-13), no button, unhinged icon worker at once, both
-    icon alarms re-set, alias kept. streak_saver (3) at 21:25: id_streak_saver_wobble_ding_haptic (importance
-    4), ''Save Streak'', midnight timeout only with client_hint, icon alarms re-set, alias kept. streak_earnback
-    (2): id_practice_reminders_v2, no button, eligibility flag reaches the launch intent. app_icon_update
-    (3): never posted; alias to InactiveBlobFish, then PreStreakSaver5; deprecated pre_streak_saver_1
-    did nothing. 16 held, 1 partly, 0 failed, 2 not testable (19:xx gate: clock at 21; empty title: a
-    literal placeholder was sent). Partly: streak_saver drew no custom timer view; cause verified in code:
-    the view needs collapsed_payload keys (tjt.smali 2942); the timer key only set the timeout.'
+    on duolingo. passive_aggressive (2): duolingo_haptic for the base payload and duolingo_haptic_high_priority
+    (importance 4) for the variant with is_high_priority (rows 07 and 08 of the artifact; added 2026-12-13),
+    no button, unhinged icon worker at once, both icon alarms re-set, alias kept. streak_saver (3) at
+    21:25: id_streak_saver_wobble_ding_haptic (importance 4), ''Save Streak'', midnight timeout only with
+    client_hint, icon alarms re-set, alias kept. streak_earnback (2): id_practice_reminders_v2, no button,
+    eligibility flag reaches the launch intent. app_icon_update (3): never posted; alias to InactiveBlobFish,
+    then PreStreakSaver5; deprecated pre_streak_saver_1 did nothing. 16 held, 1 partly, 0 failed, 2 not
+    testable (19:xx gate: clock at 21; empty title: a literal placeholder was sent). Partly: streak_saver
+    drew no custom timer view; cause verified in code: the view needs collapsed_payload keys (tjt.smali
+    2942); the timer key only set the timeout.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q046-compare/g1.checked.md
@@ -427,7 +429,7 @@ evidence:
     went from eligible and treated to neither. The other 494 entries were not listed on 2026-12-02, so
     whether any of them changed was not read. Limits. The file is the phone's copy, not the server's own
     record. It was written at 22:55:10 on 2026-12-09, about a second after the first of that evening's
-    64 deliveries and while the app was posting them (EV-0243, EV-0244); whether that write was a fetch
+    64 deliveries and a second before the app's first post at 22:55:11 (EV-0243, EV-0244); whether that write was a fetch
     of the server's assignment or the app marking arms it had just used was not read. The three practice
     pushes of 2026-12-09 that said resend_driver client were sent between 17:15 and 22:02 that day, before
     the write. What treated records, and when between 2026-12-02 and the write each flag was set, was
@@ -489,8 +491,8 @@ evidence:
     any push of type practice sent on 12-10, 12-11 or 12-12 up to 21:11; any streak_saver or year_in_review.
     Neither of the two types was among the 133 real messages this install had received before (the event
     files of the three earlier runs with real deliveries hold neither string; payloads of our own of the
-    type passive_aggressive were handed to a snapshot of the install in the Q-046 sweeps of 2026-12-09
-    and are not deliveries from the server). The evening reminders of 12-04 to 12-06 were first sent at
+    type passive_aggressive were handed to a snapshot of the install in the Q-046 sweep g1 of 2026-12-09,
+    rows 07 and 08, and are not deliveries from the server). The evening reminders of 12-04 to 12-06 were first sent at
     20:01:35, 20:01:35 and 20:01:34 (EV-0134), those of 12-07 to 12-09 at 20:41:45, 20:21:35 and 20:41:52
     (EV-0243), 40, 20 and 40 minutes after 20:01:35; that all six were due at 20:01:35 is our reading.
     The first send of the stop notice is one hour before that minute and second. Limits: this is what
@@ -526,13 +528,16 @@ evidence:
     record, its XP summaries, an HTTP and an image cache and WorkManager''s database; it did not write
     its copy of the user (last written 20:01:34 on 2026-12-03), its streak states (2026-12-06) or its
     experiments (2026-12-09). Limits: the phone was read from dumps and the log, not from its screen;
-    the screenshot of 21:13 shows the home screen with the app''s small icon in the status bar. Whether
-    the alert showed as a heads-up was not seen. The timeout is a field of the record; the clock was not
-    moved past it.'
+    the screenshot of 21:13 shows the home screen with the app''s small icon in the status bar. The
+    timeout is a field of the record; the clock was not moved past it. Amended 2026-12-13 (P5 gate).
+    Until then this summary said that a heads-up was not seen. Android''s own log has the notice''s
+    heads-up status on at 21:11:30.598 and off at 21:11:36.319, 5.7 seconds, and the record''s one
+    airtime is 5628 ms in dumps 02 and 03 (the two log lines were added to the artifact); no screenshot
+    was taken in those seconds.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-phone-notes.md
-  sha256: f4f7188c1acf1f6137bccdbd684c7856f65d77ffe2fb031194d2ead1b52d11a7
+  sha256: f3133b5121de338f4b891caddf38b8d1ce5d6649ca5d079c9e47a93985621898
   collected_by: chief
 - id: EV-0261
   kind: device-observation
@@ -543,11 +548,11 @@ evidence:
     the four runs with real deliveries (q043-harvest-20261203a, q055-reconnect-20261206, q058-reconnect-20261209,
     q059-reconnect-20261212), counted with scripts/harvest-events.py --payload
   summary: ONE install, a count over what it RECEIVED, made on 2026-12-12 from the hook files of the four
-    runs in which the hooks recorded real pushes (the nine hook files of the Q-046 sweeps of 2026-12-09
-    hold payloads of our own, 24 of 165 with is_high_priority and 2 with intendedReceiveDate by an auditor's
-    count, and are left out); the hook records every key of each delivery's data map. Deliveries
-    per run, 16 on 2026-12-03, 53 on 12-06, 64 on 12-09 and 7 on 12-12, 140 in all, each with a send time.
-    The key is_high_priority is in none of the 133 deliveries before 2026-12-12. It is in six of the seven
+    runs in which the hooks recorded real pushes (the nine Q-046 hook files of 2026-12-09, runA, probeB
+    and sweeps g1 to g7, hold payloads of our own, 24 of 165 with is_high_priority and 2 with intendedReceiveDate by an auditor's
+    count, and are left out); the hook records every key of each delivery's data map. Deliveries per run,
+    16 on 2026-12-03, 53 on 12-06, 64 on 12-09 and 7 on 12-12, 140 in all, each with a send time. The
+    key is_high_priority is in none of the 133 deliveries before 2026-12-12. It is in six of the seven
     of that day, the six sends of the passive_aggressive push (the stop notice), each with the value true,
     and not in the silent_tracking_push. No delivery of the 140 has a key whose name holds 'intended'
     (searched without regard to case; the code's key for an intended receive date is intendedReceiveDate).
@@ -579,20 +584,48 @@ evidence:
     the hourly calendar job; nothing was posted then, and the alarm was still pending in reads of 22:14,
     22:18 and 22:34. At 22:54:43.528, 43 min 12 s after the alarm''s time and 1 min 47 s before its window''s
     end, the app enqueued FollowUpNotificationWorker, started it at 22:54:43.549 and logged ''Re-pinging
-    user with follow-up notification (tag=passive_aggressive, id=0)'' at .551. It cancelled the notification and its group summary and posted both
-    again: id 0 on duolingo_high_priority with the same title and text, id -1 on duolingo. Android logged
-    notification_alert for id 0 at 22:54:43.857 and muted the summary. The record in the dump of 22:58:34:
-    mImportance HIGH, mIsInterruptive true, one airtime of 5705 ms in its stats, a timeout field of 48
-    hours. No alarm of the app was left, so the copy set no further follow-up; no launcher alias was enabled
-    (the default icon). The app wrote its widget state and WorkManager''s database at 22:54:43, and not
-    its Notifications record or its copy of the user; a RefreshWidgetWorker started in the same moment,
-    an UnhingedAppIconUpdateWorker was scheduled after the re-ping, and a request of the app for the user
-    failed at 22:54:43.564 for want of a network (lines added to the artifact on 2026-12-13, Q-082). A prediction written into the watch log at 21:33,
-    before the alarm''s time, held. Not seen: a tap; a copy after the notice was swiped away (it was still
-    in the shade); a phone in deep doze; whether the copy is also posted when the phone is online; whether
-    the first post or the copy showed as a heads-up (read from dumps and the log, not from the screen).'
+    user with follow-up notification (tag=passive_aggressive, id=0)'' at .551. It cancelled the notification
+    and its group summary and posted both again: id 0 on duolingo_high_priority with the same title and
+    text, id -1 on duolingo. Android logged notification_alert for id 0 at 22:54:43.857 and muted the
+    summary. The record in the dump of 22:58:34: mImportance HIGH, mIsInterruptive true, one airtime of
+    5705 ms in its stats, a timeout field of 48 hours. No alarm of the app was left, so the copy set no
+    further follow-up; no launcher alias was enabled (the default icon). The app wrote its widget state
+    and WorkManager''s database at 22:54:43, and not its Notifications record or its copy of the user;
+    a RefreshWidgetWorker started in the same moment, an UnhingedAppIconUpdateWorker was scheduled after
+    the re-ping, and a request of the app for the user failed at 22:54:43.564 for want of a network (lines
+    added to the artifact on 2026-12-13, Q-082). A prediction written into the watch log at 21:33, before
+    the alarm''s time, held. Not seen: a tap; a copy after the notice was swiped away (it was still in
+    the shade); a phone in deep doze; whether the copy is also posted when the phone is online. Amended
+    2026-12-13 (P5 gate). Until then this list also held whether either post showed as a heads-up.
+    Android''s own log has the notice''s heads-up status on and off for both posts, from 21:11:30.598
+    to 21:11:36.319 for the first and from 22:54:44.124 to 22:54:49.832 for the copy, about 5.7 seconds
+    each, which are the airtimes of 5628 and 5705 ms in the two records (the log lines were added to
+    the artifact); the screen itself was not watched.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-follow-up.md
-  sha256: 94046971d4eebd7c2b16f789903775d582dbe09ebfb92ec4ad291c1f2708f097
+  sha256: 0aec77f2398322571771c735d77b9d06e3f95c3bf32bf008edb16b8866c87581
+  collected_by: chief
+- id: EV-0263
+  kind: publication
+  title: 'Duolingo blog, growth model (2023), read again: a returning At Risk WAU user is Current in its
+    formulas (Q-070)'
+  collected: '2026-12-13'
+  source: https://blog.duolingo.com/growth-model-duolingo/ (Erin Gustafson, Feb 17, 2023); read via a
+    web-fetch agent on 2026-12-13, and by a claim-audit skeptic the same evening; the same page as EV-0019
+  summary: 'The same page as EV-0019, read a second time on 2026-12-13 for its transitions. The page gives
+    seven states. Its appendix formulas move a user who was At Risk WAU the day before and is active today
+    to Current (the term AtRiskWAU of the day before times iWAURR in the formula for Current), a user
+    who was At Risk MAU to Reactivated (ReactivationRate times AtRiskMAU of the day before), and a Dormant
+    user to Resurrected. The page says each inactive state ''has two transitions out of that state'',
+    and that learners At Risk MAU ''can stay inactive or transition to Reactivated''. No formula moves
+    a user from At Risk WAU to Reactivated. Definitions as worded there: Current is active today and in
+    the past week; Reactivated is active today and in the past month but not the past week; At Risk WAU
+    lasts ''for their first 7 days of inactivity''; At Risk MAU ''can remain for up to 22 days''; Dormant
+    is ''inactive for at least 30 days''. Limits: the page does not say whether ''the past week'' counts
+    today, and it does not reconcile 7 and 22 days with the 30 of Dormant, so the day boundaries stay
+    a reading; the rates other than NURR are named and not defined in prose; the diagram is an image;
+    the page was read through a fetch and not saved, and the artifact holds the quotes as returned.'
+  artifact: workspace/osint/p5gate/growth-model-read-20261213.md
+  sha256: 8c6178a3a10c380e7f71c65cd877a87cda20b424e903000a88c9e7b98d5b5fad
   collected_by: chief

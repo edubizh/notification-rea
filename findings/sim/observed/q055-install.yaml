@@ -1,7 +1,9 @@
 # What our own install received over eleven days, each message with the server's send time, and
-# what the phone did with it (Q-055, Q-058, Q-059). This file is observation, not simulation: every
-# entry is read from Firebase's send times and from the phone's own log, and cites its evidence. A
-# push sent with a lifetime shorter than its wait is not in it. All times are on the phone's clock.
+# what the phone did with it (Q-055, Q-058, Q-059). This file is observation apart from the fields
+# the legend below names as the simulator's (`simulated`, `simulated_sent`, and the `not_seen`
+# entries with their `count`): every other value is read from Firebase's send times and from the
+# phone's own log, and cites its evidence. A push sent with a lifetime shorter than its wait is
+# not in it. All times are on the phone's clock.
 #
 # The same install as a scenario is scenarios/q055-install.yaml. tests/test_sim_replay.py sets one
 # beside the other, entry by entry:

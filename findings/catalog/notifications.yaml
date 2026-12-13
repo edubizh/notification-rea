@@ -136,17 +136,17 @@ notifications:
     signup, in two logs of new signups who did no lessons (2024, 2026).
   suppression:
   - It is described as the last reminder "for now". What restarts the push reminders is not stated.
-  - On our install the deliveries of the fourth day, which the server knew of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). For those of the seventh day it is not shown that the server registered them (EV-0211).
+  - On our install the deliveries of the fourth day, which the server had learned of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). Nor did those of the seventh day, which are a second test only if the server registered them, and that is not shown (EV-0211).
   - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
   copy_examples:
   - "Fine. I get it. / You’re over Spanish. I’ll pause the reminders. (Android push of the type passive_aggressive received by our install, sent 2026-12-10)"
   - "Hey, these reminders don't seem to be working. We'll stop sending them for now. (as spoken by the CEO, 2023)"
   - "Hey, these notifications don't seem to be working, and we're going to stop sending them for now. (as spoken by the CEO, 2022)"
-  - "🔇 These reminders don't seem to be working (email subject, third-party log, 2024)"
+  - "🔇 These reminders don't seem to be working (the line a third-party email log quotes for the stop email, 2024)"
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0259, EV-0260, EV-0262]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262]
   open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
@@ -161,14 +161,19 @@ notifications:
     words that are not the CEO's quote. It was sent six times to the phone that was off, marked
     is_high_priority, with resend_driver client and no actions key (EV-0259). The phone received it
     on the tenth day, posted it once for its six deliveries on its high-importance channel as a
-    message with no button, and set its own one-hour follow-up alarm (EV-0260). Left on, with the
-    network off and on the real clock, the phone posted the notice again with a new alert when that
-    alarm was delivered, 43 minutes after its time and inside its window of 45 (EV-0262; one alarm,
-    on an emulator). What the count ran from is open (inferred; the arithmetic is in Q-059's
-    answer): the sign-up and the lesson were nine minutes apart, in the one session in which the
-    app was ever open, and the notice's day is the eighth after them (EV-0127); the app last wrote its copy of the user at
-    20:01:34 on the first day without a lesson, and the notice's first send is seven days less one
-    hour after that, to within a second (EV-0135, EV-0259). One install cannot separate the two.
+    message with no button, and set its own one-hour follow-up alarm; Android showed it as a
+    heads-up for about 5.7 seconds, by its own log (EV-0260). Left on, with the
+    network off and on the real clock, the phone posted the notice again with a new alert and a
+    heads-up when that alarm was delivered, 43 minutes after its time and inside its window of 45
+    (EV-0262; one alarm, on an emulator). What the count ran from is open between at least three
+    readings (inferred; the arithmetic is in Q-059's answer): the trial user's creation and the
+    lesson were nine minutes apart, in the one session in which the app was ever open, and the
+    notice's day is the eighth after them (EV-0126, EV-0127, EV-0259); the app last wrote its copy
+    of the user at 20:01:34 on the first day without a lesson, and the notice's first send is seven
+    days less one hour after that, to within a second (EV-0135, EV-0244, EV-0259, EV-0260); and the
+    install's two freezes covered its first two days without a lesson, so five days that no freeze
+    covered end on the same evening as seven days from the lesson (EV-0020, EV-0134, EV-0254). One
+    install cannot separate them.
     How long the pause lasts was not seen. The label observed covers the Android push on one
     install of 6.106.7 (2508); that this push is the notice Duolingo describes is read from its
     words and from what followed it. The trigger and the days are published, the email surface is
@@ -236,8 +241,8 @@ notifications:
     put it on the Streak Saver channel with high importance, alerted, and showed it beside the practice
     reminder as a red countdown to midnight with the button Save Streak, which opens the app. The user
     held two streak freezes, so on that evening a held freeze did not keep it back (H-14). The phone
-    set neither its one-hour copy nor its 23:50 copy. The server did not send it again after the
-    phone's receipt. Seen since, on the same install: one hour after its delivery the server had the
+    set neither its one-hour copy nor its 23:50 copy. In the minutes watched that evening the
+    server did not send it again after the phone's receipt. Seen since, on the same install: one hour after its delivery the server had the
     phone post it again, with a buzz and a beep (EV-0159); nothing came at 23:50; and it left the shade
     at midnight, when the timeout the app had given its group ran out (EV-0132; Android's log has the
     timeout as the cause, EV-0159). With the phone off, the server sent it six times in 80 minutes,
@@ -249,7 +254,9 @@ notifications:
     condition "not extended that day" are published (EV-0042): the observed sends came at 22:28 and
     20:03 (EV-0131, EV-0134), and the streak was never extended on a watched evening, so the condition
     was not tested. What sets its hour is not known.
-    None was sent on the fifth to seventh day without a lesson, when the streak was gone (EV-0243).
+    None was received for 12-06 to 12-11, the fourth to ninth day without a lesson, or on 12-12 up
+    to 21:26 (EV-0134, EV-0243, EV-0259); that this is because the streak was gone is our reading
+    for the first four of those days, and from 12-10 the stop accounts for it as well.
     With a payload of our own, offline at 21:25: shown on id_streak_saver_wobble_ding_haptic at
     importance 4 with "Save Streak"; it ended at local midnight only when the payload had both
     client_hint and timer, and the countdown view was drawn only with the payload's layout keys; both

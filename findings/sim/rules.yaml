@@ -35,12 +35,14 @@
 # is sent once (`silent`), and one follow-up per tag for the phone's own copy (`latest`). Each is
 # inferred from the one install. The free freeze now needs a streak (EV-0152).
 # State after Q-059 (2026-12-12, built in Q-082): the same install's eighth to tenth day. The stop
-# notice was first sent on the eighth day, as a push from the server, an hour before the reminder's
-# minute, and received at the reconnect of 2026-12-12; no practice push was received after it. The
+# notice was first sent on the eighth day, as a push from the server, an hour before 20:01:35, the
+# second of the reminders of 12-04 and 12-05, and received at the reconnect of 2026-12-12; no
+# practice push sent from then to 21:11 on 2026-12-12 was received. The
 # stop day is now a setting that a scenario may state (q055-install, clock-run-pilot and
 # clock-run-tap, all of the same install: 8); the published 7 stays the value. The notice's hour is
 # a named disagreement in observed/q055-install.yaml, and the nine re-posts the simulator sends
-# after the return of 2026-12-09 are listed there as not seen. Audited on 2026-12-13 (Q-082).
+# after the return of 2026-12-09 are listed there as not seen. Audited on 2026-12-13 (Q-082), and
+# the corrections of that audit at the P5 gate the same evening.
 version: 1
 params:
   reminder_delay_hours:
@@ -82,9 +84,9 @@ params:
   stop_after_days:
     value: 7
     confidence: published
-    evidence: [EV-0004, EV-0050, EV-0020, EV-0033, EV-0127, EV-0134, EV-0243, EV-0259]
+    evidence: [EV-0004, EV-0050, EV-0020, EV-0033, EV-0127, EV-0134, EV-0135, EV-0243, EV-0254, EV-0259]
     setting: true
-    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. One measurement of our own is a day later: by the send times of what it received, the one install whose sends we read was sent a reminder for each of the seven days after its lesson and the stop notice on the eighth, 2026-12-10 (EV-0127, EV-0134, EV-0243, EV-0259). Two readings give that day and cannot be told apart on that install: seven reminders and then the notice, counted in days without a lesson, which is also the first day this model calls at-risk MAU; or the seventh day after 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, which is also what the reminder''s hour followed. The second holds for the day and misses the hour by one: seven 24-hour days from that minute end at 20:01:34 on 2026-12-10, and the notice was first sent at 19:01:35. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; under the first, every user would get it on the eighth. That is our reading, and one install cannot choose, so the published 7 stays the value by choice. It is marked as a setting so that a scenario of an install whose stop was measured can state it, as the three scenarios of our own install do with 8 (q055-install, clock-run-pilot, clock-run-tap); it is no choice of the user''s, and a value a scenario states carries no label in its transcript.'
+    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. One measurement of our own is a day later: by the send times of what it received, the one install whose sends we read was sent a reminder for each of the seven days after its lesson and the stop notice on the eighth, 2026-12-10 (EV-0127, EV-0134, EV-0243, EV-0259). At least three readings give that day and cannot be told apart on that install: seven reminders and then the notice, counted in days without a lesson, which is also the first day this model calls at-risk MAU; the seventh day after 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, 24, 48 and 72 hours before the reminders of 12-04 to 12-06, to within a second (EV-0134, EV-0135; that the write set their hour is our reading); or five days that no streak freeze covered, since the install''s two freezes covered 12-03 and 12-04 and the CEO''s number is five (EV-0020, EV-0134, EV-0254). The second holds for the day and misses the hour by one: seven 24-hour days from that minute end at 20:01:34 on 2026-12-10, and the notice was first sent at 19:01:35. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; under the first, every user would get it on the eighth; under the third, a user with no freeze on the sixth. That is our reading, and one install cannot choose, so the published 7, counted from the last lesson, stays the value by choice: the sources give the number, and the day the notice falls on is this rule set''s placement. It is marked as a setting so that a scenario of an install whose stop was measured can state it, as the three scenarios of our own install do with 8 (q055-install, clock-run-pilot, clock-run-tap); it is no choice of the user''s, and a value a scenario states carries no label in its transcript.'
   streak_saver_time:
     value: '22:00'
     confidence: published
@@ -278,7 +280,8 @@ rules:
     the eighth day without a lesson, after a reminder for each of the seven days before
     (EV-0127, EV-0134, EV-0243), and sent six times on the practice push's ladder to the phone
     that was off. So decided_by says server. On that install the day is one later than this
-    rule's value, and the scenario q055-install states it (stop_after_days). The first send came
+    rule's value, and the three scenarios of that install (q055-install, clock-run-pilot,
+    clock-run-tap) state it (stop_after_days). The first send came
     one hour, to the second, before 20:01:35, the time at which that install's reminders were
     sent on 2026-12-04 and 12-05 (EV-0134) and the base from which the distance rule, our
     reading, holds those of 12-07 to 12-09 (EV-0243). One notice gives no rule for that:
@@ -377,8 +380,8 @@ rules:
     it ends when the reminders end (EV-0020); and its hour, a stand-in near the reminder time the
     install stores (EV-0118). On that install it was sent on each day through the seventh
     without a lesson, at 17:15 on that day, beside the second flagged push of
-    R-CHURN-PREVENTION-SECOND (EV-0243), and none was received from the eighth, the day of the
-    stop notice, or from the two days and two hours read after it (EV-0259): that is what the
+    R-CHURN-PREVENTION-SECOND (EV-0243), and none was received that was sent from 2026-12-10,
+    the day of the stop notice, to 21:11 on 2026-12-12, when the queue was read (EV-0259): that is what the
     rule gives on the stop day that the scenario q055-install states. Whether the rule that
     stops the reminders stops this push too, or another one, is not known. Who gets it is
     not known. That install was a new trial user with one lesson, so the profile key
@@ -783,9 +786,10 @@ rules:
     further alarm (EV-0260, EV-0262). The simulator keeps the hour exact. Not modeled: the
     copies of other types (the stop notice, a campaign push), and whether a push of another tag
     replaces the alarm. The stop notice's copy has no rule for two reasons: the one install that
-    showed it had pushes that said resend_driver=backend for six days, of which those delivered
-    on 12-03 and 12-06 drew the server's re-post and those delivered on 12-09 drew none that was
-    received, and then pushes that said client, which one switch per user cannot follow; and
+    showed it had pushes with a notification that said resend_driver=backend for six days (a
+    re-post was received for each of those delivered on 12-03 and 12-06, EV-0129, EV-0132,
+    EV-0243, and none for those delivered on 12-09, EV-0259), and then pushes that said client,
+    which one switch per user cannot follow; and
     what the notice's payload says for a user whose pushes name the server is not known.
 - id: R-ANDROID-RESEND-PRACTICE-TARGETED
   emits: N-PRACTICE-REMINDER

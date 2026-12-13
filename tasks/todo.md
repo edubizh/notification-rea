@@ -2,18 +2,26 @@
 
 (no slice in progress)
 
-Next, with no device: `/phase-gate P5` (every question of P5 is answered; STATUS, Next slices, item 0), or `/kickoff Q-081` (what the audits of P6, P7 and P8 left to apply). On the device, plugged in: the online block (Q-005, Q-040's second slice, Q-041); the disk has room for a snapshot again.
+Next, with no device: `/kickoff Q-081` (what the audits and gates of P5 to P8 left to apply; its item 8 is this gate's). On the device, plugged in and with room for a snapshot: the online block (Q-005, Q-040's second slice, Q-041), and Q-083, one short reconnect of the yes install. With no emulator: Q-084 (web push and a test inbox).
 
-## Review of the last slice (thirty-ninth session, 2026-12-13 from 17:34; Q-082, slice 2 of 2)
+## Review of the last slice (fortieth session, 2026-12-13 from 18:09; the P5 gate)
 
-- **Asked for:** `/kickoff Q-082`: the audit of what the two slices of 2026-12-12 wrote, then the answer.
-- **Result:** Q-082 is answered. P5 has no open question and is ready for its gate.
+- **Asked for:** `/phase-gate P5`.
+- **Result:** P5 PASSED-WITH-GAPS. P4 and P8 are the phases still open.
+- **The exit criteria** (`docs/01-plan.md`, P5):
+  - [x] Every question of P5 answered: eleven of eleven.
+  - [x] Every rule cites evidence and passes `nrea validate`: 46 rules, none without evidence.
+  - [x] The simulator reproduces the clock-run observations: the replay and clock-run tests are green; 37 of the 38 icons shown, the other named.
+  - [x] Transcripts for new user, active, at-risk, lapsed and returning: fifteen scenarios.
+  - [x] The analysis of timing and of copy over the days is written, in the longitudinal notes.
+  - [ ] The clock run covers the whole timeline: not an active day, because no lesson starts offline. A gap, held by Q-040.
 - **Landed:**
-  - [x] The changed lines of both commits mapped per file, and each run's `focus` written from them. Before the runs: seventeen "came on the eighth day" in the report, the psychology file and the playbook changed to "was first sent".
-  - [x] Four `claim-audit` runs side by side: 196 claims, three votes on every one, 103 upheld, 68 to fix, 25 to review.
-  - [x] One auditor on EV-0257 to EV-0262 against their artifacts and on Q-059's answer (140 rows, 106 upheld); one on the rule notes, the scenario and observed files, the replay numbers, D3 with its generator, the Android notes and a line of the prior-art file (95 claims, 60 upheld).
-  - [x] Thirteen rulings written (`workspace/audit/s39/rulings.md`), one amended while the appliers worked. Applied by the chief: the longitudinal notes, the simulator's notes, the catalog entry, the rule notes, the scenario and observed files, D3's generator, six evidence entries and EV-0252, Q-059's answer, Q-051's and Q-081's text. Applied by two Opus appliers, their logs read: the report (28 of 30, two left to the chief and done), the psychology file, the playbook, D4, the Android notes and the prior-art line (38 of 38).
-  - [x] Counted or read on the way, each registered: two payload keys over the 140 deliveries (EV-0261), the native libraries and the resource table for the silent push's name (EV-0258), the job that started the app's process before the follow-up and the workers that ran with it (EV-0262).
-  - [x] Transcripts, D3 and the matrix regenerated (the matrix to the same file); `make check` green; STATUS, the session log, the handoff and nine lessons written; one commit, pushed.
-- **Decided and not built:** a label in the transcript for a value a scenario states (a comment in the three scenario files and a sentence in the notes say where the 8 was measured).
-- **Not done, and where it goes:** the audit of this slice's own corrections (the P5 gate); the older "channel that vibrates" lines and two small gaps in EV-0260 (Q-081); what `treated` records in the stored experiments (Q-081, item 6).
+  - [x] Four `claim-audit` runs side by side, aimed at the lines commit `a173df9` changed and at two sections never audited: 197 claims, three votes on every one, 124 upheld, 50 to fix, 23 to review.
+  - [x] Three single auditors: three answers never audited (49 statements, 19 upheld); two answers and seven amended entries (144 rows, 131 upheld); the catalog, the rule notes, the scenario files, D3 and a sweep (65 rows, 52 upheld, 11 sweep hits).
+  - [x] Fourteen rulings written (`workspace/audit/s40/rulings.md`), three of them correcting rulings of the afternoon. Applied by the chief: the longitudinal notes, the simulator's notes, the rule notes, the catalog, the observed and scenario files, D3's generator, five answers, five evidence entries. Applied by two Opus appliers, their logs read: the report, the psychology file, the playbook and D4.
+  - [x] Two things checked at their source and registered or amended: the growth-model post's formulas (EV-0263), and the heads-up lines of the stop notice in the phone's log (EV-0260, EV-0262).
+  - [x] Two questions registered for gaps that had none: Q-083 (the pause after the stop notice) and Q-084 (real sends by web push and email). Q-081 has an item 8.
+  - [x] Transcripts and D3 regenerated; the matrix regenerated to the same file; `make check` green; STATUS, the session log, the handoff and eight lessons written; one commit, pushed.
+- **Found, beyond wording:** a fourth reading of the stop day (five days that no freeze covered end on the same evening as seven days from the lesson); the stop notice was shown as a heads-up, twice; D3's transition from at-risk WAU straight to reactivated is not in Duolingo's own formulas.
+- **Decided and not built:** a simulator setting for a stop that counts only days no freeze covered (it would move every timeline with a freeze; it needs a question first); the transcript's label for a value a scenario states.
+- **Not done, and where it goes:** the audit of this gate's own corrections, the 32 items the appliers logged as not applied, and D3's day boundaries against the post's formulas (Q-081, item 8, and the P8 gate).
