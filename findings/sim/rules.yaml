@@ -487,8 +487,10 @@ rules:
     R-SERVER-REPOST-PRACTICE is, and with the same reading of a lesson since as the notification
     gone.
 # Email (Q-051, Q-052). These three rules need `email: true` in the profile: an account with an
-# email address, and the email switches as a new user has them, all on (EV-0047). None of our test
-# installs has an account, and no email has reached an inbox of ours.
+# email address, and the email switches as a new user has them, all on (EV-0047). None of our
+# Android test installs has an account, and no reminder email has reached an inbox of ours. Since
+# 2026-12-13 a web test account with an email address exists; its inbox holds the two mails of its
+# sign-up (EV-0281), which none of these rules is about (Q-084).
 - id: R-EMAIL-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
   surface: email
@@ -680,7 +682,7 @@ rules:
   reasoning: >-
     In the code, the primer's ALLOW button and the screen's CONTINUE button both request the browser's
     permission dialog (EV-0041, EV-0036). The walk declined with BLOCK, which never requests it
-    (EV-0040), so the dialog itself has not been seen. The scenario's primer_answer setting says which
+    (EV-0040), so that walk did not reach the dialog. The scenario's primer_answer setting says which
     way the synthetic visitor went.
 # Android, from the code of 6.106.7 (2508). The asks come first, then what the phone schedules by
 # itself, then the re-asks while notifications stay off.

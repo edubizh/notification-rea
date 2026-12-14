@@ -301,12 +301,19 @@ asks:
     leaves behind.
   leads_to: [N-WEB-PUSH]
   confidence: confirmed
-  evidence: [EV-0036, EV-0035, EV-0040, EV-0041]
-  open_questions: [Q-022]
+  evidence: [EV-0036, EV-0035, EV-0040, EV-0041, EV-0279, EV-0275]
+  open_questions: [Q-084]
   notes: >-
-    The dialog itself is the browser's, and it has not been seen yet: the one walk declined at the
-    primer. The site tracks chrome_notification_dialog_load before it and
-    chrome_notification_dialog_tap after it (EV-0036).
+    The dialog itself is the browser's. It was read once, on 2026-12-13, through Chrome's interface
+    port, in one walk on a fresh profile of Chrome 158: the normal bubble, titled "www.duolingo.com
+    wants to", with the line "Show notifications" and the buttons "Block" and "Allow", and a chip
+    "Get notifications?" in the address bar (EV-0279). By Chrome's code a site's reputation can put a
+    quieter prompt in its place (EV-0275); the walk got the normal one. Its Allow was pressed through
+    the same port, not by a person, 7 seconds after the page asked. The site tracked
+    chrome_notification_dialog_load at the click and chrome_notification_dialog_tap with target allow
+    after the grant (EV-0279), as the code reads (EV-0036). The page then called subscribe and moved
+    on without waiting for it: the subscription resolved 23 seconds later, and register_device
+    followed (EV-0279). A person's own answer, a Block and a close have not been seen.
 - id: A-WEB-HOME-TURN-ON-NOTIFICATIONS
   platform: web
   asks_for: pre_permission_primer

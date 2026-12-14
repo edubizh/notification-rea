@@ -57,3 +57,5 @@ The Python tooling lives in `src/nrea`:
 ## License
 
 MIT for the original code and analysis in this repo. Duolingo's names, marks and content belong to their owners.
+
+The project's test inbox is a throwaway mailbox at [mail.tm](https://mail.tm) (`scripts/inbox.py`).

@@ -160,6 +160,40 @@ adb emu avd snapshot load q055-day4-offline                         # the live i
 - The app's own log names what it does with a follow-up: `grep 'Growth - Notifications' logcat-masked.txt` ("Scheduled ONE_HOUR follow-up", "Skipping follow-up notification with stale streak freeze data", "Re-pinging user").
 - A payload's `num_streak_freezes` has to match the phone's count, or the phone skips its own one-hour copy as stale (EV-0239).
 
+## Web push and the test inbox (Q-084)
+
+**Nothing may take the screen.** Eli works on the Mac while a session runs. A project browser starts in the background and hidden, every tab opens with `background: true`, and no tool raises a window (`Page.bringToFront`, `Target.activateTarget`). `scripts/webpush-chrome.sh start` does the first and warns when the frontmost app changed; check with `lsappinfo front`. Do not leave a browser running after a session: it can put notifications on his screen.
+
+**The profiles** (all under `workspace/web/`, private):
+
+| Profile | Test user | State on 2026-12-13 |
+|---|---|---|
+| `chrome-profile-onb1-20261130` | trial user of 2026-11-30, no lesson finished | subscribed since 12-09, site allowed, Chrome's log recording until 12-16 |
+| `chrome-profile-q024b-20261209` | trial user of 2026-12-09, no lesson finished | the same |
+| `chrome-profile-q084e-20261213` | the test account with an email address (`workspace/accounts/q084-duolingo.json`), one lesson finished on 12-13 | subscribed since 12-13 through Chrome's own dialog, site allowed, Chrome's log recording until 12-16 |
+
+**A stored push is handed over once.** By Chrome's code a push that arrives while the site is not allowed is dropped and the subscription deleted, and Chrome connects to the push service at start. So a profile that holds a subscription goes online only like this:
+
+```bash
+scripts/webpush-chrome.sh start <profile> <port> held         # no network: a proxy nobody listens on
+node scripts/webpush-watch.mjs record <port>                  # Chrome's own log of push events, for three days
+node scripts/webpush-watch.mjs allow <port> https://www.duolingo.com   # only if `setting` does not read allow
+scripts/webpush-chrome.sh stop <port>                         # it saves its files; check the Preferences file
+node scripts/webpush-watch.mjs watch <port> <outdir> &        # waits for the browser, then follows it
+scripts/webpush-chrome.sh start <profile> <port>              # online: what the push service kept arrives in seconds
+scripts/webpush-events.py <outdir>/raw.jsonl --payload        # the only way to read it: ids replaced
+scripts/webpush-chrome.sh stop <port>                         # never in the first minutes: a push that arrives at a quit is lost
+```
+
+- The tab is `about:blank`. No page of the site is opened, so the test user makes no visit.
+- Chrome's log keeps each push's decrypted payload and each notification's title and body, also with no tool attached. Nothing in the browser keeps the sender's send time: a push read later has only the time it arrived.
+- A push sent with lifetime 0 while the browser is closed never arrives. Only a browser that is online at the send hour sees those.
+- The whole order was rehearsed on a scratch profile with pushes of our own to a page of our own (`workspace/web/q084/rehearsal/`). Rehearse again after a Chrome update.
+
+**Chrome's own permission dialog** cannot be seen in a page screenshot, and the terminal has no screen-capture permission. Start Chrome with `--enable-ui-devtools=<port> --enable-features=ui-debug-tools-enable-synthetic-events` and read the bubble with `workspace/web/q084/rehearsal/uidev.mjs <port> sub PermissionPromptBubbleBaseView`; `press PermissionPromptBubbleBaseView Allow` presses its button. That is a press through Chrome's interface port, not a person's click.
+
+**The test inbox** is a throwaway mailbox at [mail.tm](https://mail.tm), a public service with a documented API (ADR 0004: a test account never uses Eli's address). `scripts/inbox.py pull` saves every new message with its raw source under `workspace/mail/q084/` and prints one masked line for each. **The service keeps a message for 7 days only, so run `pull` at the start of every session.** The mailbox's details are in `workspace/accounts/q084-inbox.json`; there is no password reset.
+
 ## Long runs and sleep
 
 The MacBook sleeps when the lid is closed on battery. `caffeinate` cannot prevent that.

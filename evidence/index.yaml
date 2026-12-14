@@ -1025,3 +1025,399 @@ evidence:
   artifact: workspace/audit/s42/calendar-permission-dumps-20261213.md
   sha256: c4b67debf850f3854785d78e59597e68026ea01ff262d43ae7e08ec590b52d2c
   collected_by: chief
+- id: EV-0272
+  kind: publication
+  title: 'Chromium 158.0.8127.108 source: a push without the notification permission is dropped and unsubscribed;
+    permission lookup; setting changes; GCM start; proxy'
+  collected: '2026-12-13'
+  source: Chromium source at tag 158.0.8127.108 (raw.githubusercontent.com/chromium/chromium/158.0.8127.108/...),
+    fetched and saved 2026-12-13 under workspace/osint/q084/chromium/; quotes re-checked against the saved
+    files by claim-auditor 2026-12-13 (Q-084)
+  summary: 'By the code (desktop Chrome 158.0.8127.108; not a run): (1) PushMessagingServiceImpl::OnMessage
+    (push_messaging_service_impl.cc l.346-410) delivers a push only if the origin''s notification permission
+    reads GRANTED; otherwise it fires no push event and calls DeliverMessageCallback with PERMISSION_DENIED,
+    which push_messaging_utils maps to DELIVERY_PERMISSION_DENIED and UnsubscribeInternal removes the
+    subscription (l.596-625). No retry path for that message was found in the code read. (2) At a fresh
+    start the check calls PermissionController::GetPermissionResultForOriginWithoutContext (render_process_id_
+    is set only by a subscribe call, l.779/860/900-933); PermissionControllerImpl answers from in-memory
+    DevTools overrides first, then the delegate (l.742-760). BrowserHandler::Disable resets the overrides
+    without writing a content setting, and the push service observes only HostContentSettingsMap (l.274),
+    so ending an override does not unsubscribe. That the delegate reads the NOTIFICATIONS content setting
+    was not read (delegate not fetched). (3) OnContentSettingChanged (l.1493-1546): on any NOTIFICATIONS
+    setting change, a matching subscription whose permission still reads GRANTED is kept; otherwise UnexpectedChange(PERMISSION_REVOKED)
+    unsubscribes it; a wildcard pattern also matches. (4) At profile init (profile_impl.cc l.884) InitializeForProfile
+    counts stored subscriptions and, if any, adds the GCM app handler, which calls EnsureStarted(DELAYED_START);
+    GCMClientImpl starts GCM once its store has loaded a registration (gcm_client_impl.cc l.300-318);
+    no timer delay is in that path. Its order relative to the first page load, any initial check-in, and
+    how soon the push service hands over stored messages are not shown. (5) The GCM socket is made by
+    the profile''s default network context''s proxy-resolving socket factory (gcm_profile_service_factory.cc
+    l.61-62), --proxy-server becomes fixed-server proxy prefs (chrome_command_line_pref_store.cc l.158-164),
+    and ProxyResolvingClientSocket fails when its proxy list is used up (l.362-364). proxy_config.cc and
+    PrefProxyConfigTracker were not fetched, so that a lone 127.0.0.1:9 holds GCM back is by the code
+    read only. (6) Site exceptions live in Preferences under profile.content_settings.exceptions.notifications
+    with value key setting; that pref is not in kTrackedPrefs. The note''s expected key https://www.duolingo.com:443,*
+    is wrong: the profiles'' files read 2026-12-13 hold https://www.duolingo.com,* (see the read of the
+    two profiles). Not shown: FCM''s storage and hand-over behaviour, and anything about Duolingo''s sender.'
+  platform: web
+  artifact: workspace/osint/q084/chrome-push-delivery.md
+  collected_by: claim-auditor
+  sha256: 625a6bb53ceb80c984d5e03b7e5ee094d60b6de06fa7cce24f3697204b6ddc3d
+- id: EV-0273
+  kind: publication
+  title: 'Chromium 158.0.8127.108 source: BackgroundService log keeps push payloads and notification title/body
+    for 3 days; no kept field has the stanza''s send time'
+  collected: '2026-12-13'
+  source: Chromium source at tag 158.0.8127.108, fetched and saved 2026-12-13 under workspace/osint/q084/chromium/
+    (devtools_background_services_context_impl.cc, chrome_content_browser_client.cc and pref_names.h excerpts,
+    push_messaging_service_impl.cc, push_messaging_router.cc, devtools_event_logging.cc, mcs.proto, gcm_client_impl.cc,
+    gcm_message.h); re-checked by claim-auditor 2026-12-13 (Q-084)
+  summary: 'By the code (desktop Chrome 158.0.8127.108): BackgroundService.setRecording(true) sets an
+    expiry of now + 3 days, hard-coded (devtools_background_services_context_impl.cc l.100-101), stored
+    in the profile pref devtools.backgroundserviceexpiration keyed by service number (pref_names.h l.1785-1786;
+    chrome_content_browser_client.cc l.5863-5881), so recording holds across DevTools closing and browser
+    restarts until it expires. LogBackgroundServiceEvent checks only the recording state and its expiry,
+    not an attached client, stamps each event with base::Time::Now() and stores it as service-worker registration
+    user data (l.200-232), so the log is lost with the registration. startObserving replays the stored
+    events. For pushMessaging, ''Push message received'' (push_messaging_service_impl.cc l.163-177) carries
+    Success, Was Encrypted and, for an encrypted message, the decrypted payload under Payload; ''Push
+    event dispatched'' (push_messaging_router.cc l.205-215) carries Payload; ''Push event completed''
+    carries Status. For notifications, ''Notification displayed'' carries Title and Body, only for notifications
+    with a service-worker registration (devtools_event_logging.cc l.53, 94-96). The MCS stanza has sent
+    (field 18) and queued (field 19) (mcs.proto l.285-290), but GCMClientImpl::HandleIncomingDataMessage
+    copies only from, persistent_id, token, the app_data map and raw_data into IncomingMessage (gcm_client_impl.cc
+    l.1219-1224), and every time stamp Chrome keeps that was read here is a receive or log time (BackgroundService
+    timestamp, gcm-internals Activity time, PendingMessage.received_time). Not shown: whether FCM puts
+    a send-time key into the app_data map for web pushes (that map is kept in IncomingMessage.data and
+    was not traced to a surface), and whether a sender''s payload carries one. That a tab on another origin
+    sees a site''s events is inferred, not read.'
+  platform: web
+  artifact: workspace/osint/q084/chrome-push-observation.md
+  collected_by: claim-auditor
+  sha256: e9ffca2aa8552724bf536744ba4d37342fd34998be079b9d0ff96c6fea64e340
+- id: EV-0274
+  kind: publication
+  title: 'RFC 8030 and Firebase docs on a web push''s lifetime: TTL header, TTL 0, FCM''s 28-day maximum,
+    Topic, and the 100-message cap stated for Android only'
+  collected: '2026-12-13'
+  source: RFC 8030 (rfc-editor.org/rfc/rfc8030.txt) and Firebase Cloud Messaging docs 'Setting the lifespan
+    of a message' and 'Collapsible and non-collapsible messages' (pages last updated 2026-12-09), web.dev
+    'The Web Push Protocol'; all saved 2026-12-13 under workspace/osint/q084/pages/; re-checked by claim-auditor
+    2026-12-13 (Q-084)
+  summary: 'Published. RFC 8030 s5.2: an application server MUST include the TTL header (seconds); a push
+    service MAY keep a message for less and then returns the actual TTL in its response; a zero-TTL message
+    is delivered only if the user agent is available, and if it is unavailable the message expires and
+    is never delivered (rfc8030.txt l.626-680). RFC 8030 s5.4: only messages with a Topic can be replaced,
+    a newer message with an identical topic replaces the outstanding one, and the Topic value MUST NOT
+    be forwarded to user agents (l.747, 813). web.dev says the same for TTL 0 and Topic. Firebase''s lifespan
+    page states, for its own API on Android and Web, a ttl from 0 to 2,419,200 seconds (28 days), a default
+    of four weeks without the field, that ttl 0 messages that cannot be delivered at once are discarded,
+    and that a message for an unconnected device is stored until a connection and then all pending messages
+    are delivered. That page does not say that the same maximum applies to the RFC 8030 TTL header sent
+    to a Web Push endpoint. Firebase''s collapsible page states a limit of 100 stored non-collapsible
+    messages ''For Android'' (all are discarded when reached) and at most four different collapse keys
+    per registration token (stated without a platform); neither page says whether the 100-message cap
+    applies to Web Push. Nothing here says what TTL or Topic Duolingo''s sender uses.'
+  platform: web
+  artifact: workspace/osint/q084/pages/rfc-editor.org_rfc_rfc8030.txt
+  sha256: bc8b9646c153e2d1ac79b35e1d8850a92608fabf6fae8a54b223dc39791a0e13
+  collected_by: claim-auditor
+- id: EV-0275
+  kind: publication
+  title: 'Chromium 158.0.8127.108 source: notification prompt strings and quiet-prompt reasons; UI DevTools
+    switch and the default-off feature that gates synthetic clicks'
+  collected: '2026-12-13'
+  source: Chromium source at tag 158.0.8127.108, saved 2026-12-13 under workspace/osint/q084/chromium/
+    (permissions_strings.grdp and permission_prompt_bubble_base_view.cc excerpts, contextual_notification_permission_ui_selector.cc,
+    quiet_notification_permission_ui_config.cc, docs/ui/ui_devtools/index.md, ui_devtools switches.cc,
+    dom_agent.cc, ui_devtools_features.cc, chrome_browser_main_extra_parts_views.cc excerpt); re-checked
+    by claim-auditor 2026-12-13 (Q-084)
+  summary: 'By the code (desktop Chrome 158.0.8127.108). Prompt: the strings are IDS_NOTIFICATION_PERMISSIONS_FRAGMENT
+    ''Show notifications'', IDS_PERMISSION_ALLOW ''Allow'' and IDS_PERMISSION_DENY ''Block'' (permissions_strings.grdp
+    l.145-147, 234-239), set as the bubble''s OK and Cancel labels; a one-time layout with ''Allow this
+    time'', ''Allow on every visit''/''Allow while visiting the site'' and ''Never allow'' exists for
+    requests that support temporary grants; whether notifications use it was not read (DoesSupportTemporaryGrants
+    not fetched). The contextual selector picks the quiet prompt from the site''s crowd-deny reputation:
+    UNSOLICITED_PROMPTS (only if the QuietNotificationPrompts param enable_crowd_deny_triggering is on,
+    with crowd_deny_hold_back_chance), ABUSIVE_PROMPTS, ABUSIVE_CONTENT (quiet or a warning), DISRUPTIVE_BEHAVIOR;
+    ACCEPTABLE gives the normal prompt (contextual_notification_permission_ui_selector.cc l.62-101); adaptive
+    activation (enable_adaptive_activation, adaptive_activation_windows_size_in_days) can also turn the
+    quiet prompt on. The user''s ''quieter messaging'' setting, the adaptive thresholds and Duolingo''s
+    reputation were not read. UI DevTools: the switch is enable-ui-devtools (switches.cc l.12; default
+    port 9223 per the doc, or =port), checked in ChromeBrowserMainExtraPartsViews (l.121). The UI DevTools
+    protocol has DOM.dispatchMouseEvent, but DOMAgent::dispatchMouseEvent (and dispatchKeyEvent) return
+    ''Dispatch mouse events is not enabled.'' unless feature kUIDebugToolsEnableSyntheticEvents is on
+    (dom_agent.cc l.469-474, 488-490); its name string is ''ui-debug-tools-enable-synthetic-events'',
+    FEATURE_DISABLED_BY_DEFAULT (ui_devtools_features.cc). The observation note''s G6 omits this gate.
+    That the official macOS build honours the switch is not shown by the code (see the dialog run).'
+  platform: web
+  artifact: workspace/osint/q084/chrome-push-observation.md
+  collected_by: claim-auditor
+  sha256: e9ffca2aa8552724bf536744ba4d37342fd34998be079b9d0ff96c6fea64e340
+- id: EV-0276
+  kind: web-runtime
+  title: 'Rehearsal on a scratch Chrome 158 profile: two own pushes stored while closed were received
+    2.7 s after the watch attached, with payloads in Chrome''s log'
+  collected: '2026-12-13'
+  source: One rehearsal by the chief, 2026-12-13 22:11-22:28 EST (2026-12-14 03:11-03:28 UTC), Chrome
+    158.0.8127.108 on macOS, scratch profile workspace/web/q084/scratch-profile, the project's own page
+    on 127.0.0.1:8765 and its own pushes (send.mjs, through fcm.googleapis.com); files run1/raw.jsonl
+    (read through scripts/webpush-events.py), run1/watch.out, http.log, site/sw.js, the profile's Preferences;
+    checked by claim-auditor 2026-12-13 (Q-084)
+  summary: 'In the one rehearsal (no Duolingo page or push involved): the browser, started online after
+    being closed, had BackgroundService recording on for pushMessaging and notifications (the watcher
+    read it true at 03:13:01.753 UTC), so recording survived the restart. Two pushes of the project''s
+    own, whose payloads carry sentAt 03:12:05 and 03:12:08, were received as two ''Push message received''
+    events at 03:13:04.463 and .464 (Was Encrypted Yes, Success Yes, the decrypted payload under Payload),
+    2.7 s after the watcher attached; the time from Chrome''s start or from the push connection is not
+    in a file. The page''s worker was then started, held by the watcher and released; for each push Chrome
+    logged ''Push event dispatched'', the worker''s POST /received (501 from the plain file server, also
+    in http.log), ''Notification displayed'' with the payload''s title and body, and ''Push event completed''
+    Status Success. For the first push only, Chrome also logged a ''Notification displayed'' with its
+    own text ''This site has been updated in the background.'' and ''Generic notification shown'', although
+    the worker showed its notification inside waitUntil under one tag; why was not shown. A third push
+    did not arrive in the 2 min 51 s the browser was online; that it was sent, and with TTL 0, is from
+    the session''s terminal, no artifact. No logged field held a send time; each event''s time is Chrome''s
+    log time. Afterwards the profile''s Preferences held the site exception setting 1, log expiry for
+    services 4 and 5, no push app id and one unsubscribed entry, after the permission had been reset several
+    times in the dialog test; which reset removed it was not looked at. From the session''s terminal,
+    no artifact: the grant and subscribe steps, the push service''s 201 answers and TTL values, the gcm-internals
+    reads (CONNECTED; WAITING FOR BACKOFF with the network held by --proxy-server plus --host-resolver-rules
+    together) and the settings-page reads. Not shown: what Chrome does with a stored push when the permission
+    is not allowed, any macOS banner, messages older than about a minute or more than two of them.'
+  platform: web
+  artifact: workspace/web/q084/rehearsal/NOTES.md
+  collected_by: claim-auditor
+  sha256: e23ee99688917cb91b6b0327eb89d39509c2fa34b3b8a05fa5753fc01876cdd3
+- id: EV-0277
+  kind: web-runtime
+  title: 'Read of the two Duolingo-subscribed Chrome 158 profiles four days after subscribing: allowed,
+    online 11 and 10 minutes, nothing received'
+  collected: '2026-12-13'
+  source: The chief's read, 2026-12-13 22:15-22:27 EST (2026-12-14 03:15-03:27 UTC), Chrome 158.0.8127.108
+    on macOS, profiles chrome-profile-onb1-20261130 and chrome-profile-q024b-20261209; files workspace/web/q084/watch.log
+    (expectation 22:15:46 EST and three dated lines), onb1/read1 and q024b/read1 raw.jsonl (through scripts/webpush-events.py)
+    and watch.out, both profiles' Preferences and their before/ copies; checked by claim-auditor 2026-12-13
+    (Q-084)
+  summary: 'For these two profiles, each holding one push subscription for www.duolingo.com made on 2026-12-09
+    (about four days before the read; EV-0234, EV-0241, EV-0242), and whose test users never finished
+    a lesson: the before/ copies of Preferences hold no duolingo.com notification exception, one push
+    app id, an empty unsubscribed list and no log expiry. Per watch.log''s dated lines, each browser was
+    started with the network held, the site''s notification permission was set to allowed and Chrome''s
+    BackgroundService log switched on, then it was quit and started online; after the read both Preferences
+    files (written 22:27:49 EST) hold https://www.duolingo.com,* setting 1, log expiry for services 4
+    and 5, one push app id and an empty unsubscribed list. In the run the watcher was attached from 03:16:20.313
+    to 03:27:49.613 UTC for user 1 (11 min 29 s) and from 03:17:21.012 to 03:27:49.693 UTC for user 2
+    (10 min 29 s), read recording true for both services, and logged no push event, no notification event,
+    no start of the site''s worker and no request; the replayed log was empty too. Its targets were about:blank,
+    Chrome''s own UI and chrome://gcm-internals (opened six times per profile), no page of duolingo.com.
+    Since the subscription was kept and no unsubscribed entry was added, no push reached Chrome while
+    the permission still read ask (by the code, that would have unsubscribed it). Nothing was received.
+    This does not show what Duolingo sent: a push with a lifetime shorter than four days, one dropped
+    at a cap or never sent leave the same trace, and the browser keeps no record of expired messages;
+    gcm-internals recording and deleted-message notices were not captured. From the session''s terminal,
+    no artifact: the gcm-internals states (WAITING FOR BACKOFF while held, CONNECTED at four reads online)
+    and the settings-page reads; watch.log restates CONNECTED at 22:26:29 EST. The 2026-12-09 write times
+    in the notes cannot be checked from the copies, which carry the copy time.'
+  platform: web
+  artifact: workspace/web/q084/read-20261213.md
+  collected_by: claim-auditor
+  sha256: 95a9d36705baa54057a1395c331c1a0d47aef6cfd4c0e94679c621f791a7ee5a
+- id: EV-0278
+  kind: web-runtime
+  title: Chrome 158's notification permission bubble on the project's own scratch page, read and pressed
+    through the UI DevTools port (as printed in the session)
+  collected: '2026-12-13'
+  source: The chief's run, 2026-12-13 22:20-22:23 EST (2026-12-14 03:20-03:23 UTC), Chrome 158.0.8127.108
+    on macOS with --enable-ui-devtools=9240, scratch profile workspace/web/q084/scratch-profile, page
+    http://127.0.0.1:8765; tools rehearsal/uidev.mjs and prompt.mjs; source dom_agent.cc and ui_devtools_features.cc
+    at tag 158.0.8127.108; checked by claim-auditor 2026-12-13 (Q-084)
+  summary: 'As the tools printed it in the session; no saved log (rehearsal/uidev-chrome.log holds only
+    Chrome''s start and updater lines). For http://127.0.0.1:8765 on the scratch profile, after Notification.requestPermission()
+    was called from Runtime.evaluate with userGesture true (prompt.mjs), the UI DevTools tree held a PermissionPromptBubbleBaseView
+    whose title label read ''http://127.0.0.1:8765 wants to'', one line ''Show notifications'', and buttons
+    ''Block'' and ''Allow'', with an address-bar chip ''Get notifications?''; the bubble strings match
+    permissions_strings.grdp at the tag, the chip text was not found in the saved source. A press through
+    DOM.dispatchMouseEvent (mousePressed then mouseReleased, left button; uidev.mjs) was refused with
+    ''Dispatch mouse events is not enabled.'', the exact string of dom_agent.cc l.473, and again with
+    --enable-features=UIDebugToolsEnableSyntheticEvents (the C++ identifier, not the name); after a start
+    with --enable-features=ui-debug-tools-enable-synthetic-events (the name string in ui_devtools_features.cc)
+    a press on ''Allow'' was answered {} and the page''s request resolved granted 902 ms after the ask,
+    and the site setting then read allow with source preference. So in this run the official macOS 158
+    build honoured --enable-ui-devtools and, with that feature on, a synthetic press on the bubble''s
+    own button granted the permission. Of four asks, only the fourth was answered by the tool; the first
+    was granted while the window was in front of a person and is not counted; the second read ask right
+    after but allow after a restart, which the notes do not explain. Not shown: the prompt Chrome gives
+    www.duolingo.com (a site''s reputation can select the quiet prompt), and any other origin or profile.'
+  platform: web
+  artifact: workspace/web/q084/dialog-scratch-20261213.md
+  collected_by: claim-auditor
+  sha256: 52905714e31fde77b47a65816626e816a0430113eafcd40b30d9140d377f2ed7
+- id: EV-0279
+  kind: web-runtime
+  title: Chrome 158 shows its normal notification bubble on www.duolingo.com; a UI DevTools press on Allow
+    grants; subscribe resolves 23.3 s later, then register_device
+  collected: '2026-12-13'
+  source: Q-084 e1 web walk on duolingo.com, 2026-12-14 03:28-03:51 UTC (evening of 2026-12-13 EST), fresh
+    Chrome profile, the project's test account; checked by the claim auditor on 2026-12-13 against steps.jsonl,
+    net.jsonl, hooks.jsonl, chrome-dialog/chip/press.txt, primer-state.txt, settings.json, end-state.json,
+    screenshots, read0/ and the profile's Preferences (workspace/web/q084/e1/check.md)
+  summary: 'One walk, one new trial user in a fresh Chrome profile, 2026-12-14 03:28-03:51 UTC, build
+    app-5dda4998.js, Chrome 158.0.8127.108 on macOS, no Browser.grantPermissions or setPermission, window
+    not focused. At the primer (notification_primer_show with notifications_enabled false and status default;
+    permission default, push prompt, /gcm-service-worker.js registered on the landing page, not subscribed)
+    a CDP click on the page''s ALLOW made the page call Notification.requestPermission() with no arguments
+    at 03:32:44.394 and track notification_primer_tap {target allow} and chrome_notification_dialog_load
+    {via notification_primer}. Chrome showed its normal bubble, not the quiet chip: PermissionPromptBubbleBaseView
+    320x154 (widget not active) titled ''www.duolingo.com wants to'', one line ''Show notifications'',
+    buttons ''Block'' and ''Allow'' and an unlabeled 24x22 ImageButton, with an address-bar chip ''Get
+    notifications?''. A UI DevTools press on the bubble''s ''Allow'' at 03:32:51.414 was answered {} and
+    the request resolved ''granted'' at 03:32:51.417, 7023 ms after the call. That the press answered
+    it is inferred from the 3 ms gap and from no other daemon input in between; the logs cannot exclude
+    a person at the Mac (as in EV-0278''s first ask), and the pre-press check at 03:32:51.36 the notes
+    cite is not in any log. The page then tracked chrome_notification_dialog_tap {target allow, via notification_primer,
+    notifications_enabled true, status granted} and a second notification_primer_tap {target continue},
+    posted get-messages (empty reply) and moved in-document to ''Now let''s find the best place to start!''
+    at 03:32:52.7. PushManager.subscribe {userVisibleOnly true, 65-byte key} resolved at 03:33:14.678
+    after 23260 ms (fcm.googleapis.com, expirationTime null); its call time, about 03:32:51.418 (1 ms
+    after the grant), is derived as resolve time minus that duration, since the hook keeps no call record.
+    POST /api/1/me/register_device (Authorization; form fields registration_id and subscription with endpoint,
+    expirationTime, keys.p256dh, keys.auth) went at 03:33:14.682 and returned 200 {response: ok}; the
+    welcome flow had moved on 22 s before and did not wait for it. Same order as 12-09 (EV-0241: CDP grant,
+    requestPermission 54 ms, subscribe 995 ms): grant, subscribe, register_device. In-document moves (lesson,
+    sign-up to /learn) ran no subscribe or register_device. On both later full loads in this walk (/verify
+    at 03:49:49, /settings/notifications at 03:50:17) the page registered the service worker, subscribe
+    returned in 1 ms and 0 ms (consistent with the existing subscription; endpoints not compared) and
+    register_device returned 200 ok. No second requestPermission call in the walk. Not seen: Chrome''s
+    site settings page (not opened), the chip after the press, the state read at 03:33:08 (no saved log),
+    any push or notification (Chrome''s stored DevTools log read at 03:52:32-38 held none; when its recording
+    began is not in the files); one sample, so the 23 s may be the push service''s time rather than the
+    site''s.'
+  platform: web
+  app_version: app-5dda4998.js
+  artifact: workspace/web/q084/e1/NOTES.md
+  sha256: 379a42709079d3350e1b961cbd170e01a5fcb69f49aff245447688a939ef4e72
+  collected_by: claim-auditor
+- id: EV-0280
+  kind: web-runtime
+  title: 'Web, one new account: first lesson''s end screens (streak, 7-day streak goal, profile offer),
+    no second notification ask, email sign-up with no checkbox'
+  collected: '2026-12-13'
+  source: Q-084 e1 web walk on duolingo.com, 2026-12-14 03:28-03:51 UTC (evening of 2026-12-13 EST), fresh
+    Chrome profile, the project's test account; checked by the claim auditor on 2026-12-13 against steps.jsonl,
+    net.jsonl, hooks.jsonl, chrome-dialog/chip/press.txt, primer-state.txt, settings.json, end-state.json,
+    screenshots, read0/ and the profile's Preferences (workspace/web/q084/e1/check.md)
+  summary: 'One walk, one new account, build app-5dda4998.js, Chrome 158.0.8127.108, permission already
+    granted at the primer. The first lesson was finished: session_end {type lesson, 12 challenges, 12
+    correct at first attempt, no listening or speaking challenge, xp_gained 15, bonus_xp 5}, with two
+    lesson_coach_shown interstitials (their words not logged). get-messages returned 7 session-end messages
+    and session_end_screens_show reported num_end_screens 7. Screens in order with the tracked names:
+    ''Lesson Complete!'' (completion_screen / sessionComplete); ''You unlocked your Duolingo Spanish Score!''
+    then ''Your Score connects course progress to real-life skills'', one tracked message (score_progress_touch_point
+    / scoreProgressTouchPoint, inferred from its 42 s on screen spanning both shots); the streak screen
+    ''day streak'' with Su M Tu W Th and ''But your streak will reset if you don''t practice tomorrow.
+    Watch out!'', buttons REVIEW LESSON and I CAN DO IT! (one_lesson_streak_progress / streakExtended;
+    session_end_streak_reached_show new_streak 1; the screenshot caught the counter at 0); the streak
+    goal ''Let''s commit to learning...'' with 7 day streak Good, 14 day streak Great, 30 day streak Incredible,
+    50 day streak Unstoppable and I CAN DO IT! greyed until a choice (streak_goal_picker / earlyStreakMilestonePrompt;
+    the first was picked: new_streak_goal_confirmed {streak_goal 7, option_index 0}); ''All Daily Quests
+    complete!'' (daily_quest_complete); ''You earned 5 gems!'' (chest_lingots_reward); ''Time to create
+    a profile!'' ''Create a profile to save your progress and continue learning for free.'' with CREATE
+    A PROFILE and LATER (registration_wall / createProfile). No second notification ask after the lesson:
+    no requestPermission call, primer or bubble. Sign-up in three steps in a drawer: ''How old are you?''
+    (one text field, placeholder Age; lines on Terms and Privacy and ''This site is protected by reCAPTCHA
+    Enterprise and the Google Privacy Policy and Terms of Service apply.''); ''Choose a sign-up option
+    to continue!'' (the screenshot shows CONTINUE WITH GOOGLE, CONTINUE WITH APPLE, CONTINUE WITH EMAIL);
+    ''Create your profile'' with Name (optional), Email, Password (autocomplete name, email, new-password)
+    and no checkbox of any kind, by a DOM read (no screenshot of this step). The name was left empty.
+    CREATE ACCOUNT (registration_tap {target create_account}) sent POST /2023-05-23/password-quality/check
+    (fields context, password, uiLanguage), a reCAPTCHA Enterprise clr call, and PATCH /2023-05-23/users/<id>?fields=adsConfig,email,identifier,name,privacySettings,trackingProperties,username
+    with body field names signal{siteKey,token,vendor}, age, email, identifier, name, password, username
+    and no boolean field, answered 200 (logged 03:49:02.063, 1.5 s after the click). Tracked register
+    {successful true, through email, via soft_wall}; email_opt_out false is a property of every event
+    in the walk, not of these alone. Google ad-conversion requests went at the click and again after the
+    200. The page moved in-document to /learn: home with streak 1, gems 505, hearts 5, ''Try Super for
+    free'', ''Unlock Leaderboards!'', Daily Quests 10/10, SECTION 1, UNIT 1 ''Order at a café''; no verify-your-email
+    wall and no email or notification question. A registration_tap {target dismiss} fired 0.7 s after
+    register with no click by the tool. No visible anti-automation challenge: no puzzle screen, and the
+    PATCH carried a reCAPTCHA signal and succeeded. The log holds no reCAPTCHA bframe request, but it
+    also lacks the anchor iframe''s own requests, so that absence proves little.'
+  platform: web
+  app_version: app-5dda4998.js
+  artifact: workspace/web/q084/e1/steps.jsonl
+  sha256: 0dc88a16e6b1a6729b6ee830f89994cba55319e9fbdc4c88dea416e8765c2c99
+  collected_by: claim-auditor
+- id: EV-0281
+  kind: email
+  title: 'Two mails after a web email sign-up: ''Verify your email'' dated the same second; welcome ''Hi
+    None'' 16 s later, List-Unsubscribe, campaign D0_Welcome_Experiment'
+  collected: '2026-12-13'
+  source: the project's test inbox, read through scripts/inbox.py (two mails received 2026-12-14 after
+    the Q-084 e1 sign-up); the sign-up and verification requests from workspace/web/q084/e1/net.jsonl;
+    checked by the claim auditor on 2026-12-13
+  summary: 'For this one new account, the test inbox received two mails after the sign-up of 2026-12-14
+    (PATCH 200 logged 03:49:02.063 UTC by our clock). (1) From ''Duolingo (sender address: hello at duolingo.com)'',
+    subject ''Verify your email'', dated 03:49:02 +0000, the same second as the 200 (the Date header is
+    the sender''s clock, 1 s resolution). Headers include DKIM-Signature, Reply-to, Feedback-ID and X-SES-Outgoing,
+    and no List-Unsubscribe, List-Unsubscribe-Post or List-Id. Text: ''Thanks for helping us keep your
+    account secure! Click the button below to finish verifying your email address.'', a verify link (twice
+    in the HTML part, campaign verify_email) and ''Didn''t create an account? Click here to remove this
+    email address.'' with a remove link; footer ''(c) 2022 Duolingo''. It asks the reader to verify the
+    address. (2) Same sender, subject ''💚👋 Welcome to Duolingo! Ready to learn?'', dated 03:49:18 +0000,
+    16 s after the 200. Its headers add List-Unsubscribe (an unsubscribe link, campaign D0_Welcome_Experiment),
+    List-Unsubscribe-Post ''List-Unsubscribe=One-Click'' and List-Id. Six links to www.duolingo.com carry
+    campaign D0_Welcome_Experiment; others go to the efficacy page, the blog, Google Play, the App Store
+    and social accounts. Text: ''A guaranteed path to learning Spanish more effectively.'' ''Hi None,
+    I''m Duo!'' (the optional name field was left empty) ''Just one lesson a day is all it takes to learn
+    Spanish!'' ''Get to a 7 day streak'' ''Do a lesson a day to build a learning habit!'' ''Learn on your
+    own time'' ''Learn as much as university students, in half the time!*'' and a LEARN NOW button. It
+    asks the reader to do a lesson a day. Whether ''7 day streak'' follows the streak goal picked in the
+    walk (7) or is fixed copy is not shown. Verification: the verify link was opened once in the tab (03:49:48.8,
+    a full load): GET /verify/<token> with query names utm_campaign, target, userId, utm_source, version,
+    utm_medium, email_type, answered 200; the page posted register_device (200) and then PATCH /2023-05-23/users/<id>/email-verifications/<token>
+    {verified true}, answered 200 {success}; tracked email_tap {email_type verification_email, target
+    verify_email, utm_campaign and acquisition_campaign_name verify_email} and email_verified; moved in-document
+    to /learn; POST /dismiss_notification {message} answered 200 at 03:49:56 (a dismissed toast, inferred;
+    its words are not in the logs). The inbox held these two mails when the auditor read it; no later
+    pull was run by the auditor. Not seen: the link''s anchor text (the reader prints none), any later
+    mail, a practice nudge like EV-0055''s at +1 h.'
+  platform: email
+  app_version: app-5dda4998.js
+  artifact: workspace/web/q084/e1/net.jsonl
+  sha256: 53e98b06fc6b069af4f170c05ddca7ecd698fa00794f0be8974abb3d368a7965
+  collected_by: claim-auditor
+- id: EV-0282
+  kind: web-runtime
+  title: 'Web notification settings of a new verified account: 7 email switches all on, reminder 5pm,
+    no push switch; end state granted and subscribed; site key with :443'
+  collected: '2026-12-13'
+  source: Q-084 e1 web walk on duolingo.com, 2026-12-14 03:28-03:51 UTC (evening of 2026-12-13 EST), fresh
+    Chrome profile, the project's test account; checked by the claim auditor on 2026-12-13 against steps.jsonl,
+    net.jsonl, hooks.jsonl, chrome-dialog/chip/press.txt, primer-state.txt, settings.json, end-state.json,
+    screenshots, read0/ and the profile's Preferences (workspace/web/q084/e1/check.md)
+  summary: 'One read of /settings/notifications at 03:50:46 UTC on 2026-12-14 for this one new, verified
+    account, after a full load (build app-5dda4998.js, settingsPage-8ff5d66d.js, Chrome 158.0.8127.108).
+    Two groups, each with one column ''Email'': General with six switches (Product updates + learning
+    tips, New follower, Friend activity, Weekly progress, Special promotions, Research participation opportunities),
+    and Daily reminders with one switch (Practice reminder) and a Reminder time select set to 5pm (24
+    options, enabled). All seven switches were on and none disabled. No push column or switch and no Schools
+    section on the page (EV-0049''s code has Schools toggles; they were not shown to this account). Nothing
+    was changed: no user PATCH after the load. This matches EV-0049''s fields and the trial user object
+    read at 03:28:54 in this walk (practiceReminderSettings es: timeInMinutes 1020, useSmartReminderTime
+    true, emailEnabled true, pushEnabled true; 18 email* booleans true and emailVerified false), the same
+    as EV-0047 of 2026-11-30. The user object was not re-read after the grant or the sign-up, so whether
+    pushEnabled or the reminder changed is not shown. End state at 03:51:01 in the page: Notification.permission
+    granted, permissions.query granted, pushPermissionState granted, /gcm-service-worker.js active, subscribed,
+    endpoint host fcm.googleapis.com. The tab was then navigated to about:blank (03:51:36) and Chrome
+    left running. The profile''s Preferences after the walk (file written 03:52:48 UTC) hold one notification
+    exception, key ''https://www.duolingo.com:443,*'' with an explicit :443 (unlike the ''https://www.duolingo.com,*''
+    key the brief reports for two other profiles, not checked here), setting 1 (allow); gcm.push_messaging_application_id_map
+    has 1 entry; gcm.push_messaging_unsubscribed_entries_list is empty; devtools.backgroundserviceexpiration
+    has keys ''4'' and ''5''. Chrome''s stored DevTools log read at 03:52:32-38 held no push or notification
+    event (recording was already on; when it began is not in the files). Not seen: the sidebar''s LOG
+    OUT (below the screenshot, not in the logs) and whether a trial user is sent elsewhere (that comparison
+    is not in the cited entries).'
+  platform: web
+  app_version: app-5dda4998.js
+  artifact: workspace/web/q084/e1/settings.json
+  sha256: c8a5017e895f5ae4ed0d5c431a98200dea74fa7ba70f37c382619a41eebd0017
+  collected_by: claim-auditor

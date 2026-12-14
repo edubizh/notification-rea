@@ -2267,6 +2267,6 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1

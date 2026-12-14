@@ -505,8 +505,11 @@ notifications:
   delivery: server_push
   trigger: >-
     A push from the server. The service worker shows whatever title, body and icon the payload
-    carries, and a fixed practice line when the push has no payload. No push has been received, so
-    what the server puts in the payload, and which notification types are sent this way, is not known.
+    carries, and a fixed practice line when the push has no payload. No push has been received. In
+    the one read made, on 2026-12-13, the browsers of two trial users who never finished a lesson
+    received none in ten minutes online, four days after they subscribed (EV-0277); that does not
+    show what was sent. So what the server puts in the payload, and which notification types are
+    sent this way, is not known (Q-084).
   conditions:
   - The browser has granted the Notification permission.
   - The client has subscribed, which it does on its own only with a session token present.
@@ -517,15 +520,20 @@ notifications:
     A click opens / in a new window. The code's attempt to focus an open tab compares the tab's
     absolute URL with "/", which by our reading never matches (inferred from the code, EV-0034).
     There is no link per notification.
-  user_controls: The browser's permission. The site's own settings are not analyzed yet (Q-021).
+  user_controls: >-
+    The browser's permission: by Chrome's code a push that arrives without it is dropped and the
+    subscription removed (EV-0272). The user object also carries a push switch for the practice
+    reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   confidence: confirmed
-  evidence: [EV-0034, EV-0035]
-  open_questions: [Q-021, Q-022]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277]
+  open_questions: [Q-084]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
     both, a new push replaces the previous one and alerts again; that consequence is inferred, and
     browsers differ. Delivery is reported back as a "notification received" event when the payload
     names a numeric target (EV-0034). Seen in the service worker's code; no push has been received yet.
+    Since 2026-12-13 Chrome's own log of push events is the way a received push will be read: by the
+    code it keeps the decrypted payload and the shown title and body (EV-0273).
 - id: N-WEB-STREAK-NUDGE
   name: Streak nudge on the web
   surfaces: [in_app]
