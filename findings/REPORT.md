@@ -193,7 +193,7 @@ stateDiagram-v2
     resurrected --> at_risk_wau: misses a day (T13)
 ```
 
-The table says what the simulator's rules send or show on the day a scenario makes each transition. All of it is simulated: an entry carries the label of its rule, not of this table, and a row lists what any of the 15 scenarios gets on that day, not what each gets. Where the table says that no rule fires, a scenario makes the transition and the rules give it nothing; that is a gap in the rules and says nothing about the product. The ids are the catalogs' (`N-` a notification, `A-` an ask). The generated file `flows/lifecycle.md` has what fires in each state with each rule's label and evidence, the same by platform, the 29 of 49 catalog entries and the 11 of 46 rules that the tables do not hold, and what the findings know where the model is silent.
+The table says what the simulator's rules send or show on the day a scenario makes each transition. All of it is simulated: an entry carries the label of its rule, not of this table, and a row lists what any of the 15 scenarios gets on that day, not what each gets. Where the table says that no rule fires, a scenario makes the transition and the rules give it nothing; that is a gap in the rules and says nothing about the product. The ids are the catalogs' (`N-` a notification, `A-` an ask). The generated file `flows/lifecycle.md` has what fires in each state with each rule's label and evidence, the same by platform, the 32 of 52 catalog entries and the 11 of 46 rules that the tables do not hold, and what the findings know where the model is silent.
 
 | # | From, to | What the user does | What the rules send or show that day (simulated) |
 |---|---|---|---|

@@ -21,6 +21,12 @@
 # battery is at NREA_RIG_BATTERY_FLOOR percent or more (default 40). A closed lid on battery
 # still pauses everything.
 #
+# A watcher ends when its browser closes the connection, which Chrome does when the Mac dozes.
+# The heartbeat starts it again within a minute while the browser answers, and writes a line
+# "watcher restarted" into the run's rig.log; `status` lists those lines. Chrome reads its
+# stored log of push events back to the new watcher, so a push is not lost; what a service
+# worker requested between the end and the restart is.
+#
 # Read what a browser received only with scripts/webpush-events.py <run-dir>/<name>/raw.jsonl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -73,6 +79,14 @@ print(f"events in Chrome's log: {total}, logged since this start: {new}; request
 PY
 }
 
+# Start a profile's watcher, detached, and keep its pid.
+watch() {
+  local run="$1" name="$2" port="$3"
+  nohup "$node" scripts/webpush-watch.mjs watch "$port" "$run/$name" >>"$run/$name/watch.out" 2>&1 </dev/null &
+  echo $! >"$run/pids/watch-$port.pid"
+  disown
+}
+
 heartbeat() {
   local run="$1" n=0 hold_until floor
   hold_until="$(cat "$run/hold-until")"; floor="$(cat "$run/battery-floor")"
@@ -88,7 +102,15 @@ heartbeat() {
       lid=open
     fi
     while IFS=$'\t' read -r name port _ <&3; do
-      if answers "$port"; then browsers="$browsers $name=up"; else browsers="$browsers $name=DOWN"; fi
+      if ! answers "$port"; then
+        browsers="$browsers $name=DOWN"
+      elif alive "$run/pids/watch-$port.pid"; then
+        browsers="$browsers $name=up"
+      else
+        watch "$run" "$name" "$port"
+        echo "$at watcher restarted: $name on port $port" >>"$run/rig.log"
+        browsers="$browsers $name=up,watcher-restarted"
+      fi
     done 3<"$run/rig.tsv"
     # Each hold lasts a little over a minute and is renewed by the next line.
     if [ "$power" = AC ]; then
@@ -129,9 +151,7 @@ case "${1:-}" in
       profile="${spec%:*}"; port="${spec##*:}"; name="$(basename "$profile")"
       mkdir -p "$run/$name"
       # The watcher first: it waits for the browser and is attached before the push connection is up.
-      nohup "$node" scripts/webpush-watch.mjs watch "$port" "$run/$name" >>"$run/$name/watch.out" 2>&1 </dev/null &
-      echo $! >"$run/pids/watch-$port.pid"
-      disown
+      watch "$run" "$name" "$port"
       if scripts/webpush-chrome.sh start "$profile" "$port" headless 2>&1 | tee -a "$run/rig.log"; then
         printf '%s\t%s\t%s\n' "$name" "$port" "$profile" >>"$run/rig.tsv"
         echo "$(stamp) online: $name on port $port" | tee -a "$run/rig.log"
@@ -180,6 +200,10 @@ case "${1:-}" in
       while IFS=$'\t' read -r name _ <&3; do
         echo "    $(grep " gcm $name: " "$hb" | tail -1 | cut -d' ' -f2- || true)"
       done 3<"$run/rig.tsv"
+    fi
+    if grep -q 'watcher restarted' "$run/rig.log" 2>/dev/null; then
+      echo "  watchers restarted by the heartbeat (a worker's requests just before each are not recorded):"
+      grep 'watcher restarted' "$run/rig.log" | sed 's/^/    /'
     fi
     echo "  power: $(pmset -g batt | head -1)"
     ;;

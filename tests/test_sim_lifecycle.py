@@ -515,3 +515,18 @@ def test_the_report_holds_the_lifecycle_diagram_and_its_transitions_as_generated
         assert set(ids.findall(mine)) == set(ids.findall(generated_row)), f"T{number}"
         for nothing in ("no rule fires", "no scenario makes it"):
             assert (nothing in mine) == (nothing in generated_row), f"T{number}: {nothing}"
+
+
+def test_the_report_counts_what_the_lifecycle_tables_do_not_hold() -> None:
+    # The report says how many catalog entries and rules D3's tables leave out. The sentence
+    # read "29 of 49" for days after the catalogs had grown to 52 entries (found in Q-084).
+    runs = files.simulate_all(PATHS)
+    ruleset = files.load_ruleset(PATHS)
+    entries = files.catalog_entries(PATHS)
+    absent = unplaced(entries, ruleset, firings(runs))
+    silent = unexercised(ruleset, runs)
+    report = (REPO / "findings" / "REPORT.md").read_text(encoding="utf-8")
+    assert (
+        f"the {len(absent)} of {len(entries)} catalog entries and the {len(silent)} of "
+        f"{len(ruleset.rules)} rules that the tables do not hold"
+    ) in report
