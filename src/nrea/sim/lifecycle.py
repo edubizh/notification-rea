@@ -62,7 +62,8 @@ TRANSITIONS = (
     # A state is the state at a day's end, and a return takes its state from the state of the
     # day before, as in Duolingo's formulas (EV-0263): no lesson moves a user from at-risk WAU
     # to reactivated, or from at-risk MAU to resurrected. A test in tests/test_sim_state.py
-    # holds that for every gap.
+    # holds that for a lesson 2 to 44 days after the last one, and a second test holds where
+    # that parts from the second account's own buckets: at exactly 7 and 30 days (EV-0270).
     ("at_risk_wau", "at_risk_mau", f"day {AT_RISK_WAU_DAYS + 1} without practice"),
     (
         "at_risk_mau",
@@ -157,8 +158,10 @@ LEFT_OUT = (
     "Whether the server counts by that state is not known, and one install cannot tell it "
     "from a count of seven reminders, from seven days less one hour counted from the app's "
     "last write of its user copy at 20:01:34 on 2026-12-03, or from five days that no streak "
-    "freeze covered (`findings/sim/rules.yaml`, `stop_after_days`). The rule set "
-    "keeps the published 7, counted from the last lesson. The scenarios of that install "
+    "freeze covered, if the notice comes the day after the fifth "
+    "(`findings/sim/rules.yaml`, `stop_after_days`). The rule set places its stop on the "
+    "seventh day without a lesson: the number is published (EV-0004, EV-0050), and "
+    "counting it from the last lesson is our reading. The scenarios of that install "
     "state the eighth, as it was measured, and the notice's hour, one hour before 20:01:35, "
     "the second of the reminders of 12-04 and 12-05 and, by our distance rule, the due time "
     "of those after them, is a named disagreement "
@@ -198,8 +201,9 @@ LEFT_OUT = (
     'Duo who looks "more and more desperate as it nears midnight" [published: EV-0010].',
     "- **From one witness and the press.** One first-hand report of 2025-12-30 (UTC) and two "
     "press reports of January 2026, which cite users' posts, say that the app used a Live "
-    "Activity to show an ad, by the press an offer for its paid subscription; neither outlet "
-    "could reproduce it, and neither carries a statement by Duolingo [published: EV-0163, "
+    "Activity to show an ad, by the press an offer for its paid subscription; one outlet "
+    "says it could not replicate the ad and the other that the ad could no longer be "
+    "reproduced, and neither carries a statement by Duolingo [published: EV-0163, "
     "EV-0165, EV-0166, EV-0194]. What the Live Activity shows otherwise, no source read says. "
     "It is in the catalog as a reported use, with no rule (N-IOS-LIVE-ACTIVITY-OFFER).",
     "- **Campaigns.** Duolingo's blog has an image of its Super Bowl push of February 2024 on "
@@ -588,29 +592,44 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "## States",
         "",
         "The names of the states are those of Duolingo's growth model [published: EV-0019]. "
-        "The day boundaries are our reading of two accounts by Duolingo that differ by a day. "
-        'The blog post keeps a user at risk WAU "for their first 7 days of inactivity", says '
-        'one at risk MAU "can remain for up to 22 days", and has a user dormant once '
+        "The day boundaries are our choice between two accounts by Duolingo that differ by a "
+        'day. The blog post keeps a user at risk WAU "for their first 7 days of inactivity", '
+        'says one at risk MAU "can remain for up to 22 days", and has a user dormant once '
         '"inactive for at least 30 days" (EV-0019, EV-0263). The account of a former chief '
-        "product officer has a user at risk WAU when inactive today and active on one of the "
-        "6 days before, at risk MAU when inactive for the past 7 days and active on one of "
-        "the 23 before, and dormant once inactive for 31 days or more "
-        f"(EV-0013). The model takes days 1 to {AT_RISK_WAU_DAYS} for at-risk WAU, days "
-        f"{AT_RISK_WAU_DAYS + 1} to {AT_RISK_MAU_DAYS} for at-risk MAU, on which the two "
-        f"agree at the far end, and dormant from day {AT_RISK_MAU_DAYS + 1}. The reason for "
-        "the six days is the post's own formulas, which give a user who comes back the state "
-        "that follows from the state of the day before: current after at-risk WAU, "
-        "reactivated after at-risk MAU, resurrected after dormant (EV-0263). With six days "
-        "every return in the model is one of those three moves, and the returning states "
-        "keep both accounts' words: reactivated when active in the past month but not in the "
-        "past week (EV-0019), which is back after 7 to 29 days away (EV-0013), and resurrected "
-        "when last active more than 30 days ago (EV-0019). With seven days a lesson on day 8 "
-        "would be reactivated by those words and current by the formulas, which is how this "
-        "model stood until 2026-12-13. What the six days cost is the post's sentence on the "
-        "first 7 days, and the second account's day 31. Which day Duolingo's own data uses "
-        "is not known. A day counts as active here when it has a lesson, which is also our "
-        "choice [inferred from EV-0013, EV-0019, EV-0263]. The last column maps the states "
-        "to the stage names of "
+        'product officer has a user at risk WAU when "inactive today, but active in at least '
+        'one of the prior 6 days", at risk MAU when "inactive in the past seven days, but '
+        'active in at least one of the prior 23 days", and dormant when "inactive in the '
+        'past 31 days or longer" (EV-0013, EV-0270). The model pairs the two. It takes the '
+        f"inactive states as the second account defines them: days 1 to {AT_RISK_WAU_DAYS} "
+        f"for at-risk WAU and days {AT_RISK_WAU_DAYS + 1} to {AT_RISK_MAU_DAYS} for at-risk "
+        "MAU, where both accounts end at-risk MAU on the same day, and dormant from day "
+        f"{AT_RISK_MAU_DAYS + 1}. It takes the returning states from the post: current when "
+        "active in the past week, reactivated when active in the past month but not in the "
+        "past week, resurrected when last active more than 30 days ago (EV-0019), which the "
+        f"model reads as a lesson up to {CURRENT_WITHIN_DAYS} days after the last one, "
+        f"{CURRENT_WITHIN_DAYS + 1} to {RESURRECTED_AFTER_DAYS} days after it, and "
+        f"{RESURRECTED_AFTER_DAYS + 1} or more. There are two reasons for the pairing. The "
+        "post's own formulas give a user who comes back the state that follows from the "
+        "state of the day before: current after at-risk WAU, reactivated after at-risk MAU, "
+        "resurrected after dormant (EV-0263), and only with this pairing is every return in "
+        "the model one of those three moves. And the second account's own sum, "
+        '"At-risk WAU + DAU = WAU" (EV-0270), gives six days of at-risk WAU for a week of '
+        "seven that counts today. Neither account, taken whole, fits the formulas, by our "
+        "working from their words. By the post's a lesson on day 8 comes from at-risk WAU and "
+        "is reactivated, which is how this model stood until 2026-12-13. By the second "
+        'account\'s a lesson on day 7 has no other active day "in the prior 6 days", so it is '
+        "not current; that account has every user in one bucket on any day, so the lesson is "
+        "reactivated, straight from at-risk WAU, and a lesson on day 30 is resurrected, "
+        "straight from at-risk MAU. The post does not say whether its past week counts today "
+        "(EV-0263); if it does, its own definitions too make a lesson on day 7 reactivated. "
+        "What the pairing costs: the post's seven days of at-risk WAU and its 22 of at-risk "
+        f"MAU ({AT_RISK_WAU_DAYS} and {AT_RISK_MAU_DAYS - AT_RISK_WAU_DAYS} here); the second "
+        "account's buckets for a lesson exactly 7 or 30 days after the last one (reactivated "
+        "and resurrected there, current and reactivated here); and that account's 31 days "
+        "for dormant, where its own sums give day 30. Which day Duolingo's own data uses is "
+        "not known. A day counts as active here when it has a lesson, which is also our "
+        "choice [inferred from EV-0013, EV-0019, EV-0263, EV-0270]. The last column maps the "
+        "states to the stage names of "
         "`docs/00-mission.md`, and is ours.",
         "",
         "| State | Meaning | Stage |",
@@ -623,7 +642,8 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "",
         "A transition's label is what the user does. The transitions are derived from the "
         "state definitions above, with the same day boundaries [inferred from EV-0013, "
-        "EV-0019, EV-0263]. A day number in a label counts the days since the last practice. "
+        "EV-0019, EV-0263, EV-0270]. A day number in a label counts the days since the last "
+        "practice. "
         "A state is the state at a day's end. A user who practices on day "
         f"{CURRENT_WITHIN_DAYS} was at risk WAU the day before and is current; one who "
         f"practices on day {CURRENT_WITHIN_DAYS + 1} has had a day as at-risk MAU and is "
@@ -631,7 +651,9 @@ def render_lifecycle(paths: RepoPaths) -> str:
         "reactivated, and one a day later, after a first dormant day, makes them resurrected. "
         "So no lesson moves a user from at-risk WAU straight to reactivated, as none does in "
         "Duolingo's formulas [published: EV-0263, the same page as EV-0019, read on two "
-        "dates]. The notes list where the scenarios place each event. The "
+        "dates]. The second account's definitions do give that move, for a lesson on day 7, "
+        "and it names no transitions (EV-0270). The notes list where the scenarios place "
+        "each event. The "
         "number on a "
         'transition is its row in the table "At each transition", which holds what fires on '
         "the day of the transition: a list of ids does not fit on an arrow.",

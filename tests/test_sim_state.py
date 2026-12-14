@@ -155,3 +155,24 @@ def test_a_return_takes_its_state_from_the_state_of_the_day_before(gap: int) -> 
     back = {"at_risk_wau": "current", "at_risk_mau": "reactivated", "dormant": "resurrected"}
     before = lifecycle_state({day(0)}, day(gap - 1))
     assert lifecycle_state({day(0), day(gap)}, day(gap)) == back[before]
+
+
+def test_the_model_pairs_the_two_accounts_and_parts_from_the_second_on_two_returns() -> None:
+    # The second account's bullets, worked through for a user whose last lesson was on day 0
+    # (EV-0270, the same page as EV-0013). Inactive: at risk WAU while one of the prior 6 days
+    # was active, at risk MAU while one of the 23 before those was, then dormant, as its sums
+    # to WAU and MAU give (its dormant bullet says 31 days). Active again: current with another
+    # active day in the prior 6, reactivated after 7 to 29 days away, resurrected after 30.
+    def inactive(days: int) -> str:
+        return "at_risk_wau" if days <= 6 else "at_risk_mau" if days <= 29 else "dormant"
+
+    def back(gap: int) -> str:
+        return "current" if gap <= 6 else "reactivated" if gap <= 29 else "resurrected"
+
+    for days in range(1, 45):
+        assert lifecycle_state({day(0)}, day(days)) == inactive(days)
+    # The returning states are the blog post's, as its formulas need them (EV-0263). So the
+    # model parts from the second account for a lesson exactly 7 or 30 days after the last one,
+    # and the lifecycle file says so.
+    differ = [g for g in range(1, 45) if lifecycle_state({day(0), day(g)}, day(g)) != back(g)]
+    assert differ == [7, 30]

@@ -677,14 +677,24 @@ questions:
     the other). The streak saver: type streak_saver with the hint streak_saver_live and a timer that
     runs out at 00:00; a channel of its own with high importance; shown beside the reminder as a red
     countdown to midnight with one button, Save Streak, which starts an activity; the user held two
-    freezes. The three pushes the phone confirmed were not sent again (four received at their
-    first send by the end of that evening, EV-0132; five with the reminder of 12-06, EV-0134; and
-    three of the five are silent re-posts, a kind sent once in any case, EV-0243: noted on
-    2026-12-13, Q-081). Not seen: the screen a tap
-    lands on, a practice reminder at the hour it was meant for, and what follows a streak saver
-    (a re-post, 23:50, midnight). The parts on the reminders were checked by a claim audit, three
-    votes per claim (2026-12-03); the streak saver came after it. Reading:
-    findings/android/README.md, "A received push, end to end".'
+    freezes. Later that night the server re-posted the streak saver at 23:28:35, one hour after its
+    receipt, nothing came at 23:50, and the streak saver was gone from the shade at midnight
+    (EV-0132). No send of the streak saver itself was received again, to the rig''s end at 00:28:16
+    or in the queue read on 12-06 (EV-0131, EV-0132, EV-0134). The two silent re-posts of 21:01 and
+    the one of 23:28 were also received at their first send and not again, but that kind was sent
+    once each to a phone that was off (nine of nine on 12-06, EV-0243), so on this install they say
+    nothing about repeats. With the evening reminder of 12-06, received after its fifth send, whose
+    sixth was not received (EV-0134, EV-0243), two pushes of a kind the server was seen to send six
+    times to a phone that was off were received before their sends were over and not received
+    again. That fits a receipt ending the repeats and does not test it: a ladder that starts only
+    for a message Firebase could not deliver at once fits the streak saver too; two cases, one
+    install (inferred from EV-0131, EV-0132, EV-0134, EV-0243). Not seen: the screen a tap with a
+    network lands on, and a practice reminder at the hour it was meant for. The parts on the
+    reminders were checked by a claim audit, three votes per claim (2026-12-03); the streak saver
+    came after it. Corrected on 2026-12-13 (Q-081): this answer said that the three pushes the phone
+    confirmed were not sent again, and named what follows a streak saver as not seen; it now gives
+    what was read since (EV-0132, EV-0134, EV-0243) and leads with the two pushes of a repeating
+    kind. Reading: findings/android/README.md, "A received push, end to end".'
   confidence: observed
   evidence:
   - EV-0120
@@ -694,6 +704,9 @@ questions:
   - EV-0127
   - EV-0129
   - EV-0131
+  - EV-0132
+  - EV-0134
+  - EV-0243
 - id: Q-044
   question: Which experiment arms does the test install get for the notification asks and rewards
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the
@@ -790,7 +803,8 @@ questions:
     own (practice, streak_earnback, passive_aggressive, streak_saver, streak_freeze_used, resurrection,
     resurrected_quest, follow, follow_back_nudge, leaderboards, passed, new_year_promo, the chess invite,
     preload and prefetch). Every post is tag = type and id 0 (follow: the follower''s id) with a group
-    summary, so one notification per kind; a repeat is a cancel and a new post that alerts again.
+    summary, so one notification per tag and id: one per kind except follow, whose tag can hold
+    several (EV-0239, EV-0247, EV-0248); a repeat is a cancel and a new post that alerts again.
     (2) Never shown: app_icon_update, which switched the launcher icon at once to the one its body
     names; remove_and_resend_silent posted its original again when that was still showing. (3) Buttons
     on five kinds only: Remind me later (practice, resurrection), Save Streak (streak_saver), Follow
@@ -798,18 +812,24 @@ questions:
     kinds without a readable aps block; preload with an empty title; a repeat of the last id and a
     practice push of another day (by hand, EV-0239); a process started by the delivery itself shows
     nothing offline (EV-0238). (5) Timers: a timeout of 48 hours on every notification without a
-    timer (the field, not a removal seen at 48 hours); the streak saver ends at midnight only with client_hint and timer; with resend_driver absent
+    timer (the field, not a removal seen at 48 hours); the streak saver had a midnight timeout with
+    client_hint and timer and 48 hours without client_hint, the one key whose absence was tried
+    (EV-0252); with resend_driver absent
     or client the phone sets its own copy one hour ahead for any kind, with backend none; is_high_priority
     moves the child to a twin channel at importance 4 with a heads-up; has_decorators false makes it
     silent. passive_aggressive and streak_saver set the icon''s alarms again; feed, quest and gift kinds
     start refresh workers. (6) The two causes of the 12 partial rows, both read in smali: the default
     timeout is 48 hours where one group''s spec said none, and the streak saver''s countdown view needs
-    the payload''s layout keys. (7) Not tested on the device, so code readings only: the drop of 44
-    kinds while the app is open (15 variants went out in the background), the streak saver''s drop
+    the payload''s layout keys. (7) Not tested on the device, so code readings only: the drop, when
+    the app''s own foreground check is true, of a kind whose show-in-foreground flag is off, as it is
+    by the code for 44 of the 65 named kinds and the default, unless the payload marks itself a local
+    re-send or debug (EV-0069, EV-0268; 15 variants went out in the background), the streak saver''s drop
     before 20:00, and a tap. Ten variants carried a placeholder of the spec as a literal value, a fault
     of the sweep. None of this says what the server sends; of these kinds our install has received
     practice, streak_saver and the silent re-post, and one type the app does not know, year_in_review,
-    which the phone showed by the default path (EV-0243, EV-0244).'
+    which the phone showed by the default path (EV-0243, EV-0244). Corrected on 2026-12-13
+    (Q-081): the midnight timeout was tested only without client_hint; "one notification per kind"
+    excepts follow; and the drop with the app open is the flag''s, under its conditions.'
   confidence: observed
   evidence:
   - EV-0238
@@ -823,6 +843,8 @@ questions:
   - EV-0252
   - EV-0253
   - EV-0199
+  - EV-0069
+  - EV-0268
 - id: Q-047
   question: What do the parts of the Android code say that the report's unknowns list as unread and readable
     statically (rows 8, 10, 18, 20, 24, 26, 27 and 28 of its section 11, and workspace/audit/q080/after-q080.md)?
@@ -860,9 +882,13 @@ questions:
     serves only the streak alarm the user sets: on five system broadcasts it sets it again or cancels
     it, and it runs no icon check. (7) The sign-up''s "unhinged" timers are alarms that run the icon''s
     common decider. No code read picks an "unhinged" icon except by its name, from an app_icon_update
-    push. (8) The calendar permission: the app can write a recurring event, "Do my Duolingo" by default,
-    with alert reminders into the user''s calendar, and an hourly job behind a server flag can rename the
-    day''s entry once the streak is extended; who writes the first event was not read. The usage-stats
+    push. (8) The calendar permission: by the code, the app can write an event that repeats daily
+    (FREQ=DAILY, no count, no end date), "Do my Duolingo" by default, with alert reminders into the
+    user''s calendar, and an hourly job behind a server flag can rename the day''s entry once the
+    streak is extended. By the code the first event is inserted from the screen at a lesson''s end or
+    from a second caller, whose screen was not identified, and only when both calendar permissions
+    are granted (EV-0269); in all 193 saved package dumps of our runs neither was granted (EV-0271),
+    so no device run wrote a calendar event (inferred from EV-0269, EV-0271). The usage-stats
     permission belongs to Focus Mode. (9) Of the seven flags, two were read to their effect (the no-clear
     flag on a streak saver below a streak of 7 on seven makers; the link from Android''s settings to the
     app''s notification preferences) and the rest to their one reader. Each of the five channels has a
@@ -870,8 +896,10 @@ questions:
     pauses and at a practice or resurrection push; the app sets no badge number of its own on a
     notification. Left unread, each named in findings/android/README.md ("What the rest of the unread code
     says"): the step after a free-freeze yes, the third copy of the re-ask''s gate, what picks the
-    welcome-back screen, the trigger of the home banner, the writer of the first calendar event, and
-    other writers of the last time the app was in front.'
+    welcome-back screen, the trigger of the home banner, the screen of the calendar event''s second
+    caller, and other writers of the last time the app was in front. Corrected on 2026-12-13
+    (Q-081): this answer called the event "recurring" without "by the code" and said that who writes
+    the first event was not read; its callers were read that day (EV-0269).'
   confidence: confirmed
   evidence:
   - EV-0212
@@ -888,6 +916,8 @@ questions:
   - EV-0223
   - EV-0225
   - EV-0226
+  - EV-0269
+  - EV-0271
 - id: Q-048
   question: Which saved records decide the icon on the second morning without a lesson (frozen on two
     runs, inactive on the runs of the install never opened since its lesson)? Single fields of the saved
@@ -1089,7 +1119,7 @@ questions:
     replays findings/sim/rules.yaml over fifteen scenarios (new users on iOS and the web, active, at
     risk, lapsed, returning, a return after 35 days, a fixed reminder time, two Android users, the
     clock-run timeline, three clock runs of our own installs and our own install) and over every
-    combination of 21 profile dimensions on six timelines. (2) Every event carries the label and the
+    combination that can exist of 21 profile dimensions on six timelines. (2) Every event carries the label and the
     evidence ids of its rule and names the open parameters it assumed; a value a scenario states (the
     delay of 24 hours and the stop day 8 on our install) carries no label; a simulated event is never
     evidence. (3) What it is held against. First, what ONE Android install received over eleven days,
@@ -1104,11 +1134,15 @@ questions:
     three evenings and its re-post, the reminders of 12-06 and 12-08, and the stop notice''s hour. Two
     pushes have no rule (a campaign push and a silent push). Eleven simulated pushes were not seen: two
     for a used freeze, and nine re-posts by the server after the return of 12-09. Second, five offline
-    clock runs on two installs (Q-050, tests/test_sim_clock_run.py): 37 of the 38 icons shown have
-    their simulated event, and the one other is named. The rules added from the one install (the
+    clock runs on two installs (Q-050, tests/test_sim_clock_run.py): 37 of the 38 icon entries in
+    the observed files have their simulated event, a fit and not a test, since the lost-streak rule
+    behind 23 of them and the frozen icon''s time were written from these runs; the one other is
+    named. The rules added from the one install (the
     churn-prevention pushes, the reminder counting from a contact, the re-post after an hour, the
     distance between pushes) are each inferred from it; the ladder of six sends is an observed
-    parameter, and that the phone''s receipt ends it is inferred.'
+    parameter, and that the phone''s receipt ends it is inferred. Corrected on 2026-12-13 (Q-081):
+    the matrix counts the combinations that can exist, not every one, and the 37 icon entries,
+    given bare before, are a fit.'
   confidence: inferred
   evidence:
   - EV-0126
@@ -1136,8 +1170,9 @@ questions:
     address and neither a subscribed browser nor a test inbox was started (Q-084 holds that since the
     P5 gate, where this answer was corrected, 2026-12-13). ONE Android install on one emulator (one
     lesson at 03:07 on 2026-12-02, never opened again), read over five days in three sessions: a
-    watched evening on 12-02 on which nothing was received, a watched evening from 20:01 on 12-03 that
-    began with the first reconnect, and a second reconnect of 13 minutes on 12-06. At each reconnect
+    watched evening on 12-02 on which nothing was received, a watched evening on 12-03, booted offline
+    at 19:23 and online from 20:01 with the first reconnect, and a second reconnect of 13 minutes on
+    12-06. At each reconnect
     Firebase handed over what the server had sent meanwhile, each message with its send time (EV-0126,
     EV-0134). 69 messages reached it: 12 notifications (nine of type practice, three of type
     streak_saver) and three silent re-posts. (1) What agreed with the simulator, run for the same
@@ -1147,8 +1182,9 @@ questions:
     streak is the cause is our reading; a held freeze did not keep the streak saver back, which was
     sent with two freezes held, with one and with none (H-14; EV-0131, EV-0134); the icon of the 18:00
     step, seen at 19:24, and the 21:00 check as it ran (EV-0124, EV-0130; the 12:00 step was not seen);
-    nothing posted by the phone itself, while every payload said resend_driver backend, which by the
-    code read on 2026-12-08 keeps the phone from making a copy (EV-0156). (2) What did not: the first
+    nothing posted by the phone itself, while every push with a notification said resend_driver
+    backend (66 deliveries; the three silent re-posts carry no such key, EV-0261), which by the code
+    read on 2026-12-08 keeps the phone from making a copy (EV-0156). (2) What did not: the first
     reminder came 24 hours after the lesson, not 23.5, and the next three at 20:01:35, 20:01:35 and
     20:01:34, which is 24, 48 and 72 hours after the app last wrote its copy of the user at a contact
     that was no lesson, where the simulator then had 02:37 (since 2026-12-06 the install''s scenario
@@ -1159,18 +1195,26 @@ questions:
     the one flagged churn prevention, of which only the second was still showing) and for the streak
     saver (EV-0129, EV-0132). (3) What the simulator did not have when these sends were read, and has
     had as rules since 2026-12-06 (the second churn-prevention push since 2026-12-10): six sends of each
-    push in 80 minutes to a phone that is off, ended by the phone''s receipt (five pushes received
-    before their sends ended, none sent again in the time watched; only one was received while its own sends ran, so "ended by
-    the receipt" rests on one ladder, corrected in Q-080); a second practice push a day, flagged churn
+    practice push and streak saver in 80 minutes to a phone that is off (a silent re-post and the
+    year-in-review push of 12-08 were sent once, EV-0243), ended by the phone''s receipt, which is our
+    reading: two pushes of that kind were received before their sends were over and not received
+    again, the streak saver of 12-03 and the reminder of 12-06, and three silent re-posts were too, a
+    kind sent once each to a phone that was off on this install; that fits a receipt ending the
+    repeats and does not test it (corrected in Q-080); a second practice push a day, flagged churn
     prevention, near 17:00, and two of them on the fourth day; and what a phone shows when it comes
     back (27 posts in five seconds, and yesterday''s streak saver counting down to the wrong midnight,
     EV-0135). Still without a rule: the words, which differed from push to push. That they harden once
-    the streak is gone was our reading of four days, and the three days read next fit a pool of
-    templates better than a ladder, two templates having come twice (inferred from EV-0134, EV-0243).
+    the streak is gone was our reading of four days, and the days read next fit a pool of templates
+    better than a ladder, two templates having come twice in the four days from 12-06 to 12-09
+    (inferred from EV-0134, EV-0243).
     The server''s reasons stay inferred: which contact moves the reminder, what sets the streak
     saver''s hour and when a freeze is booked as used are not known. Read since: the fifth to seventh
     day (Q-058) and the eighth to tenth, with the stop notice first sent on the eighth day and received
-    on the tenth (Q-059). Open: web push and email (Q-084).'
+    on the tenth (Q-059). Open: web push and email (Q-084). Corrected on 2026-12-13 (Q-081): the
+    evening of 12-03 began offline at 19:23; "every payload" said backend became every push with a
+    notification; the six sends are those of practice pushes and streak savers; "five pushes
+    received before their sends ended" became the two of a repeating kind, the receipt''s end of the
+    repeats a reading; and one repeated template reaches back to 12-06.'
   confidence: observed
   evidence:
   - EV-0123
@@ -1187,6 +1231,7 @@ questions:
   - EV-0135
   - EV-0156
   - EV-0243
+  - EV-0261
 - id: Q-056
   question: Which combinations of Android settings, device, experiment arms and values the server computes
     per user change what a user gets and when? Does the simulator run the rules found in the APK (P3) over
@@ -1301,16 +1346,21 @@ questions:
     restart a count of five or seven days, and the app''s write of its user copy on 12-03 stays one of
     the starts that give the eighth day (inferred from EV-0134, EV-0243, EV-0259). (2) The reminder
     neither stayed at 20:01:34 nor moved to 21:10: it came at 20:41:45, 20:21:35 and 20:41:52. All six
-    evenings since 12-04 fit one reading, which is inferred: due at 20:01:35 each evening, about 24
-    hours after the app''s last write of its user copy (20:01:34 on 12-03); sent if the last other send to the phone is at least 30 minutes
-    old, otherwise held for 20 minutes and checked again (computed times within 17 seconds of the six
-    sends). It is a fit, since the rule was read from these six evenings, and it does not hold for
-    every kind: the streak savers of 12-04 and 12-05 went out two minutes after the reminder (EV-0134).
+    evenings since 12-04 fit one reading, which is inferred: due at 20:01:35 each evening, a whole
+    number of days after the app''s last write of its user copy (20:01:34 on 12-03); sent once the
+    last send of a churn-prevention push to the phone, repeats included, is about 30 minutes old,
+    otherwise held for 20 minutes and checked again (computed times within 17 seconds of the six
+    sends, a fit). The distance is more than 29 minutes and at most 37 on these evenings if only
+    churn-prevention sends count, at most 34 if the year-in-review push of 12-08 counts too, and a
+    rule that counts every send fits the same evenings; 30 is also the spacing a former lead of the
+    notifications team names for non-urgent notifications (EV-0174). It is a fit, since the rule was
+    read from these six evenings, the distance and the 20-minute step from the three on which the
+    reminder was held (12-07 to 12-09), and it does not hold for every kind: the streak savers of 12-04 and 12-05 went out two minutes after the reminder (EV-0134).
     By that reading the receipts of 12-06 did not move it (inferred from EV-0135, EV-0243). (3) No
     streak saver was received for the rest of 12-06 or for 12-07 to 12-09 (EV-0243). (4) Also in the
     queue: nine silent re-posts at 22:10 on 12-06, one hour after the deliveries of 21:10, each sent
     once; one year-in-review push on 12-08, sent once; from 12-07 an actions key naming a Start lesson
-    button, and on 12-07 a push with a two-hour bonus-chest timer. (5) The three pushes of 12-09 say
+    button on eight of the nine practice pushes, and on 12-07 a push with a two-hour bonus-chest timer. (5) The three pushes of 12-09 say
     resend_driver client, where every earlier push with a notification said backend (the silent
     re-posts carry no such key; EV-0126, EV-0131, EV-0134, EV-0243, EV-0261). The phone set one
     follow-up alarm of its own, for the tag, after the last of them was posted (EV-0244). After a move
@@ -1321,7 +1371,10 @@ questions:
     reminder at 20:01:34 or 21:10 and a stop notice on 12-09. Its rules were changed on 2026-12-10 (a
     second churn-prevention push, the distance between pushes, the re-post sent once; each inferred
     from this one install) and on 2026-12-12 (the stop day a value a scenario states: the rule set
-    keeps 7, and three scenarios of this install state 8).'
+    keeps 7, and three scenarios of this install state 8). Corrected on 2026-12-13 (Q-081): the
+    distance rule said "the last other send" and "at least 30 minutes"; it now counts the
+    churn-prevention sends and gives the measured band; the due time is a whole number of days after
+    the write, not 24 hours on each evening; and the actions key was on eight of the nine pushes.'
   confidence: observed
   evidence:
   - EV-0243
@@ -1333,6 +1386,7 @@ questions:
   - EV-0135
   - EV-0259
   - EV-0261
+  - EV-0174
 - id: Q-059
   question: On the eighth day without a lesson and after it, what does the server send to our Android
     install? Does a stop notice come at all, and does the count of days restart at a contact that is
@@ -1364,15 +1418,17 @@ questions:
     three practice pushes a day, 18 in the seven days, all received (EV-0126, EV-0134, EV-0243). The
     five days given as the rule in 2022 (EV-0020) and retold in 2024 (EV-0169) and 2025 (EV-0160,
     EV-0161) do not fit counted from the lesson. Counted over the days that no streak freeze covered
-    they fit: the install''s two freezes covered 12-03 and 12-04, and 12-05 to 12-09 are five such
-    days (inferred from EV-0134, EV-0254; found at the P5 gate, 2026-12-13). Its words are not the
+    they fit, if the notice comes the day after the fifth such day: by the phone''s own count the
+    install''s two freezes covered 12-03 and 12-04, and 12-05 to 12-09 are five such days (inferred
+    from EV-0134, EV-0254; found at the P5 gate, 2026-12-13). In his retellings of 2025 the notice
+    was the fifth day''s own push (EV-0160, EV-0161), which counted this way would be 12-09. Its words are not the
     CEO''s quote (EV-0004, EV-0020). (2) After it. Among the messages received, none was a practice push
     sent between 12-10 and 21:11 on 12-12, the churn-prevention pushes included, which had been sent
     daily since 12-03 (EV-0126, EV-0134, EV-0243, EV-0259). How long the pause lasts was not seen.
     One silent_tracking_push, sent at 12:01:05 on 12-12, was received too, a kind whose name is in
     no dex file, decoded resource or native library of this build (EV-0258); what it is for is not
     known. (3) The count. The deliveries of 12-06, which the server had learned of since its re-posts
-    followed them (EV-0243), did not restart a count of five or seven days: that would have put the
+    followed them (EV-0243; that it learned of them is inferred), did not restart a count of five or seven days: that would have put the
     notice between 12-11 and 12-14 (inferred). Nor did those of 12-09, since the notice was first sent
     20 hours after them; they are a second test only if the server registered them, which is not shown
     (EV-0211). What the count runs from is open between at least three readings that give 12-10: from
@@ -1394,8 +1450,13 @@ questions:
     off at 23:00:19 (EV-0262, read in the next session). The stored arm for moving the re-send to
     the server had the condition backend at both reads, on 12-02 and in the app''s experiments file,
     written while online at 22:55:10 on 12-09; its treated flag was false at the first and true at
-    the second, and what that flag records was not read (EV-0119, EV-0257). So a change of that
-    experiment is not shown and not ruled out; a rule by the count of days, a change for everyone,
+    the second (EV-0119, EV-0257). No compiled code names the re-send experiment (EV-0267). The app
+    can also mark an experiment treated whose name it gets at run time: the one such path read takes
+    names from shop items'' data and from a second source that was not read. A stored entry also
+    takes the value the server sends. So the flag''s change from false to true fits a value the
+    server sent, which is our reading, and a mark by the app itself is not ruled out (inferred from
+    EV-0119, EV-0257, EV-0267). Neither reading dates the change between 2026-12-02 and 2026-12-09.
+    So a change of that experiment is not shown and not ruled out; a rule by the count of days, a change for everyone,
     deliveries the server did not register (EV-0211) and re-posts that expired unseen fit as well.
     (6) On the phone. At the reconnect the notice was posted once for its six deliveries, on the
     high-importance channel, as a message with no button; Android showed it as a heads-up for about
@@ -1406,7 +1467,10 @@ questions:
     on 2026-12-13 (Q-082, slice 2): 41 statements of this answer, 21 upheld, 19 narrowed and 1
     refuted, all applied here. Audited again at the P5 gate that evening: 45 statements, 44 upheld;
     the gate''s rulings then added the freeze reading, corrected the sentence on the deliveries of
-    12-09 and reversed "a heads-up was not seen".'
+    12-09 and reversed "a heads-up was not seen". Corrected on 2026-12-13 (Q-081): this answer said
+    that what the treated flag records was not read; it was read in the app''s code that day
+    (EV-0267), and the sentence now gives what that read shows and what stays unread. That the
+    server learned of the deliveries of 12-06 is marked inferred.'
   confidence: observed
   evidence:
   - EV-0259
@@ -1428,6 +1492,7 @@ questions:
   - EV-0169
   - EV-0211
   - EV-0254
+  - EV-0267
 - id: Q-060
   question: 'What can be established about iOS notifications from public sources alone (App Store metadata
     and privacy label, published teardowns and recordings): permission prompt timing, provisional authorization,
@@ -1444,31 +1509,39 @@ questions:
     (1) The App Store listing of 2026-12-09 needs iOS 18.0 and names no notification feature (EV-0168).
     (2) Duolingo''s own walkthrough of 2024 shows a primer, iOS by the look of its screenshots, which
     is our reading (EV-0022, EV-0171). Its line is the line of the web and Android primers (EV-0040,
-    EV-0083), and it is built the same way, over a mock of the platform''s own dialog. The mock iOS
+    EV-0083), and it is built the same way, over a mock of the platform''s own dialog (EV-0040,
+    EV-0109). The mock iOS
     dialog reads "alerts, sounds, and icon badges" (EV-0171): that is the mock''s text, not evidence
     that the app sets a badge. One third-party recording, probably iOS (the page does not state the
     platform; video uploaded 2026-11-09), puts the notification ask at screens 25 and 26, after a
     free-trial checkout and a "successful purchase message" and before the first lesson; it is one
     recording of one branch (EV-0172). (3) Around the turn of 2025 to 2026 a Live Activity was
     reported to show an ad: one first-hand report of 2025-12-30 (UTC), without a screenshot or the
-    ad''s words (EV-0165, EV-0194), and press of 2026-01-02 and 2026-01-05 that cites users'' posts,
-    calls it a "Super offer" and could not reproduce it (EV-0163, EV-0166). Apple''s design guidance
+    ad''s words (EV-0165, EV-0194), and press of 2026-01-02 and 2026-01-05 that cites users'' posts
+    and calls it a "Super offer": MacRumors says it was not able to replicate the ad, and heise that
+    the ad could no longer be reproduced (EV-0163, EV-0166). Apple''s design guidance
     as served on 2026-12-09 says "Don''t use a Live Activity to display ads or promotions"; it is
     not the App Review rules, and the date of that wording is not shown (EV-0164, EV-0167). No
     statement by Duolingo was found. (4) Not established by any public source read: whether the real
-    system dialog follows the primer (Apple''s documentation names ways to the permission without
-    the prompt, EV-0255), provisional authorization, what a decline does and any re-ask, behaviour
+    system dialog follows the primer (Apple''s documentation names the person''s own settings as a
+    way to alerts without the prompt; a provisional grant comes without one, delivers quietly and,
+    also once the person keeps its notifications, "doesn''t give your app permission to show alerts,
+    play sounds, or badge the app icon", EV-0255), provisional authorization, what a decline does and any re-ask, behaviour
     under Focus and the scheduled summary, the icon badge today (the only figures are from an
     interview of 2017 that names no platform, EV-0043; iOS lets a user switch badges off per app,
     EV-0173), and what a Live Activity normally shows. This project has no first-hand iOS
     observation. The notes are findings/ios/README.md, version 1, audited at the P6 gate
-    (2026-12-12).'
+    (2026-12-12). Corrected on 2026-12-13 (Q-081): this answer said that Apple names "ways to the
+    permission without the prompt"; by Apple''s page a provisional grant gives no alerts, sounds or
+    badges, and the Android primer''s mock is cited to the code read (EV-0109); "could not
+    reproduce it" now gives each outlet''s own words.'
   confidence: published
   evidence:
   - EV-0022
   - EV-0040
   - EV-0043
   - EV-0083
+  - EV-0109
   - EV-0163
   - EV-0164
   - EV-0165
@@ -1537,25 +1610,35 @@ questions:
   answer: 'The model is findings/flows/lifecycle.md (D3). It is generated from the simulator''s 46
     rules and 15 scenarios, so it cannot drift from the transcripts; every event in its tables is
     simulated and carries the label and the evidence of its rule, and its last section reports
-    findings with their own labels. (1) States: Duolingo''s seven growth-model states, with day
-    boundaries read from EV-0019 (EV-0013 differs by a day; the reading is ours): at-risk WAU on days 1 to 7
-    without a lesson, at-risk MAU on days 8 to 29, dormant from day 30; a user who comes back is
-    current within 7 days, reactivated when last active 8 to 30 days ago and resurrected after more
-    than 30. That a day is active when it has a lesson is our choice. (2) Transitions: 14, derived
-    from the state function by a test, numbered in the Mermaid diagram and listed with what the
-    scenarios are sent or asked on the day of each; the scenarios make 12 of the 14. (3) What the
-    rules place where: the asks on the first day, by platform; while a user is current, among
-    others the reminder, the push for a used freeze, the icon''s steps and email; on days 1 to 7
-    without a lesson the most the scenarios draw (the reminder, the churn-prevention pushes, the
-    streak saver, the push for a used freeze, the icon, the streak alarm, the phone''s own copies,
-    the emails, and the stop notice on day 7, each on its own days within the seven); after that
-    only the icon''s week after an open and a weekly email on placeholder days; nothing on the day of
+    findings with their own labels. (1) States: Duolingo''s seven growth-model states. The day
+    boundaries are our choice between two published accounts that differ by a day: the inactive
+    states as a former chief product officer''s account defines them, at-risk WAU on days 1 to 6
+    without a lesson and at-risk MAU on days 7 to 29 (EV-0013, EV-0270), then dormant from day 30, as
+    Duolingo''s blog post has it and that account''s own sums give (its words say 31); and the
+    returning states as the blog post words them, current when active in the past week, reactivated when active in the past month
+    but not the past week, resurrected when last active more than 30 days ago (EV-0019, EV-0263),
+    which the model reads as a lesson up to 7 days after the last one, 8 to 30 days after it, and 31
+    or more. Only this pairing makes every return one of the three moves of the post''s formulas
+    (EV-0263). The post itself says seven days of at-risk WAU, and it does not say whether its past
+    week counts today: if not, its current agrees with the model for a lesson on day 7; if so, its
+    own definitions make that lesson reactivated, as the other account''s do (inferred from EV-0013,
+    EV-0019, EV-0263, EV-0270). That a day is active when it has a lesson is our choice. (2)
+    Transitions: 13, derived from the state function by a test, numbered in the Mermaid diagram and
+    listed with what the scenarios are sent or asked on the day of each; the scenarios make 11 of the
+    13. (3) What the rules place where: the asks on the first day, by platform; while a user is
+    current, among others the reminder, the push for a used freeze, the icon''s steps and email; on
+    days 1 to 7 without a lesson (six at-risk WAU days and the first at-risk MAU day) the most the
+    scenarios draw (the reminder, the churn-prevention pushes, the streak saver, the push for a used
+    freeze, the icon, the streak alarm, the phone''s own copies, the emails, and the stop notice on
+    day 7, each on its own days within the seven); after that only the stop notice of day 8 in the
+    scenario of our own install, which states that day, the icon''s week after an open and a weekly
+    email on placeholder days; nothing on the day of
     a return, and, in the one scenario that misses the day after its return, the chain of a first
     missed day again. (4) Surfaces and platforms: every row of the table of states names its
     surface, who decides and the platforms of its scenarios. Android
     is the wide column (the code, two installs, the real sends to one); iOS has one scenario, from
     public sources; the web has one, which declined the primer. (5) What the model does not place is
-    listed in the file: 29 of the 49 catalog entries (26 have no rule, 3 have rules that no scenario
+    listed in the file: 30 of the 50 catalog entries (27 have no rule, 3 have rules that no scenario
     meets), 11 rules that no scenario exercises, and, by platform, what the findings hold where no
     rule fires: on Android two welcome-back screens seen at opens with no lesson, six push kinds for
     a return that the phone showed from our own payloads and that we never saw the server send, and
@@ -1564,23 +1647,24 @@ questions:
     register_device call after a grant through the debugging interface, a home message that was a
     candidate and was not shown, and a streak nudge in the scripts. Unknown and stated as such, on
     every platform: what the server sends after the seventh day without a lesson (our one install
-    had no stop notice by its seventh evening and got it on the eighth day, Q-059) and at a return; any received web push or
-    email; the timing on iOS. Audited on 2026-12-10: 25 claims of D3, three skeptics each, 20
+    received no stop notice by its seventh evening; the notice was first sent on its eighth day and
+    received on its tenth, Q-059) and at a return; any received web push or email; the timing on
+    iOS. Audited on 2026-12-10: 25 claims of D3, three skeptics each, 20
     upheld, 3 fixed, 2 reviewed, all applied; one fix moved a return on day 30 from resurrected to
     reactivated, as EV-0019 has it. The label is inferred: where an event is placed is the
     simulator''s, and the rules behind the events carry labels from published and confirmed to
     inferred. This answer was held against the file at the P7 gate (2026-12-12): 32 statements,
-    6 narrowed. Changed on 2026-12-13 (Q-081, not audited): at-risk WAU is now days 1 to 6 without
-    a lesson and at-risk MAU days 7 to 29, as the second account has it (EV-0013), because with six
-    days every return is a move of the post''s own formulas (EV-0263); so the transitions are 13,
-    the one from at-risk WAU straight to reactivated is gone, the scenarios make 11 of the 13, and
-    the reminders of days 1 to 7 fall on six at-risk WAU days and the first at-risk MAU day. The
-    catalog has one more entry, a reported Live Activity on iOS, so the model leaves 30 of the 50
-    entries unplaced (27 without a rule).'
+    6 narrowed. Corrected on 2026-12-13 (Q-081): this answer had at-risk WAU on days 1 to 7 and
+    at-risk MAU on days 8 to 29, read from the blog post, with 14 transitions, one of them from
+    at-risk WAU straight to reactivated, of which the scenarios made 12, and 29 of 49 catalog entries
+    unplaced; that day the model took the six days and the pairing above, and the catalog gained a
+    reported Live Activity on iOS. The stop notice is now given as first sent and received.'
   confidence: inferred
   evidence:
   - EV-0019
   - EV-0013
+  - EV-0263
+  - EV-0270
   - EV-0147
   - EV-0150
   - EV-0214
@@ -1814,7 +1898,7 @@ questions:
     the streak on each of seven days and one campaign push; no stop notice received by 22:55 on the
     seventh day), what the phone did, on one install in one state and offline, with payloads of our
     own for each of the 66 kinds (64 posted a notification), the code read on 2026-12-09, the decision model of D4 in nine lines, and the
-    diagram of D3 with its 14 transitions, which a test holds against the generator. (2) Section 11
+    diagram of D3 with its 13 transitions, which a test holds against the generator. (2) Section 11
     is up to date after Q-046, Q-047, Q-048, Q-058 and Q-070: 28 rows, rewritten from a sweep of
     every unknown the findings state (12 as they were, 15 narrowed, one new: who gets the
     bonus-chest push, the messages from Lily and the campaign push), with what Q-046, Q-047, Q-048
@@ -1850,7 +1934,9 @@ questions:
     Q-071 and this one (95 statements, 76 upheld; of this answer''s 32, five were narrowed). All
     were applied or narrowed. What that audit corrected most: a mechanism or a rule where two or
     three cases had been seen, a scope dropped from a simulated number, and a field in a record
-    written as an event.'
+    written as an event. Corrected on 2026-12-13 (Q-081): version 3 had 14 transitions in D3''s
+    diagram; it has 13 since at-risk WAU became six days in the model, our choice between two
+    published accounts (Q-070).'
   confidence: inferred
   evidence:
   - EV-0069
@@ -1897,7 +1983,9 @@ questions:
     one for every notification id and the phone posts only what still shows); and Android''s own event
     log of 2026-12-03, which settled two readings: the re-post buzzed and beeped, and the streak saver
     left at midnight by its group''s timeout, with no cancel by the app (EV-0159). None of the 69 messages
-    the install received carried an intended date (EV-0134, amended). (4) Unknowns: a sweep of every
+    the install received carried the key intendedReceiveDate, the code''s key for an intended receive
+    date (EV-0134, amended); a later search of all 140 found no key whose name holds "intended"
+    (EV-0261). (4) Unknowns: a sweep of every
     "not known", "open" and "not read" in findings/ found 53 distinct unknowns, of which section 11 of
     the report covered 26. It now has 28 rows and covers the rest, one of them resolved by EV-0159; 14
     rows named an answered question as their owner and now say so. The sweep is one agent''s reading
@@ -1906,12 +1994,14 @@ questions:
     evidence summaries lack or misstate a fact that the findings take from their artifacts (the list
     is in workspace/audit/q080/after-q080.md); one press report of an iOS Live Activity was seen in
     search results only (Q-060). (6) The audit is of the findings as they stood on 2026-12-09. What later
-    slices write is not covered, and the P8 gate will have to audit that part.'
+    slices write is not covered, and the P8 gate will have to audit that part. Corrected on
+    2026-12-13 (Q-081): "no intended date" was a search for one key; the sentence names it.'
   confidence: inferred
   evidence:
   - EV-0134
   - EV-0158
   - EV-0159
+  - EV-0261
 - id: Q-081
   question: 'What is left to apply from the audits of P7 and P8, and does it hold once applied?
     (1) Eighteen evidence summaries or titles to amend from their artifacts: the twelve listed in
@@ -1954,9 +2044,88 @@ questions:
   phase: P8
   deliverable: findings/REPORT.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'In part. Everything on the list was applied in the first slice. The second slice audited
+    that and what the P5 and P6 gates had corrected: about half of the sampled sentences held, and
+    the rest were corrected again. (1) Applied on 2026-12-13, slice 1: fourteen evidence entries
+    amended from their artifacts and six registered (EV-0264 to EV-0269); two counts settled in
+    every file (17 seconds for the fit of the reminder''s distance rule, 18 of 30 posts marked
+    muted); the stale not-read sentences; the additions left out of report version 3; a catalog
+    entry for the reported Live Activity; the lifecycle model''s at-risk WAU from seven days to
+    six; a table of stated values in the transcripts. The question''s own list was off in four
+    places: twelve of its eighteen amendments had been applied on 2026-12-09; the muted posts
+    are 18 and not 19, the nineteenth being an offline hop''s (EV-0244); the P5 gate had amended
+    six entries and registered one, not five; and its appliers'' two lists hold 31 items by one
+    auditor''s recount, not 32, about a third of them a new alternative. (2) Audited on
+    2026-12-13, slice 2: the lines that three commits still owned by git blame (slice 1, the P5
+    gate, the P6 gate) in eleven files, in six runs of claim-audit. 300 claims, three skeptics on
+    each: 155 upheld by all three, 49 marked down by one, 96 by two or three. Seven single auditors
+    read the 29 registry entries the three commits wrote or amended, nine corrected answers and
+    three question texts, and the lifecycle model with the rule notes: about 225 statements, of
+    which about 146 held. Each flagged sentence was corrected, narrowed, or declined with a reason
+    (about 60 points declined), under fifteen rulings, by one applier a file set and in a second
+    pass over the copies in other files. 23 registry entries were amended with the registry''s own
+    tool, one of them only in its artifact''s hash, and two registered (EV-0270, EV-0271). The
+    rulings, the verdicts and the appliers'' logs are in workspace/audit/s42/. A run takes at most
+    25 claims a file, so this is a sample of the corrected lines. (3) What did not hold, beyond
+    wording. (a) The reason given for the six days of at-risk WAU. The model does not keep both
+    published accounts'' words: it takes the inactive states as the former chief product
+    officer''s account defines them and the returning states as the blog post''s formulas need
+    them, and it parts from that account for a lesson exactly 7 or 30 days after the last one
+    (EV-0270, that account''s bullets word for word; a test holds it). The six days stay, as our
+    choice between two published accounts, and no simulated event moved. (b) "No compiled call
+    treats" the re-send experiment: the app also marks experiments treated whose names it gets at
+    run time, so only "no compiled code names it" holds, and a mark by the app itself is not ruled
+    out (EV-0267, amended). (c) The count of four or five pushes not sent again after a receipt:
+    three of them are silent re-posts, a kind sent once in any case on this install; two pushes
+    of a repeating kind bear on the reading, which stays untested. (d) "Every calendar event
+    repeats daily": by the code every new request does, a split of the series writes one event
+    without a rule, and the second caller''s screen was not identified (EV-0269, amended);
+    Android''s page does not say outright which app posts the alert (EV-0264, amended). (e) "44
+    kinds are dropped while the app is open": 44 and the default have the flag off, and a payload
+    of such a kind is dropped only when the app''s own foreground check is true and the payload
+    is not marked a local re-send or debug; how that check decides was not read, and no delivery
+    with the app open was made (EV-0268). (f) The reminder''s 30 minutes: a round number inside a
+    measured band, more than 29 and at most 37 minutes on the three evenings that bound it. (g)
+    The two installs differ in 33 of the 64 arms listed, not in four (EV-0119, amended). (h) The
+    article on the Live Activity ad does hold words: its embedded image shows "Claim your Super
+    offer!" with a countdown (EV-0163, amended). (i) A provisional grant on iOS is not a way to
+    alerts, sounds or badges: Apple''s page says it "doesn''t give your app permission to show
+    alerts, play sounds, or badge the app icon" (EV-0255). (j) The answer of Q-070 held the old
+    and the new numbers side by side; it and eight other answers are corrected in place. (4) What
+    held: every count of slice 1 that was counted again (17 seconds, 18 muted posts, 21 of the 66
+    constants with the foreground flag, 140 deliveries with their key counts, a lifetime of 28
+    days in 140 of 140 messages); the day boundaries, transition numbers and counts of the
+    lifecycle file against the state function; the five tables of stated values; the amended
+    summaries of the device entries against their runs. The matrix regenerated to the same file
+    after both slices. (5) Left. The corrections of slice 2 are not audited: that is the P8
+    gate''s. Not read in the code: the second source of run-time experiment names (bdv), the
+    second caller of the foreground check (gra0) and how the app decides that it is in the
+    foreground, the pending-update path of the experiments (fe2), the screens of two calendar
+    callers, and who runs the calendar re-insert. Not read on the device: the flag and the login
+    state behind the periodic calendar job, which ran twice on the evening of 2026-12-12
+    (EV-0262). Leads not followed: a third-party guide of 2024 that says a push is sent when a
+    freeze is used, and Apple''s 2018 session on a full request after a provisional grant.
+    EV-0023 keeps ios in its platform field where its title says likely iOS: the schema has no
+    value for a platform that is not stated.'
+  confidence: inferred
+  evidence:
+  - EV-0013
+  - EV-0019
+  - EV-0119
+  - EV-0163
+  - EV-0244
+  - EV-0255
+  - EV-0262
+  - EV-0263
+  - EV-0264
+  - EV-0267
+  - EV-0268
+  - EV-0269
+  - EV-0270
+  - EV-0271
 - id: Q-082
   question: 'What does the simulator need after the read of the eighth to tenth day (Q-059), and
     do the deliverables hold once it is built? (1) The stop: on the one install the notice came on
@@ -1979,13 +2148,17 @@ questions:
   budget_slices: 2
   spent_slices: 2
   answer: 'Answered in two slices. (1) The stop. The stop day became a value a scenario may state (stop_after_days
-    is a setting). The rule set keeps the published 7, and the three scenarios of our own install (q055-install,
-    clock-run-pilot, clock-run-tap) state 8, as measured from one notice, first sent on that install''s
+    is a setting). The rule set keeps the seventh day without a lesson: the number is published
+    (EV-0004, EV-0050), and counting it from the last lesson and placing the notice on that day are
+    our reading. The three scenarios of our own install (q055-install, clock-run-pilot, clock-run-tap)
+    state 8, as measured from one notice, first sent on that install''s
     eighth day without a lesson (EV-0259). No rule was built for the day, because at least three
     readings give it on the one install and differ for other users: a reminder for each of seven days
     and then the notice; seven days less one hour from the app''s last write of its user copy on 12-03;
-    or five days that no streak freeze covered, a reading found at the P5 gate (inferred; EV-0020,
-    EV-0134, EV-0135, EV-0254, EV-0259). Both stop-notice rules say decided_by server: observed on the one Android install,
+    or the day after five days that no streak freeze covered by the phone''s own count, a reading
+    found at the P5 gate, where in the CEO''s retellings of 2025 the notice was the fifth day''s own
+    push, which counted this way would be 12-09 (inferred; EV-0020, EV-0134, EV-0135, EV-0160,
+    EV-0161, EV-0254, EV-0259). Both stop-notice rules say decided_by server: observed on the one Android install,
     which has smart scheduling on (EV-0118), and assumed for the rule with the switch off and for other
     platforms. Kept as a named disagreement: the notice''s hour, first sent at 19:01:35 where the simulator
     has 20:01, one hour to the second before the 20:01:35 at which the reminders of 12-04 and 12-05
@@ -1993,8 +2166,9 @@ questions:
     on; the nine re-posts it sends at 23:55 on 12-09 are listed as not seen. None was received for the
     ten pushes with a notification delivered that evening (EV-0259), and at least five causes fit: a
     stop by the count of days, a change on the server, a change of the experiment (the stored arm had
-    the same condition at both reads while its treated flag turned true, which was not read further:
-    EV-0257), deliveries the server did not register, which the receipt worker''s line in the phone''s
+    the same condition at both reads while its treated flag turned true, which fits a value the
+    server sent, by our reading, does not rule out a mark by the app itself and dates nothing:
+    EV-0257, EV-0267), deliveries the server did not register, which the receipt worker''s line in the phone''s
     log cannot show (EV-0211), and re-posts that expired unseen. (3) The replay data.
     findings/sim/observed/q055-install.yaml lists 36 pushes, 140 messages, over eleven days with four
     returns, and tests/test_sim_replay.py pins 27 within the distance the file allows (a minute for
@@ -2034,9 +2208,14 @@ questions:
     answer: 48 statements, 40 upheld, the others corrected here). That gate changed three of the
     points above: the reading called out has no support in two days of queue and is not excluded; the
     deliveries of 12-09 did not restart a count either, and are a second test only if the server
-    registered them; and a fourth reading of the stop day was found, five days that no streak freeze
-    covered. Left: what treated records in the stored experiments is not read (Q-081, item 6); the
-    gate''s own corrections are not audited (Q-081, item 8).'
+    registered them; and a fourth reading of the stop day was found, the day after five days that no
+    streak freeze covered by the phone''s own count. Left: a second source of the experiment names
+    the app treats at run time, which the read of what treated records, in the app''s code on
+    2026-12-13, did not reach (EV-0267, Q-081, item 6); the gate''s own corrections were audited on
+    2026-12-13 with Q-081''s second slice. Corrected on 2026-12-13 (Q-081): this answer said that
+    what the treated flag records was not read, and called the rule set''s stop day "the published
+    7", where only the number is published; the five days that no freeze covered fit only if the
+    notice comes the day after the fifth.'
   confidence: inferred
   evidence:
   - EV-0259
@@ -2051,17 +2230,24 @@ questions:
   - EV-0211
   - EV-0020
   - EV-0254
+  - EV-0267
+  - EV-0004
+  - EV-0050
+  - EV-0160
+  - EV-0161
 - id: Q-083
-  question: 'After the stop notice, which was first sent to our one Android install on 2026-12-10:
-    how long does the pause last, what does the server send during it and when it ends, and does
-    anything but a lesson bring the reminders back? One short reconnect of the yes install reads
-    Firebase''s queue: the phone is off since 21:26 on 2026-12-12, up to 100 messages wait
-    (EV-0133), and those seen so far had a lifetime of 28 days. Write the expectation into the watch
+  question: 'After the stop notice, which was first sent on 2026-12-10 to the one Android install
+    whose real sends we read: how long does the pause last, what does the server send during it and
+    when it ends, and does anything but a lesson bring the reminders back? One short reconnect of the
+    yes install reads Firebase''s queue: the phone is offline since 21:26:22 and off since 23:00:19
+    on 2026-12-12 (EV-0262), Firebase keeps up to 100 messages and drops them all past that, with a
+    signal to the app (EV-0133), and those seen so far had a lifetime of 28 days. Write the expectation into the watch
     log before the network comes on, each branch whole. The read does not settle what the stop count
     runs from (the lesson, the app''s last write of its user copy, or the days that no streak freeze
     covered): that needs an install whose lesson and last contact fall on different days, or one
     that holds another number of freezes. Registered at the P5 gate (2026-12-13) as one of its gaps;
-    no slice waits for it.'
+    no slice waits for it. Corrected on 2026-12-13 (Q-081): the phone went offline at 21:26:22 and
+    was powered off at 23:00:19, not off at 21:26; past 100 waiting messages Firebase drops them all.'
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
@@ -2071,11 +2257,13 @@ questions:
 - id: Q-084
   question: 'Which real sends reach the project''s other surfaces, and do they agree with the rules
     that so far rest on published sources only? (1) Web push: a walk that allows the browser''s
-    permission on the web trial user''s profile and leaves the browser subscribed; the allow path,
-    the browser''s own dialog and a received web push are gaps the P2 gate left. (2) Email: a test
+    permission on a web trial user''s profile and leaves the browser subscribed; Chrome''s own dialog
+    with a real click and a received web push are open (Q-024 walked the allow path after the P2
+    gate, with the permission granted through the debugging interface, EV-0241). (2) Email: a test
     inbox on a project test account with an email address (ADR 0004), for the reminder emails, the
     stop email and what follows it. Both were part of Q-055 and were not started there. Registered
-    at the P5 gate (2026-12-13) as one of its gaps.'
+    at the P5 gate (2026-12-13) as one of its gaps. Corrected on 2026-12-13 (Q-081): the allow path
+    was named a gap the P2 gate left; Q-024 walked it on 2026-12-09.'
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could

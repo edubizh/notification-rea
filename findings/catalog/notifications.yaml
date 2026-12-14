@@ -20,7 +20,7 @@ notifications:
     23.5 hours after the user's last practice (retention PM, 2024; VP of Growth, 2017; the CEO says 24
     hours, 2023, EV-0004). The retention PM says users "used to" set the time themselves (EV-0042). That
     the 23.5 hours hold with smart scheduling on, and that with it off the reminder comes at the time in
-    the settings, is our reading of the iOS settings screen (EV-0022), inferred. A new web user's
+    the settings, is our reading of the settings screen, iOS by its look (EV-0022), inferred. A new web user's
     reminder time is 17:00 (web user object, 2026-11-30, EV-0047). A third-party gallery shows a first
     reminder one hour after onboarding (2025). On the one Android install we watched (2026-12-03), the
     first reminder was sent 24 hours and 2 seconds after the lesson's XP event, not 23.5 hours (EV-0127),
@@ -34,9 +34,10 @@ notifications:
     phone's zone, no lesson); that this write set the hour is a reading, and a fixed daily slot set by
     the zone change or by other activity at that moment fits as well (inferred). The push flagged churn
     prevention came every day, at 17:31, 16:21 and 16:59, and a second one at 18:02 on the fourth day
-    without a lesson. Each was sent six times while the phone was off. The last, which the phone
-    confirmed after its fifth send, had not been sent a sixth time by 21:23:39, about two minutes after
-    that send was due; later was not watched.
+    without a lesson. Each was sent six times while the phone was off. The last, the evening reminder
+    of 12-06, was received after its fifth send; a sixth was not received while the phone stayed
+    online to 21:23:39, about two minutes after that send was due, nor in the queue read on 12-09
+    (EV-0134, EV-0243).
   conditions:
   - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024). A new web user starts with both on, and with smart scheduling on (2026-11-30).
   - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
@@ -55,7 +56,7 @@ notifications:
   - "I miss you! / Think you have a few minutes for Spanish? (both practice pushes of the third day, 2026-12-05; EV-0134)"
   - "(눈_눈) / I see you. Do your lesson. · I’m not above begging / Please, please, please do a Spanish lesson · Lily / You still doing this? (the three practice pushes of the fourth day, the day after the streak's last evening; the last one is shaped as a message from the character Lily, 2026-12-06; EV-0134, EV-0135)"
   user_controls: >-
-    iOS Reminders settings (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
+    Reminders settings, iOS by their look (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
     Reminder time. The help center says the user can turn practice reminders on and set a time. The
     web settings page has the email reminder switch and a reminder time in whole hours, and neither
     a push switch nor a smart-scheduling switch (2026-11-30). A user without an account cannot open
@@ -65,7 +66,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174]
   open_questions: [Q-050, Q-054, Q-059]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -110,11 +111,17 @@ notifications:
     sent between 17:06 and 19:32, the second of a day just after a :02 or a :32; and the evening
     reminder at 20:41:45, 20:21:35 and 20:41:52. All six evenings since 12-04 fit one reading, which
     is inferred from EV-0134 and EV-0243: due at 20:01:35, sent if the last send of a churn-prevention
-    push to the phone is at least 30 minutes old, otherwise held 20 minutes and checked again; whether
-    a push of another kind holds it is not known. No stop notice by the
+    push to the phone is about 30 minutes old (more than 29 and at most 37 on these evenings if only
+    churn-prevention sends count, at most 34 if the year-in-review push of 12-08 counts too),
+    otherwise held 20 minutes and checked again. The distance and the 20-minute step are fitted to
+    the three evenings on which anything was held (12-07 to 12-09), and a rule that counts every send
+    fits the same evenings. 30 minutes is also the spacing a former lead of the notifications team
+    names for non-urgent notifications [published: EV-0174]. No stop notice by the
     seventh day. From 12-07 eight of the nine payloads carry an actions key naming a "Start lesson"
-    button, which the notification did not show (EV-0243, EV-0244); the app ignores actions for a
-    practice push without the pop_quiz hint and adds its own "Remind me later" (EV-0266). One push of
+    button (EV-0243); the one notification left in the shade showed "Remind me later" and no "Start
+    lesson" [observed: EV-0243, EV-0244]. For a practice push the app makes buttons from actions only
+    when client_hint is pop_quiz; with arwau_live_prize it adds no button; otherwise it adds its own
+    "Remind me later" [confirmed: EV-0266]. One push of
     12-07 carried a two-hour bonus-chest timer.
     The three pushes of 12-09 say resend_driver client, and the phone set its own one-hour follow-up
     and, moved offline past the alarm's window, posted the push again (EV-0244, EV-0245). With a
@@ -129,7 +136,7 @@ notifications:
   trigger: The user has gone several days in a row without practicing.
   timing: >-
     Push: after 5 days without practice (CEO, 2022) or 7 days (CEO, 2023; retention lead, 2025).
-    No source says which day carries the notice. On our one Android install it was first sent at
+    No public source we found says which day carries the notice. On our one Android install it was first sent at
     19:01:35 on the eighth day without a lesson, by the install's own calendar, and received on the
     tenth, after a reminder for each of the seven days before (EV-0127, EV-0134, EV-0243, EV-0259).
     That is one hour, to the second, before 20:01:35, at which the reminders of the second and
@@ -145,11 +152,11 @@ notifications:
   - "Fine. I get it. / You’re over Spanish. I’ll pause the reminders. (Android push of the type passive_aggressive received by our install, sent 2026-12-10)"
   - "Hey, these reminders don't seem to be working. We'll stop sending them for now. (as spoken by the CEO, 2023)"
   - "Hey, these notifications don't seem to be working, and we're going to stop sending them for now. (as spoken by the CEO, 2022)"
-  - "🔇 These reminders don't seem to be working (the line a third-party email log quotes for the stop email, 2024)"
+  - "🔇 These reminders don't seem to be working (the line a third-party email log quotes for the stop email, 2024; EV-0053)"
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161]
   open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
@@ -174,9 +181,13 @@ notifications:
     notice's day is the eighth after them (EV-0126, EV-0127, EV-0259); the app last wrote its copy
     of the user at 20:01:34 on the first day without a lesson, and the notice's first send is seven
     days less one hour after that, to within a second (EV-0135, EV-0244, EV-0259, EV-0260); and the
-    install's two freezes covered its first two days without a lesson, so five days that no freeze
-    covered end on the same evening as seven days from the lesson (EV-0020, EV-0134, EV-0254). One
-    install cannot separate them.
+    install's two freezes covered its first two days without a lesson, by the phone's own count in an
+    offline run (EV-0254), while the server's payloads still named one freeze at 16:21 on 12-05 and
+    none from 20:01 (EV-0134), so five days that no freeze covered end at the same midnight, from
+    12-09 to 12-10, as seven days from the lesson (EV-0004, EV-0020, EV-0050, EV-0134, EV-0254).
+    That fits the CEO's five days if the notice comes the day after the fifth such day; in his
+    retellings of 2025 the notice was the fifth day's own push [published: EV-0160, EV-0161], which
+    counted this way would be 12-09. One install cannot separate them.
     How long the pause lasts was not seen. The label observed covers the Android push on one
     install of 6.106.7 (2508); that this push is the notice Duolingo describes is read from its
     words and from what followed it. The trigger and the days are published, the email surface is
@@ -213,10 +224,10 @@ notifications:
   - "It's your last chance. (the retention PM's paraphrase of the message, 2024)"
   - "Your streak is in danger! / Complete a lesson now to keep your 1 day streak alive (Android push received by our install; shown expanded as a red countdown to midnight with the words Do a lesson! and the button Save Streak, 2026-12-03; EV-0131)"
   - "Don’t use your last Streak Freeze ‼️ (the words beside the countdown with one freeze held, 2026-12-04) · 0 Streak Freezes left ❌ (with none held, 2026-12-05; EV-0134, EV-0135)"
-  user_controls: 'iOS Reminders settings (Dec 2024): a Streak Saver row.'
+  user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Streak Saver row.'
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: observed
-  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0199, EV-0222, EV-0117, EV-0243, EV-0252]
+  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0199, EV-0222, EV-0117, EV-0243, EV-0252, EV-0259, EV-0050]
   open_questions: [Q-042, Q-050, Q-054, Q-059]
   notes: >-
     Duolingo's former CPO calls it the first big win of the streak work (EV-0013). The retention PM
@@ -244,8 +255,8 @@ notifications:
     put it on the Streak Saver channel with high importance, alerted, and showed it beside the practice
     reminder as a red countdown to midnight with the button Save Streak, which opens the app. The user
     held two streak freezes, so on that evening a held freeze did not keep it back (H-14). The phone
-    set neither its one-hour copy nor its 23:50 copy. In the minutes watched that evening the
-    server did not send it again after the phone's receipt. Seen since, on the same install: one hour after its delivery the server had the
+    set neither its one-hour copy nor its 23:50 copy. In the minutes watched that evening it was
+    not received again after the phone's receipt. Seen since, on the same install: one hour after its delivery the server had the
     phone post it again, with a buzz and a beep (EV-0159); nothing came at 23:50; and it left the shade
     at midnight, when the timeout the app had given its group ran out (EV-0132; Android's log has the
     timeout as the cause, EV-0159). With the phone off, the server sent it six times in 80 minutes,
@@ -253,14 +264,16 @@ notifications:
     and its words named the freezes (EV-0134). A phone that came back a day later posted the streak
     saver of the evening before and counted down to the wrong midnight (EV-0135). The label observed
     covers the android_push surface only: that it exists as a server push to Android and how it was
-    shown. The ios_push surface rests on an iOS settings row (EV-0022). The 10 PM hour and the
+    shown. The ios_push surface rests on a settings row, iOS by its look (EV-0022). The 10 PM hour and the
     condition "not extended that day" are published (EV-0042): the observed sends came at 22:28 and
     20:03 (EV-0131, EV-0134), and the streak was never extended on a watched evening, so the condition
     was not tested. What sets its hour is not known.
     None was received for 12-06 to 12-11, the fourth to ninth day without a lesson, or on 12-12 up
-    to 21:26 (EV-0134, EV-0243, EV-0259); that this is because the streak was gone is our reading
-    for the first four of those days, and from 12-10 the stop accounts for it as well.
-    With a payload of our own, offline at 21:25: shown on id_streak_saver_wobble_ding_haptic at
+    to 21:26 (EV-0134, EV-0243, EV-0259); a message with a lifetime shorter than its wait would have
+    expired unseen (EV-0259). That this is because the streak was gone is our reading for the first
+    four of those days; from 12-10 the stop may also account for it, if it covers streak savers,
+    which no source read says (inferred; EV-0050 names the practice reminder as what stops).
+    With a payload of our own, offline at 21:25 to 21:26: shown on id_streak_saver_wobble_ding_haptic at
     importance 4 with "Save Streak"; it ended at local midnight only when the payload had both
     client_hint and timer, and the countdown view was drawn only with the payload's layout keys; both
     icon alarms were set again and the icon kept. The drop before 20:00 was not tried (EV-0252).
@@ -269,20 +282,20 @@ notifications:
   surfaces: [ios_push, android_push]
   delivery: unknown
   trigger: >-
-    Not published. Known as an iOS settings row named "Streak Freeze Used", and as the push type
+    Not in a source registered. Known as a settings row, iOS by its look, named "Streak Freeze Used", and as the push type
     streak_freeze_used in the Android code of 6.106.7 (EV-0069). A second type, duo_streak_freeze_used,
-    sits among the social types and is shown while the app is in the foreground, as almost only social
-    types are (EV-0069); it may be about a friend's shared streak, not the user's own (inferred).
+    sits among the social types and, by the code, has the flag that lets it show while the app is
+    open, as almost only social types do; that was not tested (EV-0069). It may be about a friend's shared streak, not the user's own (inferred).
   android_channel: >-
     id_streak_saver, the plain Streak Saver channel, by the code's type-to-channel map
     [confirmed: EV-0223].
-  user_controls: 'iOS Reminders settings (Dec 2024): a Streak Freeze Used row.'
+  user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Streak Freeze Used row.'
   confidence: published
   evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146, EV-0223, EV-0243, EV-0248]
   open_questions: [Q-032, Q-035, Q-057]
   notes: >-
-    Only a settings row of this name is published, in Duolingo's 2024 walkthrough, whose screenshots
-    are iOS by their look (EV-0022). On Android it is also a row of the notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
+    Among the sources registered, only a settings row of this name is published, in Duolingo's 2024
+    walkthrough, whose screenshots are iOS by their look (EV-0022). On Android it is also a row of the notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
     plain Streak Saver channel, while the streak_saver type goes to the wobble-ding variant
     [confirmed: EV-0223]. Whether the server sends this type was not read (EV-0223). Inferred from
     the row's name and from how a streak freeze works (EV-0015): it is probably sent after a missed day has consumed a freeze. Whether that is at
@@ -339,9 +352,9 @@ notifications:
   surfaces: [ios_push, android_push]
   delivery: unknown
   trigger: >-
-    Known as an iOS settings row named "Early Bird Reward", and as the push type early_bird in the Android
-    code of 6.106.7 (EV-0069). The trigger is not published.
-  user_controls: 'iOS Reminders settings (Dec 2024): an Early Bird Reward row. Its push icon is grey, read as off, in this screenshot of one account.'
+    Known as a settings row, iOS by its look, named "Early Bird Reward", and as the push type early_bird in the Android
+    code of 6.106.7 (EV-0069). The trigger is in no public source we found.
+  user_controls: 'Reminders settings, iOS by their look (Dec 2024): an Early Bird Reward row. Its push icon is grey, which we read as off (inferred), in this screenshot of one account.'
   confidence: published
   evidence: [EV-0022, EV-0069, EV-0252]
   open_questions: [Q-032, Q-035]
@@ -355,9 +368,9 @@ notifications:
   surfaces: [ios_push, android_push]
   delivery: unknown
   trigger: >-
-    Known as an iOS settings row named "Night Owl Reward", and as the push type night_owl in the Android
-    code of 6.106.7 (EV-0069). The trigger is not published.
-  user_controls: 'iOS Reminders settings (Dec 2024): a Night Owl Reward row. Its push icon is grey, read as off, in this screenshot of one account.'
+    Known as a settings row, iOS by its look, named "Night Owl Reward", and as the push type night_owl in the Android
+    code of 6.106.7 (EV-0069). The trigger is in no public source we found.
+  user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Night Owl Reward row. Its push icon is grey, which we read as off (inferred), in this screenshot of one account.'
   confidence: published
   evidence: [EV-0022, EV-0069, EV-0252]
   open_questions: [Q-032, Q-035]
@@ -378,7 +391,7 @@ notifications:
   - 'Hey, have you taken a break? Come back and jump in. (a tested variant, as spoken by the retention lead, 2025)'
   - "Hey, man, it seems like a slow week. How much are you going to learn this week? (a tested variant, as spoken, 2025)"
   user_controls: >-
-    iOS Reminders settings (Dec 2024): a Weekly progress row with an email switch only. Web settings
+    Reminders settings, iOS by their look (Dec 2024): a Weekly progress row with an email switch only. Web settings
     page: a "Weekly progress" email switch. Fields named emailWeeklyProgressReport and emailWeeklyReport
     are true for a new user (2026-11-30).
   psych_levers: [persona_humor_guilt, goal_gradient]
@@ -408,7 +421,7 @@ notifications:
     5% to 8% of DAU (EV-0017). The launch itself is a confound, so this does not show what the email
     did. The privacy policy lists announcements of new products and offers among the messages sent
     to the email address or phone number the user provides (EV-0002). Who receives these emails is
-    not published.
+    in no public source we found.
 - id: N-WIDGET-STREAK
   name: Home-screen streak widget
   surfaces: [widget]
@@ -604,7 +617,7 @@ notifications:
     A friend of the user has been gone for months. The prompt goes to the active user, not to the
     lapsed one.
   timing: >-
-    Not published. One user reports such notifications "every few weeks", about a friend who had been
+    In no statement by Duolingo we found. One user reports such notifications "every few weeks", about a friend who had been
     inactive for about two and a half years (2026).
   psych_levers: [social_proof, reciprocity_gift]
   confidence: published
@@ -759,20 +772,29 @@ notifications:
     turned it on [confirmed: EV-0220]. Its receiver runs no icon check [confirmed: EV-0220]. No public
     source we read mentions it.
 - id: N-CALENDAR-EVENT
-  name: Duolingo event in the phone's calendar, with alerts, repeating daily (titled "Do my Duolingo" when no title is given)
+  name: Duolingo event in the phone's calendar, with alerts, repeating daily by the code (titled "Do my Duolingo" when no title is given)
   surfaces: [local_android]
   delivery: local_scheduled
   trigger: >-
     The app has code that writes an event into the phone's calendar through Android's calendar
     provider, with alert reminders on it [confirmed: EV-0215]. By the code of 6.106.7 (2508), every
-    new calendar event the app requests repeats daily (the rule FREQ=DAILY, with no count and no end
-    date); from the screen at a lesson's end and from the hour picker it is a 15-minute event with an
-    alert 30 minutes before, written only when both calendar permissions are granted [confirmed:
-    EV-0269]. No device run wrote a calendar event. The app declares the two calendar permissions and
+    new event request the app builds from the screen at a lesson's end and from a second caller
+    that passes the current time or a picked hour (its screen was not identified) repeats daily (the
+    rule FREQ=DAILY, with no count and no end date) and is a 15-minute event with
+    an alert 30 minutes before, inserted only when both calendar permissions are granted [confirmed:
+    EV-0269]. By the code, when the app later splits a series, it writes that day's event with no
+    rule, and a re-insert keeps the row's own rule [confirmed: EV-0269]. No device run wrote a
+    calendar event: in all 193 saved package dumps of our runs neither calendar permission was
+    granted [observed: EV-0271]; that nothing was written follows from that and the code [inferred
+    from EV-0269, EV-0271]. The app declares the two calendar permissions and
     no component for the calendar's reminder broadcast, and that broadcast's name occurs nowhere in its
-    code [confirmed: EV-0269]. Android's documentation says the notification of a calendar reminder is
-    'created by the Calendar app' [published: EV-0264]. That the calendar app, and not Duolingo, posts
-    the alert is our reading of the two [inferred from EV-0264, EV-0269]. Not read: one check that runs
+    code [confirmed: EV-0269]. Android's documentation says that a scheduled alarm sends a
+    broadcast, ACTION_EVENT_REMINDER, to the apps that receive it. It defines a reminder's
+    notification time as 'The time that the notification was created by the Calendar app' and also
+    speaks of 'another app that is generating a notification' [published: EV-0264]. It does not say
+    outright which app posts the alert. That a calendar app which receives the broadcast posts it,
+    and not Duolingo, is our reading of that page and of the app declaring no component for the
+    broadcast [inferred from EV-0264, EV-0269]. Not read: one check that runs
     before the insert and can stop it, and two other callers (EV-0269). The stored arms of the two
     walked installs differ on a calendar opt-in copy test, so some calendar opt-in leads to it
     [inferred from EV-0118].
@@ -781,17 +803,20 @@ notifications:
     before when n is neither empty nor 0; it writes the same pair again when it updates an existing
     event [confirmed: EV-0215]. That the calendar app then alerts at each daily occurrence is our
     reading [inferred from EV-0264, EV-0269]. When the spec has no start, the code takes now plus 2
-    minutes as the start [confirmed: EV-0215]. The hour is the screen's stored time, or in the picker
-    the current hour and minute or the hour picked [confirmed: EV-0269]; the stored time's default was
-    not read.
+    minutes as the start [confirmed: EV-0215]. From the screen at a lesson's end the start is that
+    screen's stored time; from a second caller, whose screen was not identified, it is the current
+    hour and minute in one call, made when a flag of that caller (it30.f) is set, and the hour
+    picked, on the hour, in the other
+    [confirmed: EV-0269]. The stored time's default and the roll to a later date were not read
+    (EV-0269).
   conditions:
-  - 'The code writes an event only when both calendar permissions, READ_CALENDAR and WRITE_CALENDAR, are granted [confirmed: EV-0269]; where the app asks for them is not in the registered evidence.'
+  - 'The code inserts an event only when both calendar permissions, READ_CALENDAR and WRITE_CALENDAR, are granted [confirmed: EV-0269]; where the app asks for them is not in the registered evidence.'
   - 'Every event row the code writes is marked as having alarms and carries the location www.duolingo.com [confirmed: EV-0215].'
   - 'An hourly job (CalendarEventOTAPeriodic: 60-minute interval, 5-minute flex) runs only when the feature flag android_calendar_event_ota_enabled, false by default, is on and the first user state read is logged in; otherwise the code cancels the job [confirmed: EV-0215].'
-  - 'When that job finds the streak extended today and the arm of momentum_android_calendar_did_my_duolingo is EXPERIMENT, it retitles today''s occurrence: it updates today''s event if that already stands alone; otherwise it splits the series, ending it and writing today''s event with no rule and a continuation with the old rule [confirmed: EV-0215, EV-0269]. The reminders are kept on both paths [confirmed: EV-0215].'
+  - 'When that job finds the streak extended today and the arm of momentum_android_calendar_did_my_duolingo is EXPERIMENT, it retitles today''s occurrence: it updates today''s event if that already stands alone; otherwise it splits the series, ending it and writing today''s event with no rule and a continuation with the old rule [confirmed: EV-0215, EV-0269]. The split also holds a delete branch whose condition was not read, and which of the two inserts carries the new title was not mapped (EV-0269). The reminders are kept on both paths [confirmed: EV-0215].'
   suppression:
   - 'None read. The retitle keeps the reminders, so a retitle before the start time leaves that alert in place [inferred from EV-0215].'
-  - 'Duolingo''s channels and Android''s notification block for Duolingo do not govern these alerts, because the calendar app posts them [inferred from EV-0264, EV-0269].'
+  - 'Duolingo''s channels and Android''s notification block for Duolingo do not govern these alerts, because a calendar app which receives the broadcast posts them [inferred from EV-0264, EV-0269].'
   - 'Not read: whether the app offers a way to remove the event (listed as unread in EV-0215).'
   copy_examples:
   - 'Do my Duolingo (the title, followed by an emoji, when the spec''s title is empty or blank; EV-0215)'
@@ -802,18 +827,22 @@ notifications:
   experiments: [momentum_android_calendar_did_my_duolingo]
   psych_levers: [habit_cue_timing]
   confidence: confirmed
-  evidence: [EV-0215, EV-0269, EV-0264, EV-0117, EV-0118]
+  evidence: [EV-0215, EV-0269, EV-0264, EV-0117, EV-0118, EV-0271, EV-0262]
   open_questions: [Q-047]
   notes: >-
     Read in the Android code of 6.106.7 (2508) by one analyst and checked by a second reader in smali.
     Not seen on a device: no install's calendar was read. The label confirmed covers what the code
     writes; that the alerts reach the user at each daily occurrence is our reading [inferred from
-    EV-0264, EV-0269]. It is a reminder surface outside the app's notification channels, because the
-    calendar app, not Duolingo, posts the alert [inferred from EV-0264, EV-0269]. The install that accepted every
+    EV-0264, EV-0269]. It is a reminder surface outside the app's notification channels, because a
+    calendar app which receives the broadcast, not Duolingo, posts the alert [inferred from EV-0264, EV-0269]. The install that accepted every
     onboarding ask, a trial user walked without signing in, held an hourly CalendarEventOTAWorker job
-    [observed: EV-0117]. By the code's gate, that means the flag was on for it and the app's user state
-    counted it as LoggedIn, so "logged in" in this gate includes a trial user without a profile
-    [inferred from EV-0117, EV-0215]. Whether that install had a calendar event was not read. Unread: the six one-time
+    [observed: EV-0117], and on 2026-12-12 the job ran at 21:09:44 and at 22:13:35 [observed:
+    EV-0262]. By the code the job is cancelled when its flag is off or the user does not count as
+    logged in [confirmed: EV-0215]; neither the flag nor the login state was read, so that the flag was
+    on for it and the app's user state counted it as LoggedIn, and so that "logged in" in this gate
+    includes a trial user without a profile, is our reading [inferred from EV-0117, EV-0215,
+    EV-0262]. That install's calendar was not read; neither calendar permission was granted in its
+    saved dumps [observed: EV-0271]. Unread: the six one-time
     triggers of the retitle job and any in-app removal path (EV-0215); the stored time's default, one
     check that runs before the insert and can stop it, and two other callers (EV-0269).
 - id: N-APP-ICON-STREAK
@@ -890,18 +919,21 @@ notifications:
   delivery: unknown
   lifecycle_stages: [any]
   trigger: >-
-    Not known. Around the turn of 2025 to 2026, users reported that Duolingo's Live Activity on an
-    iPhone showed an offer for its paid subscription: one named user's first-hand post of
-    2025-12-30 (EV-0165, EV-0194), and press coverage of reports by others (EV-0163, EV-0166). No
-    source read says whether a push or the app started it, or who was chosen.
+    Not known. Around the turn of 2025 to 2026, users reported that Duolingo's Live Activity showed
+    an ad: one named user's first-hand post of 2025-12-30 UTC reports an ad, and gives neither its
+    words nor the device (EV-0165, EV-0194); press coverage of user reports, Reddit among them, names
+    a "Super offer", Duolingo's paid subscription, in the iPhone's Dynamic Island (EV-0163, EV-0166).
+    None of the sources read says whether a push or the app started it (EV-0163, EV-0165, EV-0166,
+    EV-0167, EV-0194); on who saw it there is only one outlet's speculation (EV-0166).
   timing: >-
     Reported on 2025-12-30 UTC (EV-0165) and in press pieces of 2026-01-02 and 2026-01-05 (EV-0163,
-    EV-0166). By one of them the offer carried a countdown and appeared for a time (EV-0166). Neither
-    outlet could reproduce it (EV-0163, EV-0166).
+    EV-0166). Both pieces show or describe a countdown: the image MacRumors embeds shows 59:19, and
+    heise says the offer with a countdown appeared for a time (EV-0163, EV-0166). MacRumors says it
+    could not replicate the ad (EV-0163); heise says it could no longer be reproduced (EV-0166).
   conditions:
   - 'Not known. That it was a test with a small group of users is one outlet''s own speculation (EV-0166).'
   copy_examples:
-  - 'No words were recorded. The first-hand post has no screenshot and does not describe the ad (EV-0165); both press pieces name a "Super offer" (EV-0163, EV-0166).'
+  - 'Claim your Super offer! (beside a Duo figure, a countdown at 59:19 and an arrow button, in an image MacRumors embeds with no caption or credit and without saying where it came from; EV-0163). The first-hand post has no screenshot and does not describe the ad (EV-0165, EV-0194); both press pieces name a "Super offer" (EV-0163, EV-0166), and heise says it promoted a reduced-price offer (EV-0193).'
   psych_levers: [urgency_deadline, other]
   confidence: published
   evidence: [EV-0163, EV-0164, EV-0165, EV-0166, EV-0167, EV-0185, EV-0192, EV-0193, EV-0194, EV-0069]
@@ -914,10 +946,13 @@ notifications:
     shows when it is not an offer is not known. Apple's Human Interface Guidelines, as served on
     2026-12-09, say "Don't use a Live Activity to display ads or promotions." (EV-0164); that is
     design guidance and not the App Review rules, and one writer found nothing in the App Store
-    guidelines that expressly forbids it (EV-0164, EV-0167). No statement by Duolingo was found
-    (EV-0163, EV-0166). The levers are our reading of a timed offer. The Android build of 6.106.7
+    guidelines that expressly forbids it (EV-0167). Neither press piece carries a statement by
+    Duolingo; heise had asked for one (EV-0163, EV-0166). The levers are our reading of a timed
+    offer; urgency_deadline rests on the countdown in the image MacRumors embeds and in heise's text
+    (EV-0163, EV-0166). The Android build of 6.106.7
     holds a kind NYP_LIVE_ACTIVITY that no switch or branch names, and builds six live_activity
-    tracking events that no code in it logs (EV-0185); that these are iOS items in a registry both
+    tracking events that no code in it logs [confirmed: EV-0185]; the generic path such a kind would
+    take was not traced (EV-0069, EV-0185). That these are iOS items in a registry both
     apps share, and that nyp stands for the new-year promotion whose kind the Android list also
-    holds, is inferred (EV-0069, EV-0185). Nothing shows that the reported offer was sent as that
-    kind.
+    holds, is inferred (EV-0069, EV-0185); they could also belong to an Android feature not live in
+    this build. Nothing shows that the reported offer was sent as that kind.

@@ -35,12 +35,13 @@ evidence:
     request queues and WorkManager''s database. Not written: the saved user (last write 20:01:34 on 12-03)
     and the streak states (21:10:48 on 12-06). Amended 2026-12-13 (Q-081): alerts and mutes counted in
     the run''s masked/logcat.txt (a 19th mute, 00:40:18 on 12-10, is the offline hop''s); this summary
-    first said, as the artifact''s line 12 still does, that all the others were muted.'
+    first said, as the artifact''s line 12 still does, that all the others were muted; a line added after
+    it on 2026-12-13 points to the corrected count.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q058-reconnect-20261209/state/q058-phone-notes.md
   collected_by: chief
-  sha256: ddd63b0c33fff30cc9c7a7f11911333844d278e21ee1d43598402d9afcbd2ede
+  sha256: 7e4eaab1da3e4af842ee9c501c683ee623cfbbbda6886ed3c7455785056ba86a
 - id: EV-0245
   kind: device-observation
   title: 'Offline hop after the reconnect of 2026-12-09: the phone''s own one-hour copy posts a real push
@@ -68,7 +69,7 @@ evidence:
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q058-reconnect-20261209/state/q058-phone-notes.md
   collected_by: chief
-  sha256: ddd63b0c33fff30cc9c7a7f11911333844d278e21ee1d43598402d9afcbd2ede
+  sha256: 7e4eaab1da3e4af842ee9c501c683ee623cfbbbda6886ed3c7455785056ba86a
 - id: EV-0246
   kind: device-observation
   title: 'Our own payloads, offline: friend_streak nudge/invite sent/accepted/repair/gift thank-you and
@@ -268,13 +269,14 @@ evidence:
     on duolingo. passive_aggressive (2): duolingo_haptic for the base payload and duolingo_haptic_high_priority
     (importance 4) for the variant with is_high_priority (rows 07 and 08 of the artifact; added 2026-12-13),
     no button, unhinged icon worker at once, both icon alarms re-set, alias kept. streak_saver (3) at
-    21:25: id_streak_saver_wobble_ding_haptic (importance 4), ''Save Streak'', midnight timeout only with
-    client_hint, icon alarms re-set, alias kept. streak_earnback (2): id_practice_reminders_v2, no button,
-    eligibility flag reaches the launch intent. app_icon_update (3): never posted; alias to InactiveBlobFish,
-    then PreStreakSaver5; deprecated pre_streak_saver_1 did nothing. 16 held, 1 partly, 0 failed, 2 not
-    testable (19:xx gate: clock at 21; empty title: a literal placeholder was sent). Partly: streak_saver
-    drew no custom timer view; cause verified in code: the view needs collapsed_payload keys (tjt.smali
-    2942); the timer key only set the timeout.'
+    21:25 to 21:26: id_streak_saver_wobble_ding_haptic (importance 4), ''Save Streak'', midnight timeout
+    with client_hint and timer, 48 h without client_hint, icon alarms re-set, alias kept. streak_earnback
+    (2): id_practice_reminders_v2, no button, eligibility flag reaches the launch intent. app_icon_update
+    (3): never posted; alias to InactiveBlobFish, then PreStreakSaver5; deprecated pre_streak_saver_1
+    did nothing visible (no alias change, worker 1 ms). 16 held, 1 partly, 0 failed, 2 not testable (19:xx
+    gate: clock at 21; empty title: a literal placeholder was sent). Partly: streak_saver drew no custom
+    timer view; cause verified in code: the view needs collapsed_payload keys (tjt.smali 2942); the timer
+    key only set the timeout.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q046-compare/g1.checked.md
@@ -393,15 +395,17 @@ evidence:
     displays your description in the alert." The alert shows that purpose string "after your app name
     and before the buttons people use to grant or deny their permission". Its list of things that need
     permission does not name notifications. Pre-alert screens: "you can display a custom screen or window
-    before the system alert appears". The guidelines are scoped to "camera, microphone, location, contact,
-    calendar, and tracking". "Include only one button and make it clear that it opens the system alert."
-    Using a term like "Allow" for the custom button is called manipulation: "Use a term like ''Continue''
-    or ''Next'' to title the single button". "Don''t include additional actions in your custom screen
-    or window, unless needed to obtain a legal consent", for example no close or cancel. For tracking
-    requests: no custom screen "that could confuse or mislead people". Prohibited examples include "displaying
-    an image of the alert, and annotating the screen behind the alert", which cause rejection. What it
-    does NOT say: it never states that a system alert''s button titles cannot be customized, and it does
-    not describe the notification authorization alert or say whether its pre-alert rules cover notifications.'
+    before the system alert appears". The guidelines apply to "custom views that display before system
+    alerts that request permission to access protected data and resources, including camera, microphone,
+    location, contact, calendar, and tracking" (an open list that does not name notifications). "Include
+    only one button and make it clear that it opens the system alert." Using a term like "Allow" for the
+    custom button is called manipulation: "Use a term like ''Continue'' or ''Next'' to title the single
+    button". "Don''t include additional actions in your custom screen or window, unless needed to obtain
+    a legal consent", for example no close or cancel. For tracking requests: no custom screen "that could
+    confuse or mislead people". Prohibited examples include "displaying an image of the alert, and annotating
+    the screen behind the alert", which cause rejection. What it does NOT say: it never states that a
+    system alert''s button titles cannot be customized, and it does not describe the notification authorization
+    alert or say whether its pre-alert rules cover notifications.'
   platform: ios
   artifact: workspace/osint/p6gate/hig-privacy.json
   sha256: 9c637c45ac3a1c5414a4b7b6f606dbcd69a642fc01bf252bbdee0644fc299dd3
@@ -419,8 +423,8 @@ evidence:
   collected: '2026-12-12'
   source: duo-root (Android 13), the yes install of Q-040 run A; experiments.json in the app's files dir,
     pulled as root with the network held and read by name, arm fields only; run folder q059-reconnect-20261212
-  summary: ONE install (the yes install of Q-040 run A; a trial user, one lesson on 2026-12-02, never
-    opened since). The app's stored experiments file was last written at 22:55:10 on 2026-12-09, inside
+  summary: 'ONE install (the yes install of Q-040 run A; a trial user, one lesson on 2026-12-02, never
+    opened since). The app''s stored experiments file was last written at 22:55:10 on 2026-12-09, inside
     the 15 minutes online of that evening (EV-0244). It was read on 2026-12-12 at 21:10, after a cold
     boot with the network held and before the network came on, by name and arm fields only (condition,
     destiny, eligible, treated). It holds 558 entries (554 on 2026-12-02, EV-0119), 163 eligible and 17
@@ -431,13 +435,18 @@ evidence:
     from treated False to True (notif_port_android_remove_resend_to_backend_v2, notif_android_fallback_communication_assets_v3,
     notif_android_ssla_new_animated_assets, notif_streak_saver_live_animated_assets_test_v2), and android_onboarding_goal_labels
     went from eligible and treated to neither. The other 494 entries were not listed on 2026-12-02, so
-    whether any of them changed was not read. Limits. The file is the phone's copy, not the server's own
-    record. It was written at 22:55:10 on 2026-12-09, about a second after the first of that evening's
-    64 deliveries and a second before the app's first post at 22:55:11 (EV-0243, EV-0244); whether that
-    write was a fetch of the server's assignment or the app marking arms it had just used was not read.
+    whether any of them changed was not read. Limits. The file is the phone''s copy, not the server''s
+    own record. It was written at 22:55:10 on 2026-12-09, about a second after the first of that evening''s
+    64 deliveries and a second before the app''s first post at 22:55:11 (EV-0243, EV-0244); whether that
+    write was a fetch of the server''s assignment or the app marking arms it had just used was not read.
     The three practice pushes of 2026-12-09 that said resend_driver client were sent between 17:15 and
-    22:02 that day, before the write. What treated records, and when between 2026-12-02 and the write
-    each flag was set, was not read (amended 2026-12-13 after an audit, Q-082).
+    22:02 that day, before the write. What treated records was read in the app''s code on 2026-12-13 (EV-0267):
+    no compiled code names the re-send experiment; the app can also mark an experiment treated whose name
+    it gets at run time (the one such path read takes names from shop items'' data and from a second source
+    that was not read), and a stored entry also takes the value the server sends. So the flag''s change
+    from false to true fits a value the server sent, which is our reading, and a mark by the app itself
+    is not ruled out (inferred from EV-0119, this entry and EV-0267). When between 2026-12-02 and the
+    write each flag was set was not read (amended 2026-12-13 after an audit, Q-082 and Q-081).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-arms.md
@@ -530,25 +539,26 @@ evidence:
     SHOW_FOLLOW_UP_NOTIFICATION for 22:11:30 with a window of 45 minutes, and no other: no alarm for the
     icon. No launcher alias was enabled in either dump. The log has UnhingedAppIconUpdateWorker scheduled
     six times from 21:11:29.761 to 21:11:30.110, while the messages arrived: three ran to SUCCESS (21:11:29.773,
-    21:11:30.020, 21:11:30.157) and three were cancelled (one after its start line, two with none); what
-    the worker decided is not logged. While online the app wrote its Notifications datastore record, its
-    XP summaries, an HTTP and an image cache and WorkManager''s database; it did not write its copy of
-    the user (last written 20:01:34 on 2026-12-03), its streak states (2026-12-06) or its experiments
-    (2026-12-09). Limits: the phone was read from dumps and the log, not from its screen; the screenshot
-    of 21:13 shows the home screen with the app''s small icon in the status bar. The timeout is a field
-    of the record; the clock was not moved past it. Amended 2026-12-13 (P5 gate). Until then this summary
-    said that a heads-up was not seen. Android''s own log has the notice''s heads-up status on at 21:11:30.598
-    and off at 21:11:36.319, 5.7 seconds, and the record''s one airtime is 5628 ms in dumps 02 and 03
-    (the two log lines were added to the artifact); no screenshot was taken in those seconds.'
+    21:11:30.020, 21:11:30.157) and three were cancelled (one after a worker start line that follows its
+    job, two after their job had started and before any worker start line); what the worker decided is
+    not logged. While online the app wrote its Notifications datastore record, its XP summaries, an HTTP
+    and an image cache and WorkManager''s database; it did not write its copy of the user (last written
+    20:01:34 on 2026-12-03), its streak states (2026-12-06) or its experiments (2026-12-09). Limits: the
+    phone was read from dumps and the log, not from its screen; the screenshot of 21:13 shows the home
+    screen with the app''s small icon in the status bar. The timeout is a field of the record; the clock
+    was not moved past it. Amended 2026-12-13 (P5 gate). Until then this summary said that a heads-up
+    was not seen. Android''s own log has the notice''s heads-up status on at 21:11:30.598 and off at 21:11:36.319,
+    5.7 seconds, and the record''s one airtime is 5628 ms in dumps 02 and 03 (the two log lines were added
+    to the artifact); no screenshot was taken in those seconds.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-phone-notes.md
   collected_by: chief
-  sha256: cb93ee546e3b4bb77d11a71b927a860f9bca7efc32551fb7c470eab0a87267cd
+  sha256: f6640e074b7b631a0bba6d7f5aa7dc8805d5f69cbe19fd9fbc660980a04d68d3
 - id: EV-0261
   kind: device-observation
   title: Of the 140 real deliveries the hooks recorded on the yes install, only the stop notice's six
-    sends carried is_high_priority; none an intended date (Q-082)
+    sends carried is_high_priority; none a key named intended (Q-082)
   collected: '2026-12-12'
   source: duo-root (Android 13), the yes install of Q-040 run A; the observe-only Frida hook files of
     the four runs with real deliveries (q043-harvest-20261203a, q055-reconnect-20261206, q058-reconnect-20261209,
@@ -594,30 +604,33 @@ evidence:
     app''s process that had set it at 21:44:34 (empty for 1944 s) and started a new one at 22:13:34 for
     WorkManager''s job service, for the job that WorkManager''s own lines name as CalendarEventOTAWorker,
     the hourly calendar job; nothing was posted then, and the alarm was still pending in reads of 22:14,
-    22:18 and 22:34. At 22:54:43.528, 43 min 12 s after the alarm''s time and 1 min 47 s before its window''s
-    end, the app enqueued FollowUpNotificationWorker, started it at 22:54:43.549 and logged ''Re-pinging
-    user with follow-up notification (tag=passive_aggressive, id=0)'' at .551. It cancelled the notification
-    and its group summary and posted both again: id 0 on duolingo_high_priority with the same title and
-    text, id -1 on duolingo. Android logged notification_alert for id 0 at 22:54:43.857 and muted the
-    summary. The record in the dump of 22:58:34: mImportance HIGH, mIsInterruptive true, one airtime of
-    5705 ms in its stats, a timeout field of 48 hours. No alarm of the app was left, so the copy set no
-    further follow-up; no launcher alias was enabled (the default icon). The app wrote its widget state
-    and WorkManager''s database at 22:54:43, and not its Notifications record or its copy of the user;
-    a RefreshWidgetWorker started in the same moment, an UnhingedAppIconUpdateWorker was scheduled after
-    the re-ping, and a request of the app for the user failed at 22:54:43.564 for want of a network (lines
-    added to the artifact on 2026-12-13, Q-082). A prediction written into the watch log at 21:33, before
-    the alarm''s time, held. Not seen: a tap; a copy after the notice was swiped away (it was still in
-    the shade); a phone in deep doze; whether the copy is also posted when the phone is online. Amended
-    2026-12-13 (P5 gate). Until then this list also held whether either post showed as a heads-up. Android''s
-    own log has the notice''s heads-up status on and off for both posts, from 21:11:30.598 to 21:11:36.319
-    for the first and from 22:54:44.124 to 22:54:49.832 for the copy, about 5.7 seconds each, which are
-    the airtimes of 5628 and 5705 ms in the two records (the log lines were added to the artifact); the
-    screen itself was not watched.'
+    22:18 and 22:34. That job ran twice that evening, each run ending in SUCCESS: at 21:09:44, before
+    the network came on, and at 22:13:35, 64 minutes later (63 min 51 s between the two starts; its next
+    run had been due at 22:09:44) (lines added to the artifact on 2026-12-13, Q-081). At 22:54:43.528,
+    43 min 12 s after the alarm''s time and 1 min 47 s before its window''s end, the app enqueued FollowUpNotificationWorker,
+    started it at 22:54:43.549 and logged ''Re-pinging user with follow-up notification (tag=passive_aggressive,
+    id=0)'' at .551. It cancelled the notification and its group summary and posted both again: id 0 on
+    duolingo_high_priority with the same title and text, id -1 on duolingo. Android logged notification_alert
+    for id 0 at 22:54:43.857 and muted the summary. The record in the dump of 22:58:34: mImportance HIGH,
+    mIsInterruptive true, one airtime of 5705 ms in its stats, a timeout field of 48 hours. No alarm of
+    the app was left, so the copy set no further follow-up; no launcher alias was enabled (the default
+    icon). By a listing of the app''s files by write time that was not saved (the run''s saved listing
+    ends at 21:12:09), the app wrote its widget state and WorkManager''s database at 22:54:43, and not
+    its Notifications record or its copy of the user; a RefreshWidgetWorker started in the same moment,
+    an UnhingedAppIconUpdateWorker was scheduled after the re-ping, and a request of the app for the user
+    failed at 22:54:43.564 for want of a network (lines added to the artifact on 2026-12-13, Q-082). A
+    prediction written into the watch log at 21:33, before the alarm''s time, held. Not seen: a tap; a
+    copy after the notice was swiped away (it was still in the shade); a phone in deep doze; whether the
+    copy is also posted when the phone is online. Amended 2026-12-13 (P5 gate). Until then this list also
+    held whether either post showed as a heads-up. Android''s own log has the notice''s heads-up status
+    on and off for both posts, from 21:11:30.598 to 21:11:36.319 for the first and from 22:54:44.124 to
+    22:54:49.832 for the copy, about 5.7 seconds each, which are the airtimes of 5628 and 5705 ms in the
+    two records (the log lines were added to the artifact); the screen itself was not watched.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q059-reconnect-20261212/state/q059-follow-up.md
-  sha256: 0aec77f2398322571771c735d77b9d06e3f95c3bf32bf008edb16b8866c87581
   collected_by: chief
+  sha256: b6e7659447bae78ff8de184f2b1069e3a486a1990c3e9761710717454ea3846a
 - id: EV-0263
   kind: publication
   title: 'Duolingo blog, growth model (2023), read again: a returning At Risk WAU user is Current in its
@@ -634,17 +647,23 @@ evidence:
     a user from At Risk WAU to Reactivated. Definitions as worded there: Current is active today and in
     the past week; Reactivated is active today and in the past month but not the past week; At Risk WAU
     lasts ''for their first 7 days of inactivity''; At Risk MAU ''can remain for up to 22 days''; Dormant
-    is ''inactive for at least 30 days''. Limits: the page does not say whether ''the past week'' counts
-    today, and it does not reconcile 7 and 22 days with the 30 of Dormant, so the day boundaries stay
-    a reading; the rates other than NURR are named and not defined in prose; the diagram is an image;
-    the page was read through a fetch and not saved, and the artifact holds the quotes as returned.'
+    is ''inactive for at least 30 days''. The page also says ''After 7 days of inactivity, learners transition
+    to the At Risk MAU state where they can remain for up to 22 days. Once learners are inactive for 30
+    days, they transition to the Dormant User state'', so its 7 and 22 days fit its 30 (checked in the
+    page saved on 2026-12-13). Limits: the page does not say whether ''the past week'' counts today, so
+    the day boundaries stay a reading; our working from its words, not the page''s: with seven At Risk
+    WAU days, a lesson on the eighth day after the last one comes from At Risk WAU and is Reactivated
+    by its definitions, a move its formulas do not have; the rates other than NURR are named and not defined
+    in prose; the diagram is an image; the page was first read through a fetch and not saved; it was saved
+    on a second fetch on 2026-12-13 (workspace/osint/q081/growth-model-20261213/), and the artifact holds
+    the quotes.'
   artifact: workspace/osint/p5gate/growth-model-read-20261213.md
-  sha256: 8c6178a3a10c380e7f71c65cd877a87cda20b424e903000a88c9e7b98d5b5fad
   collected_by: chief
+  sha256: c36d831cb11786a6a0b3cbd8ac43f4d44728fc06d755b2257ee934f7ad2ce6e7
 - id: EV-0264
   kind: publication
-  title: 'Android Developers: CalendarContract (ACTION_EVENT_REMINDER, CalendarAlerts) and Calendar provider
-    guide: the Calendar app posts reminder alerts'
+  title: 'Android Developers: CalendarContract (ACTION_EVENT_REMINDER, CalendarAlerts), Calendar provider
+    guide: alert columns name the Calendar app; others may receive'
   collected: '2026-12-13'
   source: https://developer.android.com/reference/android/provider/CalendarContract.CalendarAlerts ; https://developer.android.com/reference/android/provider/CalendarContract
     ; https://developer.android.com/identity/providers/calendar-provider ; https://developer.android.com/reference/android/provider/CalendarContract.Reminders
@@ -659,16 +678,16 @@ evidence:
     by the Calendar app''; ''Apps that receive this action may update the ... STATE for the reminder when
     they have finished handling it''; ''Apps that have their notifications disabled should not modify
     the table to ensure that they do not conflict with another app that is generating a notification''.
-    So the docs expect a receiving app, by default the Calendar app, to post it, and allow that more than
-    one app may receive the action. (3) An app that only inserts an event and a Reminders row: no page
-    says it posts anything itself or that it would need to; the guide''s Reminders section only says a
-    row ''represents a single reminder'', MINUTES is ''The minutes prior to the event that the reminder
-    should fire'', METHOD is ''The alarm method, as set on the server'' (METHOD_ALERT etc.), and its example
-    reminder ''fires 15 minutes before the event''; it never says who shows it. That the inserting app
-    posts nothing follows only by inference from (1)-(2). (4) Receiver permission: none of the four pages
-    names a permission needed to receive ACTION_EVENT_REMINDER; the guide names only READ_CALENDAR/WRITE_CALENDAR
-    for reading and writing the provider. Not stated either: whether the broadcast is restricted to the
-    Calendar app, or what happens on a device with no calendar app.'
+    So the docs expect a receiving app to post it; the column docs name the Calendar app, and the class
+    doc allows that more than one app may receive the action. (3) An app that only inserts an event and
+    a Reminders row: no page says it posts anything itself or that it would need to; the guide''s Reminders
+    section only says a row ''represents a single reminder'', MINUTES is ''The minutes prior to the event
+    that the reminder should fire'', METHOD is ''The alarm method, as set on the server'' (METHOD_ALERT
+    etc.), and its example reminder ''fires 15 minutes before the event''; it never says who shows it.
+    That the inserting app posts nothing follows only by inference from (1)-(2). (4) Receiver permission:
+    none of the four pages names a permission needed to receive ACTION_EVENT_REMINDER; the guide names
+    only READ_CALENDAR/WRITE_CALENDAR for reading and writing the provider. Not stated either: whether
+    the broadcast is restricted to the Calendar app, or what happens on a device with no calendar app.'
   platform: android
   artifact: workspace/osint/q081/android-CalendarContract.CalendarAlerts.html
   sha256: 2bd7b5af0f483e8e93da642571a57645f701325c14de4ee00d93fea452d0b4ad
@@ -723,8 +742,8 @@ evidence:
   collected_by: osint-researcher
 - id: EV-0266
   kind: apk-static
-  title: 'Android 6.106.7: a practice push uses its ''actions'' as buttons only with client_hint pop_quiz;
-    otherwise ''Remind me later'', none for arwau_live_prize (Q-081)'
+  title: 'Android 6.106.7: a practice push uses ''actions'' as buttons only with client_hint pop_quiz;
+    else a snooze (''Remind me later''), none for arwau_live_prize (Q-081)'
   collected: '2026-12-13'
   source: Duolingo Android 6.106.7 (2508) base.apk; l1n.w (actions, client_hint parse), tjt.t button block
     (smali_classes2/tjt.smali 6924-6990, 7297-7405), tjt.a (795-1026), tjt.b (1028-1105); apktool smali
@@ -736,17 +755,17 @@ evidence:
     before 6926) selects the buttons through fjt.b. For PRACTICE and RESURRECTION (fjt.b 3 and 4) the
     actions become buttons (tjt.a) only if the list is non-empty and client_hint is POP_QUIZ; if client_hint
     is ARWAU_LIVE_PRIZE no button is added; in every other case tjt.b adds the snooze with a null label,
-    so getString 0x7f130060 is action_notification_practice_later, 'Remind me later' (resource read in
-    the jadx resources). Other kinds that reach the block, except FOLLOW, CONTACT and STREAK_SAVER, use
-    a non-empty list as buttons. tjt.a opens LaunchActivity with the action's deeplink, or makes a snooze
-    when the authority is 'remind'. The 2026-12-09 20:41:52 practice push had actions and no client_hint
-    in the masked queue (EV-0243), so by this code it got 'Remind me later', as the shade showed (EV-0244).
-    Corrections are in workspace/audit/s41/apk-skeptic-check.md. Not read - the FOLLOW, CONTACT and STREAK_SAVER
-    branch bodies, the code after goto_2c, the raw payload.
+    so getString 0x7f130060 is action_notification_practice_later, 'Remind me later' in the default English
+    strings (resource read in the jadx resources; 33 locale files translate it). Other kinds that reach
+    the block, except FOLLOW, CONTACT and STREAK_SAVER, use a non-empty list as buttons. tjt.a opens LaunchActivity
+    with the action's deeplink, or makes a snooze when the authority is 'remind'. The 2026-12-09 20:41:52
+    practice push had actions and no client_hint in the masked queue (EV-0243), so by this code it got
+    'Remind me later', as the shade showed (EV-0244). Corrections are in workspace/audit/s41/apk-skeptic-check.md.
+    Not read - the FOLLOW, CONTACT and STREAK_SAVER branch bodies, which notification the add-action call
+    at dyi.smali 532 builds, the code after goto_2c, the raw payload.
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/audit/s41/apk-actions-key.md
-  sha256: 0cbeb80e51b52e765462771a0c660023d76dc0d4aabb27e68fed95b910ef54bc
   excerpt: '# tjt.t, smali_classes2/tjt.smali 7299-7400 (6.106.7 (2508)), condensed
 
     :cond_48                                   # fjt.b 3 PRACTICE, 4 RESURRECTION
@@ -777,32 +796,41 @@ evidence:
 
     '
   collected_by: apk-analyst
+  sha256: b3ecd15b0a6af103540e17f79f65b809314d2671fe3d80d84322942b83b6c0e6
 - id: EV-0267
   kind: apk-static
-  title: 'Android 6.106.7: the client sets an experiment''s treated flag only for arms it names in code;
-    remove_resend_to_backend_v2 is named nowhere (Q-081)'
+  title: 'Android 6.106.7: no compiled code names remove_resend_to_backend_v2; the app also treats experiments
+    whose names it gets at run time (Q-081)'
   collected: '2026-12-13'
   source: Duolingo Android 6.106.7 (2508) base.apk; ExperimentEntry and its serializer, ExperimentsByAppVersionState,
     ExperimentsState.updateExperimentEntry, TreatInContextSideEffectSuspend.apply, jls.b and jls.handleTreatInContextResult,
     lud, xbt, bbx; apktool smali and jadx trees, rg -uuu; no rea ev_ id (rea not used)
-  summary: Code reading (finder, then skeptic), no device run tested it. Read in smali - ExperimentEntry
+  summary: 'Code reading (finder, then skeptic), no device run tested it. Read in smali - ExperimentEntry
     is built only by its serializer, and the GET type ExperimentsByAppVersionState holds a map of ExperimentEntry,
-    so a server treated value is stored when sent (that the server sends and flips it is shown by EV-0119
-    and EV-0257, not by code). The one local writer is ExperimentsState.updateExperimentEntry (treated
-    from the treatment, contexts replaced), called from std, fe2 and two debug or beta routes. The treat
-    path is getConditionAndTreat (lud, context android) - jls.b is true only for an eligible entry that
-    is untreated or treated without this context; then a PATCH is queued and, after an HTTP success, handleTreatInContextResult
-    writes treated true. A queued pending update (fe2) also calls the writer; whether it reaches experiments.json
-    first was not read. Push-side arms (xbt) are notif_android_targeted_local_resend, notif_resend_expire_past_midnight_v2,
-    notif_resend_use_exact_alarm_v2 and notif_remove_and_resend_streak_saver_window_android_v2. The name
-    notif_port_android_remove_resend_to_backend_v2, its fragments and the two animated_assets names occur
-    in neither tree (assets checked; the ads-SDK dex in assets not decoded). So no compiled call treats
-    it; the flip is best explained by a server value (inferred). Corrections are in workspace/audit/s41/apk-skeptic-check.md.
-    Not read - the source of bbx's runtime experiment names, the refresh triggers, ej60.b, the server.
+    so a server treated value is stored when sent (that the stored value changed between 2026-12-02 and
+    2026-12-09 is shown by EV-0119 and EV-0257; that the server sent the change is inferred). The one
+    local writer is ExperimentsState.updateExperimentEntry (treated from the treatment, contexts replaced),
+    called from std, fe2 and two debug or beta routes. The treat path for names in code is getConditionAndTreat
+    (lud, context android) - jls.b is true only for an eligible entry that is untreated or treated without
+    this context; then a PATCH is queued and, after an HTTP success, handleTreatInContextResult writes
+    treated true. A queued pending update (fe2) also calls the writer; whether it reaches experiments.json
+    first was not read. The app also treats experiments whose names it gets at run time: bbx builds an
+    Experiment for each name in a list and observes them with context android, abx hands the records to
+    jds, and jds calls getConditionAndTreat on each (bbx and abx in jadx, the call at jds.smali 1574,
+    added 2026-12-13); one caller, t9i, passes the experimentName of the shop''s in-app-purchase items
+    (data, not code), the other, bdv, passes names from a source not read. Push-side arms (xbt) are notif_android_targeted_local_resend,
+    notif_resend_expire_past_midnight_v2, notif_resend_use_exact_alarm_v2 and notif_remove_and_resend_streak_saver_window_android_v2.
+    The name notif_port_android_remove_resend_to_backend_v2, its fragments and the two animated_assets
+    names occur in neither tree (assets checked; the ads-SDK dex in assets not decoded). So no compiled
+    code names it; the one runtime-name path read takes names from shop items'' data and from a second
+    source that was not read, and a stored entry also takes the value the server sends, so the flip fits
+    a value the server sent, which is our reading, and a mark by the app itself is not ruled out (inferred).
+    Neither reading dates the change between 2026-12-02 and 2026-12-09. Corrections are in workspace/audit/s41/apk-skeptic-check.md.
+    Not read - bdv''s source of names, which names the shop items carry on this install, the refresh triggers,
+    ej60.b, the server.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/audit/s41/apk-treated-flag.md
-  sha256: 0a2856551f6896173f88b264f36b4b0a4cff556f994d648bc9dee453526a8a97
   excerpt: '# jls.b, smali/jls.smali 94-208 (6.106.7 (2508)), returned value, condensed
 
     getEligible -> v3 ; getTreated -> v5 ; getContexts -> set v7
@@ -831,10 +859,11 @@ evidence:
 
     '
   collected_by: apk-analyst
+  sha256: 3e8d8896f184755f3d60e57a164855ee2dbdaf92fbc4629cd143f22d276ea6d7
 - id: EV-0268
   kind: apk-static
-  title: 'Android 6.106.7: 21 of 66 push-type constants may show with the app open, 45 incl. DEFAULT are
-    dropped by tjt.h, an early return in tjt.t (Q-081)'
+  title: 'Android 6.106.7: 21 of 66 push-type constants may show with the app open; 45 incl. DEFAULT have
+    that flag off, so tjt.h drops them then (Q-081)'
   collected: '2026-12-13'
   source: Duolingo Android 6.106.7 (2508) base.apk; com.duolingo.data.notifications.NotificationType <clinit>,
     ctor and getters (smali_classes2 NotificationType.smali 165-1330), tjt.h (tjt.smali 612-670), tjt.s
@@ -842,16 +871,18 @@ evidence:
   summary: Code reading (finder, then skeptic, each with an own parse of <clinit>), no delivery with the
     app open was tested. NotificationType has 66 constants (ordinals 0-65); the boolean ctor argument
     is field b, returned by getShowDuringAppForeground. 21 are true and 45 false; DEFAULT (const/4 v2
-    0x0 at 172) is false, so 44 of the 65 named kinds are dropped plus any absent or unknown type. The
-    only readers of the flag are tjt.h, called from tjt.s (4289) with mit.e, isAppInForeground, and from
-    gra0 (814, not read). tjt.h returns not-dropped when is_locally_resent is true; it skips the foreground
+    0x0 at 172) is false, so by the flag 44 of the 65 named kinds, and any absent or unknown type, are
+    dropped while the app's own foreground check is true, under the conditions of tjt.h below. The only
+    readers of the flag are tjt.h, called from tjt.s (4289) with mit.e, isAppInForeground, and from gra0
+    (814, not read). tjt.h returns not-dropped when is_locally_resent is true; it skips the foreground
     test when is_debug is true or the flag is true; it drops a repeat of the most recent non-empty id
     and should_drop_notification true (keys compared to 'true' in l1n smali; field names from aht.toString).
     In tjt.t the result p5 is tested at 4934, 5038 and 6017, each a return-void at 7664 - nothing posted.
     app_icon_update returns at 4728 before any gate and never posts; remove_and_resend_silent returns
-    in tjt.s before tjt.t; chess invites queue an in-app toast and then reach the 6017 gate. Corrections
-    are in workspace/audit/s41/apk-skeptic-check.md. Not read - how mit's foreground value is computed,
-    the gra0 path, the other early returns of tjt.t, the notification_dropped tracking (jadx only).
+    in tjt.s before tjt.t; chess invites queue an in-app toast (the toast call read in jadx only) and
+    then reach the 6017 gate. Corrections are in workspace/audit/s41/apk-skeptic-check.md. Not read -
+    how mit's foreground value is computed, the gra0 path, the other early returns of tjt.t, the notification_dropped
+    tracking (jadx only).
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/audit/s41/apk-foreground-kinds.md
@@ -890,26 +921,30 @@ evidence:
   collected_by: apk-analyst
 - id: EV-0269
   kind: apk-static
-  title: 'Android 6.106.7: every calendar request the app builds sets RRULE FREQ=DAILY; the reminder event
-    is 15 min with a 30-min alert (Q-081)'
+  title: 'Android 6.106.7: new calendar requests set RRULE FREQ=DAILY, a split''s day event none; from
+    buildEventRequest 15 min, alert 30 before (Q-081)'
   collected: '2026-12-13'
   source: Duolingo Android 6.106.7 (2508) base.apk; yc4 synthetic ctor, CalendarEventRequestBuilder.buildEventRequest,
     kg4, lt30, tg4, rb4, he4.c, sc4, com.duolingo.data.calendar.event.c (b, d, f, k, s, y); jadx resources/AndroidManifest.xml;
     apktool smali and jadx trees, rg; no rea ev_ id (rea not used)
-  summary: A reading of code; no device run wrote a calendar event. Read in smali - the synthetic yc4
+  summary: 'A reading of code; no device run wrote a calendar event. Read in smali - the synthetic yc4
     ctor always sets the rule to the literal FREQ=DAILY (no mask test), duration 15 or 30, alert 30 or
     10. Every new request uses it - buildEventRequest (mask 0x50, so 15 minutes and an alert 30 minutes
-    before), gj (mask 0x7f) and the debug tool; the full ctor is used only to copy a request or rebuild
-    one from an event row already in the calendar. No new request has COUNT or UNTIL; c.s adds UNTIL to
-    end a series. Callers are kg4 (session end; time from the screen state) and lt30 (two calls; the current
-    hour and minute, or the picked hour). The link rb4 to he4.c to sc4 to c.b is closed - c.b inserts
-    when no Duolingo event exists, else c.w updates the existing row keeping its rule. c.b writes only
-    when READ_CALENDAR and WRITE_CALENDAR are both granted, and c.d puts the rule under the column rrule.
-    The OTA retitle updates a standalone row, or splits the series (ends it with UNTIL, inserts today's
-    event with no rule and a continuation with the old rule); it writes no exception row. The manifest
-    declares READ_CALENDAR and WRITE_CALENDAR and no component for the reminder broadcast; EVENT_REMINDER
-    occurs in neither code tree. Corrections are in the artifact. Not read - he4.a, gj and gu screens,
-    mg4's default time, c.t's reminder rows (EV-0215).
+    before), gj (mask 0x7f, so 30 minutes and an alert 10 minutes before) and the debug tool; the full
+    ctor is used only to copy a request or rebuild one from an event row already in the calendar. A copy
+    keeps the row''s own rule: gu inserts (c.b) a copy of an existing row made by tc4 (mask 0x53, whose
+    bit 0x10 keeps the rule), so that re-insert carries whatever rule the row holds, not FREQ=DAILY by
+    itself (added 2026-12-13). No new request has COUNT or UNTIL; c.s adds UNTIL to end a series. Callers
+    are kg4 (session end; time from the screen state) and lt30 (two calls; the current hour and minute,
+    or the picked hour). The link rb4 to he4.c to sc4 to c.b is closed - c.b inserts when no Duolingo
+    event exists, else c.w updates the existing row keeping its rule. c.b writes only when READ_CALENDAR
+    and WRITE_CALENDAR are both granted, and c.d puts the rule under the column rrule. The OTA retitle
+    updates a standalone row, or splits the series (ends it with UNTIL, inserts today''s event with no
+    rule and a continuation with the old rule); it writes no exception row. The manifest declares READ_CALENDAR
+    and WRITE_CALENDAR and no component for the reminder broadcast; EVENT_REMINDER occurs in neither code
+    tree. Corrections are in the artifact. Not read - he4.a (he4 holds the two calendar permissions, so
+    the ask is likely there), which screen gj serves, who runs gu, mg4''s default time, c.t''s reminder
+    rows (EV-0215).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/audit/s41/apk-calendar-rrule-check.md
@@ -940,4 +975,53 @@ evidence:
 
     '
   collected_by: apk-analyst
-  sha256: 15768a8f6023e817f8384c0048a78252a4a72760aacb5d7d01ce2fd8695a6ece
+  sha256: 93b35d613680f4b2d14dfa01d89d09e6b9f96cdf0516979f2759487ee16551a3
+- id: EV-0270
+  kind: publication
+  title: 'Jorge Mazal''s post (2023), read again: the state bullets word for word, their sums to DAU,
+    WAU and MAU, no transition named (Q-081)'
+  collected: '2026-12-13'
+  source: https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth (Lenny's Newsletter, guest
+    post, Feb 28, 2023); read via a fetch on 2026-12-13, the page not saved
+  summary: 'The same page as EV-0013, read a second time on 2026-12-13 for the wording of its states.
+    The bullets as returned: Current users ''engaged today and at least one other time in the prior 6
+    days''; Reactivated users ''first day of engagement after being away for 7-29 days''; Resurrected
+    users ''first day of engagement after being away for 30 days or longer''; At-risk WAU ''inactive today,
+    but active in at least one of the prior 6 days'', with ''At-risk WAU + DAU = WAU''; At-risk MAU ''inactive
+    in the past seven days, but active in at least one of the prior 23 days'', with ''At-risk MAU + WAU
+    = MAU''; Dormant users ''inactive in the past 31 days or longer'', with ''MAU + dormant users = Total
+    user base''. The post says ''the top four buckets of the model add up to DAU'' and that every user
+    ''is in one, and only one, bucket on any given day''. It names the rates CURR, NURR, RURR, SURR and
+    iWAURR and says the arrows are daily retention rates. No sentence says which bucket a user moves to
+    from which, and the diagram is an image without alt text. Our working from these words, not the post''s:
+    for a user whose last lesson was on day 0, at-risk WAU is days 1 to 6 and at-risk MAU days 7 to 29;
+    a lesson 7 days after the last one has no other active day in the prior 6, so it is not Current and,
+    with every active user in one bucket, can only be Reactivated; so by these definitions a return on
+    the day after the sixth at-risk WAU day moves a user from at-risk WAU to Reactivated, and one 30 days
+    after the last lesson from at-risk MAU to Resurrected. Limits: the dormant bullet says 31 days where
+    the sums give day 30; the page was read through a fetch and not saved, and the artifact holds the
+    quotes as returned.'
+  artifact: workspace/osint/q081/mazal-states-reread-20261213.md
+  sha256: a6b21173a49ce57d6bb64413ee6be3684cff95917442c2dc42a6142f95abfcc9
+  collected_by: chief
+- id: EV-0271
+  kind: device-observation
+  title: In all 193 saved package dumps of our runs, 2026-12-01 to 12-12, neither calendar permission
+    was granted (Q-081)
+  collected: '2026-12-13'
+  source: 'workspace/android/6.106.7-2508: every saved dumpsys package output of the two installs on duo-root,
+    16 run folders; counted on 2026-12-13'
+  summary: A count over files already on disk, made on 2026-12-13; no device was started. 193 saved package
+    dumps in 16 run folders (the first launch of 2026-12-01, the two sign-up walks of 12-02, the harvests
+    of 12-02 and 12-03, the offline payload runs of 12-09 and the reconnects of 12-09 and 12-12) hold
+    a grant line for WRITE_CALENDAR and for READ_CALENDAR. All 193 say granted=false for both, and none
+    says granted=true. Both installs are in the count (the no install with its walk's dump). Limits. A
+    dump shows the grant at the moment it was taken, and none was taken while a sign-up screen was up.
+    The app was never shown its calendar offer in a run, so this says nothing about what the offer does.
+    That nothing was written to a calendar follows from this together with the code, which inserts only
+    when both permissions are granted (EV-0269); the phone's calendar provider itself was not read.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/audit/s42/calendar-permission-dumps-20261213.md
+  sha256: c4b67debf850f3854785d78e59597e68026ea01ff262d43ae7e08ec590b52d2c
+  collected_by: chief

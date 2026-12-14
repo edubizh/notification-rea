@@ -1,8 +1,9 @@
 """What the simulator knows about the user at a given moment, derived from their activity.
 
-The lifecycle states are Duolingo's own growth-model states (EV-0019). An "active day" is a
-calendar day on which the user engaged: the install day, or any day with a lesson. A "frozen day"
-is a missed day that a streak freeze covered (EV-0015).
+The names of the lifecycle states are those of Duolingo's growth model (EV-0019); their day
+boundaries are our choice between two published accounts (see AT_RISK_WAU_DAYS). An "active day"
+is a calendar day on which the user engaged: the install day, or any day with a lesson. A
+"frozen day" is a missed day that a streak freeze covered (EV-0015).
 """
 
 from __future__ import annotations
@@ -11,21 +12,24 @@ from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-# The day boundaries are a reading of two accounts by Duolingo that differ by a day. EV-0013 has
-# a user at risk WAU when inactive today and active in one of the prior 6 days, and at risk MAU
-# when inactive in the past 7 and active in one of the 23 before. EV-0019 says "for their first 7
-# days of inactivity" and "up to 22 days". Both end at-risk MAU after day 29, and EV-0019 has a
-# user dormant once "inactive for at least 30 days". The model takes the six days: with them
-# every return is the move Duolingo's own formulas give it (EV-0263), where with seven a lesson
-# on day 8 is reactivated by the definitions and current by the formulas.
+# The day boundaries are a choice between two accounts by Duolingo that differ by a day. EV-0013
+# (its bullets word for word in EV-0270) has a user at risk WAU when inactive today and active in
+# one of the prior 6 days, and at risk MAU when inactive in the past 7 and active in one of the
+# 23 before. EV-0019 says "for their first 7 days of inactivity" and "up to 22 days". Both end
+# at-risk MAU after day 29, and EV-0019 has a user dormant once "inactive for at least 30 days".
+# The model takes the inactive states as EV-0013 defines them, the six days: its own sum,
+# "At-risk WAU + DAU = WAU" (EV-0270), gives six for a week of seven that counts today.
 AT_RISK_WAU_DAYS = 6
 AT_RISK_MAU_DAYS = AT_RISK_WAU_DAYS + 23
-# A user who is active again takes their state from the state of the day before (EV-0263):
-# current after at-risk WAU, reactivated after at-risk MAU, resurrected after dormant. So a
-# lesson up to CURRENT_WITHIN_DAYS days after the last one keeps the user current (active in the
-# past week, EV-0019), one up to RESURRECTED_AFTER_DAYS days after it makes them reactivated
-# (back after 7 to 29 days away, EV-0013), and a later one resurrected (last active more than 30
-# days ago, EV-0019). A test holds that no return skips a state.
+# A user who is active again takes their state from the state of the day before, as in the
+# formulas of the blog post (EV-0263): current after at-risk WAU, reactivated after at-risk MAU,
+# resurrected after dormant. So a lesson up to CURRENT_WITHIN_DAYS days after the last one keeps
+# the user current (active in the past week, EV-0019, if that week does not count today), one up
+# to RESURRECTED_AFTER_DAYS days after it makes them reactivated, and a later one resurrected
+# (last active more than 30 days ago, EV-0019). These are the post's returning states, not
+# EV-0013's: by its bullets a lesson exactly 7 days after the last one is reactivated and one
+# exactly 30 days after it resurrected. Two tests hold this: no return skips a state, and the
+# model parts from EV-0013's buckets on those two days only.
 CURRENT_WITHIN_DAYS = AT_RISK_WAU_DAYS + 1
 RESURRECTED_AFTER_DAYS = AT_RISK_MAU_DAYS + 1
 

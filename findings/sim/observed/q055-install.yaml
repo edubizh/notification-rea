@@ -24,10 +24,11 @@ start: '2026-12-02'
 read_until: {day: 10, at: '23:00'}
 # The evening reminder's base time. From 2026-12-04 it was sent at 20:01:35, 20:01:35 and
 # 20:01:34, about 24, 48 and 72 hours after 20:01:34 on 2026-12-03, when the app last wrote its
-# copy of the user (EV-0134, EV-0243, EV-0244). The base is the 20:01:35 of the first two: fed
+# copy of the user (EV-0134, EV-0243; the write: EV-0126, EV-0135, and still the last one on
+# 2026-12-09: EV-0244). The base is the 20:01:35 of the first two: fed
 # the observed sends of the churn-prevention pushes, the distance rule gives each of the six
-# evenings' send times from it to within `within_seconds`, the largest gap seen (18 seconds from
-# 20:01:34). That is a fit: the rule was read from these evenings.
+# evenings' send times from it to within `within_seconds`, the largest gap seen, 17 seconds (18 if
+# counted from 20:01:34). That is a fit: the rule was read from these evenings.
 reminder_base: {from_day: 2, at: '20:01:35', within_seconds: 17, evidence: [EV-0134, EV-0243]}
 sends:
 - {day: 1, at: '03:07:12', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0126, EV-0127]}
@@ -135,11 +136,13 @@ sends:
     18:32, whose last repeat, at 19:52, holds the reminder twice. Fed the observed sends, the
     distance rule gives 20:21:35 (`reminder_base`).
   evidence: [EV-0243]
-# The seventh day without a lesson. With Duolingo's stated seven days the simulator has the stop
-# notice here and no churn-prevention push. The install got three more practice pushes, and its
+# The seventh day without a lesson. The rule set places the stop notice on this day: the number
+# seven is published (EV-0004, EV-0050), and counting it from the last lesson and placing the notice
+# on that day are our reading. So the simulator has the notice here and no churn-prevention push.
+# The install got three more practice pushes, and its
 # notice was first sent on the eighth day (EV-0259). So the scenario states the stop day it measured
 # (`stop_after_days: 8`), and with it this day's three pushes have their rules. That day is the
-# scenario's statement, not a rule that was tested: the rule set keeps the published 7.
+# scenario's statement, not a rule that was tested: the rule set keeps 7.
 - {day: 7, at: '17:15:41', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0243]}
 # The stand-in 18:32 is the minute of this very push (churn_prevention_second_time), so this
 # match is a fit and tests nothing.

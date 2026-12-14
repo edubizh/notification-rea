@@ -25,7 +25,7 @@ asks:
     about motivations and goals before the notification step, in its text, with no screenshot of the
     question and no platform named; that order is the post's own telling (EV-0022).
   on_accept: >-
-    Not published. The 2020 paper's table of example templates lists one reminder as needing a
+    In no public source we found. The 2020 paper's table of example templates lists one reminder as needing a
     travel motivation in the user's profile; the paper names no platform (EV-0003). That this
     screen's answer fills that profile field is inferred: on the web, in our own walk of 2026, the
     answer to the same question was saved to the trial user as its motivation, and travel was one of
@@ -73,8 +73,9 @@ asks:
     iOS, with the platform and app version not stated) has two notification screens, 25 and 26,
     after a free-trial checkout and a purchase message and before the widget promotion and the first
     lesson (EV-0023, EV-0172). Its recorder went through the checkout, so the place after the
-    paywall may belong to that branch, to iOS, or to a test: on the web the primer came right after
-    the daily goal, and in two Android walks two screens after it (EV-0040, EV-0112, EV-0116). That
+    paywall may belong to that branch, to iOS, or to a test: in one web walk (web 1.343.0) the primer
+    came right after the daily goal, and in two Android walks of 6.106.7 two screens after it
+    [observed: EV-0040, EV-0112, EV-0116]. That
     the system dialog follows is inferred (A-IOS-OS-NOTIF-PERMISSION).
   ui_copy:
   - "I'll remind you to practice so it becomes a habit! (Duo's speech bubble, above a greyed-out mock of the iOS dialog with an arrow pointing at Allow; button CONTINUE; Dec 2024)"
@@ -86,7 +87,7 @@ asks:
   leads_to: [A-IOS-OS-NOTIF-PERMISSION]
   psych_levers: [habit framing, the mock dialog with its arrow shows where to tap]
   confidence: published
-  evidence: [EV-0014, EV-0022, EV-0023, EV-0171, EV-0172, EV-0256]
+  evidence: [EV-0014, EV-0022, EV-0023, EV-0171, EV-0172, EV-0256, EV-0040, EV-0112, EV-0116]
   open_questions: [Q-034, Q-040, Q-060]
   notes: >-
     A post of January 2021 reports a test of an earlier reminder opt-in screen: with copy about
@@ -95,7 +96,8 @@ asks:
     the exact strings are only in its image. The 2024 primer also uses a habit framing; whether it
     descends from that test is not known. Apple's guidelines for a screen shown before a permission
     alert ask for one button, titled with a word like Continue or Next, that opens the alert; their
-    list of permissions does not name notifications (EV-0256). The 2024 primer's one full-width
+    list of permissions is open ("including camera, microphone, location, contact, calendar, and
+    tracking") and does not name notifications (EV-0256). The 2024 primer's one full-width
     button reads CONTINUE (EV-0022); that the primer follows that guidance is our reading
     (inferred).
 - id: A-IOS-OS-NOTIF-PERMISSION
@@ -119,7 +121,10 @@ asks:
   open_questions: [Q-060]
   notes: >-
     The recording's screens 25 (02:02) and 26 (02:04) both fall, by their times, in the chapter the
-    site titles "Notification Warmup", and the site has no chapter for a system prompt. Its generated
+    site titles "Notification Warmup", and the site has no chapter for a system prompt; but its
+    tracking modal (9, at 00:43) is the one screen of a chapter titled "ATT Warmup", and its
+    in-app purchase, microphone and speech modals (23, 140, 141) sit inside the chapters around them,
+    so the chapter list cannot tell 25 and 26 apart (EV-0023, EV-0172). Its generated
     alt texts name "a system prompt modal featuring a Remind Me to Practice button" on 25 and a
     "mascot, system notification prompt, and a prominent bottom action button" on 26 (EV-0172). The
     images are behind the site's paywall and were not opened in the fetch of 2026-12-09 (EV-0172).
@@ -128,13 +133,16 @@ asks:
     real dialog or the primer with its mock is open. The step stays inferred, on this reasoning: the
     primer mocks this dialog and points at Allow (EV-0022), and Apple says an app must obtain
     permission to alert, play sounds or badge, and that the system prompts the person at the app's
-    first request (EV-0255). The dialog is not the only way to that permission: a provisional
-    request is granted with no prompt, and a person can change the setting at any time (EV-0255);
-    whether the app requests provisional permission is unknown, and Apple's pages do not say whether
-    a full request after a provisional grant shows the alert (EV-0265). On the web a no on the mock did not
-    bring the browser's own dialog (EV-0040), and in one Android walk the primer's main button
-    opened Android's dialog 0.6 s after the tap (EV-0116); that is an analogy, not an iOS
-    observation. Of the leads_to entries, the widget promotion is the next screen of the one
+    first request (EV-0255). The dialog is not the only way to that permission: "People can change
+    your app’s authorization settings at any time" (EV-0255). A provisional request is granted with
+    no prompt, but Apple says such notifications are delivered quietly, and that even after the
+    person keeps them the system "doesn’t give your app permission to show alerts, play sounds, or
+    badge the app icon" unless they change their notification settings (EV-0255). Whether the app
+    requests provisional permission is unknown, and the five Apple documentation pages read do not
+    say whether a full request after a provisional grant shows the alert (EV-0265). On the web a no on the mock did not
+    bring the browser's own dialog (EV-0040), and in one Android walk Android's dialog was on top at
+    the first poll that showed it, 0.6 s after a tap on the primer's main button (EV-0116); that is
+    an analogy, not an iOS observation. Of the leads_to entries, the widget promotion is the next screen of the one
     recording (EV-0172), and the practice reminder is our reading (a reminder that alerts needs the
     permission).
 - id: A-IOS-WIDGET-PROMO
@@ -143,7 +151,7 @@ asks:
   moment: >-
     In one third-party recording, probably iOS (video uploaded 2026-11-09), right after the two
     notification screens, the second of which may be the real dialog or the primer itself
-    (A-IOS-OS-NOTIF-PERMISSION): a widget promotion (27, from 02:05) and a widget tutorial (28, 29),
+    (A-IOS-OS-NOTIF-PERMISSION): a widget promotion (27, at 02:07, in the chapter from 02:05) and a widget tutorial (28, 29),
     before the first lesson (EV-0023, EV-0172). The answer given at the notification screens is not
     shown. The same recording has a second widget prompt after the first lesson, the streak goal and
     a gift of gems: two screens with a Continue button and a Skip Widget link (59, 60; EV-0023).
@@ -175,10 +183,10 @@ asks:
   evidence: [EV-0014, EV-0023, EV-0171, EV-0172]
   open_questions: [Q-040]
   notes: >-
-    This is a commitment ask, not a permission. It is listed because the streak it starts is what the
-    streak notifications later refer to. The iOS Reminders settings of 2024 list a Streak Saver push
-    (EV-0171); that this goal leads to it is our reading (inferred), and no source read shows such
-    a notification on iOS. In the recording the goal is followed by a gift of 20 gems (58) and the second
+    This is a commitment ask, not a permission. It is listed because the streak it sets a goal for is
+    what the streak notifications later refer to. The Reminders settings of 2024, iOS by their look,
+    list a Streak Saver push (EV-0171); that this goal leads to it is our reading (inferred), and no
+    source read shows such a notification on iOS. In the recording the goal is followed by a gift of 20 gems (58) and the second
     widget prompt (59, 60; A-IOS-WIDGET-PROMO). An earlier and different screen may be its ancestor:
     a post of January 2021 reports that the message "Reach a 7 day streak to start building a daily
     habit", shown after the first lesson, brought more learners back than "This starts your streak!
@@ -222,8 +230,8 @@ asks:
   notes: >-
     The closest web counterpart of A-IOS-GOAL-COMMITMENT (inferred). They differ: the recording's
     screen is described as a weekly goal with an I'M COMMITTED button, and a message screen, the
-    paywall and a checkout stand between it and the notification screens (EV-0023), while the web
-    asks for a daily goal, directly before the primer. One screen earlier the course overview promises "Develop
+    paywall and a checkout stand between it and the notification screens (EV-0023), while the web,
+    in the one walk of 2026-11-30, asked for a daily goal directly before the primer. One screen earlier the course overview promises "Develop
     a learning habit: Smart reminders, fun challenges, and more" (EV-0039).
 - id: A-WEB-NOTIF-PRIMER
   platform: web
@@ -256,7 +264,7 @@ asks:
   leads_to: [A-WEB-OS-NOTIF-PERMISSION]
   psych_levers: [habit framing, the mock dialog shows where to tap before the real dialog appears, the main button is an accept path, a decline on the mock does not use up the browser's dialog]
   confidence: confirmed
-  evidence: [EV-0036, EV-0039, EV-0040, EV-0041, EV-0048, EV-0022]
+  evidence: [EV-0036, EV-0039, EV-0040, EV-0041, EV-0048, EV-0022, EV-0171]
   open_questions: [Q-022]
   notes: >-
     Seen on screen once, on 2026-11-30, in a walk on Chrome with a Spanish course (EV-0040), and read
@@ -264,10 +272,11 @@ asks:
     December 2024 walkthrough, iOS by its look, which is built the same way: a mock of the system's
     dialog with an arrow at the accept button (EV-0022, EV-0171; publications, so the match is
     published on the iOS side, not confirmed). The web mock imitates Chrome's permission bubble, the
-    iOS one the iOS alert. That compares a 2024 iOS screen with a 2026 web build. In a third-party
+    iOS one the iOS alert. That compares a 2024 screen, iOS by its look, with a 2026 web build. In a third-party
     recording of 2026, probably iOS, the generated alt text of one notification screen names a
-    Remind Me to Practice button, where the 2024 primer had CONTINUE (EV-0172); the Android primer
-    has that button with the same sentence (EV-0083, EV-0112). So the iOS primer's button may have
+    Remind Me to Practice button, on what it calls a system prompt modal (EV-0172), where the 2024
+    primer had CONTINUE (EV-0022, EV-0171); the Android primer has that button with the same
+    sentence [confirmed: EV-0083; observed: EV-0112]. So the iOS primer's button may have
     changed; whether its sentence has is not shown.
 - id: A-WEB-OS-NOTIF-PERMISSION
   platform: web
@@ -358,13 +367,16 @@ asks:
     the end of later lessons and on the home screen: A-ANDROID-SESSION-END-TURN-ON,
     A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
   leads_to: [A-ANDROID-OS-NOTIF-PERMISSION, A-ANDROID-FIRST-LESSON-NOTIF-ASK]
-  psych_levers: [habit framing, the same sentence as the web primer (EV-0040) and as the iOS primer published in 2024 (EV-0022), a mock of the system dialog that comes before the real one on the yes path, an arrow at Allow and a grey Don't allow, the full-width button is the yes and no button of equal weight exists, the ask follows a commitment the user has just made (the daily goal), a decline on the mock does not use up the system dialog]
+  psych_levers: [habit framing, a mock of the system dialog that comes before the real one on the yes path on Android 13 or later (confirmed in EV-0109 and observed once in EV-0116), an arrow at Allow and a grey Don't allow, the full-width button is the yes and no button of equal weight exists, the ask follows a commitment the user has just made (the daily goal), a decline on the mock does not use up the system dialog]
   confidence: confirmed
-  evidence: [EV-0081, EV-0083, EV-0109, EV-0112, EV-0116, EV-0214, EV-0147]
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0112, EV-0116, EV-0214, EV-0147, EV-0040, EV-0022]
   open_questions: [Q-040]
   notes: >-
     Read in the code of 6.106.7 (2508), then seen in two walks on 2026-12-02, each on a fresh install of
-    that build on one emulator (Android 13), logged out. The two installs showed the same primer. The
+    that build on one emulator (Android 13), logged out. The two installs showed the same primer. Its
+    Duo sentence, read in the code [confirmed: EV-0083], is the one the web primer showed in one walk
+    [observed: EV-0040] and the one in Duolingo's 2024 walkthrough, iOS by its look [published:
+    EV-0022]. The
     entry's label holds for what is read in the code; what the walks showed is observed. Still
     open for Q-040's second slice: a no on Android's own dialog, and the denied-for-good variant.
     Tracking: custom_notification_dialog_tap with the button, notification_primer_tap (continue or
@@ -739,18 +751,19 @@ asks:
   platform: android
   asks_for: other
   moment: >-
-    Not read. The code writes a calendar event with alerts that repeats daily (N-CALENDAR-EVENT),
-    requested from the screen at a lesson's end and from the hour picker [confirmed: EV-0215, EV-0269];
-    whether this ask is one of those screens was not read. The stored arms of the two
+    Not read. By the code, every new event request the app builds from the screen at a lesson's end
+    and from a second caller, whose screen was not identified, repeats daily, with alerts
+    (N-CALENDAR-EVENT) [confirmed: EV-0215, EV-0269]; two other callers were not identified
+    (EV-0269), and whether this ask is one of those screens was not read. The stored arms of the two
     walked installs differ on a calendar opt-in copy test, so this build carries a calendar opt-in
     [inferred from EV-0118]. The onboarding walk that accepted every ask met no calendar ask
     [observed: EV-0116].
   preconditions:
-  - 'The code writes the event only when both calendar permissions are granted [confirmed: EV-0269], so an ask for them is expected before the first event [inferred from EV-0269]; where the app asks was not read.'
+  - 'The code inserts the event only when both calendar permissions are granted [confirmed: EV-0269], so an ask for them is expected before the first event [inferred from EV-0269]; where the app asks was not read.'
   on_accept: >-
     By our reading, the event of N-CALENDAR-EVENT is written, titled "Do my Duolingo" when no title is
-    given [inferred from EV-0215]. The link from this ask to the writer was not traced. That the
-    calendar app, and not Duolingo, posts the event's alerts is our reading [inferred from EV-0264,
+    given [inferred from EV-0215]. The link from this ask to the writer was not traced. That a
+    calendar app which receives the broadcast, and not Duolingo, posts the event's alerts is our reading [inferred from EV-0264,
     EV-0269].
   leads_to: [N-CALENDAR-EVENT]
   psych_levers: [a reminder surface outside the app's notification settings, a daily time cue in the user's own calendar]

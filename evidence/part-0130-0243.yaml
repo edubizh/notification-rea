@@ -158,8 +158,8 @@ evidence:
     (41 of type practice, 12 of type streak_saver) has a key intendedReceiveDate. Nor has any of the 16
     deliveries of 2026-12-03 in folder q043-harvest-20261203a (12 practice, 3 remove_and_resend_silent,
     1 streak_saver; EV-0126, EV-0129, EV-0131, EV-0132). So none of the 69 messages this install received
-    carried one. Amended 2026-12-13 (Q-081): four of the seven practice pushes carry, in every send, a
-    communication object, a name and an avatar URL: Lily with a Lily avatar at 20:01:34 on 12-06; the
+    carried one. Amended 2026-12-13 (Q-081): four of the seven practice pushes carry, in every send received,
+    a communication object, a name and an avatar URL: Lily with a Lily avatar at 20:01:34 on 12-06; the
     push''s own title with a face named big_eyes or squint at 16:21:24 on 12-05 and 16:59:00 and 18:02:03
     on 12-06 (reader events 204, 394, 428, 481).'
   platform: android
@@ -1084,11 +1084,13 @@ evidence:
   summary: Coverage, not Duolingo. MacRumors (Juli Clover, 2026-01-02) reports, citing 'multiple reports
     on Reddit', that Duolingo 'has apparently been using' the Live Activity feature to show ads on the
     Lock Screen and Dynamic Island, an ad for a 'Super offer' (Duolingo's paid subscription); it quotes
-    the HIG rule and says 'We were not able to replicate the Live Activity ad'. No Duolingo statement.
-    MacRumors did not observe the ad. Fetched 2026-12-09.
+    the HIG rule and says 'We were not able to replicate the Live Activity ad'. An image embedded in the
+    article, with no caption or credit (alt text 'duolingo ad live activity'), shows a black pill-shaped
+    banner above home-screen icons with a Duo figure, the words 'Claim your Super offer!', a countdown
+    '59:19' and an arrow button; the article does not say where the image came from (fetched and viewed
+    2026-12-13). No Duolingo statement. MacRumors did not observe the ad. Fetched 2026-12-09.
   platform: ios
   artifact: workspace/osint/q060b/macrumors-dynamic-island.md
-  sha256: 57b4e4fbda9d867f5ba71444107ed72eecf32e71eb131ac854dc3811903743a0
   excerpt: '"Language learning app Duolingo has apparently been using the iPhone''s Live Activity feature
     to display ads on the Lock Screen and the Dynamic Island, which violates Apple''s design guidelines.
     According to multiple reports on Reddit, the Duolingo app has been displaying an ad for a "Super offer,"
@@ -1098,6 +1100,7 @@ evidence:
 
     '
   collected_by: claim-auditor (Q-060 q060-ios)
+  sha256: 8c73808e2131b990bb4209ba7facaf6c0fd4f0c187cdef6c979479905bb99987
 - id: EV-0164
   kind: publication
   title: 'Apple Human Interface Guidelines, Live Activities: ''Don''t use a Live Activity to display ads
@@ -1229,16 +1232,18 @@ evidence:
     Duolingo; page shows ''Recorded at: Sep 24, 2024'' (QCon London 2024; the conference date itself is
     not on the page, and the InfoQ date may be the publication date). About the 2024 Super Bowl ad push:
     Zhou gives the target ''send 4 million notifications within 5 seconds'' (about 800,000/s) and the
-    result ''99% ... in 5.7 seconds, and 95% ... in 3.9 seconds''; in the cloud tests ''We changed the
-    audience size from 500,000 to 3 million''. Then real-user tests used themed pushes: ''We did some
-    tests with real users, but we did it in a smart way. We didn''t want to leak the marketing creative,
-    so we sent out various different themed notifications throughout the year, at the end of the year.
-    In October, it was like a Halloween themed notification. In November, it was year in review. In January,
-    it''s, please come back from your New Year break.'' In Q&A Pellegrino says the audience was picked
-    by region: ''It was basically when people were using the app last. We had an idea about where they
-    were based''. A 2024 statement about one broadcast system; the page does not speak of the daily reminder
-    (no ''reminder'' in it). Fetched 2026-12-09; the two test quotes re-checked on the page on 2026-12-13
-    (Q-081).'
+    result ''99% ... in 5.7 seconds, and 95% ... in 3.9 seconds''; in the first, throughput test, with
+    silent payloads (''we send some payload to a user''s phone, but it won''t actually show up on their
+    screen''), ''We changed the audience size from 500,000 to 3 million''; a test of the cloud resources
+    is named after it. Then real-user tests used themed pushes: ''We did some tests with real users, but
+    we did it in a smart way. We didn''t want to leak the marketing creative, so we sent out various different
+    themed notifications throughout the year, at the end of the year. In October, it was like a Halloween
+    themed notification. In November, it was year in review. In January, it''s, please come back from
+    your New Year break.'' In Q&A Pellegrino says the audience was picked by region: ''It was basically
+    when people were using the app last. We had an idea about where they were based''. A 2024 statement
+    about one broadcast system; the page does not speak of the daily reminder (no ''reminder'' in it).
+    Fetched 2026-12-09; the two test quotes re-checked on the page on 2026-12-13, and the place of the
+    audience-size quote in the throughput test (Q-081).'
   artifact: workspace/osint/q071-statements/infoq-qcon2024-superbowl-push.md
   excerpt: 'Zhou: "Our desired rate is to send 4 million notifications within 5 seconds." ... "Ninety-nine
     percent of the notifications went out in 5.7 seconds, and 95% went out in 3.9 seconds." ... "In October,
@@ -1247,7 +1252,7 @@ evidence:
 
     '
   collected_by: claim-auditor (Q-071 q071-statements)
-  sha256: 8ba3b18f7e3cff33261378fd1042c76e1bed31e2496a1995743d18da8a4518d4
+  sha256: c67a151fddae10b273d8793fe235863a13389c060957f4e2928a4cc9671e4b54
 - id: EV-0171
   kind: publication
   title: 'Duolingo Blog ''Duolingo 101'' re-read 2026-12-09: modified 2026-02-11; iOS primer mock dialog
@@ -1454,18 +1459,19 @@ evidence:
   source: https://www.infoq.com/presentations/duolingo-high-scale-notification/
   summary: Talk transcript, 'How We Created a High-Scale Notification System at Duolingo', by Vitor Pellegrino
     (SRE) and Zhen Zhou (software engineer), QCon London 2024; InfoQ datePublished 2024-09-24. Zhou describes
-    the 'Superb Owl' service, designed 'to send the Super Bowl notification', through which a marketing
-    manager can 'create a marketing campaign, a push notification campaign'; the talk does not say whether
-    the daily reminders use it (the page has no 'reminder'). 'We built this entire system using Python',
-    and 'we used a dedicated ECS cluster'. A go button makes the API server dispatch 50-plus messages
-    to a FIFO SQS queue; an interim worker tier fans out to a second queue; a last tier calls the batch
-    APNS/FCM API, 'batching the users' (500 iOS or 250 Android users per batch, quoted in EV-0188). SQS
-    FIFO deduplication with a 5-minute window stops duplicate sends when several marketers press the button.
-    Scheduling the notification on users' phones was proposed but 'didn't quite work because we don't
-    know exactly what time it will be'. The team chose a design it could 'reliably iterate on and test';
-    on the day 'the three marketers' watched 'from different streams so that whoever sees it the earliest
-    will press the button'. Fetched 2026-12-09; the ECS and three-marketer quotes and the absence of 'reminder'
-    re-checked on the page on 2026-12-13 (Q-081).
+    the 'Superb Owl' service, designed 'to send the Super Bowl notification', built for a marketing manager
+    who wants to 'create a marketing campaign, a push notification campaign' ('an engineer will actually
+    create a campaign with a list of user ID'); the talk does not say whether the daily reminders use
+    it (the page has no 'reminder'). 'we built this entire system using Python', and 'we used a dedicated
+    ECS cluster'. A go button makes the API server dispatch 50-plus messages to a FIFO SQS queue; an interim
+    worker tier fans out to a second queue; a last tier calls the batch APNS/FCM API, 'batching the users'
+    (500 iOS or 250 Android users per batch, quoted in EV-0188). SQS FIFO deduplication with a 5-minute
+    window stops duplicate sends when several marketers press the button. Scheduling the notification
+    on users' phones was proposed but 'didn't quite work because we don't know exactly what time it will
+    be'. The team chose a design it could 'reliably iterate on and test'; on the day 'the three marketers'
+    watched 'from different streams so that whoever sees it the earliest will press the button'. Fetched
+    2026-12-09; the ECS and three-marketer quotes and the absence of 'reminder' re-checked on the page
+    on 2026-12-13 (Q-081).
   artifact: workspace/osint/q071-engineering/qcon2024-superbowl.md
   excerpt: 'After that, the API server will dispatch 50-plus messages to an intermediate FIFO SQS queue.
     [...] We put 500 iOS users in the same batch, 250 Android users in the same batch, and we resolved
@@ -1766,8 +1772,9 @@ evidence:
     ads on the Lock Screen and the Dynamic Island'; 'According to multiple reports on Reddit, the Duolingo
     app has been displaying an ad for a "Super offer," which is Duolingo's paid subscription option.'
     'We were not able to replicate the Live Activity ad'. Quotes Apple HIG 'Don't use a Live Activity
-    to display ads or promotions.' No Duolingo statement; no full ad wording; no time; whether started
-    by push or locally not stated.
+    to display ads or promotions.' No Duolingo statement; no full ad wording in its text; no time; whether
+    started by push or locally not stated. The image the article embeds, with no caption or credit, shows
+    the words 'Claim your Super offer!' and a countdown '59:19' (EV-0163, read 2026-12-13).
   platform: ios
   artifact: workspace/osint/q061/live-activity-ad-2026-01.md
   sha256: d8769301b479a6f45f80cc686170cdeccbfb9ebb4c77a871841d3a5556ad7ded
@@ -2372,17 +2379,20 @@ evidence:
   summary: 'Calendar event rows (c.d) carry hasAlarm=1 and eventLocation www.duolingo.com; a null or blank
     spec title becomes 0x7f1305f4 do_my_duolingo_ (''Do my Duolingo''); with no start, dtstart = now +
     2 min. c.a batches Reminders rows of method 1 (alert) at 0 minutes plus n when n is neither null nor
-    0 (x12.e0 is filterNotNull); c.t rewrites them for an existing event. By Android CalendarContract
-    semantics the calendar app alerts at each occurrence. CalendarEventOTAPeriodic: KEEP, 60 min interval,
-    5 min flex, only when feature flag android_calendar_event_ota_enabled (default false) is on and the
-    first user state from ox1.f() is LoggedIn (htb0); otherwise the work is cancelled. The worker passes
-    UserStreak.e(clock) (current streak''s endDate equals lastExtendedDate and today is not after endDate)
-    to qe4.b; if true and momentum_android_calendar_did_my_duolingo is EXPERIMENT (context calendar_ota),
-    today''s occurrence is retitled ''✅ Did my Duolingo'': in place when it is already its own event,
-    otherwise split off with the same reminder minutes; reminders survive both paths. Inferred: these
-    alerts are a reminder surface outside Duolingo''s notification channels. Unread: who creates the first
-    event (c.b callers sc4, gu) and with what time/rrule/n, the six CalendarEventOTAOneTime triggers in
-    ac4, any in-app removal path. A reading of code by one analyst checked by a second reader in smali.'
+    0 (x12.e0 is filterNotNull); c.t rewrites them for an existing event. By Android''s documentation
+    a reminder''s alarm sends a broadcast to the apps that receive it; which app then alerts is not said
+    outright (EV-0264), and that a calendar app alerts at each occurrence is our reading. CalendarEventOTAPeriodic:
+    KEEP, 60 min interval, 5 min flex, only when feature flag android_calendar_event_ota_enabled (default
+    false) is on and the first user state from ox1.f() is LoggedIn (htb0); otherwise the work is cancelled.
+    The worker passes UserStreak.e(clock) (current streak''s endDate equals lastExtendedDate and today
+    is not after endDate) to qe4.b; if true and momentum_android_calendar_did_my_duolingo is EXPERIMENT
+    (context calendar_ota), today''s occurrence is retitled ''✅ Did my Duolingo'': in place when it is
+    already its own event, otherwise split off with the same reminder minutes; reminders survive both
+    paths. Inferred: these alerts are a reminder surface outside Duolingo''s notification channels. Unread
+    here: who creates the first event (c.b callers sc4, gu) and with what time/rrule/n (since read in
+    EV-0269: sc4''s path, the rule FREQ=DAILY and n; gu re-inserts a copy of an existing row keeping its
+    rule, and who runs gu is still unread), the six CalendarEventOTAOneTime triggers in ac4, any in-app
+    removal path. A reading of code by one analyst checked by a second reader in smali.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q047/perms-flags-channels-report.md

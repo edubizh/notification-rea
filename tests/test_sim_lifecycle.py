@@ -450,10 +450,14 @@ def test_the_lifecycle_table_has_a_column_for_surface_decider_and_platform() -> 
 def test_the_lifecycle_file_says_what_is_simulated_and_what_a_label_covers() -> None:
     text = render_lifecycle(PATHS)
     assert "| Where the scenarios place it (simulated) | The rule's label |" in text
-    # The day boundaries are a reading of two sources that differ by a day (EV-0019, EV-0013),
-    # taken so that every return is a move of Duolingo's own formulas (EV-0263).
-    assert "[inferred from EV-0013, EV-0019, EV-0263]" in text
+    # The day boundaries are a choice between two sources that differ by a day (EV-0019,
+    # EV-0013): the inactive states as the second account words them (EV-0270), the returning
+    # states as the post's formulas need them (EV-0263). The file must say what that pairing
+    # costs in each account, and must not claim that it keeps both accounts' words.
+    assert "[inferred from EV-0013, EV-0019, EV-0263, EV-0270]" in text
     assert "at-risk WAU straight to reactivated, as none does" in text
+    assert "exactly 7 or 30 days after the last one" in text
+    assert "keep both accounts' words" not in text
     assert "The transitions follow from the state definitions [published" not in text
 
 

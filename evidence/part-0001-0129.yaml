@@ -1817,7 +1817,7 @@ evidence:
     tournament, passive_aggressive, practice_remind_me_later, follow, kudos_*, friends_quest_*, friend_streak_*,
     early_bird, night_owl, energy_full, health_full, promo_video, new_year_promo, app_icon_update, preload,
     prefetch, remove_and_resend_silent, chess_friend_pvp_*, ...). Boolean showDuringAppForeground is true
-    only for social types (feed_comment_android, contact, follow, ''follow back'', friends_quest_start/complete/nudge/gift/end_reminder,
+    mostly for social types (feed_comment_android, contact, follow, ''follow back'', friends_quest_start/complete/nudge/gift/end_reminder,
     kudos_*, passed, max_fp_upgrade, streak_freeze_gift_used, etc.). client_hint values: arwau_live_prize,
     streak_saver_live, comeback_boost_live, new_years, pop_quiz. Dispatch switch fjt.b has 23 special-cased
     types; others take the default path. Channel chosen by eyr.i per type (PRACTICE -> PRACTICE_REMINDER_DA_DING
@@ -3110,12 +3110,14 @@ evidence:
     the alert vibrates by strength, full screen when Android allows, and an inexact timeout ends it after
     about 5 minutes. (5) The channel enum has 13 entries, among them Leaderboards, News + promotions,
     Download and the chess channel; no channel is named Following; three more belong to the streak alarm;
-    only the streak-saver and practice types can take _haptic. (6) The local practice reminder re-arms
-    at now plus 24 hours (inexact RTC). (7) Downloaded LiveStrings can replace mapped app strings at run
-    time. (8) The app name has 22 labels; the 7 urgency marks are the 21:00 streak-saver pick. (9) The
-    alarm opt-in drops permission steps already granted. (10) CONTROL of the free-freeze experiment does
-    not fetch the return probability. (11) Re-ask caps are 8 or 12, and 9 or 13 with the friend-streak
-    exception.'
+    only the streak_saver, practice and passive_aggressive types can take _haptic (eyr.i keeps the haptic
+    flag for STREAK_SAVER and for the set NotificationType.c, which is PRACTICE and PASSIVE_AGGRESSIVE;
+    corrected 2026-12-13, Q-081: this item first left out passive_aggressive, which its own artifact names
+    and EV-0252 saw on duolingo_haptic). (6) The local practice reminder re-arms at now plus 24 hours
+    (inexact RTC). (7) Downloaded LiveStrings can replace mapped app strings at run time. (8) The app
+    name has 22 labels; the 7 urgency marks are the 21:00 streak-saver pick. (9) The alarm opt-in drops
+    permission steps already granted. (10) CONTROL of the free-freeze experiment does not fetch the return
+    probability. (11) Re-ask caps are 8 or 12, and 9 or 13 with the friend-streak exception.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/p3-gate-20261201/claim-audit-output.txt
@@ -3359,17 +3361,23 @@ evidence:
     (the re-ask arm), momentum_android_streak_alarms and notif_android_targeted_local_resend are control,
     not eligible, not treated; retention_android_sf_app_open_cooldown_v8 is cooldown, not eligible (destiny
     model_0_threshold on one install, model_1_threshold on the other; v5 and v7 are control, not eligible);
-    retention_android_sf_app_open_refactor is control, treated. They differ on: notif_port_android_remove_resend_to_backend_v2
-    (backend_targeted on the no install, backend on the yes install; both eligible, not treated), notif_remove_and_resend_streak_saver_window_android_v2,
+    retention_android_sf_app_open_refactor is control, treated. Of the 64 entries listed for each install,
+    33 differ in at least one field (the list is in the artifact, added 2026-12-13). Among the re-send
+    and practice-reminder arms they differ on: notif_port_android_remove_resend_to_backend_v2 (backend_targeted
+    on the no install, backend on the yes install; both eligible, not treated), notif_remove_and_resend_streak_saver_window_android_v2,
     notif_resend_expire_past_midnight_v2 and notif_android_crying_duo_practice_reminder_v2 (experiment
-    on the no install, control on the yes install; eligible, not treated). No entry name contains ''local_practice''.
+    on the no install, control on the yes install; eligible, not treated). Other notification arms that
+    differ include notif_android_fallback_communication_assets_v3 (control on the no install, experiment
+    on the yes install; both eligible, not treated), notif_android_notification_preferences_link (experiment
+    on both, treated only on the yes install) and notif_streak_saver_live_animated_assets_test_v2 (exclude_getui_users
+    on the no install, control on the yes install; both eligible). No entry name contains ''local_practice''.
     Arms are per-user assignments, not population rates; what eligible and destiny mean is read from the
     field names.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q044-arms-both-installs-20261202.md
-  sha256: 332a1778a7a656d3fef97c5071aa4c90b59bc55503627a82be96ccc47e50ca64
   collected_by: chief
+  sha256: 657fd78574db76cd9d2322654ef14cd8f4f3832a2ef7250f1fb097eec942c046
 - id: EV-0120
   kind: device-observation
   title: 'The yes install nine hours after sign-up, after a power-off and boot: no push, no channel, one
