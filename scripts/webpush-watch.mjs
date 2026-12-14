@@ -16,6 +16,8 @@
 //   node scripts/webpush-watch.mjs banners <port>
 //       Say whether this Chrome hands its notifications to macOS, which shows them as banners
 //       on the screen (exit 1), or keeps them in its own message center (exit 0).
+//   node scripts/webpush-watch.mjs gcm <port>
+//       Print the state of Chrome's push connection (connected or not, the sites registered).
 //   node scripts/webpush-watch.mjs targets <port>
 //   node scripts/webpush-watch.mjs close <port>     (asks Chrome to quit, so it saves its files)
 //
@@ -28,7 +30,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 const [cmd, portArg, ...rest] = process.argv.slice(2);
 const port = Number(portArg);
 if (!cmd || !port) {
-  console.error("usage: webpush-watch.mjs watch|record|allow|setting|banners|targets|close <port> ...");
+  console.error("usage: webpush-watch.mjs watch|record|allow|setting|banners|gcm|targets|close <port> ...");
   process.exit(2);
 }
 const BASE = `http://127.0.0.1:${port}`;
@@ -156,6 +158,41 @@ if (cmd === "targets") {
     ? `macOS shows this Chrome's notifications: a push WOULD put a banner on the screen (mean ${m[2]})`
     : `Chrome keeps its notifications in its own message center: no banner (mean ${m[2]})`);
   process.exit(system ? 1 : 0);
+} else if (cmd === "gcm") {
+  // The state of Chrome's push connection, from its own page chrome://gcm-internals. Printed:
+  // the client's and the connection's state, the check-in times, and the sites registered for
+  // push (their origins only). The device's ids on that page are never printed. Exit 1 if the
+  // page gave no connection state.
+  const c = client(await browserWs());
+  await c.ready;
+  const { result: created } = await c.send("Target.createTarget", { url: "chrome://gcm-internals", background: true });
+  const { result: att } = await c.send("Target.attachToTarget", { targetId: created.targetId, flatten: true });
+  const WANT = /^(GCM Client State|Connection State|Last Checkin|Next Checkin|Registered App Ids)\s*(.*)$/;
+  let rows = null;
+  try {
+    for (let i = 0; i < 16 && !rows; i++) {
+      await sleep(500);
+      const r = await c.send("Runtime.evaluate", { expression: "document.body ? document.body.innerText : ''", returnByValue: true }, att.sessionId);
+      const found = String(r.result?.result?.value || "")
+        .split("\n")
+        .map((s) => s.replace(/\s+/g, " ").trim().match(WANT))
+        .filter(Boolean);
+      if (found.some((m) => m[1] === "Connection State" && m[2])) rows = found;
+    }
+  } finally {
+    await c.send("Target.closeTarget", { targetId: created.targetId });
+    c.ws.close();
+  }
+  if (!rows) {
+    console.log(now(), "gcm: chrome://gcm-internals gave no connection state");
+    process.exit(1);
+  }
+  const parts = rows.map((m) => {
+    if (m[1] !== "Registered App Ids") return `${m[1]}: ${mask(m[2])}`;
+    const sites = [...m[2].matchAll(/wp:(https?:\/\/[^#,\s]+)/g)].map((x) => x[1].replace(/\/$/, ""));
+    return `registered for push: ${sites.length ? sites.join(" ") : "none"}`;
+  });
+  console.log(now(), "gcm", parts.join(" | "));
 } else if (cmd === "record") {
   // Switch Chrome's log of push and notification events on and leave. Chrome keeps logging for
   // three days, with no debugging client attached and across restarts.

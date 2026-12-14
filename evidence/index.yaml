@@ -1217,7 +1217,10 @@ evidence:
     gcm-internals recording and deleted-message notices were not captured. From the session''s terminal,
     no artifact: the gcm-internals states (WAITING FOR BACKOFF while held, CONNECTED at four reads online)
     and the settings-page reads; watch.log restates CONNECTED at 22:26:29 EST. The 2026-12-09 write times
-    in the notes cannot be checked from the copies, which carry the copy time.'
+    in the notes cannot be checked from the copies, which carry the copy time. Added 2026-12-14 by the
+    claim auditor - in the launcher as first committed (719e3fd, 2026-12-13 23:09 EST, after this read),
+    held mode adds --proxy-server=http://127.0.0.1:9 and --host-resolver-rules=''MAP * ~NOTFOUND'' (scripts/webpush-chrome.sh
+    l.33-34; l.46-47 in the file of 2026-12-14); that the read ran this exact text is not in a file.'
   platform: web
   artifact: workspace/web/q084/read-20261213.md
   collected_by: claim-auditor
@@ -1340,7 +1343,10 @@ evidence:
     wall and no email or notification question. A registration_tap {target dismiss} fired 0.7 s after
     register with no click by the tool. No visible anti-automation challenge: no puzzle screen, and the
     PATCH carried a reCAPTCHA signal and succeeded. The log holds no reCAPTCHA bframe request, but it
-    also lacks the anchor iframe''s own requests, so that absence proves little.'
+    also lacks the anchor iframe''s own requests, so that absence proves little. Added 2026-12-14 by the
+    claim auditor - the shot named 40-signup-form.png shows the profile offer (''Time to create a profile!'',
+    CREATE A PROFILE, LATER) over the faded age step (''How old are you?'', the Age field), a frame caught
+    in the transition, not the email form.'
   platform: web
   app_version: app-5dda4998.js
   artifact: workspace/web/q084/e1/steps.jsonl
@@ -1513,6 +1519,100 @@ evidence:
     a mail still to come. The pulls' lines exist as the tool printed them in the session and as the chief's
     two dated lines in workspace/web/q084/watch.log; the tool keeps no log of a pull that finds nothing.
   platform: web
-  artifact: workspace/web/q084/watch.log
-  sha256: 4eae34093ace2067ab2f110cbb33c676a980dca3abb876afccde2df190bbfbb1
+  artifact: workspace/web/q084/watch-log-to-20261214-0018.txt
   collected_by: chief
+  sha256: 4eae34093ace2067ab2f110cbb33c676a980dca3abb876afccde2df190bbfbb1
+- id: EV-0286
+  kind: web-runtime
+  title: 'Rig rehearsal, scratch profile, our own pushes: watch held (refusal, TTL 60 online, TTL 3600
+    stored), one stop bug fixed; later changes tested without a push'
+  collected: '2026-12-14'
+  source: The project's own scratch browser profile (port 9240), page on 127.0.0.1:8765 and pushes (nothing
+    of Duolingo), Chrome 158.0.8127.108 on macOS started headless by scripts/webpush-rig.sh, 2026-12-14
+    15:11 to 15:18 EST (20:11 to 20:18 UTC), by one Opus web analyst; files workspace/web/q084/rig-rehearsal/NOTES.md,
+    check1-8.txt and run3/; checked by the claim auditor on 2026-12-14 (Q-084)
+  summary: A rehearsal of the detached web-push watch (scripts/webpush-rig.sh) with pushes of our own
+    to a page of our own, Mac on battery, nothing of Duolingo. Held - a profile that did not hold the
+    site as allowed was refused before any start (15:11:34 EST); after a start the watcher, the heartbeat
+    and Chrome had parent process 1; a push sent online with TTL 60 was logged by Chrome as received at
+    20:12:03.298Z and as displayed at 20:12:03.313Z; a push sent with TTL 3600 while the browser was closed
+    was logged as received at 20:14:44.988Z, 2.2 s after the watcher attached; on a copy of the heartbeat
+    log with one real line, nine synthetic lines appended and five cut, status listed a gap of 6 minutes.
+    One bug (check 5) - stop left the heartbeat's caffeinate -i -t 75 and its sleep 60 running; the analyst
+    made stop kill the heartbeat's children first, and the next stop left none (check 8). Status's count
+    of events in Chrome's log included events replayed from earlier sessions (24 at the first start),
+    so new events are read by their times. During check 6 the front app was loginwindow and the heartbeat
+    held nothing (hold=none). After the rehearsal the chief changed the hold (always on AC; on battery
+    until a set hour while at or above a battery floor; the rehearsed version held on battery only inside
+    set windows) and added a count of events logged since the start; that version ran once on the scratch
+    profile, 15:18:14 to 15:18:36 EST, with no push in play (heartbeat hold=battery); the status line
+    it printed is in no file. The script was written again at 15:20:58 EST, and that text was not rehearsed.
+    This does not show that anything reached the screen, how the rig behaves on AC power or across a sleep,
+    or anything about Duolingo's pushes.
+  platform: web
+  artifact: workspace/web/q084/rig-rehearsal/NOTES.md
+  sha256: 1e4d984add4e13e6bef20f6b6f832288761836d488e0741d7640b47d8eef8c4a
+  collected_by: claim-auditor
+- id: EV-0287
+  kind: web-runtime
+  title: 'Three Duolingo-subscribed Chrome 158 profiles, 2026-12-14: online headless from 15:19 EST, CONNECTED,
+    site app id listed, nothing received in ten minutes'
+  collected: '2026-12-14'
+  source: The project's three Chrome profiles subscribed to www.duolingo.com (chrome-profile-onb1-20261130,
+    chrome-profile-q024b-20261209, chrome-profile-q084e-20261213), Chrome 158.0.8127.108 on macOS, headless,
+    2026-12-14 15:18:46 to 15:30:05 EST (20:18:46 to 20:30:05 UTC); files workspace/web/q084/read-20261214/
+    (held legs, rig start, two status reads, masked events), the run's folder workspace/web/q084/rig-20261214/
+    (rig.log, heartbeat.log, watch.out; raw.jsonl through scripts/webpush-events.py), watch.log and pmset
+    -g log; the chief's record checked by the claim auditor on 2026-12-14 (Q-084)
+  summary: Three profiles, each holding one push subscription for www.duolingo.com - two trial users that
+    never finished a lesson (onb1 made 2026-11-30, q024b made 2026-12-09; browsers closed since 22:27:49
+    EST on 12-13, EV-0277) and the test account q084e (one lesson, ended 22:43:47 EST on 12-13, EV-0280;
+    browser closed since 22:52:50 EST). Held legs, 15:18:46 to 15:19:07 EST, headless with the network
+    held - each read the site's notification setting allow (source preference), Chrome's background-service
+    log recording for push and notifications, the push connection WAITING FOR BACKOFF with an app id for
+    https://www.duolingo.com in gcm-internals, and a clean stop. Online, headless through scripts/webpush-rig.sh,
+    started 15:19:14, 15:19:18 and 15:19:22 EST, the guard reading no system banner (mean 0.0); gcm-internals
+    read client READY, connection CONNECTED and the duolingo.com app id at 20:19:26 to 20:19:27 UTC and
+    again at 20:29:28 to 20:29:29 UTC. At the status read of 15:30:05 EST (10 min 51 s, 10 min 47 s and
+    10 min 43 s after the starts) each browser's Chrome log held 0 events in all and 0 since the start
+    and no request by a worker; the masked reader showed only the watcher's start, and for q084e an extension's
+    service worker that also attaches in the scratch profile, nothing of duolingo.com. The heartbeat wrote
+    a line a minute from 15:19:25 to 15:29:28 EST with no gap, on battery 99 to 97 percent, lid open,
+    holding the Mac awake. In the rehearsal (EV-0286) a stored push was received 2.2 s after the watcher
+    attached. So nothing was received - for the test account, no push with a lifetime reaching 15:19:22
+    EST reached this browser's subscription in the 16 h 35 min after the lesson's end; for the trial users,
+    none in the 16 h 51 min since their browsers closed. The Mac slept on battery from 11:09 to 15:10
+    EST (pmset), before any profile went online. This does not show that nothing was sent - a push with
+    a short lifetime that expired, one dropped by the push service or one sent to another endpoint leaves
+    the same trace; the app id is Chrome's own list, not proof that the push service or Duolingo still
+    holds the subscription; the trial users never finished a lesson, so their silence says nothing of
+    users who did; one account, ten minutes, and webpush-rig.sh was rewritten at 15:20:58 EST, after the
+    starts.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-checked.md
+  sha256: eeea389c9f2fb296f75594461d526f534f17c2e4416572512ba9e018428112e8
+  collected_by: claim-auditor
+- id: EV-0288
+  kind: email
+  title: 'Test inbox, pulls of 2026-12-14 at 16:08:27Z (line copied from the terminal) and 20:21:36Z (the
+    tool''s log): no third mail 16 h 32 min after the sign-up'
+  collected: '2026-12-14'
+  source: The project's test inbox (mail.tm) read through scripts/inbox.py pull, 2026-12-14 16:08:27 and
+    20:21:36 UTC; the log workspace/mail/q084/pulls.log, frozen as pulls-to-20261214-2021Z.txt; checked
+    by the claim auditor on 2026-12-14 (Q-084)
+  summary: Two pulls of the test account's inbox through scripts/inbox.py on 2026-12-14. The first at
+    16:08:27 UTC (11:08:27 EST; the time is from date taken just before the pull) printed 0 new, 2 saved
+    in all, and the mailbox's domain still on the service's list; the tool kept no log then, and the chief
+    copied the terminal's line into workspace/mail/q084/pulls.log at 20:21:34 UTC, marked there as a copy.
+    The second, at 20:21:36 UTC (15:21:36 EST), is the tool's own line - the service holds 2 messages,
+    0 new, 2 saved in all, the domain still listed. The sign-up was answered at 03:49:02 UTC (EV-0280),
+    so the pulls came 12 h 19 min 25 s and 16 h 32 min 34 s after it; the two mails are those of EV-0281.
+    So no third mail had reached this mailbox by 20:21:36 UTC. The account had finished one lesson at
+    03:43:47 UTC (22:43:47 EST on 12-13), and no browser of the project was online for it from 03:52:50
+    UTC until 20:19:22 UTC (EV-0287). What a pull cannot tell - a mail that was sent and did not reach
+    this mailbox's domain, and a mail still to come; both pulls came before 22:00 UTC, the hour of the
+    practice-reminder mail rule under test.
+  platform: web
+  artifact: workspace/mail/q084/pulls-to-20261214-2021Z.txt
+  sha256: 4889c50a13e6795e43b706a5e27373e60e60dfb865378cc69f5a6c7f3e676717
+  collected_by: claim-auditor

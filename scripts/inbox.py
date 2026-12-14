@@ -26,6 +26,7 @@ import string
 import sys
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -117,11 +118,12 @@ def pull() -> int:
     state = "still" if domain in listed else "NO LONGER"
     print(f"the mailbox's domain is {state} on the service's list")
     MAIL.mkdir(parents=True, exist_ok=True)
-    new, page = 0, 1
+    new, held, page = 0, 0, 1
     while True:
         batch = members(call("GET", f"/messages?page={page}", token=bearer))
         if not batch:
             break
+        held += len(batch)
         for item in batch:
             stem = f"{item['createdAt'][:19].replace(':', '')}-{item['id']}"
             if (MAIL / f"{stem}.json").exists():
@@ -133,7 +135,15 @@ def pull() -> int:
             new += 1
             print("new  " + line(full))
         page += 1
-    print(f"{new} new message(s); {len(list(MAIL.glob('*.json')))} saved in all")
+    kept = len(list(MAIL.glob("*.json")))
+    print(f"{new} new message(s); {kept} saved in all")
+    # One line a pull, so that "no mail by this hour" rests on a file and not on a terminal.
+    with (MAIL / "pulls.log").open("a") as log:
+        at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        log.write(
+            f"{at} pull: the service holds {held} message(s), {new} new; {kept} saved in all; "
+            f"the domain is {state} on the service's list\n"
+        )
     return 0
 
 

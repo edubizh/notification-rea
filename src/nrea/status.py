@@ -77,4 +77,21 @@ def summary(paths: RepoPaths) -> str:
             f"{q['question']}"
             for q in nxt
         ]
+    lines += _watch_lines(paths)
     return "\n".join(lines) + "\n"
+
+
+def _watch_lines(paths: RepoPaths) -> list[str]:
+    """Name a watch that outlives sessions, so that no session starts without reading it.
+
+    `scripts/webpush-rig.sh start` writes the pointer file; only its presence is read here.
+    """
+    pointer = paths.root / "workspace" / "web" / "webpush-rig-current"
+    if not pointer.is_file():
+        return []
+    return [
+        "",
+        "WATCH (read it first):",
+        f"  web push (Q-084), run {pointer.read_text().strip()}: "
+        "`scripts/webpush-rig.sh status`, then `scripts/inbox.py pull`",
+    ]

@@ -162,7 +162,7 @@ adb emu avd snapshot load q055-day4-offline                         # the live i
 
 ## Web push and the test inbox (Q-084)
 
-**Nothing may take the screen.** Eli works on the Mac while a session runs. A project browser starts in the background and hidden, every tab opens with `background: true`, and no tool raises a window (`Page.bringToFront`, `Target.activateTarget`). `scripts/webpush-chrome.sh start` does the first and warns when the frontmost app changed; check with `lsappinfo front`. Do not leave a browser running after a session: it can put notifications on his screen.
+**Nothing may take the screen.** Eli works on the Mac while a session runs. A project browser starts in the background and hidden, every tab opens with `background: true`, and no tool raises a window (`Page.bringToFront`, `Target.activateTarget`). `scripts/webpush-chrome.sh start` does the first and warns when the frontmost app changed; check with `lsappinfo front`. Do not leave a browser with a window running after a session: it can put notifications on his screen. The one browser that outlives a session is the headless watch below (`scripts/webpush-rig.sh`).
 
 **The profiles** (all under `workspace/web/`, private):
 
@@ -203,6 +203,22 @@ node scripts/webpush-watch.mjs banners <port>                    # the guard by 
 - No check we have can see a banner: the terminal has no screen capture. That none shows rests on Chrome's own histogram and on its code.
 - Headless denies a new permission request without a prompt, so the profile must already hold the site as allowed.
 - Any start of Chrome can wake its updater. After a Chrome update, rehearse again before a read.
+
+**A watch through the send hours belongs to no session.** A read that needs a session to start at a given hour fails: twice a kickoff came hours before anything was due. So the browsers stay online by themselves, headless and detached, and any later session reads what they recorded:
+
+```bash
+scripts/webpush-rig.sh start <run-dir> <profile>:<port> [<profile>:<port> ...]   # after each profile's held start, above
+scripts/webpush-rig.sh status                                 # first, every session while a watch runs
+scripts/webpush-events.py <run-dir>/<profile>/raw.jsonl --payload   # what one browser received, ids replaced
+node scripts/webpush-watch.mjs gcm <port>                     # is the push connection up, and for which sites
+scripts/webpush-rig.sh stop                                   # asks each browser to quit
+```
+
+- The rig refuses a profile whose own file does not hold the site as allowed. The held start (the setting, Chrome's log) is still done by hand first, one profile at a time.
+- Each browser has its own watcher, started before it. A heartbeat writes one line a minute (the clock, the power source, the lid, whether each browser answers) and every tenth minute the state of each push connection.
+- **A gap between two heartbeat lines is a time the Mac slept.** On battery the Mac sleeps after a minute without use, lid open or not (seen on 2026-12-14: asleep for most of 11:09 to 15:10, by `pmset -g log`). `status` lists the gaps. A push with a short lifetime that was sent in a gap is lost, so "nothing was sent" can be said only for the minutes between gaps.
+- The rig holds the Mac awake on AC power, and on battery until `NREA_RIG_HOLD_UNTIL` (a local hour of the start's day, default 23:45) while the battery is above `NREA_RIG_BATTERY_FLOOR` percent (default 40). A closed lid on battery still pauses everything.
+- This is the one case in which a browser of the project outlives a session. It is headless, and the launcher's guard has stopped it if macOS would show its notifications.
 
 **Chrome's own permission dialog** cannot be seen in a page screenshot, and the terminal has no screen-capture permission. Start Chrome with `--enable-ui-devtools=<port> --enable-features=ui-debug-tools-enable-synthetic-events` and read the bubble with `workspace/web/q084/rehearsal/uidev.mjs <port> sub PermissionPromptBubbleBaseView`; `press PermissionPromptBubbleBaseView Allow` presses its button. That is a press through Chrome's interface port, not a person's click.
 

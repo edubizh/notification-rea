@@ -1,43 +1,54 @@
 # Current slice
 
-(no slice in progress)
+**Q-084: the watch is running; the hours' read is what is left** (slice 3 of 4 spent; forty-fifth
+session, 2026-12-14).
 
-Next: **Q-084, slice 3 of 3, the read.** `/kickoff Q-084` from about 22:15 EST on 2026-12-14, so that
-the test account's browser is online, headless, through the hour in which a first practice push would
-be sent (about 22:45 EST); by 2026-12-19 at the latest, because the test inbox keeps a mail 7 days.
-First `scripts/inbox.py pull`. Then each of the three profiles in the order of
-`docs/03-environment.md`, "Web push and the test inbox", with `headless` on both starts.
+Next, at any hour: `/kickoff Q-084`. If the forty-fifth session is still open at 18:05 and 23:50 EST on
+12-14 it makes the first two reads itself.
 
-At any other hour: `/kickoff Q-083`, one short reconnect of the yes install, plugged in. It waits for
-nothing. The online block (Q-005, Q-040's second slice, Q-041) needs room for a snapshot first
-(1.6 GiB free at 00:18 on 2026-12-14, where a snapshot costs 2.3).
+## Steps left
 
-## Review of the last slice (forty-fourth session, 2026-12-13 23:36 to 2026-12-14 about 01:15; Q-084, slice 2 of 3)
+- [ ] 1. `scripts/webpush-rig.sh status`. Read the heartbeat's gaps first: they are the minutes the
+      Mac slept, and nothing can be said about a push with a short lifetime for those minutes.
+- [ ] 2. `scripts/webpush-events.py workspace/web/q084/rig-20261214/<profile>/raw.jsonl --payload`
+      for `chrome-profile-onb1-20261130`, `chrome-profile-q024b-20261209` and
+      `chrome-profile-q084e-20261213`. Then `scripts/inbox.py pull`.
+- [ ] 3. Set what came beside PART 2 of the expectation in `workspace/web/q084/watch.log` (written at
+      15:12:09 EST on 12-14), each branch by name, into `workspace/web/q084/read-20261214-evening.md`.
+      Durations from `date`, never by hand.
+- [ ] 4. Once the evening of 12-14 is read: `scripts/webpush-rig.sh stop` (never in a browser's first
+      minutes online). If it fails, the manual way is in STATUS, Handoff.
+- [ ] 5. One checker (Opus) holds the new record against the raw files and registers; then the
+      findings (`findings/longitudinal/README.md`, "The test account's first day"), the catalog if a
+      push or a mail of a known type came (its `confidence` and evidence), and the simulator's
+      observed data only if a send has a time.
+- [ ] 6. From then to the stop day (about 12-21): at each kickoff the test account's profile through
+      a held start and ten minutes online, and an inbox pull. One write-up slice after the stop day.
 
-- **Asked for:** `/kickoff Q-084`, 47 minutes after the test account's sign-up.
-- **Result:** the read was not possible yet, so the slice took what slice 1 had left, and the budget
-  went from 2 slices to 3. The walk's two asks are in the catalog, D3 and D7 to D9 tell the walk,
-  slice 1's unread sections are audited and corrected, and a browser that can stay online through a
-  send hour without showing anything is built and rehearsed.
+**Done when:** the hours of 12-14 are read and written with evidence ids, the rig is stopped, and
+`make check` is green.
+
+At a kickoff with the Mac plugged in and room for a snapshot (2.3 GiB; 843 MiB were free at 15:18 on
+12-14): Q-083, one short reconnect of the yes install, and the online block (Q-005, Q-040, Q-041).
+
+## Review of the last slice (forty-fifth session, 2026-12-14 11:05, worked 15:10 to 15:45; Q-084, slice 3 of 4)
+
+- **Asked for:** `/kickoff Q-084`, at 11:05 EST, hours before the first send hour.
+- **Result:** the read of what the push service had kept (nothing, for all three profiles), the inbox
+  (the two sign-up mails only), and a watch that stays online by itself through the send hours, so
+  that the hour of a kickoff no longer matters. The budget went from 3 slices to 4.
 - **Steps:**
-  - [x] 0. `scripts/inbox.py pull` at 23:37:49 EST: 0 new, 2 saved. Again at 00:18:23 EST, 1 hour 29
-        minutes after the sign-up: the same two mails (EV-0285).
-  - [x] 1. `claim-audit` on the Q-084 sections of the web notes and the longitudinal notes: 50 claims
-        with three votes each, 27 upheld, 20 to fix, 3 to review (`workspace/audit/s44/`).
-  - [x] 2. The headless rehearsal on the scratch profile, by one Opus web analyst: a plain headless
-        Chrome hands notifications to macOS; with two features off it recorded pushes of our own with
-        a lifetime of 60 seconds and of 0, and one stored (EV-0284). The launcher has the mode, with a
-        guard that was tested on both of its answers.
-  - [x] 3. `A-WEB-STREAK-GOAL` and `A-WEB-CREATE-PROFILE` in the catalog (27 asks, 7 on the web); D3
-        regenerated; the report's counts follow. The streak screen's line is its own string and not
-        the streak nudge's tip (EV-0283).
-  - [x] 4. The walk in D7 (2.2, 2.3, 2.11, 2.14), D8 (principle 2, "Everything on by default") and
-        D9 (sections 4 and 5, the D2 row).
-  - [x] 5. Two Opus appliers, one for each file set, applied or narrowed every flagged claim under
-        written rulings and checked this slice's new lines. Neither public inbox record behind the
-        email rules shows a signup who did no lessons: three entries amended, nine files corrected.
-  - [x] 6. Transcripts, D3 and the matrix regenerated (the matrix did not move); `make check` green;
-        STATUS and lessons written; one commit; pushed.
-- **Not done, and where it goes:** the read (slice 3). Three evidence amendments the web applier
-  proposed (EV-0277, EV-0279, EV-0280). What the appliers corrected and what this slice wrote were
-  checked by one applier each and by no audit: the P8 gate's.
+  - [x] 0. `scripts/inbox.py pull` at 11:08:27 EST: 0 new. Chrome still 158.0.8127.108.
+  - [x] 1. The expectation, each branch whole, into the watch log at 15:12:09 EST, before any profile
+        went online (three corrections under it: the start hour, the Mac's sleep, a duration).
+  - [x] 2. `scripts/webpush-rig.sh start|status|stop` and a `gcm` read in the watcher; rehearsed on
+        the scratch profile by one Opus web analyst, eight checks held, one bug fixed (EV-0286).
+  - [x] 3. The three held legs (15:18:46 to 15:19:07 EST), then online through the rig from 15:19:14.
+        At the ten-minute mark: no event in Chrome's log for any of the three, each connection
+        connected (EV-0287).
+  - [ ] 4. The hours online: running.
+  - [x] 5. The record, checked by one Opus checker (39 statements: 24 held, 11 corrected, 4 not
+        verifiable), which registered EV-0286 to EV-0288 and amended EV-0277 and EV-0280.
+  - [x] 6. `make check`, STATUS, lessons, one commit, push, the note.
+- **Not done, and where it goes:** the hours' read (above). EV-0279's amendment: its fact is in none of
+  the walk's files. The new findings section is unaudited: the P8 gate's.
