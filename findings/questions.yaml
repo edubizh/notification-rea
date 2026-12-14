@@ -2271,5 +2271,5 @@ questions:
   deliverable: findings/longitudinal/README.md
   priority: could
   status: in_progress
-  budget_slices: 4
-  spent_slices: 3
+  budget_slices: 6
+  spent_slices: 4

@@ -1616,3 +1616,172 @@ evidence:
   artifact: workspace/mail/q084/pulls-to-20261214-2021Z.txt
   sha256: 4889c50a13e6795e43b706a5e27373e60e60dfb865378cc69f5a6c7f3e676717
   collected_by: claim-auditor
+- id: EV-0289
+  kind: web-runtime
+  title: 'Web push 1 to a project test user: trial user onb1, Duolingo practice push ''Lily'', received
+    2026-12-14 22:03:36.961Z (17:03:36 EST), send_time 22:03:35Z'
+  collected: '2026-12-14'
+  source: Profile chrome-profile-onb1-20261130 (trial user made 2026-11-30 EST), Chrome 158.0.8127.108
+    headless on macOS in the rig workspace/web/q084/rig-20261214; Chrome's push and notification log and
+    the worker's requests read through scripts/webpush-events.py (ids masked) at 17:03:52 EST, frozen
+    as workspace/web/q084/read-20261214-evening/events-170352.txt with status-170352.txt; checked by the
+    claim auditor on 2026-12-14 (Q-084)
+  summary: One push to the trial user of profile onb1 (no other profile had a push event at 17:03:52 EST).
+    Chrome's log - 'Push message received' 22:03:36.961Z (17:03:36 EST, msg-9070, encrypted, success),
+    'Push event dispatched' .974, 'Notification displayed' 22:03:37.136Z (title Lily, body 'Ahem.  Aren't
+    you supposed to do your Duolingo every day?', no message id on this line), 'Push event completed'
+    Success .138. The watcher attached to /gcm-service-worker.js at .967 and recorded three worker requests,
+    OPTIONS and POST to excess.duolingo.com/ (.978, .979) and a GET of the icon on d2h7jmc5kw17oy.cloudfront.net
+    (.979), then three 'response 200' lines that do not name their request. The POST body has event_type
+    'notification received', event_timestamp 22:03:36Z, client_id web, and attributes with the same 25
+    names as the payload's track 'notification received' plus distinct_id and Client. Payload - type practice,
+    timezone America/Indianapolis, top-level type, notification_template, title, body, streak_earnback_eligible
+    false, num_streak_freezes 0, icon, three communication keys (Lily), four layout objects (24, 22, 10,
+    8 leaf keys), notification_id, $target, 29 track keys (25 under 'notification received', 4 under 'notification
+    click'); no resend_driver, actions or is_high_priority. Track 'notification received' - notification_send_time
+    2026-12-14T22:03:35Z, day_offset 5, slot_index 2, is_notification_managed_by_slot true, is_churn_prevention_extra
+    false, is_practice_reminder_extra false, retry_count 0, streak 0, learning_language fr, utc_offset
+    -5.0. Limits - one user, one push, one evening; the send time is a server field at whole seconds,
+    1.961 s before the receipt by face value on two different clocks, so no latency is measured; user,
+    device and notification ids and both template uuids are masked, so their equality across lines is
+    not shown; 'displayed' is Chrome's log line, nobody saw the screen; what day_offset counts is not
+    shown.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/events-170352.txt
+  sha256: 49714c4e49d0d240ed89f02a6960cdc5dc5495e7e4faab045f5e083cec54783e
+  collected_by: claim-auditor
+- id: EV-0290
+  kind: web-runtime
+  title: 'Web push 1 again to trial user onb1, 2026-12-14 22:33:37.651Z (17:33:37 EST): retry_count 1,
+    same send_time 22:03:35Z, from Chrome''s stored log'
+  collected: '2026-12-14'
+  source: Profile chrome-profile-onb1-20261130, Chrome 158.0.8127.108 headless on macOS, rig workspace/web/q084/rig-20261214;
+    Chrome's stored push and notification log replayed to a watcher restarted at 18:12:25 EST, read through
+    scripts/webpush-events.py (ids masked) at 18:12:39 EST, frozen as workspace/web/q084/read-20261214-evening/events-181239.txt
+    with status-181239.txt; checked by the claim auditor on 2026-12-14 (Q-084)
+  summary: A second delivery to the trial user of profile onb1, read from Chrome's stored log after the
+    watchers (ended 22:07:33Z) were restarted at 23:12:25Z (18:12:25 EST). Chrome's log - 'Push message
+    received' 22:33:37.651Z (17:33:37 EST, msg-9243, encrypted, success), 'Push event dispatched' .654,
+    'Notification displayed' .659 (title Lily, the same body as EV-0289), 'Push event completed' Success
+    .659. Payload - type practice, title, body, notification_send_time 2026-12-14T22:03:35Z, day_offset
+    5 and slot_index 2 equal to the first delivery's; retry_count 1 under both track events (the first
+    had 0). 30 min 0.69 s after the first receipt and 30 min 2.65 s after the send time by face value
+    (two clocks). The log has 'Notification closed' at 22:04:02.346Z (25.2 s after the first was displayed)
+    and at 23:11:47.995Z (about 28 s after the Mac's full wake at 18:11:20 EST; which notification each
+    closes is inferred from order, the lines carry no id); no click event. No watcher was attached at
+    22:33Z, so the worker's requests for this delivery were not recorded. Limits - one user, one evening;
+    notification_id, notification_template and push_template_id are masked, so 'the same notification
+    resent' is inferred from the equal visible values and the retry count, not shown; that the first delivery's
+    'notification received' POST (EV-0289) did not stop the retry is a sequence, not a shown mechanism;
+    nobody saw the screen.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/events-181239.txt
+  sha256: ba3d5c04a37e6bb5ad21ba31bd83f0d1814ea47483f3f90f542dce32fe8a7f51
+  collected_by: claim-auditor
+- id: EV-0291
+  kind: web-runtime
+  title: 'Web-push watch coverage 2026-12-14 15:19-18:14 EST: heartbeat unbroken to 17:38, watchers ended
+    17:07:33, sleep 17:38:41-18:11:20, restart 18:12:25'
+  collected: '2026-12-14'
+  source: The rig workspace/web/q084/rig-20261214 (profiles onb1, q024b and the test account q084e; Chrome
+    158.0.8127.108 headless on macOS) and the Mac's power log; frozen files in workspace/web/q084/read-20261214-evening
+    - pmset-1500-1815.txt (pmset -g log), heartbeat-to-1814.txt, rig-log-to-1814.txt, status-155802/170352/181136/181239.txt,
+    events-181239.txt; checked by the claim auditor on 2026-12-14 (Q-084)
+  summary: Coverage of the watch on 2026-12-14. Browsers started 15:19:14, 15:19:18, 15:19:22 EST (online
+    by the rig's guard 15:19:17 to 15:19:25; 20:19Z). Heartbeat 144 lines 15:19:25 to 18:13:36 EST; 139
+    lines 15:19:25 to 17:38:00 with no interval over 62 s; gaps 17:38:00-17:51:21, 17:51:21-17:57:41,
+    17:57:41-18:11:36. Push connection read about every 10 min - 15 reads per profile from 15:19:25 to
+    17:57:41, all READY and CONNECTED and registered for https://www.duolingo.com (the last read stamped
+    by Chrome 17:57:42, 17:57:43 and, for q084e, 18:03:23 EST in a dark wake). Power AC from 16:53:53
+    (pmset) to 17:38:41. pmset logged 'Entering DarkWake state due to Idle Sleep' at 17:07:32 EST on AC;
+    all three watchers wrote browser-gone at 22:07:33.007Z or .008Z (17:07:33 EST) and stayed ended (NOT
+    RUNNING at 18:11:36) while the browsers answered on their ports. Idle Sleep on battery 17:38:41 ('No
+    Assertions'), lid wake 17:39:08 (10 s), Clamshell Sleep 17:39:18, eight dark wakes of 5 to 22 s (17:51:16
+    to 18:08:58, 96 s in all), full wake by the lid 18:11:20 (32 min 39 s after 17:38:41). Watchers restarted
+    by hand at 18:12:25 EST (23:12:25.119Z, rig.log line). At 18:12:39 Chrome's stored log held no push
+    event for q024b or the test account q084e (only watch-start, browser-gone, watch-start) and two deliveries
+    for onb1 (EV-0289, EV-0290). Limits - CONNECTED is a ten-minute sample, not continuity; from 17:07:32
+    the Mac was in a DarkWake state, not a full wake; worker requests from 17:07:33 to 18:12:25 (1 h 4
+    min 52 s) were not recorded; a push sent in the sleep with a lifetime shorter than the rest of it
+    would leave nothing; 'no push event' holds only to 18:12:39; one evening, three users; nobody saw
+    the screen.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/pmset-1500-1815.txt
+  sha256: 1b996e46a102726ae6a37b159218e7577fc37c0b01c89fdc2b6c997679d49125
+  collected_by: claim-auditor
+- id: EV-0292
+  kind: email
+  title: 'Test inbox pulls of 2026-12-14 at 20:57:19Z, 22:04:24Z and 23:13:56Z (18:13:56 EST): still 2
+    messages, no third mail 19 h 24 min 54 s after the sign-up'
+  collected: '2026-12-14'
+  source: The project's test inbox read through scripts/inbox.py pull on 2026-12-14; the tool's log workspace/mail/q084/pulls.log
+    frozen as workspace/web/q084/read-20261214-evening/pulls-log-to-20261214-2314Z.txt; checked by the
+    claim auditor on 2026-12-14 (Q-084)
+  summary: Three more pulls of the test account's inbox, each the tool's own log line - 20:57:19Z (15:57:19
+    EST), 22:04:24Z (17:04:24 EST) and 23:13:56Z (18:13:56 EST) - each with the service holding 2 messages,
+    0 new, 2 saved in all, and the mailbox's domain still on the service's list (the two earlier pulls
+    are EV-0288). The sign-up was answered at 03:49:02Z (EV-0280), so the last pull came 19 h 24 min 54
+    s after it and 13 min 56 s after 18:00 EST, the hour the expectation of 15:12:09 EST set for a reminder
+    mail dated about 17:00 EST. Limits - one test account, one day; a pull counts messages and does not
+    name them (that the two are the sign-up mails rests on EV-0281 and on 0 new since); a pull cannot
+    tell a mail not sent from a mail not delivered to this mailbox's domain; a mail arriving after 23:13:56Z
+    is not covered.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/pulls-log-to-20261214-2314Z.txt
+  sha256: 7119879725872caab38dd328daefd43b02f169c00a8599e4a8a8b1328a38cc1f
+  collected_by: claim-auditor
+- id: EV-0293
+  kind: web-runtime
+  title: 'Q-084 watch log, 2026-12-14: predictions stamped 15:12:09, 17:05:21 and 18:13:57 EST, and what
+    the evening to 18:12:39 EST showed against them'
+  collected: '2026-12-14'
+  source: workspace/web/q084/watch.log (append-only text kept by the chief), frozen as workspace/web/q084/read-20261214-evening/watch-log-to-20261214-1814.txt
+    (lines 82-136, 143, 144); outcomes from EV-0289 to EV-0292; checked by the claim auditor on 2026-12-14
+    (Q-084)
+  summary: Three stamped lines of the watch log. 15:12:09 EST (PART 2, 7 min 5 s before the first browser
+    started) - for the test account q084e, if the web sender treats it as the Android sender treated the
+    install on its first day, (a) a practice push flagged churn prevention first sent 16:21 to 17:34 EST,
+    (b) a streak saver late in the evening, (c) the practice reminder about 22:45 EST; one reminder mail
+    dated about 17:00 EST, decided by 18:00 EST; for the two trial users, nothing. 17:05:21 EST (after
+    onb1's push, EV-0289) - for q024b, Q1 a practice push first sent 17:33:53 to 17:42:07 EST (24 h counted
+    from its 12-09 visit) with day_offset 5, Q2 a slot of the day near 17:03, Q3 another hour; for q084e,
+    Q1 22:43 to 22:53 EST or 22:13:47 EST. 18:13:57 EST - R1 more retries to onb1, R2 q084e's first push
+    at 22:13:47, 22:19:02, 22:22:50 or 22:43:47 to 22:52:50 EST (or none today) and a second delivery
+    about 30 min after it, R3 an untestable reading of onb1's minute. Outcomes to 18:12:39 EST - 'trial
+    users nothing' failed for onb1 (EV-0289, EV-0290) and is not contradicted for q024b; (a) not seen,
+    no push event for q084e (EV-0291); no mail by 23:13:56Z (EV-0292); q024b's Q1 window was covered only
+    from 17:33:53 to 17:38:41 (DarkWake state, nothing came), the rest fell in the sleep, so Q1 is not
+    decided; no q024b push near 17:03 (Q2 as written). Limits - the write times are the lines' own stamps,
+    with no independent record of when each was written; 'not seen' is bounded by the ten-minute CONNECTED
+    samples and the sleep 17:38:41 to 18:11:20 (EV-0291); R1 to R3 and (b), (c) were open at 18:14 EST.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/watch-log-to-20261214-1814.txt
+  sha256: 66398af888eb2d97dea734a4e12256f9f11663bcbd4a7487558e6cb83fb33d1a
+  collected_by: claim-auditor
+- id: EV-0294
+  kind: device-observation
+  title: 'Android install''s 140 real deliveries (4 runs, 12-03 to 12-12): no slot or day_offset key anywhere;
+    the two *_extra flags are top-level, not in track'
+  collected: '2026-12-14'
+  source: Frida observe-hook logs of the emulator install of Duolingo 6.106.7 (2508), runs q043-harvest-20261203a,
+    q055-reconnect-20261206, q058-reconnect-20261209, q059-reconnect-20261212 (the q043-harvest-20261202
+    runs hold none), read only through scripts/harvest-events.py --payload (ids masked); the checker's
+    count printed into workspace/web/q084/read-20261214-evening/android-track-keys.txt on 2026-12-14 (Q-084)
+  summary: Count of key names in the Android install's push deliveries, by run (deliveries, then for each
+    key the deliveries whose track line names it and the deliveries where it is a top-level payload key).
+    12-03 run 16 deliveries, 12-06 run 53, 12-09 run 64, 12-12 run 7; all 140 carry a track line. slot_index,
+    day_offset and is_notification_managed_by_slot - 0 of 140 in track and 0 of 140 at top level. is_churn_prevention_extra
+    and is_practice_reminder_extra - 0 of 140 in track, but top-level keys in 107 of 140 (12 of 16, 41
+    of 53, 54 of 64, 0 of 7). notification_send_time - in track in 1 of 140 (a year_in_review delivery
+    of the 12-09 run), never top-level. Against the web push to trial user onb1 on 2026-12-14 (EV-0289),
+    whose track carries day_offset, slot_index, is_notification_managed_by_slot, both *_extra flags and
+    notification_send_time, the difference is the slot and day keys and the send time; for the two *_extra
+    flags it is placement only. Limits - one install, one app build (6.106.7, 2508), one test user, deliveries
+    12-03 to 12-12; the web user is a different user on a different platform, so the difference may follow
+    the user's state (a trial user five days after a visit against an active install), not the platform;
+    a key-name search in the masked reader's lines, not a schema.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/web/q084/read-20261214-evening/android-track-keys.txt
+  sha256: a0337b5572835862f02193b0b7bd2bf29b4dbb82f817064cf24d913e6a3ffc3a
+  collected_by: claim-auditor
