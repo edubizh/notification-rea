@@ -145,7 +145,7 @@ Three rules, all `decided_by: server`, all behind the profile key `email`: an ac
 
 | Rule | Label | Open parameters |
 |---|---|---|
-| Reminder email at a fixed hour on a day without a lesson by then, on the first to sixth day since the last active day | inferred [EV-0052, EV-0053, EV-0047, EV-0049]: the two inbox records are of signups who did no lessons | `email_reminder_time` (17:00, a placeholder), `email_stop_after_days` (7, published: day 7 and day 8 in the two records) |
+| Reminder email at a fixed hour on a day without a lesson by then, on the first to sixth day since the last active day | inferred [EV-0052, EV-0053, EV-0047, EV-0049]: neither inbox record shows a user who practices: one describes its mails as reminders to a recipient who "has not practiced English yet", the other does not say whether a lesson was done (corrected 2026-12-14, Q-084: this said both were signups who did no lessons) | `email_reminder_time` (17:00, a placeholder), `email_stop_after_days` (7, published: day 7 and day 8 in the two records) |
 | "Last reminder" email on the seventh such day | inferred [EV-0052, EV-0053] | the same two |
 | Weekly progress email | published [EV-0050, EV-0047, EV-0049] | `weekly_email_weekday` (Monday), `weekly_email_time` (12:00), `weekly_email_first_after_days` (7) and `weekly_email_stop_after_days` (21): all placeholders, inferred |
 

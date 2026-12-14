@@ -13,6 +13,9 @@
 //       Set the site's notification permission to Allow through Chrome's own settings page.
 //   node scripts/webpush-watch.mjs setting <port> <origin>
 //       Print what Chrome's settings page reports for the site's notification permission.
+//   node scripts/webpush-watch.mjs banners <port>
+//       Say whether this Chrome hands its notifications to macOS, which shows them as banners
+//       on the screen (exit 1), or keeps them in its own message center (exit 0).
 //   node scripts/webpush-watch.mjs targets <port>
 //   node scripts/webpush-watch.mjs close <port>     (asks Chrome to quit, so it saves its files)
 //
@@ -25,7 +28,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 const [cmd, portArg, ...rest] = process.argv.slice(2);
 const port = Number(portArg);
 if (!cmd || !port) {
-  console.error("usage: webpush-watch.mjs watch|record|allow|setting|targets|close <port> ...");
+  console.error("usage: webpush-watch.mjs watch|record|allow|setting|banners|targets|close <port> ...");
   process.exit(2);
 }
 const BASE = `http://127.0.0.1:${port}`;
@@ -123,6 +126,36 @@ if (cmd === "targets") {
   c.send("Browser.close");
   await Promise.race([c.closed, sleep(8000)]);
   console.log(now(), "asked Chrome to quit");
+} else if (cmd === "banners") {
+  // Would a push put a banner on the Mac's screen? Chrome records once, when it sets up its
+  // notification bridge, whether it hands notifications to macOS (mean 1.0) or keeps them in
+  // its own message center (mean 0.0). Exit 0 only for the second; no sample counts as unsafe.
+  const c = client(await browserWs());
+  await c.ready;
+  const url = "chrome://histograms/#Notifications.UsingSystemNotificationCenter";
+  let m = null;
+  // Chrome sets the bridge up some seconds after its start: ask up to six times.
+  for (let i = 0; i < 6 && !m; i++) {
+    const { result: created } = await c.send("Target.createTarget", { url, background: true });
+    const { result: att } = await c.send("Target.attachToTarget", { targetId: created.targetId, flatten: true });
+    try {
+      await sleep(2500);
+      const r = await c.send("Runtime.evaluate", { expression: "document.body ? document.body.innerText : ''", returnByValue: true }, att.sessionId);
+      m = String(r.result?.result?.value || "").match(/UsingSystemNotificationCenter recorded (\d+) samples?, mean = ([0-9.]+)/);
+    } finally {
+      await c.send("Target.closeTarget", { targetId: created.targetId });
+    }
+  }
+  c.ws.close();
+  if (!m) {
+    console.log(now(), "no sample: Chrome has not said where its notifications go. Treat as unsafe.");
+    process.exit(1);
+  }
+  const system = Number(m[2]) > 0;
+  console.log(now(), system
+    ? `macOS shows this Chrome's notifications: a push WOULD put a banner on the screen (mean ${m[2]})`
+    : `Chrome keeps its notifications in its own message center: no banner (mean ${m[2]})`);
+  process.exit(system ? 1 : 0);
 } else if (cmd === "record") {
   // Switch Chrome's log of push and notification events on and leave. Chrome keeps logging for
   // three days, with no debugging client attached and across restarts.

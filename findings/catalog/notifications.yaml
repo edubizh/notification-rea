@@ -142,8 +142,11 @@ notifications:
     That is one hour, to the second, before 20:01:35, at which the reminders of the second and
     third day were sent (EV-0134); that the later ones were due at that second too is our reading.
     No practice push was received from that day or from the two days and two hours read after it
-    (EV-0259). Email: a "last reminder" on day 7 or 8 after
-    signup, in two logs of new signups who did no lessons (2024, 2026).
+    (EV-0259). Email: a "last reminder" on day 7 or 8 of two inbox logs (2024, 2026), counted from
+    the signup in the 2026 archive and from the log's first mail in 2024, whose author does not say
+    when the account was made. Neither log shows a user who practices: the 2026 archive describes
+    its mails as reminders to a recipient who "has not practiced English yet", and the 2024 log
+    does not say whether a lesson was done (EV-0052, EV-0053).
   suppression:
   - It is described as the last reminder "for now". What restarts the push reminders is not stated.
   - On our install the deliveries of the fourth day, which the server had learned of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). Nor did those of the seventh day, which are a second test only if the server registered them, and that is not shown (EV-0211).
@@ -163,7 +166,8 @@ notifications:
     they feel bad" (EV-0020). Both of his quotes are spoken, so the live push string may differ. The
     retention lead says what stops is the practice reminder (EV-0050), and email goes on: the weekly
     progress email, and by one log the reminder emails themselves (EV-0053). The email logs come from
-    new signups, so they show the notice counted from signup, not from a last lesson.
+    signups (the 2026 archive from a new one; the 2024 author's account age and lessons are not
+    stated), so they show the notice counted from the first mail, not from a last lesson.
     On our own Android install: on its fifth, sixth and seventh day without a lesson the server sent
     three practice pushes a day, and no stop notice was received up to 22:55 on the seventh day
     (EV-0243). On the eighth day the notice was first sent, as a server push of the type
@@ -507,7 +511,8 @@ notifications:
     A push from the server. The service worker shows whatever title, body and icon the payload
     carries, and a fixed practice line when the push has no payload. No push has been received. In
     the one read made, on 2026-12-13, the browsers of two trial users who never finished a lesson
-    received none in ten minutes online, four days after they subscribed (EV-0277); that does not
+    received none in 11 min 29 s and 10 min 29 s online, about four days after they subscribed
+    (EV-0277); that does not
     show what was sent. So what the server puts in the payload, and which notification types are
     sent this way, is not known (Q-084).
   conditions:
@@ -525,15 +530,17 @@ notifications:
     subscription removed (EV-0272). The user object also carries a push switch for the practice
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   confidence: confirmed
-  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276]
   open_questions: [Q-084]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
     both, a new push replaces the previous one and alerts again; that consequence is inferred, and
     browsers differ. Delivery is reported back as a "notification received" event when the payload
     names a numeric target (EV-0034). Seen in the service worker's code; no push has been received yet.
-    Since 2026-12-13 Chrome's own log of push events is the way a received push will be read: by the
-    code it keeps the decrypted payload and the shown title and body (EV-0273).
+    Since 2026-12-13 the plan is to read a received push from Chrome's own log of push events: by the
+    code it keeps the decrypted payload and the shown title and body for three days of recording, and
+    loses them with the worker's registration (EV-0273). It was rehearsed only on at most two pushes
+    of our own about a minute old (EV-0276).
 - id: N-WEB-STREAK-NUDGE
   name: Streak nudge on the web
   surfaces: [in_app]
@@ -552,12 +559,19 @@ notifications:
   - "Tip: Skipping a day resets your streak. Don't forget tomorrow!"
   psych_levers: [loss_aversion, streak_commitment, goal_gradient]
   confidence: confirmed
-  evidence: [EV-0049, EV-0038]
+  evidence: [EV-0049, EV-0038, EV-0280, EV-0283]
   open_questions: [Q-022]
   notes: >-
-    The copy is confirmed in the strings. Not seen on screen, because no lesson was played. One of
+    The copy is confirmed in the strings. Not seen on screen. One of
     the three titles is picked, with {num} set to the next streak day, and independently one of three
     tips that name the reset after a skipped day. When it is shown is inferred (see trigger).
+    In the one lesson finished on the web, the first lesson of a new user on 2026-12-13, none of the
+    seven end screens the page tracked (num_end_screens 7, shown as eight views) carried one of
+    these titles or tips (EV-0280). The streak screen among them
+    said "But your streak will reset if you don't practice tomorrow. Watch out!", which is the first
+    tip but for its first word and is another string in the chunk saved on 2026-11-30 (EV-0283;
+    A-WEB-STREAK-GOAL). So a streak of one day at the end of a first session did not bring the
+    nudge in that walk; a second or third day was not walked.
 - id: N-APP-ICON-BADGE
   name: Red dot on the app icon
   surfaces: [badge]

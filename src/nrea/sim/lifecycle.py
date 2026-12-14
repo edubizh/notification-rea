@@ -217,23 +217,39 @@ LEFT_OUT = (
     "",
     "### Web",
     "",
-    "The web column rests on the site's scripts and on five passes over the site, none with "
-    "an account (`findings/web/README.md`). Its scenario follows the walk of 2026-11-30, in "
+    "The web column rests on the site's scripts and on six passes over the site; the sixth, "
+    "on 2026-12-13, is the one that finished a lesson and made an account "
+    "(`findings/web/README.md`). Its scenario follows the walk of 2026-11-30, in "
     "which the visitor declined the notification primer [observed: EV-0040], and adds four "
-    "evenings of lessons that no pass had. So it is asked on its first day and gets nothing "
-    "after.",
+    "evenings of lessons, where the passes finished one lesson in all. So it is asked on its "
+    "first day and gets nothing after.",
     "",
     "- **A browser that allows notifications.** In two walks of 2026-12-09 the permission was "
-    "granted through Chrome's debugging interface, never by a person's click on Allow. The "
-    "page then subscribed to push and sent `POST /api/1/me/register_device`, which was "
-    "answered with 200 [observed: EV-0234, EV-0241], and one later load of the home page "
-    "subscribed and registered again with no click [observed: EV-0242]. The service worker "
-    'shows a push with the payload\'s title, body and icon, or else "Duolingo" and a '
-    "practice line [confirmed: EV-0034]. No web push was received by us, and which "
-    "notification types are sent over Web Push, and how often, is not known. That is why no "
-    "scenario is a web user with the permission: the reminder rules name no platform, so "
-    "such a scenario would be given the phone's pushes on no evidence. The browser's own "
+    "granted through Chrome's debugging interface, and in one of 2026-12-13 through Chrome's "
+    "own dialog, whose Allow was pressed by the tool through Chrome's interface port "
+    "[observed: EV-0234, EV-0241, EV-0279]. That this press answered the request is "
+    "inferred, and a person at the Mac cannot be excluded [inferred from EV-0279]. Each "
+    "time the page subscribed to push, in the first walk only on the reload after the "
+    "grant, and sent `POST /api/1/me/register_device`, which was "
+    "answered with 200 [observed: EV-0234, EV-0241, EV-0279], and later full loads "
+    "subscribed and registered again with no click [observed: EV-0242, EV-0279]. The service "
+    'worker shows a push with the payload\'s title, body and icon, or else "Duolingo" and a '
+    "practice line [confirmed: EV-0034]. No web push was received by us: in the one read "
+    "made, on 2026-12-13, the browsers of two trial users who never finished a lesson "
+    "received none in 11 min 29 s and 10 min 29 s online, about four days after they "
+    "subscribed, which does not "
+    "show what was sent [observed: EV-0277]. Which "
+    "notification types are sent over Web Push, and how often, is not known (Q-084). That is "
+    "why no scenario is a web user with the permission: the reminder rules name no platform, "
+    "so such a scenario would be given the phone's pushes on no evidence. The browser's own "
     "dialog has a rule that no scenario exercises (A-WEB-OS-NOTIF-PERMISSION).",
+    "- **After the first lesson.** In the one walk that finished a lesson, on 2026-12-13, "
+    "seven tracked end screens followed it (`num_end_screens` 7, shown as eight views). "
+    "Among them were a streak screen that named the reset on the streak's first day, a "
+    "streak goal to commit to, and an offer to create a profile whose email form had no "
+    "checkbox by a read of the page [observed: EV-0280]. No second notification ask came, "
+    "with the permission already granted at the primer [observed: EV-0280]. The two asks "
+    "have no rule (A-WEB-STREAK-GOAL, A-WEB-CREATE-PROFILE).",
     "- **The home message.** In the site's code a home message named "
     "`turningNotificationsOn` is a candidate while the permission is `default` [confirmed: "
     "EV-0036]. On three loads by one trial user, nine days after it had declined the primer, "
@@ -242,11 +258,17 @@ LEFT_OUT = (
     "- **The streak nudge and email.** The scripts hold six text ids of a streak nudge, "
     "`se_streak_nudge_title_1` to `3` and `se_streak_nudge_body_1` to `3` [confirmed: "
     "EV-0038]; that it shows at a session's end is our reading of the prefix `se_` [inferred "
-    "from EV-0038]. No lesson was played in any pass, so it was not seen, and it has no rule "
+    "from EV-0038]. It was not among the seven tracked end screens of the one lesson "
+    "finished, the first lesson of a new user [observed: EV-0280], and it has no rule "
     "(N-WEB-STREAK-NUDGE). The settings page's code lists six general email switches and a "
-    "practice reminder by email with a reminder time [confirmed: EV-0049]. The model's email "
+    "practice reminder by email with a reminder time [confirmed: EV-0049], and for the one "
+    "account made, on 2026-12-13, one read of that page showed all seven on [observed: "
+    "EV-0282]. The model's email "
     "rules need a profile with email on, and the web scenario has none: the trial user of "
-    "the walk had no email address [observed: EV-0047].",
+    "the walk it follows had no email address [observed: EV-0047]. The account of 2026-12-13 "
+    "received two mails whose Date headers fall within 16 seconds of its sign-up's answer "
+    "[observed: EV-0281]; what it "
+    "receives after that was not read when this was written (Q-084).",
 )
 
 

@@ -190,6 +190,20 @@ scripts/webpush-chrome.sh stop <port>                         # never in the fir
 - A push sent with lifetime 0 while the browser is closed never arrives. Only a browser that is online at the send hour sees those.
 - The whole order was rehearsed on a scratch profile with pushes of our own to a page of our own (`workspace/web/q084/rehearsal/`). Rehearse again after a Chrome update.
 
+**A browser that is online at a send hour is headless.** A push sent with a short lifetime is seen only by a browser that is online when it is sent, and the worker shows every push as a notification. So that nothing reaches the screen, add `headless` to both starts of the order above:
+
+```bash
+scripts/webpush-chrome.sh start <profile> <port> held headless   # no window, no Dock icon; stops by itself if macOS would show its notifications
+scripts/webpush-chrome.sh start <profile> <port> headless        # the same, online: stay through the send hour, then read and stop as above
+node scripts/webpush-watch.mjs banners <port>                    # the guard by hand: exit 0 only if Chrome keeps notifications in its own message center
+```
+
+- Headless alone is not enough. By Chrome's code the macOS notification path has no headless branch, and a plain headless start read as using the system's notification center; with the features `NativeNotifications` and `SystemNotifications` off it read as not using it (EV-0284). The launcher turns both off and checks before it leaves the browser running.
+- Rehearsed on the scratch profile with pushes of our own on 2026-12-14: one sent with a lifetime of 60 seconds, one with 0, and one stored while the browser was closed were all recorded, each with its payload (EV-0284; `workspace/web/q084/headless/`). Not rehearsed: Duolingo's own worker, and a notification that asks to stay on screen.
+- No check we have can see a banner: the terminal has no screen capture. That none shows rests on Chrome's own histogram and on its code.
+- Headless denies a new permission request without a prompt, so the profile must already hold the site as allowed.
+- Any start of Chrome can wake its updater. After a Chrome update, rehearse again before a read.
+
 **Chrome's own permission dialog** cannot be seen in a page screenshot, and the terminal has no screen-capture permission. Start Chrome with `--enable-ui-devtools=<port> --enable-features=ui-debug-tools-enable-synthetic-events` and read the bubble with `workspace/web/q084/rehearsal/uidev.mjs <port> sub PermissionPromptBubbleBaseView`; `press PermissionPromptBubbleBaseView Allow` presses its button. That is a press through Chrome's interface port, not a person's click.
 
 **The test inbox** is a throwaway mailbox at [mail.tm](https://mail.tm), a public service with a documented API (ADR 0004: a test account never uses Eli's address). `scripts/inbox.py pull` saves every new message with its raw source under `workspace/mail/q084/` and prints one masked line for each. **The service keeps a message for 7 days only, so run `pull` at the start of every session.** The mailbox's details are in `workspace/accounts/q084-inbox.json`; there is no password reset.

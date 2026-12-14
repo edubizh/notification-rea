@@ -13,6 +13,9 @@
 # twice on an emulator, logged out, each time on a fresh install: once saying no (EV-0112) and once
 # saying yes (EV-0116). The entries those walks met say so; the others were still not seen on a device. A 2021 reminder opt-in screen whose platform is not stated is described in
 # findings/prior-art.md section 1.6 and has no entry here.
+# On 2026-12-13 one web walk read Chrome's own dialog (EV-0279), finished the first lesson and signed
+# up by email (EV-0280): its streak goal and its profile offer are A-WEB-STREAK-GOAL and
+# A-WEB-CREATE-PROFILE, each seen once.
 version: 1
 asks:
 - id: A-IOS-MOTIVATION-QUESTION
@@ -301,15 +304,20 @@ asks:
     leaves behind.
   leads_to: [N-WEB-PUSH]
   confidence: confirmed
-  evidence: [EV-0036, EV-0035, EV-0040, EV-0041, EV-0279, EV-0275]
+  evidence: [EV-0036, EV-0035, EV-0040, EV-0041, EV-0279, EV-0275, EV-0278]
   open_questions: [Q-084]
   notes: >-
     The dialog itself is the browser's. It was read once, on 2026-12-13, through Chrome's interface
     port, in one walk on a fresh profile of Chrome 158: the normal bubble, titled "www.duolingo.com
-    wants to", with the line "Show notifications" and the buttons "Block" and "Allow", and a chip
-    "Get notifications?" in the address bar (EV-0279). By Chrome's code a site's reputation can put a
-    quieter prompt in its place (EV-0275); the walk got the normal one. Its Allow was pressed through
-    the same port, not by a person, 7 seconds after the page asked. The site tracked
+    wants to", with the line "Show notifications", the buttons "Block" and "Allow", an unlabeled
+    small image button (by its place, likely the close button; inferred), and a chip "Get
+    notifications?" in the address bar (EV-0279). Of these words, "Show notifications", "Allow" and
+    "Block" are Chrome's own strings; the title's and the chip's were not found in the source read
+    (EV-0275, EV-0278). By Chrome's code a site's reputation or Chrome's adaptive activation can put a
+    quieter prompt in its place (EV-0275); the walk got the normal one. The tool pressed its Allow
+    through the same port, 7 seconds after the page asked, and the grant came 3 ms later; that this
+    press answered the request is inferred, and a person at the Mac cannot be excluded (EV-0279).
+    The site tracked
     chrome_notification_dialog_load at the click and chrome_notification_dialog_tap with target allow
     after the grant (EV-0279), as the code reads (EV-0036). The page then called subscribe and moved
     on without waiting for it: the subscription resolved 23 seconds later, and register_device
@@ -334,6 +342,89 @@ asks:
   notes: >-
     Not seen on screen. The message's text is in a chunk that no pass has loaded. This is the ask
     that a declined onboarding primer leaves open.
+- id: A-WEB-STREAK-GOAL
+  platform: web
+  asks_for: other
+  moment: >-
+    The end of the first lesson, in the one walk of 2026-12-13, by one new trial user who had allowed
+    notifications at the primer: the third and fourth of the seven end screens the page tracked
+    (num_end_screens 7, shown as eight views), first the streak screen, then the streak goal
+    (EV-0280).
+  ui_copy:
+  - "day streak (a counter over the weekdays Su M Tu W Th) / But your streak will reset if you don't practice tomorrow. Watch out! / REVIEW LESSON / I CAN DO IT!"
+  - "Let's commit to learning... / 7 day streak Good / 14 day streak Great / 30 day streak Incredible / 50 day streak Unstoppable / I CAN DO IT! (grey until one is picked)"
+  on_accept: >-
+    The walk picked 7 days, and the page tracked the goal as confirmed with the value 7 (EV-0280).
+    The next screens were the daily quests, a gem reward and the profile offer
+    (A-WEB-CREATE-PROFILE).
+  on_decline: >-
+    Not walked. The goal's button stayed grey until a goal was picked, and the walk's record names
+    no control that skips the screen; whether it can be left another way was not tried. REVIEW
+    LESSON on the streak screen was not pressed.
+  psych_levers:
+  - loss framing on the first day (in this walk the reset was named on the screen that shows the streak's first day; tracked new streak 1)
+  - commitment (the heading says commit and the button on each of the two screens reads I CAN DO IT!)
+  - goal setting with a ladder of praise from Good to Unstoppable
+  - no way to say no was seen
+  confidence: observed
+  evidence: [EV-0280, EV-0283]
+  open_questions: [Q-084]
+  notes: >-
+    One walk on 2026-12-13, build app-5dda4998.js. A commitment ask, not a permission, listed for
+    the reason its Android counterpart is (A-ANDROID-STREAK-GOAL; on iOS A-IOS-STREAK-GOAL). Set
+    beside the Android walks of 2026-12-02, which are another build and another day: the same four
+    goals of 7, 14, 30 and 50 days; Android named a gem reward for each goal and its buttons read
+    I'M COMMITTED and COMMIT TO MY GOAL, where the web gave a word of praise for each goal and I CAN
+    DO IT!. Android's first screen asked for practice every day, and the web's named the reset. In the
+    strings chunk saved on 2026-11-30 the web's line is one of three neighbouring strings that each
+    name the reset; that the other two are variants for the same screen is our reading of their
+    numbers and wording (EV-0283). The line is not one of the streak nudge's three tips
+    (N-WEB-STREAK-NUDGE), which are other strings; it differs from the first tip by its first word
+    (EV-0283). No notification ask came on these screens or after them (EV-0280).
+- id: A-WEB-CREATE-PROFILE
+  platform: web
+  asks_for: email_opt_in
+  moment: >-
+    The last of the seven end screens the page tracked after the first lesson (num_end_screens 7,
+    shown as eight views), in the one walk of 2026-12-13. Behind
+    its button the sign-up has three steps in a drawer: the age, a choice of Google, Apple or email,
+    and a form with a name (optional), an email address and a password (EV-0280).
+  ui_copy:
+  - "Time to create a profile! / Create a profile to save your progress and continue learning for free. / CREATE A PROFILE / LATER"
+  - "How old are you? (one field, Age, with lines on the Terms, the Privacy Policy and reCAPTCHA)"
+  - "Choose a sign-up option to continue! / CONTINUE WITH GOOGLE / CONTINUE WITH APPLE / CONTINUE WITH EMAIL"
+  - "Create your profile / Name (optional) / Email / Password / CREATE ACCOUNT"
+  on_accept: >-
+    The walk signed up by email. The form had no checkbox of any kind, by a read of the page's
+    elements with no screenshot of that step, and the request that made the account carried no
+    boolean field (EV-0280). The page went straight to the home screen: no step waited for the
+    address to be verified, and nothing asked about email or notifications (EV-0280). By the
+    sender's Date headers, a mail "Verify your email" is dated the second the sign-up was answered,
+    and a welcome mail 16 seconds later (EV-0281). One read of the settings page, under
+    two minutes after the sign-up, showed seven email switches, all of them on, and a practice
+    reminder by email set to 5pm (EV-0282).
+  on_decline: >-
+    LATER was not pressed. The page tracks this sign-up with via soft_wall, and the trial user had
+    learned without a profile until then (EV-0280).
+  leads_to: [N-WELCOME-EMAIL]
+  psych_levers:
+  - the account is asked for after the first lesson and the first streak and a streak goal (something to lose)
+  - consent by default (the address is asked for and consent to mail is not)
+  - a wall that can be put off (inferred from the LATER button and the name soft_wall; LATER was not pressed)
+  confidence: observed
+  evidence: [EV-0280, EV-0281, EV-0282]
+  open_questions: [Q-084]
+  notes: >-
+    One walk, one new account, 2026-12-13, build app-5dda4998.js. Filed as the email opt-in because
+    it is the one moment in the walk at which an email address is asked for; what the walk shows is
+    that no opt-in is asked. The email switches were on before there was an address: the trial
+    user's own object, read 20 minutes before the sign-up, already had its 18 email fields true, as
+    the trial user of 2026-11-30 had (EV-0282, EV-0047). The user object was not read again after
+    the sign-up, so "all on" for the account rests on the one read of the settings page (EV-0282).
+    Not seen: LATER, the Google and Apple options, another language or region, what another age is shown, and whether an
+    address that is not verified changes what is sent. The Android counterpart is
+    A-ANDROID-CREATE-PROFILE, where neither walk made a profile. What the account receives by mail
+    is Q-084's read.
 - id: A-ANDROID-NOTIF-PRIMER
   platform: android
   asks_for: pre_permission_primer

@@ -1030,7 +1030,9 @@ questions:
     time. (5) Email, for a user with an account: a reminder email on a day without a lesson on the first
     to sixth day since the last active day, a last-reminder email on the seventh, and a weekly progress
     email until three weeks after the last active day. The hours, the weekday and the three weeks are
-    placeholders, and the two inbox records behind the reminder emails are of signups who did no lessons.
+    placeholders, and neither of the two inbox records behind the reminder emails shows a user who
+    practices (corrected on 2026-12-14, Q-084: this said both were of signups who did no lessons; the
+    2024 record does not say whether a lesson was done, EV-0053).
     In the simulator email needs neither the permission nor a streak, and it outlasts the last push by
     about a week. Not reconstructed: which words are sent (the server writes every push''s title and body,
     and the 2020 paper describes a bandit over templates), when the server sends the lapse, friend, quest,
@@ -1063,8 +1065,9 @@ questions:
   budget_slices: 2
   spent_slices: 1
   answer: 'From public sources and the web settings, with no email of our own. (1) A practice-reminder
-    email: on by default with the reminder time at 17:00; two third-party inbox records of new signups
-    who did no lessons show one on most days of the first week, in the owl''s voice, and a "last
+    email: on by default with the reminder time at 17:00; two third-party inbox records, neither
+    of which shows a user who practices (corrected on 2026-12-14, Q-084: this said new signups who
+    did no lessons; the 2024 record states neither, EV-0053), show one on most days of the first week, in the owl''s voice, and a "last
     reminder" email on day 7 or 8. In the one record that runs 20 days the reminders came back after
     three days, and after a second stop after one. (2) A weekly progress email that Duolingo''s retention
     lead says keeps going in the first few weeks after a user is lost. (3) A welcome and a verification
@@ -2268,5 +2271,5 @@ questions:
   deliverable: findings/longitudinal/README.md
   priority: could
   status: in_progress
-  budget_slices: 2
-  spent_slices: 1
+  budget_slices: 3
+  spent_slices: 2

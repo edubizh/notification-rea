@@ -1378,8 +1378,11 @@ evidence:
     verify_email, utm_campaign and acquisition_campaign_name verify_email} and email_verified; moved in-document
     to /learn; POST /dismiss_notification {message} answered 200 at 03:49:56 (a dismissed toast, inferred;
     its words are not in the logs). The inbox held these two mails when the auditor read it; no later
-    pull was run by the auditor. Not seen: the link''s anchor text (the reader prints none), any later
-    mail, a practice nudge like EV-0055''s at +1 h.'
+    pull was run by the auditor. The walk''s notes (workspace/web/q084/e1/NOTES.md, section E and its
+    last lines) record three pulls of the inbox through scripts/inbox.py, at 03:49:39 UTC (these two mails,
+    new), 03:50:50 and 03:51:39 UTC (0 new, 2 saved in all); the last was 2 min 37 s after the 200 (amended
+    2026-12-14, Q-084). Not seen: the link''s anchor text (the reader prints none), any later mail, a
+    practice nudge like EV-0055''s at +1 h.'
   platform: email
   app_version: app-5dda4998.js
   artifact: workspace/web/q084/e1/net.jsonl
@@ -1413,11 +1416,103 @@ evidence:
     key the brief reports for two other profiles, not checked here), setting 1 (allow); gcm.push_messaging_application_id_map
     has 1 entry; gcm.push_messaging_unsubscribed_entries_list is empty; devtools.backgroundserviceexpiration
     has keys ''4'' and ''5''. Chrome''s stored DevTools log read at 03:52:32-38 held no push or notification
-    event (recording was already on; when it began is not in the files). Not seen: the sidebar''s LOG
-    OUT (below the screenshot, not in the logs) and whether a trial user is sent elsewhere (that comparison
-    is not in the cited entries).'
+    event (recording was already on; when it began is not in the tools'' files). The project''s watch
+    log (workspace/web/q084/watch.log, a line the chief wrote at 22:52:50 EST, not a tool log) states
+    that this browser was closed at 22:52:50 EST (03:52:50 UTC), after that read, and that Chrome''s log
+    had recorded since 22:24 EST (03:24 UTC), before the subscription (amended 2026-12-14, Q-084). Not
+    seen: the sidebar''s LOG OUT (below the screenshot, not in the logs) and whether a trial user is sent
+    elsewhere (that comparison is not in the cited entries).'
   platform: web
   app_version: app-5dda4998.js
   artifact: workspace/web/q084/e1/settings.json
   sha256: c8a5017e895f5ae4ed0d5c431a98200dea74fa7ba70f37c382619a41eebd0017
   collected_by: claim-auditor
+- id: EV-0283
+  kind: web-static
+  title: 'Web strings chunk saved 2026-11-30: the first-day streak line is string 26204, with two siblings;
+    the streak-nudge tips are other strings (43653 to 43655)'
+  collected: '2026-12-13'
+  source: www.duolingo.com strings chunk 9819-f5176ffb.js as exported on 2026-11-30 with the home, onboarding
+    and settings scripts (build app-654eb279.js); read on 2026-12-13
+  summary: 'One read on 2026-12-13 of the strings chunk saved on 2026-11-30 (9819-f5176ffb.js, 3257 numbered
+    strings by a pattern match; the build of that day was app-654eb279.js, and the walk of 2026-12-13
+    ran on app-5dda4998.js, whose chunk was not saved). String 26204 is ''But your streak will reset if
+    you don’t practice tomorrow. Watch out!'', the line the streak screen showed after the first lesson
+    in the walk of 2026-12-13 (EV-0280). Its neighbours are 26205 ''Practice each day so your streak won’t
+    reset!'' and 26206 ''Practicing daily grows your streak, but skipping a day resets it!''. The three
+    tips of the streak nudge (EV-0038) are other strings in the same chunk, 43653 ''Tip - Your streak
+    will reset if you don’t practice tomorrow. Watch out!'', 43654 ''Tip - Practice tomorrow to prevent
+    your streak from resetting!'' and 43655 ''Tip - Skipping a day resets your streak. Don’t forget tomorrow!''
+    (each written with a colon after Tip in the chunk). So the line seen on 2026-12-13 is not one of the
+    nudge''s tips, and it differs from the first tip by its first word. That 26205 and 26206 are variants
+    shown on the same screen is our reading of their numbers and wording; which code picks among them
+    was not read. Also in the chunk, and matching words the walk saw: 54166 ''Let’s commit to learning
+    with a Streak Goal!'', 39478 ''Incredible'', 39479 ''Unstoppable'', 31372 ''I can do it!'', 8334 ''Time
+    to create a profile!'', 2623 ''Create a profile to save your progress and continue learning for free.''.
+    The chunk holds the notification primer''s imitation of the browser bubble as strings 26091 to 26094
+    (''www.duolingo.com wants to'', ''Show notifications'', ''BLOCK'', ''ALLOW''). No string id name (se_streak_nudge_…)
+    is in this chunk: it maps numbers to text only.'
+  platform: web
+  artifact: workspace/web/scripts/home-20261130/files/origins/0f91f6007dddb9afb7ab83fb1ad8ce061b2ce26242baf746e4e5715854c63cd7/js/9819-f5176ffb.js
+  sha256: 097705d464c5d029e75da424e736a63a43446823b9af36570e92b994e19123ad
+  collected_by: chief
+- id: EV-0284
+  kind: web-runtime
+  title: 'Rehearsal on a scratch profile: headless Chrome with system notifications off got our own pushes
+    (TTL 60, TTL 0, one stored); plain headless would use macOS'
+  collected: '2026-12-14'
+  source: 'The project''s own scratch browser profile, page and pushes (nothing of Duolingo): Chrome 158.0.8127.108
+    on macOS started with --headless=new, 2026-12-14 04:42 to 04:47 UTC, and the launcher''s test at 05:19
+    UTC'
+  summary: A rehearsal with pushes of our own to a page of our own on 127.0.0.1, by one Opus web analyst;
+    the chief read the histogram files, the start log, the three send answers and the three receipts in
+    the two masked timelines. Nothing here is Duolingo's. (1) By Chromium's source at the installed tag,
+    read by the analyst, the macOS notification path has no headless branch, and headless hides the Dock
+    icon and denies a site's permission request without a prompt (headless/step1-source.md). In a plain
+    headless start the histogram Notifications.UsingSystemNotificationCenter read 1 sample, mean 1.0 (04:43:07
+    UTC), so no push was sent to that browser. (2) Started with NativeNotifications and SystemNotifications
+    added to --disable-features, the same histogram read mean 0.0 (04:44:07), and gcm-internals read READY
+    and CONNECTED once the page had subscribed again. (3) In that browser, online, Chrome's own log recorded
+    a push sent with TTL 60 as received at 04:44:24.579 with its payload, the worker's notification 'headless
+    one' as displayed at 04:44:24.593, and a push sent with TTL 0 as received at 04:44:57.955; the push
+    service answered each send with 201. (4) A push sent with TTL 3600 at 04:45:28.996 while the browser
+    was closed was recorded as received at 04:45:36.874 after the next headless start, 2.4 s after the
+    watcher attached. (5) With the network held (the two proxy switches) the push connection read WAITING
+    FOR BACKOFF, and the setting read, the allow message and the log's recording all answered. (6) Whether
+    anything reached the screen is not settled. The frontmost app was the same before and after each of
+    four starts, the analyst's window list had no on-screen window of this Chrome in 218 samples and no
+    Helper (Alerts) process appeared, but by the analyst's own account none of these checks can see a
+    banner, and none was tested against a known banner. That no banner shows rests on the histogram and
+    on the source read. (7) The launcher's headless mode (scripts/webpush-chrome.sh start, option headless)
+    and its guard (scripts/webpush-watch.mjs banners) were tested by the chief at 05:19 UTC with the network
+    held and no push. The guard read mean 0.0 and exit 0 with the two features off, and mean 1.0 and exit
+    1 on a plain headless start. Not tested - Duolingo's own worker, an alert-style notification (requireInteraction),
+    a headed and a headless browser on one profile, and a Chrome other than 158.0.8127.108. The analyst
+    saw GoogleUpdater processes of version 159.0.8140.6 start at 04:46; at 04:48 UTC none was running
+    and the installed Chrome was still 158.0.8127.108.
+  platform: web
+  artifact: workspace/web/q084/headless/NOTES.md
+  sha256: f631c5e75c777a3a46d7a89991cb3ec1fc982d85ddf1bc5e12e6d586a317907f
+  collected_by: web-analyst, checked by the chief
+- id: EV-0285
+  kind: email
+  title: 'Test inbox, two later pulls: no third mail 1 h 29 min after the sign-up of an account that had
+    finished a lesson'
+  collected: '2026-12-14'
+  source: The project's test inbox (mail.tm) read through scripts/inbox.py pull, 2026-12-14 04:37:49 and
+    05:18:23 UTC
+  summary: Two pulls of the test account's inbox by the chief through scripts/inbox.py, each printed '0
+    new message(s); 2 saved in all' and that the mailbox's domain is still on the service's list. The
+    first at 04:37:49 UTC on 2026-12-14 (23:37:49 EST on 12-13), 48 min 47 s after the sign-up was answered
+    (03:49:02 UTC, EV-0280). The second at 05:18:23 UTC, 1 h 29 min 21 s after it. The list then held
+    the same two mails as EV-0281, by their Date headers 03:49:02 ('Verify your email') and 03:49:18 UTC
+    (the welcome mail). So by that pull no third mail had reached this mailbox in the account's first
+    hour and a half. The account had finished one lesson a few minutes before it signed up (EV-0280),
+    and no browser of the project was online for it after 03:52:50 UTC (the chief's line in the watch
+    log). What a pull cannot tell - a mail that was sent and did not reach this mailbox's domain, and
+    a mail still to come. The pulls' lines exist as the tool printed them in the session and as the chief's
+    two dated lines in workspace/web/q084/watch.log; the tool keeps no log of a pull that finds nothing.
+  platform: web
+  artifact: workspace/web/q084/watch.log
+  sha256: 4eae34093ace2067ab2f110cbb33c676a980dca3abb876afccde2df190bbfbb1
+  collected_by: chief

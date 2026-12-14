@@ -2,51 +2,42 @@
 
 (no slice in progress)
 
-Next: `/kickoff Q-084` (slice 2 of 2), **on 2026-12-19 at the latest**: the test inbox keeps a mail for 7
-days only. First `scripts/inbox.py pull`, which touches no screen. Then the three browser profiles, each
-started with the network held first so that Chrome's log records again, as in `docs/03-environment.md`,
-"Web push and the test inbox". Nothing may take Eli's screen: say in the first line to him that a stored
-push may show as an ordinary macOS notification from Chrome.
+Next: **Q-084, slice 3 of 3, the read.** `/kickoff Q-084` from about 22:15 EST on 2026-12-14, so that
+the test account's browser is online, headless, through the hour in which a first practice push would
+be sent (about 22:45 EST); by 2026-12-19 at the latest, because the test inbox keeps a mail 7 days.
+First `scripts/inbox.py pull`. Then each of the three profiles in the order of
+`docs/03-environment.md`, "Web push and the test inbox", with `headless` on both starts.
 
-On the device, plugged in and once the disk has room for a snapshot (892 MiB free at 22:52 on 2026-12-13,
-where a snapshot costs 2.3 GiB): the online block (Q-005, Q-040's second slice, Q-041), and Q-083, one
-short reconnect of the yes install.
+At any other hour: `/kickoff Q-083`, one short reconnect of the yes install, plugged in. It waits for
+nothing. The online block (Q-005, Q-040's second slice, Q-041) needs room for a snapshot first
+(1.6 GiB free at 00:18 on 2026-12-14, where a snapshot costs 2.3).
 
-## Review of the last slice (forty-third session, 2026-12-13, from 21:57; Q-084, slice 1 of 2)
+## Review of the last slice (forty-fourth session, 2026-12-13 23:36 to 2026-12-14 about 01:15; Q-084, slice 2 of 3)
 
-- **Asked for:** `/kickoff Q-084`.
-- **Result:** the first read of web pushes found nothing waiting for two trial users who never finished a
-  lesson, which does not show what was sent. The instruments for a real read exist and were rehearsed.
-  Chrome's own permission dialog was read for the first time. A test account with a verified address, one
-  finished lesson, a push subscription and an inbox is in place.
+- **Asked for:** `/kickoff Q-084`, 47 minutes after the test account's sign-up.
+- **Result:** the read was not possible yet, so the slice took what slice 1 had left, and the budget
+  went from 2 slices to 3. The walk's two asks are in the catalog, D3 and D7 to D9 tell the walk,
+  slice 1's unread sections are audited and corrected, and a browser that can stay online through a
+  send hour without showing anything is built and rehearsed.
 - **Steps:**
-  - [x] 1. Facts from the vendors' own pages (four Opus agents; `workspace/osint/q084/`): Chrome drops a
-        push that arrives without the permission and deletes the subscription; its own log keeps the
-        decrypted payload and no send time; the sender decides a push's lifetime, and 0 means now or
-        never; mail.tm keeps a mail 7 days. A map of what the findings said (`workspace/web/q084/known.md`).
-  - [x] 2. The two subscribed profiles read from their files with Chrome closed; the expectation written
-        into `workspace/web/q084/watch.log` at 22:15, before either went online.
-  - [x] 3. The read, after a rehearsal of the whole order on a scratch profile with pushes of our own:
-        network held, site allowed in Chrome's settings, Chrome's log on, then online. Nothing was received
-        by either user in ten minutes (`workspace/web/q084/read-20261213.md`).
-  - [x] 4. The test account, walked by an Opus web analyst through the site's own pages
-        (`workspace/web/q084/e1/`): the dialog, one finished lesson, the sign-up by email, the settings
-        page. No challenge was shown. Two mails in the inbox (`scripts/inbox.py`).
-  - [x] 5. Chrome's own dialog read through Chrome's interface port, with no OS permission: on a scratch
-        page, then on duolingo.com in the walk, with its Allow pressed through the same port.
-  - [x] 6. Two checkers registered eleven entries (EV-0272 to EV-0282), each against its source. The
-        longitudinal notes, the web notes, both catalogs, the unknowns table and the stale sentences in
-        five other files followed.
-  - [x] 7. `make check` green, STATUS and lessons written, one commit, pushed.
-- **Found, beyond the read:** the two profiles of 12-09 would have lost their subscriptions at the first
-  push, as they were left; the page subscribes after the dialog's answer and does not wait for the result;
-  seven screens follow the first lesson, with the streak framed as a loss on its first day and a streak
-  goal to commit to, and no second notification ask; the sign-up form has no checkbox and the account
-  starts with seven email switches on; the welcome mail is dated 16 seconds after the sign-up, belongs to
-  a campaign named `D0_Welcome_Experiment`, and greets "Hi None".
-- **Corrected by Eli on the way:** Chrome windows kept taking his screen. The idle browsers were closed,
-  every start and every tab is now hidden and in the background, the rule is in `tasks/lessons.md`, and
-  no browser is left running. The plan to keep browsers online through the next day's send hours was
-  dropped for that reason.
-- **Not done, and where it goes:** the two new asks in the catalog (the streak goal, the account wall),
-  the carry to D7, D8, D9 and D3, and everything the account receives: slice 2.
+  - [x] 0. `scripts/inbox.py pull` at 23:37:49 EST: 0 new, 2 saved. Again at 00:18:23 EST, 1 hour 29
+        minutes after the sign-up: the same two mails (EV-0285).
+  - [x] 1. `claim-audit` on the Q-084 sections of the web notes and the longitudinal notes: 50 claims
+        with three votes each, 27 upheld, 20 to fix, 3 to review (`workspace/audit/s44/`).
+  - [x] 2. The headless rehearsal on the scratch profile, by one Opus web analyst: a plain headless
+        Chrome hands notifications to macOS; with two features off it recorded pushes of our own with
+        a lifetime of 60 seconds and of 0, and one stored (EV-0284). The launcher has the mode, with a
+        guard that was tested on both of its answers.
+  - [x] 3. `A-WEB-STREAK-GOAL` and `A-WEB-CREATE-PROFILE` in the catalog (27 asks, 7 on the web); D3
+        regenerated; the report's counts follow. The streak screen's line is its own string and not
+        the streak nudge's tip (EV-0283).
+  - [x] 4. The walk in D7 (2.2, 2.3, 2.11, 2.14), D8 (principle 2, "Everything on by default") and
+        D9 (sections 4 and 5, the D2 row).
+  - [x] 5. Two Opus appliers, one for each file set, applied or narrowed every flagged claim under
+        written rulings and checked this slice's new lines. Neither public inbox record behind the
+        email rules shows a signup who did no lessons: three entries amended, nine files corrected.
+  - [x] 6. Transcripts, D3 and the matrix regenerated (the matrix did not move); `make check` green;
+        STATUS and lessons written; one commit; pushed.
+- **Not done, and where it goes:** the read (slice 3). Three evidence amendments the web applier
+  proposed (EV-0277, EV-0279, EV-0280). What the appliers corrected and what this slice wrote were
+  checked by one applier each and by no audit: the P8 gate's.

@@ -151,7 +151,7 @@ params:
     value: 7
     confidence: published
     evidence: [EV-0052, EV-0053]
-    note: 'The day of the "last reminder" email: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). Both signups did no lessons.'
+    note: 'The day of the "last reminder" email: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). The archive describes its mails as reminders to a recipient who "has not practiced English yet", with "a zero-day streak" on day 4 (EV-0052); the 2024 log does not say whether a lesson was done (EV-0053). Corrected 2026-12-14 (Q-084): this said both signups did no lessons.'
   weekly_email_weekday:
     value: 0
     confidence: inferred
@@ -508,8 +508,11 @@ rules:
     a new signup's first week: on days 1, 2, 3, 5 and 6 in a 2026 archive (EV-0052), and 12 emails in
     the first six days of a 2024 log (EV-0053). A new user has the email practice reminder switched
     on (EV-0047), and the web settings page puts the reminder time under it (EV-0049). The rule is
-    inferred for three reasons. Both signups did no lessons at all, and the rule applies their
-    pattern to any user on a day without a lesson: for a learner who practices later than the
+    inferred for three reasons. Neither record shows a user who practices: the archive describes
+    its mails as reminders to a recipient who "has not practiced English yet" (EV-0052), and the
+    2024 log does not say whether a lesson was done (EV-0053) (corrected 2026-12-14, Q-084: this
+    said both signups did no lessons at all). The rule applies their pattern to any user on a day
+    without a lesson: for a learner who practices later than the
     email's hour that means an email on every day, which no record covers. The rule sends one on
     every day, where the archive skips day 4. And the hour is a placeholder. The email does not
     need the notification permission.
@@ -527,8 +530,11 @@ rules:
   reasoning: >-
     Both inbox records end the first week with a stop email: "Your last reminder from me", with the
     preview "At least for now", on day 7 (EV-0052), and "These reminders don't seem to be working"
-    on day 8 (EV-0053). It is inferred because both signups did no lessons, and the rule applies
-    the same count of days to a learner who stops. In the 2024 log the reminder emails came back
+    on day 8 (EV-0053). It is inferred because neither record shows lessons and then a stop: the
+    archive's mails are described as reminders to a recipient who "has not practiced English yet"
+    (EV-0052), and the 2024 log does not say whether a lesson was done (EV-0053) (corrected
+    2026-12-14, Q-084: this said both signups did no lessons). The rule applies the same count of
+    days to a learner who stops. In the 2024 log the reminder emails came back
     three days after the stop email, a second stop email came on day 18, and the reminders came
     back again after one day (EV-0053). That is one log, and it is not modeled: here the reminder
     emails end with this one.

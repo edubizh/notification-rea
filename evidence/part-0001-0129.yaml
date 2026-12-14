@@ -1347,8 +1347,14 @@ evidence:
     reminders for now. Nudges show the current streak and a weekly activity calendar; Sequenzy says the
     reminder is sent to subscribers of Duolingo practice reminders. Typical arrival around 9 PM UTC; sender
     platform Amazon SES (from headers). Learner language English. Sequenzy''s split into ''onboarding''
-    and ''re-engagement'' sequences is its own labeling. Cannot show: the account''s activity (presumably
-    no lessons), anything after Oct 6, push received in parallel, or the reminder-time setting.'
+    and ''re-engagement'' sequences is its own labeling. On the account''s activity the archive says only
+    this, on its onboarding-sequence page (saved copy workspace/osint/q052/sequenzy-onb.txt of 2026-11-30,
+    the same words on the live page re-read 2026-12-14): the Oct 1 mail is ''A playful reminder that the
+    recipient has not practiced English yet'', and in the Oct 4 mail ''A zero-day streak reinforces the
+    prompt to start practicing''. Those are Sequenzy''s descriptions of the mails, not a statement of
+    what the account did. (Amended 2026-12-14, Q-084: this entry read ''presumably no lessons''.) Cannot
+    show: whether a lesson was done after Oct 4, anything after Oct 6, push received in parallel, or the
+    reminder-time setting.'
   excerpt: 'Every subject line and preview text, in the order they arrived. [subject / preview / type
     / date]
 
@@ -1371,11 +1377,17 @@ evidence:
   collected: '2026-11-30'
   source: https://growth-dives.kit.com/posts/20-days-of-blackmail (publishedAt 2024-09-20 in page data),
     fetched 2026-11-30
-  summary: 'First-hand log of Duolingo emails to a lapsed new signup over 20 days (2024). 24 emails in
-    20 days; never more than 2 per day; 12 emails in the first 6 days; included 3 ''mouldy'' emails, 2
-    ''this isn''t working'' emails and 2 marketing emails (Duocon, music launch). A stop email ''🔇 These
-    reminders don''t seem to be working'' arrived on day 8, after which reminders paused 3 days and then
-    resumed; a second, different 🔇 email on day 18 was followed by a 1-day pause. Quoted subject/header
+  summary: 'First-hand log of the Duolingo emails its author received over 20 days (2024). On her own
+    activity the post says only that she is ''one of the users who gets bombarded by reactivation emails
+    and push notifications asking me to come back into the app'', that it looks at ''the full welcome
+    email sequence from Duo'', and, after the first stop email, ''Turns out Duo decides when I’m ready
+    to start learning Italian again''. It does not say when the account was made or whether a lesson was
+    done; the ''20 days since sign-up'' it mentions belong to the 2022 log it cites (saved full text workspace/osint/q052/growthdives.txt,
+    2026-11-30). (Amended 2026-12-14, Q-084: this entry called the author ''a lapsed new signup''.) 24
+    emails in 20 days; never more than 2 per day; 12 emails in the first 6 days; included 3 ''mouldy''
+    emails, 2 ''this isn''t working'' emails and 2 marketing emails (Duocon, music launch). A stop email
+    ''🔇 These reminders don''t seem to be working'' arrived on day 8, after which reminders paused 3 days
+    and then resumed; a second, different 🔇 email on day 18 was followed by a 1-day pause. Quoted subject/header
     themes: ''Are you over this?'', ''Did Duo come on too strong?'', ''Are we done here'', ''Do you still
     want to learn?'', ''Your skills are getting mouldy'', ''Keep ''em fresh'', ''Got 3 mins?'', ''Time
     for a tiny lesson''. 3 of the first 4 emails lead with streaks. One template: CTA ''learn a lesson''
@@ -1421,8 +1433,10 @@ evidence:
   summary: 'Third-party messaging gallery (Reteno) lists a 10-email Duolingo flow; only the first is public:
     at +1h since onboarding, subject ''Hi Alex! Got 5 minutes? Time for a tiny French lesson.'' (first
     name and course language personalized; ''Alex'' is the gallery''s test name). Shows a practice nudge
-    email within about an hour of onboarding for a user who had not done a lesson since. The other 9 emails
-    require signing up and were not viewed. Cannot show timing beyond the first email.'
+    email about an hour after onboarding. The gallery does not say whether its user did a lesson in that
+    hour (saved copy workspace/osint/q052/reteno.txt). (Amended 2026-12-14, Q-084: this entry said the
+    user had not done a lesson since.) The other 9 emails require signing up and were not viewed. Cannot
+    show timing beyond the first email.'
   excerpt: '+1h since onboarding | 1 of 10 | Published: 27.02.2026 | Flow types: Emails
 
     Hi Alex! Got 5 minutes? Time for a tiny French lesson. (Subject, +1h)
