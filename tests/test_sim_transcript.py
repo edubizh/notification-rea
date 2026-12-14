@@ -98,6 +98,34 @@ def test_the_header_states_the_users_settings() -> None:
     assert "Settings: push permission on, smart scheduling off." in text
 
 
+def test_a_setting_the_scenario_states_is_listed_with_the_rule_sets_own_value() -> None:
+    # A stated setting is no assumption of its events (tests/test_sim_engine.py), so without
+    # this table nothing in the transcript says that a value is the scenario's and not the
+    # rule set's: the three scenarios of our own install state a stop day of 8 (Q-082, Q-081).
+    doc = {**DOC, "params": {**DOC["params"]}}
+    doc["params"]["streak_saver_time"] = {**DOC["params"]["streak_saver_time"], "setting": True}
+    ruleset = RuleSet.from_dict(doc)
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "Two lessons, then silence",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 4,
+            "install_at": "09:00",
+            "profile": {"push_permission": True, "streak_saver_time": "20:03"},
+            "lessons": [{"days": [0, 1], "at": "09:10"}],
+        }
+    )
+    text = render(scenario, ruleset, simulate(scenario, ruleset), names=NAMES)
+    assert "## Stated by the scenario" in text
+    assert "| streak_saver_time | 20:03 | 22:00 | inferred | EV-0013 |" in text
+    assert "| 20:03 | N-STREAK-SAVER Streak saver | push | unknown | published " in text
+    # A setting that is not stated stays an assumption, and such a transcript has no table.
+    assert "## Stated by the scenario" not in transcript()
+    assert "| push_permission |" not in text
+
+
 def test_a_sent_event_row_shows_label_evidence_assumptions_and_rule() -> None:
     row = (
         "| 22:00 | N-STREAK-SAVER Streak saver | push | unknown | published "
@@ -138,7 +166,7 @@ def test_an_inactive_day_header_shows_how_long_the_user_has_been_away() -> None:
 def test_quiet_days_collapse_into_one_block_that_names_the_state_changes() -> None:
     text = transcript()
     assert "### Days 3 to 11: nothing is sent" in text
-    assert "State: at_risk_wau from day 3, at_risk_mau from day 9." in text
+    assert "State: at_risk_wau from day 3, at_risk_mau from day 8." in text
     assert "### Day 4" not in text
 
 

@@ -364,29 +364,32 @@ evidence:
   collected: '2026-11-30'
   source: https://blog.duolingo.com/putting-in-work-the-habit-of-language-learning (read via WebFetch
     2026-11-30)
-  summary: 'Post of Jan 8, 2021 (Mary van Ogtrop); no platform is named for any test. Reminders are opt-in
-    via an in-app screen (''Duo reminds you to practice—but only if you ask him to''). In an opt-in copy
-    test (date not given) the old screen (in the post''s image the one marked with a red cross; the new
-    one has a green tick) read ''Turn on streak reminders'' and ''We will notify you if you are in danger
-    of missing your streak.'', the new one ''Build a long-term habit with reminders'' and ''They''re an
-    easy way to stay consistent.'' (both with TURN ON and NOT NOW); with the habit copy ''5% more learners
-    opted in''. In a post-first-lesson screen test (date not given) ''Reach a 7 day streak to start building
-    a daily habit'' beat ''This starts your streak! Keep it going tomorrow!'' (more learners came back;
-    no number). Of three New-Year pushes tested in Jan 2020 the winner, shown only in an image, is ''Start
-    a new habit!'' with ''It''s not too late to learn a language in 2020'' and a thumbs-up emoji; it beat
-    ''Reach your goals! Keep your resolution going with a lesson.''; the third is not quoted. 7-day streak
-    learners are 2.4x more likely to use Duolingo the next day. Placement of the opt-in screen within
-    onboarding not stated. Amended 2026-12-09 (Q-080): re-fetched and archived with its images; the copy
-    of both opt-in screens and the winning New-Year push were read from the images, and the 5% is quoted
-    as the post words it.'
+  summary: 'Post of Jan 8, 2021 (Mary van Ogtrop). No platform is named for any test. Reminders are opt-in
+    through an app screen: ''Duo reminds you to practice—but only if you ask him to''. Opt-in copy test
+    (date not given), shown in an image: the old screen (red cross) said ''Turn on streak reminders''
+    / ''We will notify you if you are in danger of missing your streak.'' and the new one (green tick)
+    ''Build a long-term habit with reminders'' / ''They''re an easy way to stay consistent.'', both with
+    TURN ON and NOT NOW. With the habit copy ''5% more learners opted in'' (relative or absolute not stated).
+    Post-first-lesson screen test (date not given; image: both headed ''1 day streak!'' with a CONTINUE
+    button): ''Reach a 7 day streak to start building a daily habit.'' beat ''This starts your streak!
+    Keep it going tomorrow!'' (more learners came back, no number). Jan 2020: three New-Year pushes were
+    tested. The winner, shown only in an image, is ''Start a new habit!'' / ''It''s not too late to learn
+    a language in 2020'' plus a thumbs-up, and it beat ''Reach your goals! Keep your resolution going
+    with a lesson.''. The third is not quoted. A push mock after ''Duo, our mascot, is (in)famous for
+    reminding our learners to practice every day.'' reads ''Hi, it''s Duo!'' / ''Practicing Dutch is a
+    great idea, don''t you think?'' plus a thumbs-up; the post does not say it was tested or sent. 7-day-streak
+    learners are 2.4x more likely to use Duolingo the next day. Where the opt-in screen sits in onboarding
+    is not stated. Amended 2026-12-09 (Q-080): re-fetched and archived with its images; the copy of both
+    opt-in screens and the winning push read from the images. Amended 2026-12-13 (Q-081): re-fetched with
+    the raw page and all four images (workspace/osint/q081/ev-0014/); images 1 and 4-1 transcribed.'
   excerpt: '"Previously, the opt-in screen below focused on getting reminders in order to keep your streak"
     ... "when we tested copy around building a long-term habit, 5% more learners opted in." "Duo reminds
     you to practice—but only if you ask him to."
 
     '
   collected_by: osint-researcher
-  artifact: workspace/osint/amend-20261209/EV-0014.md
-  sha256: 74525eaf5f753aabb1175d7e7d0de2d6647532eb51f4eb310becfe7c1afbc87e
+  artifact: workspace/osint/q081/ev-0014-transcript.md
+  sha256: c11ba30ec2ea8d0e05e43c133e7e48bbcc6f174e4339d34a347438254fa751f1
 - id: EV-0015
   kind: publication
   title: 'Duolingo blog: ''The habit-building research behind your Duolingo streak'' (Osman Mansur, Jan
@@ -573,19 +576,18 @@ evidence:
     comes before the system microphone and speech-recognition modals (140-141). The Edit Profile Settings
     chapter holds two Reminders settings screens (201, a time picker at 5:00 PM with Done; 202, practice
     reminder options with a smart scheduling toggle and Restore Default). ''Remind Me to Practice'' is
-    the site''s generated alt text; that it is the primer''s button and not the system dialog''s is
-    an inference (Apple''s pages read on 2026-12-12 do not say in so many words that the alert''s
-    buttons cannot be renamed, EV-0256). The recorder completed a trial purchase, so the position
-    of the ask after the paywall may depend on that branch; the decline path is unobserved. One capture,
-    chapters drawn by the site editor, hypothesis-grade only. Bears on H-05 (a notification warmup screen
-    comes before the first lesson in this capture); the widget ask follows the notification ask in this
-    capture. Amended 2026-12-09 (Q-080): the page has drifted to 207 screens in 23 chapters, so positions
-    are now those of the archived 12-09 list (the streak goal is at 57, not 34-35); the second widget
-    prompt, the Reminders settings screens, the contacts, photo and microphone asks were added, chapter
-    placement is marked as our reading, and H-05 is narrowed to this capture. Amended 2026-12-12 (the
-    P6 gate): the sentence on the button was narrowed to what Apple''s pages carry; and the ATT Warmup
-    chapter holds no screen of the app''s own, its one screen (9) being the system tracking modal over
-    the survey screen (8).'
+    the site''s generated alt text; that it is the primer''s button and not the system dialog''s is an
+    inference (Apple''s pages read on 2026-12-12 do not say in so many words that the alert''s buttons
+    cannot be renamed, EV-0256). The recorder completed a trial purchase, so the position of the ask after
+    the paywall may depend on that branch; the decline path is unobserved. One capture, chapters drawn
+    by the site editor, hypothesis-grade only. Bears on H-05 (a notification warmup screen comes before
+    the first lesson in this capture); the widget ask follows the notification ask in this capture. Amended
+    2026-12-09 (Q-080): the page has drifted to 207 screens in 23 chapters, so positions are now those
+    of the archived 12-09 list (the streak goal is at 57, not 34-35); the second widget prompt, the Reminders
+    settings screens, the contacts, photo and microphone asks were added, chapter placement is marked
+    as our reading, and H-05 is narrowed to this capture. Amended 2026-12-12 (the P6 gate): the sentence
+    on the button was narrowed to what Apple''s pages carry; and the ATT Warmup chapter holds no screen
+    of the app''s own, its one screen (9) being the system tracking modal over the survey screen (8).'
   platform: ios
   collected_by: osint-researcher
   artifact: workspace/osint/amend-20261209/EV-0023.md
@@ -907,11 +909,12 @@ evidence:
   summary: Logged out on a fresh profile (2026-11-30, app-654eb279.js, web 1.343.0) Get started led to
     /register coursePicker, then /welcome steps hi, journey intro, acquisitionSurvey, learningReason,
     proficiency, courseOverview (promises 'Smart reminders'), dailyGoal, notificationPrimer, then a welcome
-    fork 'Now let's find the best place to start!'. No account-link step came between dailyGoal and the
-    primer or right after it. Choosing a course created a trial user (POST /2023-05-23/users) before any
-    form; answers were PATCHed to the user (acquisitionSurveyReason, motivation, xpGoal). The user object
-    has a practiceReminderSettings field. The only notification-related experiment in the user's experiments
-    was notif_fix_web_course_redirect_v2.
+    fork 'Now let's find the best place to start!'. The learningReason step ('Why are you learning Spanish?')
+    offered seven choices with the ids brain, school, work, family, travel, fun and other; the walk chose
+    'Spend time productively'. No account-link step came between dailyGoal and the primer or right after
+    it. Choosing a course created a trial user (POST /2023-05-23/users) before any form; answers were
+    PATCHed to the user (acquisitionSurveyReason, motivation, xpGoal). The user object has a practiceReminderSettings
+    field. The only notification-related experiment in the user's experiments was notif_fix_web_course_redirect_v2.
   platform: web
   app_version: 1.343.0
   artifact: workspace/web/onboarding-20261130/steps.json
@@ -1810,15 +1813,16 @@ evidence:
     defpackage/fjt.java and eyr.i/z9t (channel map), Duolingo 6.106.7 (2508); cross-checked via rea ev_de1749a7a94c5628d9966d0965b0e30d80887b75b71d004aba28ed84d76ae9fb
   summary: 'Enum maps payload type to 65 non-default ids (66 constants incl. DEFAULT; 21 have showDuringAppForeground=true)
     (practice, streak_saver, streak_earnback, streak_freeze_used, resurrection, continuous_resurrection,
-    comeback_boost, leaderboards, leagues, passed, tournament, passive_aggressive, practice_remind_me_later,
-    follow, kudos_*, friends_quest_*, friend_streak_*, early_bird, night_owl, energy_full, health_full,
-    promo_video, new_year_promo, app_icon_update, preload, prefetch, remove_and_resend_silent, chess_friend_pvp_*,
-    ...). Boolean showDuringAppForeground is true only for social types (feed_comment_android, contact,
-    follow, ''follow back'', friends_quest_start/complete/nudge/gift/end_reminder, kudos_*, passed, max_fp_upgrade,
-    streak_freeze_gift_used, etc.). client_hint values: arwau_live_prize, streak_saver_live, comeback_boost_live,
-    new_years, pop_quiz. Dispatch switch fjt.b has 23 special-cased types; others take the default path.
-    Channel chosen by eyr.i per type (PRACTICE -> PRACTICE_REMINDER_DA_DING or _WOBBLE_DING; STREAK_SAVER
-    -> STREAK_SAVER_WOBBLE_DING; RESURRECTION -> RESURRECTION_RIGHT_ANSWER_DING; most others GENERAL).'
+    comeback_boost, reactivation, resurrected_quest, friends_resurrection, leaderboards, leagues, passed,
+    tournament, passive_aggressive, practice_remind_me_later, follow, kudos_*, friends_quest_*, friend_streak_*,
+    early_bird, night_owl, energy_full, health_full, promo_video, new_year_promo, app_icon_update, preload,
+    prefetch, remove_and_resend_silent, chess_friend_pvp_*, ...). Boolean showDuringAppForeground is true
+    only for social types (feed_comment_android, contact, follow, ''follow back'', friends_quest_start/complete/nudge/gift/end_reminder,
+    kudos_*, passed, max_fp_upgrade, streak_freeze_gift_used, etc.). client_hint values: arwau_live_prize,
+    streak_saver_live, comeback_boost_live, new_years, pop_quiz. Dispatch switch fjt.b has 23 special-cased
+    types; others take the default path. Channel chosen by eyr.i per type (PRACTICE -> PRACTICE_REMINDER_DA_DING
+    or _WOBBLE_DING; STREAK_SAVER -> STREAK_SAVER_WOBBLE_DING; RESURRECTION -> RESURRECTION_RIGHT_ANSWER_DING;
+    most others GENERAL).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/jadx/sources/com/duolingo/data/notifications/NotificationType.java
@@ -3349,16 +3353,18 @@ evidence:
   source: experiments.json in the app's files dir on each install, pulled as root after each walk; read
     by name, arm fields only
   summary: 'TWO fresh installs of one build on one emulator (duo-root, Android 13, Google), 2026-12-02,
-    logged out, real clock, network on; first launches 02:41:43 and 02:57:44 EST. Each stores 554 experiment
-    entries with condition, destiny, eligible and treated. On both installs: notif_android_contextual_se_opt_in_v2,
-    momentum_android_streak_alarms and notif_android_targeted_local_resend are control, not eligible,
-    not treated; retention_android_sf_app_open_cooldown_v8 is cooldown, not eligible (destiny model_0_threshold
-    on one install, model_1_threshold on the other; v5 and v7 are control, not eligible); retention_android_sf_app_open_refactor
-    is control, treated. They differ on: notif_port_android_remove_resend_to_backend_v2 (backend_targeted
-    vs backend, both eligible, not treated), notif_remove_and_resend_streak_saver_window_android_v2, notif_resend_expire_past_midnight_v2
-    and notif_android_crying_duo_practice_reminder_v2 (experiment vs control, eligible, not treated).
-    No entry name contains ''local_practice''. Arms are per-user assignments, not population rates; what
-    eligible and destiny mean is read from the field names.'
+    logged out, real clock, network on; first launches 02:41:43 (run B, the no install, which declined;
+    EV-0150) and 02:57:44 EST (run A, the yes install, which accepted; EV-0118). Each stores 554 experiment
+    entries with condition, destiny, eligible and treated. On both installs: notif_android_contextual_se_opt_in_v2
+    (the re-ask arm), momentum_android_streak_alarms and notif_android_targeted_local_resend are control,
+    not eligible, not treated; retention_android_sf_app_open_cooldown_v8 is cooldown, not eligible (destiny
+    model_0_threshold on one install, model_1_threshold on the other; v5 and v7 are control, not eligible);
+    retention_android_sf_app_open_refactor is control, treated. They differ on: notif_port_android_remove_resend_to_backend_v2
+    (backend_targeted on the no install, backend on the yes install; both eligible, not treated), notif_remove_and_resend_streak_saver_window_android_v2,
+    notif_resend_expire_past_midnight_v2 and notif_android_crying_duo_practice_reminder_v2 (experiment
+    on the no install, control on the yes install; eligible, not treated). No entry name contains ''local_practice''.
+    Arms are per-user assignments, not population rates; what eligible and destiny mean is read from the
+    field names.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q044-arms-both-installs-20261202.md

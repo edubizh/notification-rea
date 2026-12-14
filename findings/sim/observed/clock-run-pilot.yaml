@@ -52,9 +52,12 @@ phone:
     streak whose saved end date keeps it alive, and no count of freezes (EV-0157). Read over two
     midnights on this install, offline, none of those saved records changed between the frozen
     morning and this one, while the app's log showed a streak it works out itself, with a freeze
-    applied for each missed day (EV-0146, EV-0254). So the saved records do not explain the
-    difference, and what does is open.
-  evidence: [EV-0145, EV-0137, EV-0139, EV-0157, EV-0146, EV-0254]
+    applied for each missed day (EV-0254). So the saved records do not explain the difference.
+    What did differ is the age of the last open, 47 hours at the frozen check and 71 at this one
+    (EV-0254); that it decides the icon is our reading (EV-0149, EV-0254), and the decider's
+    branch that gives an inactive icon for a streak a freeze still covers was not found in the
+    code read (EV-0157).
+  evidence: [EV-0145, EV-0137, EV-0139, EV-0157, EV-0146, EV-0149, EV-0254]
 - day: 3
   at: '22:00'
   what: a streak-saver icon (StreakSaverLauncher2Eyes)
@@ -129,5 +132,6 @@ shade:
     The simulator keeps no shade. The app's daily job cancels what it posted more than 48 hours
     before (EV-0138); the reminder, last posted by the server's re-post at 21:01, left at the third
     run, 55 hours on. In the pilot the last hop carried that run from 04:00 to 22:00 (EV-0137). A
-    rule would need to know which post replaces which, and that is still open (EV-0135).
-  evidence: [EV-0145, EV-0138, EV-0137]
+    rule would need to know which post replaces which: on one install, one notification per tag,
+    the kind's type string, so a new push of a kind replaced the one showing (EV-0135, EV-0239).
+  evidence: [EV-0145, EV-0138, EV-0137, EV-0135, EV-0239]

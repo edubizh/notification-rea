@@ -41,6 +41,7 @@ def render(
         "",
     ]
     out += _assumptions(ruleset, sent)
+    out += _stated(ruleset, scenario.profile)
     out += _channels(ruleset, sent)
     out += ["## Timeline", ""]
     until_midnight = frozenset(rule.id for rule in ruleset.rules if rule.timeout == "midnight")
@@ -80,6 +81,32 @@ def _assumptions(ruleset: RuleSet, sent: Sequence[Event]) -> list[str]:
         param = ruleset.params[name]
         evidence = ", ".join(param.evidence)
         out.append(f"| {name} | {param.value} | {param.confidence} | {evidence} | {param.note} |")
+    return [*out, ""]
+
+
+def _stated(ruleset: RuleSet, profile: Mapping[str, object]) -> list[str]:
+    """The settings the scenario states, each beside the value the rule set would have used.
+
+    An event that depends on a stated setting names no assumption for it, so this table is the
+    one place a transcript says that such a value is the scenario's own.
+    """
+    stated = [name for name in profile if name in ruleset.params and ruleset.params[name].setting]
+    if not stated:
+        return []
+    out = [
+        "## Stated by the scenario",
+        "",
+        "The scenario states these settings itself, and its events use them without naming an "
+        "assumption. The last three columns are the rule set's own value, which other scenarios "
+        "get. Where a stated value was measured is said in the scenario's file.",
+        "",
+        "| Setting | The scenario's value | The rule set's value | Its label | Its evidence |",
+        "|---|---|---|---|---|",
+    ]
+    for name in stated:
+        param = ruleset.params[name]
+        cells = (name, profile[name], param.value, param.confidence, ", ".join(param.evidence))
+        out.append("| " + " | ".join(str(cell) for cell in cells) + " |")
     return [*out, ""]
 
 

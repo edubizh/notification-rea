@@ -82,25 +82,28 @@ evidence:
   summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install on duo-root, a trial user
     with a streak of 1 and two freezes, never opened), online in the Mac''s zone. Continues EV-0131. The
     streak saver had been received at 22:28:34. At 23:28:35 the server sent one data message of type remove_and_resend_silent
-    for it (resend_index=1), one hour and one second after the receipt, and the app posted the streak
-    saver again under the same tag and id with a new when; the group summary was not posted again. Nothing
-    was delivered and nothing posted between 23:28:35 and the rig''s end at 00:28:16, so nothing at 23:50;
-    the install is control for the phone''s own re-send (EV-0119). The watcher, which reads once a minute,
-    found both streak-saver entries gone at 00:00:12; the two practice entries stayed. The records'' timeout
-    field was 1 h 31 min 25 s on both streak-saver entries at 22:29:02, which from 22:28:35 ends at 00:00:00,
-    and 2 days on the practice entries. The re-posted entry carried the same 1 h 31 min 25 s at 23:29:08,
-    which from 23:28:35 would end at 01:00:00. READING, not observed: the summary timed out at midnight
-    and Android removed the child with it; no cancel call is hooked, so a cancel by the app is not ruled
-    out. The rig ended at 00:28:16 when its disk guard powered the emulator off. Amended 2026-12-08 (Q-080):
-    Android''s event log of the same evening settles the reading and adds the alert (EV-0159): the summary
-    was cancelled with reason 19 (timeout) at 00:00:00.070 and the child with reason 12 (group summary
-    cancelled), so no cancel by the app; and the re-post of 23:28:35 was a cancel by the app and a new
-    post that buzzed and beeped.'
+    for it (resend_index=1, retry_count 0, google.ttl 2419200 s or 28 days, normal priority), one hour
+    and one second after the receipt, and the app posted the streak saver again under the same tag and
+    id with a new when; the group summary was not posted again. Nothing was delivered and nothing posted
+    between 23:28:35 and the rig''s end at 00:28:16, so nothing at 23:50; the install is control for the
+    phone''s own re-send (EV-0119). The watcher, which reads once a minute, found both streak-saver entries
+    gone at 00:00:12; the two practice entries stayed. The records'' timeout field was 1 h 31 min 25 s
+    on both streak-saver entries at 22:29:02, which from 22:28:35 ends at 00:00:00, and 2 days on the
+    practice entries. The re-posted entry carried the same 1 h 31 min 25 s at 23:29:08, which from 23:28:35
+    would end at 01:00:00. READING, not observed: the summary timed out at midnight and Android removed
+    the child with it; no cancel call is hooked, so a cancel by the app is not ruled out. The rig ended
+    at 00:28:16 when its disk guard powered the emulator off. Amended 2026-12-08 (Q-080): Android''s event
+    log of the same evening settles the reading and adds the alert (EV-0159): the summary was cancelled
+    with reason 19 (timeout) at 00:00:00.070 and the child with reason 12 (group summary cancelled), so
+    no cancel by the app; and the re-post of 23:28:35 was a cancel by the app and a new post that buzzed
+    and beeped. Amended 2026-12-13 (Q-081): the message''s lifetime and priority were added from the run''s
+    hook file (event 248, through the reader); the ttl is its lifetime in Firebase''s queue, not the record''s
+    timeout field.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-last-two-hours.md
-  sha256: 55640f7d0119afa04f4cb472bfbfa34f38aa65e4df7e91d4461f46a9537e212e
   collected_by: chief
+  sha256: 3d2f2d44bf8fa7778e6688b1f35529324947800219deef94db089a77065a94a2
 - id: EV-0133
   kind: publication
   title: 'Firebase documentation: at most 100 stored messages per Android device, then all are dropped;
@@ -155,12 +158,15 @@ evidence:
     (41 of type practice, 12 of type streak_saver) has a key intendedReceiveDate. Nor has any of the 16
     deliveries of 2026-12-03 in folder q043-harvest-20261203a (12 practice, 3 remove_and_resend_silent,
     1 streak_saver; EV-0126, EV-0129, EV-0131, EV-0132). So none of the 69 messages this install received
-    carried one.'
+    carried one. Amended 2026-12-13 (Q-081): four of the seven practice pushes carry, in every send, a
+    communication object, a name and an avatar URL: Lily with a Lily avatar at 20:01:34 on 12-06; the
+    push''s own title with a face named big_eyes or squint at 16:21:24 on 12-05 and 16:59:00 and 18:02:03
+    on 12-06 (reader events 204, 394, 428, 481).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q055-reconnect-20261206/state/ev-reconnect-2110.md
-  sha256: 6668cec811ed661f2659be9960baf1c877cb7cdfefbf83be5e12b5aa6da042e8
   collected_by: chief
+  sha256: 893ff15dd24a636683abc293e5fe6d1ffeb2cca626f90d6d12aa620d16d620fd
 - id: EV-0135
   kind: device-observation
   title: 'What the phone did with 53 queued pushes at once: 27 posts, a stale streak saver counting to
@@ -1223,14 +1229,17 @@ evidence:
     Duolingo; page shows ''Recorded at: Sep 24, 2024'' (QCon London 2024; the conference date itself is
     not on the page, and the InfoQ date may be the publication date). About the 2024 Super Bowl ad push:
     Zhou gives the target ''send 4 million notifications within 5 seconds'' (about 800,000/s) and the
-    result ''99% ... in 5.7 seconds, and 95% ... in 3.9 seconds''; load tests ran with audiences from
-    500,000 to 3 million. Real-user tests used themed broadcast pushes: ''In October, it was like a Halloween
-    themed notification. In November, it was year in review. In January, it''s, please come back from
-    your New Year break.'' In Q&A Pellegrino says the audience was picked by region: ''It was basically
-    when people were using the app last. We had an idea about where they were based''. A 2024 statement
-    about one broadcast system, not about the daily reminder. Fetched 2026-12-09.'
+    result ''99% ... in 5.7 seconds, and 95% ... in 3.9 seconds''; in the cloud tests ''We changed the
+    audience size from 500,000 to 3 million''. Then real-user tests used themed pushes: ''We did some
+    tests with real users, but we did it in a smart way. We didn''t want to leak the marketing creative,
+    so we sent out various different themed notifications throughout the year, at the end of the year.
+    In October, it was like a Halloween themed notification. In November, it was year in review. In January,
+    it''s, please come back from your New Year break.'' In Q&A Pellegrino says the audience was picked
+    by region: ''It was basically when people were using the app last. We had an idea about where they
+    were based''. A 2024 statement about one broadcast system; the page does not speak of the daily reminder
+    (no ''reminder'' in it). Fetched 2026-12-09; the two test quotes re-checked on the page on 2026-12-13
+    (Q-081).'
   artifact: workspace/osint/q071-statements/infoq-qcon2024-superbowl-push.md
-  sha256: 82d63d33e688efc277d6f57c217725d19296d2e70595bfdbbb1ebf31ddaf0bf0
   excerpt: 'Zhou: "Our desired rate is to send 4 million notifications within 5 seconds." ... "Ninety-nine
     percent of the notifications went out in 5.7 seconds, and 95% went out in 3.9 seconds." ... "In October,
     it was like a Halloween themed notification. In November, it was year in review. In January, it''s,
@@ -1238,6 +1247,7 @@ evidence:
 
     '
   collected_by: claim-auditor (Q-071 q071-statements)
+  sha256: 8ba3b18f7e3cff33261378fd1042c76e1bed31e2496a1995743d18da8a4518d4
 - id: EV-0171
   kind: publication
   title: 'Duolingo Blog ''Duolingo 101'' re-read 2026-12-09: modified 2026-02-11; iOS primer mock dialog
@@ -1442,18 +1452,21 @@ evidence:
     SQS tiers, batch APNs/FCM, FIFO dedup)'
   collected: '2026-12-09'
   source: https://www.infoq.com/presentations/duolingo-high-scale-notification/
-  summary: 'Talk transcript, ''How We Created a High-Scale Notification System at Duolingo'', by Vitor
-    Pellegrino (SRE) and Zhen Zhou (software engineer), QCon London 2024; InfoQ datePublished 2024-09-24.
-    Zhou describes the one-off ''Superb Owl'' campaign service, not the reminder pipeline: ''we built
-    this entire system using Python'', running on AWS ECS. A go button makes the API server dispatch 50-plus
-    messages to a FIFO SQS queue; an interim worker tier fans out to a second queue; a last tier calls
-    the batch APNS/FCM API with 500 iOS or 250 Android users per batch. SQS FIFO deduplication with a
-    5-minute window stops duplicate sends when several marketers press the button. Scheduling the notification
-    on users'' phones was proposed but ''didn''t quite work because we don''t know exactly what time it
-    will be''. The team chose a design it could reliably iterate on and test; three marketers watched
-    different streams and pressed the button when the ad aired. Fetched 2026-12-09.'
+  summary: Talk transcript, 'How We Created a High-Scale Notification System at Duolingo', by Vitor Pellegrino
+    (SRE) and Zhen Zhou (software engineer), QCon London 2024; InfoQ datePublished 2024-09-24. Zhou describes
+    the 'Superb Owl' service, designed 'to send the Super Bowl notification', through which a marketing
+    manager can 'create a marketing campaign, a push notification campaign'; the talk does not say whether
+    the daily reminders use it (the page has no 'reminder'). 'We built this entire system using Python',
+    and 'we used a dedicated ECS cluster'. A go button makes the API server dispatch 50-plus messages
+    to a FIFO SQS queue; an interim worker tier fans out to a second queue; a last tier calls the batch
+    APNS/FCM API, 'batching the users' (500 iOS or 250 Android users per batch, quoted in EV-0188). SQS
+    FIFO deduplication with a 5-minute window stops duplicate sends when several marketers press the button.
+    Scheduling the notification on users' phones was proposed but 'didn't quite work because we don't
+    know exactly what time it will be'. The team chose a design it could 'reliably iterate on and test';
+    on the day 'the three marketers' watched 'from different streams so that whoever sees it the earliest
+    will press the button'. Fetched 2026-12-09; the ECS and three-marketer quotes and the absence of 'reminder'
+    re-checked on the page on 2026-12-13 (Q-081).
   artifact: workspace/osint/q071-engineering/qcon2024-superbowl.md
-  sha256: 98b4d815869f03e78738592afc4a49be75c73c9160990fcd4ef3e4dd72782d0c
   excerpt: 'After that, the API server will dispatch 50-plus messages to an intermediate FIFO SQS queue.
     [...] We put 500 iOS users in the same batch, 250 Android users in the same batch, and we resolved
     that problem. People proposed all sorts of things, using lambda or even scheduling the notification
@@ -1462,6 +1475,7 @@ evidence:
 
     '
   collected_by: claim-auditor (Q-071 q071-engineering)
+  sha256: 8952a6363945a3b42180948a5e975663108efdbdc6f985235258887bdc804f2a
 - id: EV-0180
   kind: publication
   title: 'Duolingo blog (Duolingo Team, 2024-02-12): Super Bowl push; earlier biggest push 500,000 in
@@ -1655,13 +1669,14 @@ evidence:
     and Zhen Zhou (software engineer); fetched 2026-12-09. Zhou: ''We put 500 iOS users in the same batch,
     250 Android users in the same batch'' (per SQS message, to stay under SQS in-flight limits); ''The
     last tier of worker will proceed to send notifications by calling the batch APNS/FCM API''. The on-demand
-    service had its own ECS cluster and was exercised with real-user themed sends before the ad (Halloween
-    in October, year in review in November, New Year comeback in January). 99% of notifications out in
-    5.7 s. Not stated: whether daily practice reminders use this service (no ''reminder'' in the transcript);
-    the QCon abstract names no platform, APNs or FCM. One pipeline for both OSes = inferred from the architecture.'
+    service had its own ECS cluster and was exercised with real-user themed sends before the ad (''We
+    did some tests with real users, but we did it in a smart way''; Halloween in October, year in review
+    in November, New Year comeback in January; re-checked on the page 2026-12-13). 99% of notifications
+    out in 5.7 s. Not stated: whether daily practice reminders use this service (no ''reminder'' in the
+    transcript); the QCon abstract names no platform, APNs or FCM. One pipeline for both OSes = inferred
+    from the architecture.'
   platform: cross-platform
   artifact: workspace/osint/q061/qcon-superbowl.md
-  sha256: 718161a4f951197d2b782f1753432154198e6b87f5b020dbbd51485a792b516d
   excerpt: 'Zhen Zhou (InfoQ transcript, QCon London 2024): "We put 500 iOS users in the same batch, 250
     Android users in the same batch, and we resolved that problem." "The last tier of worker will proceed
     to send notifications by calling the batch APNS/FCM API. They are the Apple and Google''s respective
@@ -1669,6 +1684,7 @@ evidence:
 
     '
   collected_by: claim-auditor (Q-061 q061-ios-vs-android)
+  sha256: 44ed1b5c37b716a0eb5b9f5031a49b7b04d095510020762767a89ac089b1fbdd
 - id: EV-0189
   kind: publication
   title: 'Duolingo Help Center FAQ: the four notification answers name no platform, while subscription
@@ -2345,8 +2361,8 @@ evidence:
   collected_by: claim-auditor (Q-047 reask-welcome)
 - id: EV-0215
   kind: apk-static
-  title: 'Android 6.106.7: Duolingo writes a recurring ''Do my Duolingo'' calendar event with alert reminders;
-    OTA worker retitles it after a streak extension'
+  title: 'Android 6.106.7: Duolingo writes a ''Do my Duolingo'' calendar event (rrule from the spec) with
+    alerts; OTA worker retitles it after a streak extension'
   collected: '2026-12-09'
   source: 'smali tree q045-smali/apktool: com/duolingo/data/calendar/event/c.smali (a 123-243, d 868-1000,
     f 1099-1200, t 2927-3043, y 3271-), x12.smali e0, me4.smali 1780-1975, re4.smali 16-34, fc4.smali
@@ -3398,29 +3414,33 @@ evidence:
     Frida hooks read by scripts/harvest-events.py, dumpsys alarm, notification and package, the device's
     whole log; run folder q058-reconnect-20261209
   summary: 'ONE install (the yes install: a trial user, one lesson at 03:07 on 2026-12-02, never opened
-    since), read on the real clock. The phone had been off since 21:23:39 on 2026-12-06. Cold boot at
-    22:53 on 2026-12-09 with the network held and the hooks attached; online from 22:55:00 to 23:10:00
-    US Eastern; nothing opened or tapped. Firebase delivered 64 messages between 22:55:09 and 22:55:12,
-    each with its send time, and nothing more in the 15 minutes; no notice of a dropped queue. (1) Nine
-    remove_and_resend_silent, each sent once, at 22:10:49 to 22:10:58 on 12-06: one hour after the nine
+    since), read on the real clock. The phone was off from 21:23:39 on 2026-12-06. Cold boot at 22:53
+    on 2026-12-09, network held, hooks attached; online from 22:55:00 to 23:10:00 US Eastern; nothing
+    opened or tapped. Firebase delivered 64 messages between 22:55:09 and 22:55:12, each with its send
+    time, and nothing more in the 15 minutes; no notice of a dropped queue. (1) Nine remove_and_resend_silent,
+    each received once (retry_count 0), send times 22:10:49 to 22:10:58 on 12-06: one hour after the nine
     pushes delivered at 21:10 that evening, naming their ids in the same order, the streak savers of 12-04
-    and 12-05 among them. (2) On 12-07, 12-08 and 12-09 three practice pushes a day, each sent six times
-    (the first send, then about 5, 16, 17, 32 and 80 minutes later): two flagged is_churn_prevention_extra
-    (first sent 17:34:08 and 19:32:32; 17:06:01 and 19:02:16; 17:15:41 and 18:32:26) and one not flagged
-    (20:41:45, 20:21:35, 20:41:52). (3) One year_in_review push, sent once at 19:47:41 on 12-08, with
-    a deeplink to the web year in review. (4) No streak_saver, and no push whose words say that reminders
-    stop; the last, at 20:41:52 on 12-09, is shaped as a message from Lily, ''I have a question. Are you
+    and 12-05 among them. (2) On 12-07, 12-08 and 12-09 three practice pushes a day, each received six
+    times (sent at about 0, 5, 16, 17, 32 and 80 minutes), the first two a day flagged is_churn_prevention_extra,
+    not the third. Titles: 12-07 17:34:08 ''I’m begging you'', 19:32:32 ''👀 Are you avoiding me?'', 20:41:45
+    ''I’m begging you''; 12-08 17:06:01 ''Don’t make me cry 😥'', 19:02:16 ''👋 Are you over Spanish?'',
+    20:21:35 ''Lily''; 12-09 17:15:41 ''I’m begging you'', 18:32:26 ''I’m not above begging'', 20:41:52
+    ''Lily''. Eight of the nine carry a communication object (name, avatar URL): Lily, with a Lily avatar,
+    in the two titled Lily; its own title with a face named monster, red_eyes, big_eyes or eyebrow in
+    six; none in the 19:32:32 push. (3) One year_in_review push, received once (sent 19:47:41 on 12-08),
+    with a deeplink to the web year in review. (4) No streak_saver, and no push whose words say that reminders
+    stop; the last (20:41:52 on 12-09) is shaped as a message from Lily: ''I have a question. Are you
     ever coming back to practice Spanish?''. (5) resend_driver is backend in the six practice pushes of
     12-07 and 12-08 and in year_in_review, and client in the three of 12-09; between the evening pushes
     of 12-08 and 12-09 it is the only key that differs besides words, ids and times. (6) From 12-07 the
-    practice pushes carry an actions key naming one button, Start lesson (duolingo://lesson); the 19:32:32
-    push of 12-07 instead carries client_hint arwau_live_prize and a timer of 7200 seconds with ''Claim
-    a bonus chest with a quick lesson!''. (7) Two templates came twice: Lily''s ''You still doing this?''
-    (12-06 and 12-08) and ''I''m begging you'' (12-07 at 17:34 and 12-09 at 17:15). (8) Every message
-    has a lifetime of 28 days and normal priority; none carries intendedReceiveDate. The eighth day without
-    a lesson (12-10) was not read.'
+    same eight carry an actions key naming one button, Start lesson (duolingo://lesson); the 19:32:32
+    one instead carries client_hint arwau_live_prize and a timer of 7200 seconds with ''Claim a bonus
+    chest with a quick lesson!''. (7) Two template ids came twice: Lily''s ''You still doing this?'' (12-06,
+    12-08) and ''I''m begging you'' (12-07 17:34, 12-09 17:15). (8) All 64 have a lifetime of 28 days
+    and normal priority; none carries intendedReceiveDate. The eighth day without a lesson (12-10) was
+    not read.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q058-reconnect-20261209/state/q058-queue.md
-  sha256: e3b584bfa3dfec5fc12af479f47719e1e3fae53eb306ed31dd36422d87e47d6c
   collected_by: chief
+  sha256: 5f74e572d1d2dd8b32ecb62bafa97988672f2d7fe95e9e28345790b7f62eed57

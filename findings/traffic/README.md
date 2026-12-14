@@ -80,7 +80,7 @@ Questions: Q-041, with Q-005 for the capture's setup. Version 0, written 2026-12
   - the tracker event "notification received"
 
   Both carry the server's `track` properties, so either could tell the server which message arrived [inferred from EV-0211].
-- For the silent re-posts only the POST can have gone out: the tracker event is not logged for `remove_and_resend_silent` [confirmed: EV-0211], and the receipt worker ran for both [observed: EV-0129]. Neither was repeated [observed: EV-0129, EV-0131]. That would favour the POST only if the server repeats silent re-posts at all, which is not known [inferred from EV-0211, EV-0129].
+- For the silent re-posts only the POST can have gone out: the tracker event is not logged for `remove_and_resend_silent` [confirmed: EV-0211], and the receipt worker ran for both [observed: EV-0129]. Neither was repeated [observed: EV-0129, EV-0131]. That would favour the POST only if the server repeats silent re-posts at all. On the one install it did not: nine silent re-posts queued while the phone was off were each received once, where the practice pushes of the same queue came six times each [observed: EV-0243]; so the missing repeat says nothing of the POST [inferred from EV-0211, EV-0129, EV-0243].
 - Which one it is cannot be read in the code. An online capture shows which of the two leave the phone and when; it does not show which one the server acts on [inferred from EV-0211].
 
 ## Changing notification settings

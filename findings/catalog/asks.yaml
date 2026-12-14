@@ -115,7 +115,7 @@ asks:
     would be a screen of its own (inferred).
   leads_to: [A-IOS-WIDGET-PROMO, N-PRACTICE-REMINDER]
   confidence: inferred
-  evidence: [EV-0022, EV-0023, EV-0172, EV-0255]
+  evidence: [EV-0022, EV-0023, EV-0172, EV-0255, EV-0265]
   open_questions: [Q-060]
   notes: >-
     The recording's screens 25 (02:02) and 26 (02:04) both fall, by their times, in the chapter the
@@ -130,7 +130,8 @@ asks:
     permission to alert, play sounds or badge, and that the system prompts the person at the app's
     first request (EV-0255). The dialog is not the only way to that permission: a provisional
     request is granted with no prompt, and a person can change the setting at any time (EV-0255);
-    whether the app requests provisional permission is unknown. On the web a no on the mock did not
+    whether the app requests provisional permission is unknown, and Apple's pages do not say whether
+    a full request after a provisional grant shows the alert (EV-0265). On the web a no on the mock did not
     bring the browser's own dialog (EV-0040), and in one Android walk the primer's main button
     opened Android's dialog 0.6 s after the tap (EV-0116); that is an analogy, not an iOS
     observation. Of the leads_to entries, the widget promotion is the next screen of the one
@@ -738,20 +739,23 @@ asks:
   platform: android
   asks_for: other
   moment: >-
-    Not read. The code writes a calendar event with alerts, recurring by our reading (N-CALENDAR-EVENT), and the
-    callers that write the first one were not read [confirmed: EV-0215]. The stored arms of the two
+    Not read. The code writes a calendar event with alerts that repeats daily (N-CALENDAR-EVENT),
+    requested from the screen at a lesson's end and from the hour picker [confirmed: EV-0215, EV-0269];
+    whether this ask is one of those screens was not read. The stored arms of the two
     walked installs differ on a calendar opt-in copy test, so this build carries a calendar opt-in
     [inferred from EV-0118]. The onboarding walk that accepted every ask met no calendar ask
     [observed: EV-0116].
   preconditions:
-  - 'Not read. Writing the event needs Android''s calendar permission, a platform rule, so an ask for that permission is expected before the first event [inferred from EV-0215].'
+  - 'The code writes the event only when both calendar permissions are granted [confirmed: EV-0269], so an ask for them is expected before the first event [inferred from EV-0269]; where the app asks was not read.'
   on_accept: >-
     By our reading, the event of N-CALENDAR-EVENT is written, titled "Do my Duolingo" when no title is
-    given [inferred from EV-0215]. The link from this ask to the writer was not traced.
+    given [inferred from EV-0215]. The link from this ask to the writer was not traced. That the
+    calendar app, and not Duolingo, posts the event's alerts is our reading [inferred from EV-0264,
+    EV-0269].
   leads_to: [N-CALENDAR-EVENT]
   psych_levers: [a reminder surface outside the app's notification settings, a daily time cue in the user's own calendar]
   confidence: inferred
-  evidence: [EV-0215, EV-0116, EV-0118]
+  evidence: [EV-0215, EV-0269, EV-0264, EV-0116, EV-0118]
   open_questions: [Q-047]
   notes: >-
     A placeholder until the promotion's screen, its copy and its call to the event writer are read and

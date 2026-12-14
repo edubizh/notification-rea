@@ -677,7 +677,10 @@ questions:
     the other). The streak saver: type streak_saver with the hint streak_saver_live and a timer that
     runs out at 00:00; a channel of its own with high importance; shown beside the reminder as a red
     countdown to midnight with one button, Save Streak, which starts an activity; the user held two
-    freezes. The three pushes the phone confirmed were not sent again. Not seen: the screen a tap
+    freezes. The three pushes the phone confirmed were not sent again (four received at their
+    first send by the end of that evening, EV-0132; five with the reminder of 12-06, EV-0134; and
+    three of the five are silent re-posts, a kind sent once in any case, EV-0243: noted on
+    2026-12-13, Q-081). Not seen: the screen a tap
     lands on, a practice reminder at the hour it was meant for, and what follows a streak saver
     (a re-post, 23:50, midnight). The parts on the reminders were checked by a claim audit, three
     votes per claim (2026-12-03); the streak saver came after it. Reading:
@@ -1156,8 +1159,8 @@ questions:
     the one flagged churn prevention, of which only the second was still showing) and for the streak
     saver (EV-0129, EV-0132). (3) What the simulator did not have when these sends were read, and has
     had as rules since 2026-12-06 (the second churn-prevention push since 2026-12-10): six sends of each
-    push in 80 minutes to a phone that is off, ended by the phone''s receipt (five confirmed pushes,
-    none sent again in the time watched; only one was confirmed while its own sends ran, so "ended by
+    push in 80 minutes to a phone that is off, ended by the phone''s receipt (five pushes received
+    before their sends ended, none sent again in the time watched; only one was received while its own sends ran, so "ended by
     the receipt" rests on one ladder, corrected in Q-080); a second practice push a day, flagged churn
     prevention, near 17:00, and two of them on the fourth day; and what a phone shows when it comes
     back (27 posts in five seconds, and yesterday''s streak saver counting down to the wrong midnight,
@@ -1298,8 +1301,8 @@ questions:
     restart a count of five or seven days, and the app''s write of its user copy on 12-03 stays one of
     the starts that give the eighth day (inferred from EV-0134, EV-0243, EV-0259). (2) The reminder
     neither stayed at 20:01:34 nor moved to 21:10: it came at 20:41:45, 20:21:35 and 20:41:52. All six
-    evenings since 12-04 fit one reading, which is inferred: due at 20:01:35, every 24 hours from the
-    app''s last write of its user copy; sent if the last other send to the phone is at least 30 minutes
+    evenings since 12-04 fit one reading, which is inferred: due at 20:01:35 each evening, about 24
+    hours after the app''s last write of its user copy (20:01:34 on 12-03); sent if the last other send to the phone is at least 30 minutes
     old, otherwise held for 20 minutes and checked again (computed times within 17 seconds of the six
     sends). It is a fit, since the rule was read from these six evenings, and it does not hold for
     every kind: the streak savers of 12-04 and 12-05 went out two minutes after the reminder (EV-0134).
@@ -1567,7 +1570,13 @@ questions:
     reactivated, as EV-0019 has it. The label is inferred: where an event is placed is the
     simulator''s, and the rules behind the events carry labels from published and confirmed to
     inferred. This answer was held against the file at the P7 gate (2026-12-12): 32 statements,
-    6 narrowed.'
+    6 narrowed. Changed on 2026-12-13 (Q-081, not audited): at-risk WAU is now days 1 to 6 without
+    a lesson and at-risk MAU days 7 to 29, as the second account has it (EV-0013), because with six
+    days every return is a move of the post''s own formulas (EV-0263); so the transitions are 13,
+    the one from at-risk WAU straight to reactivated is gone, the scenarios make 11 of the 13, and
+    the reminders of days 1 to 7 fall on six at-risk WAU days and the first at-risk MAU day. The
+    catalog has one more entry, a reported Live Activity on iOS, so the model leaves 30 of the 50
+    entries unplaced (27 without a rule).'
   confidence: inferred
   evidence:
   - EV-0019
@@ -1945,9 +1954,9 @@ questions:
   phase: P8
   deliverable: findings/REPORT.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-082
   question: 'What does the simulator need after the read of the eighth to tenth day (Q-059), and
     do the deliverables hold once it is built? (1) The stop: on the one install the notice came on

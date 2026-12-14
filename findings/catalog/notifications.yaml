@@ -93,8 +93,8 @@ notifications:
     one Android install hours late, after it had been offline. The phone put the plain one on the
     Practice Reminder channel and the churn-prevention one on the wobble-ding channel, both in the haptic
     form. The second replaced the first in the shade. The phone showed nothing for the server's five
-    repeats of each and set no follow-up of its own; why it set none was not read, and one candidate is
-    that the install is control for the phone's re-send (EV-0119). The copy came from the server: one
+    repeats of each and set no follow-up of its own; both payloads said resend_driver=backend (EV-0126),
+    with which the code cancels the phone's copy (EV-0156). The copy came from the server: one
     hour after the phone reported the reminder as received, a silent push made the phone take the
     showing reminder down and post it again, with an alert (EV-0129). The label observed covers the
     android_push surface only: that the reminder exists as a server push to Android, how it was shown,
@@ -109,10 +109,13 @@ notifications:
     EV-0243): three practice pushes a day, each sent six times: two flagged churn prevention, first
     sent between 17:06 and 19:32, the second of a day just after a :02 or a :32; and the evening
     reminder at 20:41:45, 20:21:35 and 20:41:52. All six evenings since 12-04 fit one reading, which
-    is inferred from EV-0134 and EV-0243: due at 20:01:35, sent if the last other send to the phone
-    is at least 30 minutes old, otherwise held 20 minutes and checked again. No stop notice by the
-    seventh day. From 12-07 the payloads carry an actions key naming a "Start lesson" button, which
-    the notification did not show (EV-0244); one push of 12-07 carried a two-hour bonus-chest timer.
+    is inferred from EV-0134 and EV-0243: due at 20:01:35, sent if the last send of a churn-prevention
+    push to the phone is at least 30 minutes old, otherwise held 20 minutes and checked again; whether
+    a push of another kind holds it is not known. No stop notice by the
+    seventh day. From 12-07 eight of the nine payloads carry an actions key naming a "Start lesson"
+    button, which the notification did not show (EV-0243, EV-0244); the app ignores actions for a
+    practice push without the pop_quiz hint and adds its own "Remind me later" (EV-0266). One push of
+    12-07 carried a two-hour bonus-chest timer.
     The three pushes of 12-09 say resend_driver client, and the phone set its own one-hour follow-up
     and, moved offline past the alarm's window, posted the push again (EV-0244, EV-0245). With a
     payload of our own, offline: shown on id_practice_reminders_v2_haptic with "Remind me later" and
@@ -756,57 +759,63 @@ notifications:
     turned it on [confirmed: EV-0220]. Its receiver runs no icon check [confirmed: EV-0220]. No public
     source we read mentions it.
 - id: N-CALENDAR-EVENT
-  name: Duolingo event in the phone's calendar, with alerts, recurring by our reading (titled "Do my Duolingo" when no title is given)
+  name: Duolingo event in the phone's calendar, with alerts, repeating daily (titled "Do my Duolingo" when no title is given)
   surfaces: [local_android]
   delivery: local_scheduled
   trigger: >-
     The app has code that writes an event into the phone's calendar through Android's calendar
-    provider, with alert reminders on it [confirmed: EV-0215]; whether and when it runs was not
-    seen; that the event recurs is our reading of the code
-    that renames today's occurrence [inferred from EV-0215]; that the user's calendar app then raises the
-    alerts is Android's calendar behavior, not app code [inferred from EV-0215; platform behavior].
-    Who writes the first event, and with which time of day, recurrence and reminder minutes, was not
-    read: the writer's callers (sc4, gu) are unread [confirmed: EV-0215]. The stored arms of the two
+    provider, with alert reminders on it [confirmed: EV-0215]. By the code of 6.106.7 (2508), every
+    new calendar event the app requests repeats daily (the rule FREQ=DAILY, with no count and no end
+    date); from the screen at a lesson's end and from the hour picker it is a 15-minute event with an
+    alert 30 minutes before, written only when both calendar permissions are granted [confirmed:
+    EV-0269]. No device run wrote a calendar event. The app declares the two calendar permissions and
+    no component for the calendar's reminder broadcast, and that broadcast's name occurs nowhere in its
+    code [confirmed: EV-0269]. Android's documentation says the notification of a calendar reminder is
+    'created by the Calendar app' [published: EV-0264]. That the calendar app, and not Duolingo, posts
+    the alert is our reading of the two [inferred from EV-0264, EV-0269]. Not read: one check that runs
+    before the insert and can stop it, and two other callers (EV-0269). The stored arms of the two
     walked installs differ on a calendar opt-in copy test, so some calendar opt-in leads to it
     [inferred from EV-0118].
   timing: >-
     The code puts one alert reminder at the event's start (0 minutes), and a second one n minutes
     before when n is neither empty nor 0; it writes the same pair again when it updates an existing
-    event [confirmed: EV-0215]. By Android's calendar rules the calendar app then alerts at each
-    occurrence [inferred from EV-0215; platform behavior, not app code]. When the spec has no start,
-    the code takes now plus 2 minutes as the start [confirmed: EV-0215].
+    event [confirmed: EV-0215]. That the calendar app then alerts at each daily occurrence is our
+    reading [inferred from EV-0264, EV-0269]. When the spec has no start, the code takes now plus 2
+    minutes as the start [confirmed: EV-0215]. The hour is the screen's stored time, or in the picker
+    the current hour and minute or the hour picked [confirmed: EV-0269]; the stored time's default was
+    not read.
   conditions:
-  - 'Writing to the calendar provider needs Android''s calendar permission, a platform rule; where the app asks for it is not in the registered evidence [inferred from EV-0215].'
+  - 'The code writes an event only when both calendar permissions, READ_CALENDAR and WRITE_CALENDAR, are granted [confirmed: EV-0269]; where the app asks for them is not in the registered evidence.'
   - 'Every event row the code writes is marked as having alarms and carries the location www.duolingo.com [confirmed: EV-0215].'
   - 'An hourly job (CalendarEventOTAPeriodic: 60-minute interval, 5-minute flex) runs only when the feature flag android_calendar_event_ota_enabled, false by default, is on and the first user state read is logged in; otherwise the code cancels the job [confirmed: EV-0215].'
-  - 'When that job finds the streak extended today and the arm of momentum_android_calendar_did_my_duolingo is EXPERIMENT, it retitles today''s occurrence: in place when it is already an event of its own, otherwise by splitting it off the series with the same reminder minutes. The reminders are kept on both paths [confirmed: EV-0215].'
+  - 'When that job finds the streak extended today and the arm of momentum_android_calendar_did_my_duolingo is EXPERIMENT, it retitles today''s occurrence: it updates today''s event if that already stands alone; otherwise it splits the series, ending it and writing today''s event with no rule and a continuation with the old rule [confirmed: EV-0215, EV-0269]. The reminders are kept on both paths [confirmed: EV-0215].'
   suppression:
   - 'None read. The retitle keeps the reminders, so a retitle before the start time leaves that alert in place [inferred from EV-0215].'
-  - 'Duolingo''s channels and Android''s notification block for Duolingo do not govern these alerts, because the calendar app posts them [inferred from EV-0215].'
+  - 'Duolingo''s channels and Android''s notification block for Duolingo do not govern these alerts, because the calendar app posts them [inferred from EV-0264, EV-0269].'
   - 'Not read: whether the app offers a way to remove the event (listed as unread in EV-0215).'
   copy_examples:
   - 'Do my Duolingo (the title, followed by an emoji, when the spec''s title is empty or blank; EV-0215)'
   - '✅ Did my Duolingo (today''s occurrence after a streak extension, in the EXPERIMENT arm of momentum_android_calendar_did_my_duolingo; EV-0215)'
   user_controls: >-
-    The user's calendar app, which holds the event and raises its alerts [inferred from EV-0215]. An
+    The user's calendar app, which holds the event and raises its alerts [inferred from EV-0264, EV-0269]. An
     in-app setting for the event was not read (listed as unread in EV-0215).
   experiments: [momentum_android_calendar_did_my_duolingo]
   psych_levers: [habit_cue_timing]
   confidence: confirmed
-  evidence: [EV-0215, EV-0117, EV-0118]
+  evidence: [EV-0215, EV-0269, EV-0264, EV-0117, EV-0118]
   open_questions: [Q-047]
   notes: >-
     Read in the Android code of 6.106.7 (2508) by one analyst and checked by a second reader in smali.
     Not seen on a device: no install's calendar was read. The label confirmed covers what the code
-    writes; that the alerts reach the user at each occurrence is Android's calendar behavior [inferred
-    from EV-0215]. It is a reminder surface outside the app's notification channels, because the
-    calendar app, not Duolingo, posts the alert [inferred from EV-0215]. The install that accepted every
+    writes; that the alerts reach the user at each daily occurrence is our reading [inferred from
+    EV-0264, EV-0269]. It is a reminder surface outside the app's notification channels, because the
+    calendar app, not Duolingo, posts the alert [inferred from EV-0264, EV-0269]. The install that accepted every
     onboarding ask, a trial user walked without signing in, held an hourly CalendarEventOTAWorker job
     [observed: EV-0117]. By the code's gate, that means the flag was on for it and the app's user state
     counted it as LoggedIn, so "logged in" in this gate includes a trial user without a profile
-    [inferred from EV-0117, EV-0215]. Whether that install had a calendar event was not read. Unread (EV-0215): who
-    writes the first event, and with which time, recurrence and minutes; the six one-time triggers of
-    the retitle job; any in-app removal path.
+    [inferred from EV-0117, EV-0215]. Whether that install had a calendar event was not read. Unread: the six one-time
+    triggers of the retitle job and any in-app removal path (EV-0215); the stored time's default, one
+    check that runs before the insert and can stop it, and two other callers (EV-0269).
 - id: N-APP-ICON-STREAK
   name: App icon and name that change with the streak
   surfaces: [app_icon]
@@ -875,3 +884,40 @@ notifications:
     such a push was not seen. And the end of the icon's week was seen on the real clock: at the boot
     of the seventh day after the last open the app held no alarm and the icon was the default one
     (EV-0244).
+- id: N-IOS-LIVE-ACTIVITY-OFFER
+  name: Live Activity with a subscription offer (iOS, as reported)
+  surfaces: [live_activity]
+  delivery: unknown
+  lifecycle_stages: [any]
+  trigger: >-
+    Not known. Around the turn of 2025 to 2026, users reported that Duolingo's Live Activity on an
+    iPhone showed an offer for its paid subscription: one named user's first-hand post of
+    2025-12-30 (EV-0165, EV-0194), and press coverage of reports by others (EV-0163, EV-0166). No
+    source read says whether a push or the app started it, or who was chosen.
+  timing: >-
+    Reported on 2025-12-30 UTC (EV-0165) and in press pieces of 2026-01-02 and 2026-01-05 (EV-0163,
+    EV-0166). By one of them the offer carried a countdown and appeared for a time (EV-0166). Neither
+    outlet could reproduce it (EV-0163, EV-0166).
+  conditions:
+  - 'Not known. That it was a test with a small group of users is one outlet''s own speculation (EV-0166).'
+  copy_examples:
+  - 'No words were recorded. The first-hand post has no screenshot and does not describe the ad (EV-0165); both press pieces name a "Super offer" (EV-0163, EV-0166).'
+  psych_levers: [urgency_deadline, other]
+  confidence: published
+  evidence: [EV-0163, EV-0164, EV-0165, EV-0166, EV-0167, EV-0185, EV-0192, EV-0193, EV-0194, EV-0069]
+  open_questions: [Q-060, Q-081]
+  notes: >-
+    A promotion, not a reminder. It is in the catalog because it is the one use of a Live Activity
+    by Duolingo that a source read describes, on a surface that sits on the Lock Screen and in the
+    Dynamic Island (EV-0163). Nothing of it was observed by this project, which knows iOS from
+    public sources only, and the entry was added on 2026-12-13 (Q-081). What the Live Activity
+    shows when it is not an offer is not known. Apple's Human Interface Guidelines, as served on
+    2026-12-09, say "Don't use a Live Activity to display ads or promotions." (EV-0164); that is
+    design guidance and not the App Review rules, and one writer found nothing in the App Store
+    guidelines that expressly forbids it (EV-0164, EV-0167). No statement by Duolingo was found
+    (EV-0163, EV-0166). The levers are our reading of a timed offer. The Android build of 6.106.7
+    holds a kind NYP_LIVE_ACTIVITY that no switch or branch names, and builds six live_activity
+    tracking events that no code in it logs (EV-0185); that these are iOS items in a registry both
+    apps share, and that nyp stands for the new-year promotion whose kind the Android list also
+    holds, is inferred (EV-0069, EV-0185). Nothing shows that the reported offer was sent as that
+    kind.

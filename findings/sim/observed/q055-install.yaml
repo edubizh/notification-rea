@@ -22,11 +22,13 @@ start: '2026-12-02'
 # follow-up alarm, and was powered off at 23:00:19 (EV-0262). The simulator has no send of the
 # server's between those two minutes, so the not-seen list does not lean on the difference.
 read_until: {day: 10, at: '23:00'}
-# The evening reminder's base time. From 2026-12-04 it was due every 24 hours after 20:01:34 on
-# 2026-12-03, when the app last wrote its copy of the user (EV-0134, EV-0243, EV-0244). Fed the
-# observed sends of the churn-prevention pushes, the distance rule gives each evening's send time
-# from this base to within `within_seconds`. That is a fit: the rule was read from these evenings.
-reminder_base: {from_day: 2, at: '20:01:35', within_seconds: 20, evidence: [EV-0134, EV-0243]}
+# The evening reminder's base time. From 2026-12-04 it was sent at 20:01:35, 20:01:35 and
+# 20:01:34, about 24, 48 and 72 hours after 20:01:34 on 2026-12-03, when the app last wrote its
+# copy of the user (EV-0134, EV-0243, EV-0244). The base is the 20:01:35 of the first two: fed
+# the observed sends of the churn-prevention pushes, the distance rule gives each of the six
+# evenings' send times from it to within `within_seconds`, the largest gap seen (18 seconds from
+# 20:01:34). That is a fit: the rule was read from these evenings.
+reminder_base: {from_day: 2, at: '20:01:35', within_seconds: 17, evidence: [EV-0134, EV-0243]}
 sends:
 - {day: 1, at: '03:07:12', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0126, EV-0127]}
 - {day: 1, at: '16:52:37', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0126]}

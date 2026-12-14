@@ -342,8 +342,11 @@ def test_the_diagram_numbers_its_transitions_and_a_table_says_what_fires_at_each
     # A transition that a scenario makes and that brings nothing, and one that none makes.
     back = next(n for n, t in enumerate(TRANSITIONS, 1) if t[:2] == ("dormant", "resurrected"))
     assert rows[f"| T{back}"].rstrip(" |").endswith("no rule fires")
-    # The scenarios make 12 of the 14 transitions (findings/longitudinal/README.md).
-    assert (len(TRANSITIONS), table.count("no scenario makes it |")) == (14, 2)
+    # The scenarios make 11 of the 13 transitions (findings/longitudinal/README.md). Until
+    # 2026-12-13 the list had a fourteenth, from at-risk WAU straight to reactivated, which
+    # Duolingo's formulas do not have (EV-0263).
+    assert (len(TRANSITIONS), table.count("no scenario makes it |")) == (13, 2)
+    assert ("at_risk_wau", "reactivated") not in {t[:2] for t in TRANSITIONS}
 
 
 def test_every_catalog_entry_is_placed_or_listed_as_not_placed() -> None:
@@ -447,8 +450,10 @@ def test_the_lifecycle_table_has_a_column_for_surface_decider_and_platform() -> 
 def test_the_lifecycle_file_says_what_is_simulated_and_what_a_label_covers() -> None:
     text = render_lifecycle(PATHS)
     assert "| Where the scenarios place it (simulated) | The rule's label |" in text
-    # The day boundaries are a reading of two sources that differ by a day (EV-0019, EV-0013).
-    assert "[inferred from EV-0019, EV-0013]" in text
+    # The day boundaries are a reading of two sources that differ by a day (EV-0019, EV-0013),
+    # taken so that every return is a move of Duolingo's own formulas (EV-0263).
+    assert "[inferred from EV-0013, EV-0019, EV-0263]" in text
+    assert "at-risk WAU straight to reactivated, as none does" in text
     assert "The transitions follow from the state definitions [published" not in text
 
 
@@ -476,8 +481,12 @@ def test_onboarding_asks_are_listed_in_the_order_they_happen() -> None:
 
 
 def test_within_a_state_firings_are_ordered_by_how_long_the_user_has_been_away() -> None:
-    at_risk = [f.emits for f in firings(files.simulate_all(PATHS)) if f.state == "at_risk_wau"]
-    assert at_risk.index("N-PRACTICE-REMINDER") < at_risk.index("N-REMINDER-STOP-NOTICE")
+    found = firings(files.simulate_all(PATHS))
+    at_risk = [f.emits for f in found if f.state == "at_risk_wau"]
+    assert at_risk.index("N-PRACTICE-REMINDER") < at_risk.index("N-STREAK-FREEZE-USED")
+    # The stop notice comes on inactive day 7, the first day the model calls at-risk MAU.
+    lapsed = [f.emits for f in found if f.state == "at_risk_mau"]
+    assert lapsed.index("N-REMINDER-STOP-NOTICE") < lapsed.index("N-WEEKLY-PROGRESS-EMAIL")
 
 
 def test_the_report_holds_the_lifecycle_diagram_and_its_transitions_as_generated() -> None:

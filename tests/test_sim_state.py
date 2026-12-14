@@ -127,21 +127,31 @@ def test_days_inactive_counts_calendar_days_since_the_last_active_day() -> None:
     [
         ({0}, 0, "new"),
         ({0, 1}, 1, "current"),
-        ({0, 7}, 7, "current"),  # back on the 7th inactive day: still inside the week
-        ({0, 8}, 8, "reactivated"),
+        ({0, 7}, 7, "current"),  # back after six days away: the day before was at-risk WAU
+        ({0, 8}, 8, "reactivated"),  # back after 7 days away (EV-0013); the day before, at-risk MAU
         ({0, 29}, 29, "reactivated"),
         # "last active more than 30 days ago" (EV-0019): exactly 30 days ago is still reactivated,
         # and the day before such a return was the last at-risk MAU day, not a dormant one.
         ({0, 30}, 30, "reactivated"),
         ({0, 31}, 31, "resurrected"),
         ({0}, 1, "at_risk_wau"),
-        ({0}, 7, "at_risk_wau"),  # "their first 7 days of inactivity" (EV-0019)
-        ({0}, 8, "at_risk_mau"),
-        ({0}, 29, "at_risk_mau"),  # 7 days + "up to 22 further days" (EV-0019)
-        ({0}, 30, "dormant"),
+        ({0}, 6, "at_risk_wau"),  # inactive today, active in one of the prior 6 days (EV-0013)
+        ({0}, 7, "at_risk_mau"),  # inactive in the past 7 days (EV-0013)
+        ({0}, 29, "at_risk_mau"),  # 6 days and 23 more (EV-0013); 7 and 22 in EV-0019
+        ({0}, 30, "dormant"),  # "inactive for at least 30 days" (EV-0019)
     ],
 )
 def test_lifecycle_state_follows_duolingos_growth_model(
     active: set[int], today: int, expected: str
 ) -> None:
     assert lifecycle_state({day(n) for n in active}, day(today)) == expected
+
+
+@pytest.mark.parametrize("gap", range(2, 45))
+def test_a_return_takes_its_state_from_the_state_of_the_day_before(gap: int) -> None:
+    # Duolingo's formulas move a user who was at risk WAU the day before and is active today to
+    # current, one who was at risk MAU to reactivated and a dormant one to resurrected, and
+    # have no other move for a return (EV-0263). So the day boundaries must leave no seam.
+    back = {"at_risk_wau": "current", "at_risk_mau": "reactivated", "dormant": "resurrected"}
+    before = lifecycle_state({day(0)}, day(gap - 1))
+    assert lifecycle_state({day(0), day(gap)}, day(gap)) == back[before]
