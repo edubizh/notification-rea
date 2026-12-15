@@ -236,7 +236,7 @@ notifications:
     heads-up when that alarm was delivered, 43 minutes after its time and inside its window of 45
     (EV-0262; one alarm, on an emulator). What the count ran from is open between at least three
     readings (inferred; the arithmetic is in Q-059's answer): the trial user's creation and the
-    lesson were nine minutes apart, in the one session in which the app was ever open, and the
+    lesson were nine minutes apart, in the install's one session before 2026-12-15, and the
     notice's day is the eighth after them (EV-0126, EV-0127, EV-0259); the app last wrote its copy
     of the user at 20:01:34 on the first day without a lesson, and the notice's first send is seven
     days less one hour after that, to within a second (EV-0135, EV-0244, EV-0259, EV-0260); and the
@@ -741,11 +741,12 @@ notifications:
   trigger: >-
     The end of the calendar year (EV-0058, EV-0050). On our one Android install, a trial user with one
     lesson and six days away, the server sent a push of type year_in_review (EV-0243), and a second
-    of that type on 2026-12-14, four days after the stop notice; each was received once (EV-0302).
+    of that type on 2026-12-14, about four days after the stop notice; each was received once (EV-0243,
+    EV-0302).
   timing: >-
     December. It began as an email in December 2019 and is now an in-app experience with an email and
-    a push version (EV-0058, EV-0050). Our install's first push was sent at 19:47:41 US Eastern on
-    2026-12-08, once, with none of the six repeats a practice push gets, and 13 minutes after another
+    a push version (EV-0058, EV-0050). Our install's first push had a send time of 19:47:41 US Eastern
+    on 2026-12-08 and was received once, with none of the six repeats a practice push gets, and 13 minutes after another
     push had gone out (EV-0243). The second had a send time of 18:02:26 on 2026-12-14, 5 days and 22
     hours later and 95 hours after the stop notice's first send, and was received once, with
     retry_count 0. Each payload names a scheduled time on a quarter hour in UTC, 21:45:00 on 12-08
@@ -753,16 +754,16 @@ notifications:
     (EV-0302).
   conditions:
   - 'Sent to a user who had done one lesson and had not opened the app for six days (one install, EV-0243). Who is chosen is not known.'
-  - 'Sent again to the same install, twelve days away and four days after the stop notice, while no practice push was received (one install, EV-0259, EV-0302). Its campaign is named "Reminder Push - New App - Group 2", so it is the campaign''s reminder by its name (inferred from EV-0302). What "New App" and "Group 2" mean is not known.'
+  - 'Sent again to the same install, twelve days away and four days after the stop notice, while no practice push was received (one install, EV-0259, EV-0302). It came from a second campaign of the same project (id 5154 beside 5113, sample 9827 beside 9782), named "Reminder Push - New App - Group 2", so it is a reminder by that name only (inferred from EV-0302); whether its audience is the first campaign''s is not shown. What "New App" and "Group 2" mean is not known.'
   payload_fields: [type, title, body, deeplink, resend_driver, notif_grouping_condition, stale_notif_condition, should_track_v2]
   android_channel: duolingo
   copy_examples:
-  - 'Your 2026 stats are in / Celebrate your best streak, how long you spent learning, and so much more! (EV-0243)'
+  - 'Your 2026 stats are in 🥳 / Celebrate your best streak, how long you spent learning, and so much more! (EV-0243)'
   - 'You did WHAT in 2026?? 🤯 / See what you accomplished in your Year in Review! (the second push, sent 2026-12-14; EV-0302)'
   deep_link: 'https://www.duolingo.com/year-in-review/2026?via=push (EV-0243, EV-0302)'
   psych_levers: [fresh_start, social_proof]
   confidence: observed
-  evidence: [EV-0058, EV-0050, EV-0243, EV-0244, EV-0253, EV-0069, EV-0302, EV-0303]
+  evidence: [EV-0058, EV-0050, EV-0243, EV-0244, EV-0253, EV-0069, EV-0156, EV-0302, EV-0303, EV-0306, EV-0307]
   open_questions: [Q-051, Q-052]
   notes: >-
     The retention lead names it as a way to reach people who used the app "for a few days in April"
@@ -771,14 +772,21 @@ notifications:
     the same 19 keys and the same link, and their tracking fields name one project, "Year in Review -
     2026", and two campaigns, "Yir 2026 - New App - Push - Group 2" (id 5113) for the first and
     "Reminder Push - New App - Group 2" (id 5154) for the second; the first says resend_driver
-    backend, the second client (EV-0302). For the second the phone set its one-hour follow-up, as
-    client asks, and Android's log has no heads-up line for it (EV-0303). The email and the in-app version are
+    backend, the second client (EV-0302); their sample ids differ, 9782 and 9827 (EV-0302). For the
+    second the phone set its one-hour follow-up (EV-0303), as `client` asks by the code (EV-0156),
+    and Android's log has no heads-up line for it (EV-0303). The email and the in-app version are
     published only (EV-0058, EV-0050). The type string is not among the 65 push types of the app
-    version on the phone (EV-0069): the phone showed it on the General channel, with no button, as
-    it does with a made-up type string of our own (EV-0244, EV-0253); that both take the code's
-    default path is inferred from those two and from the enum's default (EV-0069). So a campaign
-    like this seems to need no app update (inferred from EV-0069, EV-0244, EV-0253). The push links
-    to the web year in review, not into the app.
+    version on the phone (EV-0069). The phone posted both on the General channel (duolingo,
+    importance 3), with no button, as it posts a made-up type string of our own (EV-0244, EV-0253,
+    EV-0303). They differ: Android alerted for the second, and the phone's own follow-up posted it
+    again with a new alert (EV-0303, EV-0306); the first was muted as recently noisy among the 64
+    deliveries of 12-09 (EV-0244). That `year_in_review` and our made-up type take the code's default
+    path is inferred from EV-0069, EV-0253 and EV-0303 (the type is not among the kinds the build
+    names, and the notification of `year_in_review` has the raw type string as its tag). So a campaign like this seems to
+    need no app update (inferred from EV-0069, EV-0244, EV-0253). Both pushes carry the deeplink
+    https://www.duolingo.com/year-in-review/2026?via=push (EV-0302); the build's manifest claims that
+    path prefix as a verified app link for its launch activity (EV-0307). Nothing was tapped, so
+    where a tap leads is not observed (EV-0243, EV-0302, EV-0307).
 - id: N-WELCOME-EMAIL
   name: Welcome email
   surfaces: [email]

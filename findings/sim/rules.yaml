@@ -384,7 +384,9 @@ rules:
     install stores (EV-0118). On that install it was sent on each day through the seventh
     without a lesson, at 17:15 on that day, beside the second flagged push of
     R-CHURN-PREVENTION-SECOND (EV-0243), and none was received that was sent from 2026-12-10,
-    the day of the stop notice, to 21:11 on 2026-12-12, when the queue was read (EV-0259): that is what the
+    the day of the stop notice, to 21:11 on 2026-12-12, when the queue was read (EV-0259), nor, by
+    the read of 2026-12-15, any with a send time in the 103 hours and 52 minutes from the notice's
+    first send to the reconnect at 02:54:24 on 12-15 (EV-0302): that is what the
     rule gives on the stop day that the scenario q055-install states. Whether the rule that
     stops the reminders stops this push too, or another one, is not known. Who gets it is
     not known. That install was a new trial user with one lesson, so the profile key
@@ -415,7 +417,9 @@ rules:
     and either the streak saver, while there was a streak to save, or this push (EV-0131,
     EV-0134, EV-0243); one campaign push on the sixth day is beside that count. Its hour is a stand-in on a half-hour grid. Like the first one it is taken to end
     with the reminders. On the install it did: one on the seventh day (EV-0243), and none
-    received from the eighth, the day of the stop notice (EV-0259). Who gets it is
+    received from the eighth, the day of the stop notice, to the read of 21:11 on 2026-12-12
+    (EV-0259), nor, by the read of 2026-12-15, any with a send time up to the reconnect at
+    02:54:24 on 12-15 (EV-0302). Who gets it is
     not known, so it sits behind the same profile key. One of the four carried a two-hour timer
     and the words "Claim a bonus chest with a quick lesson!" (EV-0243); the simulator does not
     model what a push says.

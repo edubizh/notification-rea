@@ -2221,3 +2221,46 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q083-reconnect-20261215/state/q083-follow-up.md
   sha256: d89996075bb4c106049e301e60b05d4fd44b588450031049d148c72afa389a2a
   collected_by: claim-auditor
+- id: EV-0307
+  kind: apk-resource
+  title: 'Manifest of 6.106.7: LaunchActivity''s verified https filter for www.duolingo.com claims the
+    path prefix /year-in-review (Q-083)'
+  collected: '2026-12-15'
+  source: base.apk of 6.106.7 (2508), AndroidManifest.xml as decoded in the jadx resources tree (workspace/android/6.106.7-2508/jadx/resources/AndroidManifest.xml),
+    lines 207 to 331; read with grep and awk on 2026-12-15
+  summary: 'In the decoded manifest of 6.106.7 (2508) the activity com.duolingo.splash.LaunchActivity
+    (exported) has an intent filter with android:autoVerify true, action VIEW, categories DEFAULT and
+    BROWSABLE, scheme https, 25 host lines (www.duolingo.com first) and 26 path-prefix lines, one of them
+    /year-in-review (line 307; the string occurs once in the file). The manifest also declares three activities
+    under com.duolingo.feature.yearinreview (a debug activity, YearInReviewReportActivity, YearInReviewTieredChestActivity).
+    So an https link to www.duolingo.com/year-in-review/... is a link this build asks Android to open
+    in the app. Limits: this is the declaration only. Whether Android had verified the link for the test
+    install was not read; what the app does with a push''s deeplink key is the app''s own code and was
+    not read here; no year_in_review notification was tapped on any install, so where a tap leads (the
+    app''s screen or the web page) is not observed.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-audit-20261215/manifest-year-in-review-filter.txt
+  sha256: f0d08634eeda95361fd62b38d5d1169cb39447bfefd6f22215d06dac70b2f7a5
+  collected_by: chief
+- id: EV-0308
+  kind: apk-static
+  title: 'Android 6.106.7: LapsedInfoResponse holds two long fields, lastReactivationTimeEpochSeconds
+    and lastResurrectionTimeEpochSeconds (Q-083)'
+  collected: '2026-12-15'
+  source: base.apk of 6.106.7 (2508), smali decoded with apktool for Q-045 (workspace/android/6.106.7-2508/q045-smali/apktool/smali/com/duolingo/data/lapsedinfo/LapsedInfoResponse.smali);
+    read with grep on 2026-12-15
+  summary: 'Read in smali, one class. com.duolingo.data.lapsedinfo.LapsedInfoResponse has two instance
+    fields, a and b, both long, and its toString builds the text LapsedInfoResponse(lastReactivationTimeEpochSeconds=...,
+    lastResurrectionTimeEpochSeconds=...), so by the class''s own strings the first is a last reactivation
+    time and the second a last resurrection time, each in epoch seconds. EV-0213 reads the second in the
+    re-ask counter''s reset. Limits: the class name says it is a response, so the values are taken to
+    come from the server (not traced here); where the app reads the first field, what the server puts
+    into either, and whether either picks the welcome screen at an open were not read; the values stored
+    on the test installs were not read (the open of 2026-12-15 wrote datastore records named LapsedInfo
+    and ResurrectedOnboardingState, EV-0304, contents not read).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-audit-20261215/lapsedinfo-response-fields.txt
+  sha256: a470fe74858812646b0225b6fdd846962d8bef3c907c229640a943408f157ef3
+  collected_by: chief

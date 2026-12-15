@@ -3437,18 +3437,19 @@ evidence:
     20:21:35 ''Lily''; 12-09 17:15:41 ''I’m begging you'', 18:32:26 ''I’m not above begging'', 20:41:52
     ''Lily''. Eight of the nine carry a communication object (name, avatar URL): Lily, with a Lily avatar,
     in the two titled Lily; its own title with a face named monster, red_eyes, big_eyes or eyebrow in
-    six; none in the 19:32:32 push. (3) One year_in_review push, received once (sent 19:47:41 on 12-08),
-    with a deeplink to the web year in review. (4) No streak_saver, and no push whose words say that reminders
-    stop; the last (20:41:52 on 12-09) is shaped as a message from Lily: ''I have a question. Are you
-    ever coming back to practice Spanish?''. (5) resend_driver is backend in the six practice pushes of
-    12-07 and 12-08 and in year_in_review, and client in the three of 12-09; between the evening pushes
-    of 12-08 and 12-09 it is the only key that differs besides words, ids and times. (6) From 12-07 the
-    same eight carry an actions key naming one button, Start lesson (duolingo://lesson); the 19:32:32
-    one instead carries client_hint arwau_live_prize and a timer of 7200 seconds with ''Claim a bonus
-    chest with a quick lesson!''. (7) Two template ids came twice: Lily''s ''You still doing this?'' (12-06,
-    12-08) and ''I''m begging you'' (12-07 17:34, 12-09 17:15). (8) All 64 have a lifetime of 28 days
-    and normal priority; none carries intendedReceiveDate. The eighth day without a lesson (12-10) was
-    not read.'
+    six; none in the 19:32:32 push. (3) One year_in_review push, title ''Your 2026 stats are in 🥳'' (queue
+    table, the row of 12-08 19:47:41), received once (sent 19:47:41 on 12-08), with the deeplink https://www.duolingo.com/year-in-review/2026?via=push
+    (not tapped; where a tap leads was not read, and the build''s manifest claims that path as an app
+    link, EV-0307). (4) No streak_saver, and no push whose words say that reminders stop; the last (20:41:52
+    on 12-09) is shaped as a message from Lily: ''I have a question. Are you ever coming back to practice
+    Spanish?''. (5) resend_driver is backend in the six practice pushes of 12-07 and 12-08 and in year_in_review,
+    and client in the three of 12-09; between the evening pushes of 12-08 and 12-09 it is the only key
+    that differs besides words, ids and times. (6) From 12-07 the same eight carry an actions key naming
+    one button, Start lesson (duolingo://lesson); the 19:32:32 one instead carries client_hint arwau_live_prize
+    and a timer of 7200 seconds with ''Claim a bonus chest with a quick lesson!''. (7) Two template ids
+    came twice: Lily''s ''You still doing this?'' (12-06, 12-08) and ''I''m begging you'' (12-07 17:34,
+    12-09 17:15). (8) All 64 have a lifetime of 28 days and normal priority; none carries intendedReceiveDate.
+    The eighth day without a lesson (12-10) was not read.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q058-reconnect-20261209/state/q058-queue.md

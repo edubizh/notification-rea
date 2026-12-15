@@ -22,7 +22,7 @@ The hard thinking stays with Fable in the main thread. Gathering and checking ev
    - Update the question's status and answer.
 5. **Check.** `make check` must be green.
 6. **Commit and push.** Use one commit per slice, with a conventional message (`findings(android): FCM payload schema v0 (Q-032)`). Commit as Eli Dubizh only.
-7. **Update `STATUS.md`:** add a session-log line, update the next step, and add any blockers or Eli-asks. These changes go in the same commit as the slice, or in the next one.
+7. **Update `STATUS.md`:** add a session-log line, update the next step, and add any blockers or Eli-asks. These changes go in the same commit as the slice, or in the next one. The board holds one handoff note, the last session's, and a Now / Next of the phase and the next slices: the SessionStart hook prints 9,000 characters, and a kickoff reads the file whole. Move the note before it, and anything else that is over, to `docs/status-archive.md` with `scripts/status-archive.py "HEADING" FROM-TO …`, which moves line ranges unchanged and refuses a move that would lose a line. A procedure that later sessions need goes into `docs/`, not into a handoff note.
 8. **Hand back.** Post a short visible progress note in the chat. Eli wants to see progress often, not after one long silent run.
 
 ## Context budget rules

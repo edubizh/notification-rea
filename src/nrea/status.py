@@ -9,6 +9,14 @@ from nrea import registry, yamlio
 from nrea.paths import RepoPaths
 
 PHASES = ("P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8")
+# A question's text grows with every dated correction. The summary shows its start only: the
+# SessionStart hook cuts its whole output at 9,000 characters, and the board's handoff comes last.
+QUESTION_WIDTH = 220
+
+
+def _short(text: str) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= QUESTION_WIDTH else text[: QUESTION_WIDTH - 1].rstrip() + "…"
 
 
 def _safe(path_loader: Any, key: str) -> list[dict[str, Any]]:
@@ -56,7 +64,8 @@ def summary(paths: RepoPaths) -> str:
     if over:
         lines += ["", "AT/OVER BUDGET (decide now: answer-with-best-evidence, park, or re-budget):"]
         lines += [
-            f"  {q['id']} [{q['phase']}] {q['spent_slices']}/{q['budget_slices']} {q['question']}"
+            f"  {q['id']} [{q['phase']}] {q['spent_slices']}/{q['budget_slices']} "
+            f"{_short(q['question'])}"
             for q in over
         ]
 
@@ -74,7 +83,7 @@ def summary(paths: RepoPaths) -> str:
         lines += ["", "NEXT UP:"]
         lines += [
             f"  {q['id']} [{q['phase']}/{q.get('priority', 'should')}] {q['status']}: "
-            f"{q['question']}"
+            f"{_short(q['question'])}"
             for q in nxt
         ]
     lines += _watch_lines(paths)

@@ -120,9 +120,9 @@ sends:
   rule: null
   sent: 1
   gap: >-
-    A campaign push, "Your 2026 stats are in", sent once and not repeated to the phone that was
-    off. One push to one install: data only, no rule. The phone showed it on the channel
-    `duolingo` (EV-0244).
+    A campaign push, "Your 2026 stats are in 🥳", received once, with none of the
+    repeats a practice push got while the phone was off. One push to one install: data only, no
+    rule. The phone posted it on the channel `duolingo` (EV-0244).
   evidence: [EV-0243]
 - day: 6
   at: '20:21:35'
@@ -229,7 +229,7 @@ reconnects:
   gap: >-
     Fed the observed send times, the delivery rules give the phone's 64 messages and 16 posts
     exactly: nine silent re-posts sent once, which post nothing, nine practice pushes sent six
-    times each and one campaign push sent once. The posting rule was read from the reconnect of
+    times each and one campaign push received once. The posting rule was read from the reconnect of
     12-06, so this one tests it. Since the scenario states its stop day, its own run has the
     nine re-posts and the nine practice pushes as well; it has no campaign push, so one message
     fewer, and its ladders do not interleave, so it posts each of the nine once.

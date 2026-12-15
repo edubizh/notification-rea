@@ -72,6 +72,18 @@ scripts/harvest-watch.sh emulator-5554 workspace/<dir>/watch 16
 - To stop: `scripts/harvest-rig.sh stop`, then `adb shell reboot -p` for a clean power-off. Do not open the app, and never `am force-stop` it.
 - The phone drops a `practice` push meant for another day and a `streak_saver` before 20:00 (`findings/android/README.md`), so a push that Firebase delivers late may never show. The emulator has to be online when the server sends.
 
+### A short reconnect, step by step
+
+One read of Firebase's queue takes about 25 minutes, 15 of them online. The reads of 2026-12-09, 12-12 and 12-15 went this way (`workspace/android/6.106.7-2508/q083-reconnect-20261215/watch/watch-log-to-0314.txt`). It is the first device step of its session, with the Mac on AC power and quiet.
+
+1. Check power and the disk (a snapshot costs about 2.3 GiB). `EMU_HOLD_NET=1 scripts/emulator.sh start duo-root`. A cold boot takes the Mac's clock.
+2. Prove which state is live before any network: the write times of the app's own files (`stat` as root, names masked) against the last power-off and the last snapshot. The boot itself rewrites some files.
+3. `adb shell "su 0 /data/local/tmp/frida-server -D"`, then `scripts/harvest-rig.sh start workspace/android/6.106.7-2508/<new folder> 2`. Check that `processes hooked` is above 0, and the clock and zone lines. `scripts/clock-run.sh dump <folder> baseline-offline`.
+4. Write the expectation into `watch/watch.log`, each branch whole and with its count of messages, in a command of its own. A minute later, `scripts/emulator.sh net on`.
+5. Stay 15 minutes and open nothing. Read with `scripts/harvest-events.py --payload`, the app's own lines (`grep 'Growth - Notifications'` through the id mask) and Android's event log.
+6. `scripts/emulator.sh net off`, a dump, a snapshot in airplane mode if the disk allows, `scripts/harvest-rig.sh stop`, `adb shell reboot -p`. If the read left an alarm of the app pending and no snapshot was saved, leave the phone up, offline, until the alarm has fired.
+7. Make the masked copy of the log again at the end, freeze the watch log's lines for the evidence entry, and have a checker register what the record says.
+
 `duo-root` as first booted on 2026-11-30 [observed: EV-0032]: Android 13 (API 33), a userdebug build, arm64 only, 1080x2400 at 420 dpi, Google Play services 23.18.18 present, `adb root` works, cold boot in about 21 seconds. Nothing seen would stop Firebase Cloud Messaging, but no app has received a push on it yet. `scripts/emulator.sh start` sets the device to the Mac's timezone (or to `EMU_TZ`) and turns the automatic zone off, because the image otherwise runs on GMT ("The zone", above). A snapshot named `p0-clean` holds the state before any app was installed.
 
 ## What Eli does

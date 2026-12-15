@@ -95,14 +95,16 @@ LEFT_OUT = (
     "comes back: the transitions into `reactivated` and `resurrected` in the table of "
     "transitions. What our two installs showed came at opens of the app with no lesson: two "
     "offline and with the device's clock moved forward, and a third, on 2026-12-15, online "
-    "and on the real clock [observed: EV-0304]. None of the three was a lesson, so by the "
-    "model's own definition no install changed state. One showed "
+    "and on the real clock [observed: EV-0304]. None of the three included a lesson, so by "
+    "the model's own definition no install changed state. One install showed "
     '"Am I dreaming? You came back!" with the button "LET\'S GO!" at an open 31 days after '
     # The app's string has a typographic apostrophe, kept as it is.
     'its one lesson [observed: EV-0147]. The other showed "Welcome back! It’s so good to see '  # noqa: RUF001
     'you again!" with the button "START MINI REVIEW" at an open 14 days and 17 hours after '
     "its sign-up's asks and 8 days after an earlier open, and closing that screen led to the "
-    "ask to create a profile [observed: EV-0150]. Both texts are in the app's code "
+    "ask to create a profile [observed: EV-0150]. The third open, of the first install 13 "
+    'days after its lesson, showed the same "Welcome back!" screen, and closing it led to '
+    "the home screen with no profile ask [observed: EV-0304]. Both texts are in the app's code "
     "[confirmed: EV-0214]; what picks between the two screens was not read. After the first "
     "of these opens the icon's checks ran again on seven evenings, which the icon rule covers "
     "[observed: EV-0147]. The model counts only a lesson as activity. The app's own names "

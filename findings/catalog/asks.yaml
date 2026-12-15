@@ -662,7 +662,7 @@ asks:
     trial user that the server already knew, without a profile (EV-0118).
   psych_levers: [the profile is asked for after the first lesson and the first streak (something to lose), in both walks every notification ask came before the profile was offered]
   confidence: observed
-  evidence: [EV-0112, EV-0116, EV-0118, EV-0150, EV-0214, EV-0304]
+  evidence: [EV-0112, EV-0116, EV-0118, EV-0150, EV-0214, EV-0304, EV-0147, EV-0019]
   notes: >-
     Two walks on 2026-12-02; neither created a profile, so an email address was never asked for and no
     email opt-in was seen. The web's counterpart is the sign-up that follows its onboarding
@@ -678,11 +678,16 @@ asks:
     info is inferred [inferred from EV-0214]. An open at 6.7 days, on the real clock, had shown
     neither. On 2026-12-15 the yes install, opened online on the real clock 13 days after its one
     lesson, showed the same "Welcome back!" screen in ReactivatedWelcomeActivity, and there the cross
-    led to the home screen, with no profile ask (EV-0304). An older state of that install, opened 31
-    days after its lesson, had shown "Am I dreaming? You came back!" (EV-0147). So the install is not
-    what picks the screen, since one install showed both; the days away fit, 6.7 with no welcome, 8
-    and 13 with this one, 31 with the other, and so do the boundaries of Duolingo's states at a week
-    and at 30 days [inferred from EV-0019, EV-0147, EV-0150, EV-0213, EV-0214, EV-0304]. Four opens
+    led to the home screen, with no profile ask (EV-0304). An older state of that install, opened
+    offline from its day-1 snapshot with the clock moved to 31 days after its lesson, had shown "Am I
+    dreaming? You came back!" (EV-0147). So a choice fixed per install is unlikely, but the two opens
+    differ in more than the days away (offline with a moved clock, online on the real clock), and what
+    picks the screen is not isolated [inferred from EV-0147, EV-0304]. Each count has its own measure:
+    no welcome at 6.7 days after the asks (EV-0150); this one at 8 days after that offline open, 14.7
+    after the asks (EV-0150), and at 13 days after the lesson (EV-0304); the other at 31 days after the
+    lesson by a moved clock (EV-0147). They fit a boundary between 6.7 and 8 days and one between 13
+    (or 14.7) and 31; Duolingo's states at a week and at 30 days are its growth metrics, not shown to
+    be the client's rule [inferred from EV-0019, EV-0147, EV-0150, EV-0304]. Four opens
     on two installs, three of them offline in clock runs. Why the profile ask followed on the no
     install and not on the yes install is not known.
 - id: A-ANDROID-SESSION-END-TURN-ON
