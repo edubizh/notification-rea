@@ -2028,3 +2028,196 @@ evidence:
   artifact: workspace/web/q084/read-20261214-evening/rig-log-to-2332.txt
   sha256: 0874abfc71aab22275ed5ba5f2508e4fae149448e69f76159f313719db6903b1
   collected_by: claim-auditor
+- id: EV-0302
+  kind: device-observation
+  title: 'Reconnect of 2026-12-15: Firebase''s queue of 12-12 21:26 to 12-15 02:54, 3 received; a second
+    year_in_review push, two silent, no practice push (Q-083)'
+  collected: '2026-12-15'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q083-reconnect-20261215; scripts/harvest-rig.sh
+    with observe-only Frida hooks read by scripts/harvest-events.py --payload (timeline-payload-first.txt,
+    ids masked); the first year_in_review push from q058-reconnect-20261209 event 202; checked in state/q083-check.md
+  summary: 'ONE install (the yes install: a trial user, one lesson on 2026-12-02 at 03:07, never opened
+    since until this run), read on the real clock (no clock move; device clock 0 to -1 s from the Mac''s)
+    on an emulator (duo-root, Android 13). The phone had been offline since 21:26:22 on 2026-12-12 and
+    off since 23:00:19 (EV-0262); cold boot at 02:52:00 on 2026-12-15 with the network held; online from
+    02:54:24 to 03:09:24 US Eastern, 53 h 28 min 2 s after going offline and 103 h 52 min 49 s after the
+    stop notice''s first send (19:01:35 on 12-10, EV-0259); nothing opened or tapped. Firebase delivered
+    3 messages at 02:54:28 and 02:54:29, 3 distinct pushes, each received once with retry_count 0, and
+    nothing more in the 15 minutes. (1) A silent_tracking_push sent at 02:05:55 on 12-13 and (2) one sent
+    at 06:38:46 on 12-14 (07:05:55 and 11:38:46 UTC), each with the same 15 keys as the one of 12-12 (no
+    title, body, timezone or resend_driver; track is_silent true), 14 h 4 min 50 s and 28 h 32 min 51
+    s after the one before, not near 12:01. (3) A year_in_review push, title ''You did WHAT in 2026??
+    🤯'', body ''See what you accomplished in your Year in Review!'', deeplink https://www.duolingo.com/year-in-review/2026?via=push,
+    google.sent_time 18:02:26 on 12-14 (23:02:26 UTC), resend_driver client, google.ttl 2419200, priority
+    normal; its track ''notification received'' has campaign_id 5154, campaign_name and sample_name ''Reminder
+    Push - New App - Group 2'', sample_id 9827, project_id 338 ''Year in Review - 2026'' (two trailing
+    spaces), scheduled_send_time 17:15:00 and notification_send_time 17:28:51 EST; Firebase''s send time
+    is 47 min 26 s after the scheduled time. Beside the first year_in_review push to this install (sent
+    19:47:41 on 12-08, read on 12-09, EV-0243): the same 19 keys, deeplink and project; other words, campaign
+    5113 ''Yir 2026 - New App - Push - Group 2'', sample 9782, resend_driver backend; 5 d 22 h 14 min
+    45 s apart. Not received: any practice push (with or without the churn-prevention flag), a second
+    passive_aggressive push, streak_saver, remove_and_resend_silent, a delivery without a type. With EV-0259:
+    no practice push with a send time from 19:01:35 on 12-10 to 02:54:24 on 12-15 was received. Limits:
+    this is what was received, not what was sent; a push with a lifetime shorter than its wait would have
+    expired unseen (the three carried 28 days); one install on an emulator; that no queue was dropped
+    rests on one absent signal. Checked against the run''s files by the claim-auditor (state/q083-check.md).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-reconnect-20261215/state/q083-queue.md
+  sha256: 64747daeda8c11ff6da58f5c83f938f0ff1ef9cb723698864010fb1d18d68b5c
+  collected_by: claim-auditor
+- id: EV-0303
+  kind: device-observation
+  title: 'Reconnect of 2026-12-15, the phone: year_in_review posted on channel duolingo (importance 3),
+    one alert, no heads-up, no button, follow-up set (Q-083)'
+  collected: '2026-12-15'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q083-reconnect-20261215; observe-only
+    Frida hooks, dumpsys notification, alarm, jobs and package in dumps 01 to 03, the device's log read
+    through the id mask (masked/logcat-to-0314.txt), stat listings writes-online.txt and state/last-writes-before-boot.txt;
+    checked in state/q083-check.md
+  summary: 'ONE install (the yes install: a trial user, one lesson on 2026-12-02, never opened since),
+    the reconnect of 2026-12-15 (online 02:54:24 to 03:09:24 US Eastern, real clock, emulator duo-root,
+    Android 13; nothing opened or tapped, the shade not pulled). Before the network, a minute after a
+    cold boot (dump of 02:53:20): no alarm of the app, an empty shade, no launcher alias (the default
+    icon); WorkManager held ExpireStalePushesDaily due 12-16 02:52:14 and five housekeeping workers. The
+    hooks saw at 02:54:29 one channel creation (duolingo, importance 3) and two notify calls, tag year_in_review
+    id 0 with the push''s title and text and its group summary id -1; nothing for the two silent_tracking_push.
+    Android''s log has notification_enqueue at 02:54:29.446 (id 0) and .453 (id -1), channel duolingo,
+    vis=PRIVATE; notification_alert [0|com.duolingo|0|year_in_review|10176,0,1,0] at 02:54:29.717; the
+    summary muted as recently noisy. No sysui_heads_up_status line for any package in the whole log of
+    02:52:03 to 03:14:28, and the record of id 0 has airtimeCount=0 and airtimeMs=0 (the stop notice of
+    12-12 was a heads-up for 5.7 s, EV-0260). The record of id 0 (dump of 02:56:46): importance 3 (DEFAULT)
+    on the channel duolingo named General, flags=0x18, BigTextStyle, vis PRIVATE, no category line, no
+    action button, a timeout field of 1970-01-03 00:00:00 (the field EV-0260 reads as 48 hours), the default
+    sound, no vibration. App log 02:54:31.469 ''Scheduled ONE_HOUR follow-up notification at 2026-12-15T08:54:30.430029Z
+    (exact=false)''; the dumps of 02:56 and 03:09 hold one alarm of the app, RTC_WAKEUP SHOW_FOLLOW_UP_NOTIFICATION
+    for 03:54:30.430 with a window of +44m59s, no icon alarm, no launcher alias. Files written while online:
+    the HTTP cache, user_streak_states.json and xpSummaries.json (02:54:28), the Notifications datastore
+    and WorkManager''s database (02:54:29), a phenotype file (02:54:34), the datatransport store (02:55:12);
+    not written: the app''s copy of the user (last 12-03 20:01:34) and experiments.json (12-09 22:55:10);
+    on 12-12 user_streak_states.json had not been written. Airplane mode on at 03:09:24; the snapshot
+    q083-day13-offline saved by 03:10:06 with the notification in the shade and its alarm pending. Limits:
+    read from dumps and the log, not the screen; a listing by write time cannot show files the boot rewrote;
+    whether the follow-up posts again was not yet read; one install, an emulator. Checked by the claim-auditor
+    (state/q083-check.md).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-reconnect-20261215/state/q083-phone-notes.md
+  sha256: 249866fdc7eef7b24eb166b6eb143d07641b7658b20689afc30651b921959af7
+  collected_by: claim-auditor
+- id: EV-0304
+  kind: device-observation
+  title: 'One open without a lesson on day 13 (2026-12-15, online): ReactivatedWelcomeActivity, START
+    MINI REVIEW declined by its X; icon alarm set; no push (Q-083)'
+  collected: '2026-12-15'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q083-reconnect-20261215; the
+    device agent's record state/q083-open.md with open/01-first, 02-after-close, 03-home-settled (.xml,
+    .png); the phone's side in state/q083-open-phone.md (hook events 52 to 83, dump 04-offline-after-open,
+    masked/logcat-to-0314.txt, writes-open.txt); checked in state/q083-check.md
+  summary: 'ONE install (the yes install: a trial user, one lesson on 2026-12-02, never opened since),
+    the thirteenth day without a lesson, one open on the real clock on an emulator (duo-root, Android
+    13), online from 03:10:35 to 03:13:53 on 2026-12-15 US Eastern, from the snapshot q083-day13-offline.
+    The launch was an adb am start of LoginActivity at 03:11:36.686 (from uid 2000); Android had killed
+    the app''s idle process 2097 (''empty #17'', adj 975) at 03:11:31.286 and started process 6657 for
+    the launch at 03:11:36.714. At 03:11:39.907 the app itself started onboarding.reactivation.ReactivatedWelcomeActivity
+    (displayed 03:11:40.220): an owl, the title ''Welcome back! It’s so good to see you again!'' (a U+2019
+    apostrophe), one button ''START MINI REVIEW'', and a close X (closeButton, no text, no content description).
+    The X was tapped at 03:11:51, the one tap; the home screen followed (LoginActivity, Learn tab): ''SECTION
+    1, UNIT 1'' / ''Order at a café'' with START on the first node; a badge ''Duo’s Pokémon Party'' with
+    ''6 days'' (rewardsRoadPartnerEventFab); a Year in Review button (yearInReviewFab) with ''2026'';
+    streak ''0'' (''0 day streak''); a counter ''25'' in a container whose content description reads ''520
+    gems'' (as dumped). No permission dialog, profile or sign-in ask, purchase, streak repair or other
+    popup in the three dumps. HOME at 03:12:17.846. No lesson, review or practice was started (no such
+    activity in the log). The phone''s side: at 03:11:40 the app set LOST_STREAK_APP_ICON_UPDATE for 21:00:30
+    (RTC_WAKEUP, window 60 min) and APPWIDGET_UPDATE_REQUESTED for 00:27:00 on 12-16 (RTC, window 60 min),
+    and made a PendingIntent for STREAK_ALARM_FIRE with no alarm of that action in the dump of 03:13:56.
+    It wrote 273 files from 03:11:37 to 03:13:49, among them its copy of the user at 03:11:40 (the first
+    since 12-03 20:01:34), experiments.json (03:11:39), user_streak_states.json, pref_name_fcm.xml and
+    datastore records named LapsedInfo, FallbackLapsedInfo, ResurrectedOnboardingState, LapsedUserBannerState
+    and tomorrow_return_probability (contents not read). At 03:13:56 the year_in_review notification and
+    its group summary were still in the shade and its follow-up alarm for 03:54:30 still pending; the
+    log has no notification enqueue or cancel of the app after 02:54:29. No push was received in the 3
+    min 18 s online. Limits: one open, one install, an emulator; that the activity is a reactivation flow
+    is read from its class name (inferred); whether the reminders return after this open is for a later
+    read. Details in state/q083-open-phone.md; checked by the claim-auditor (state/q083-check.md).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-reconnect-20261215/state/q083-open.md
+  sha256: 72df3264310cbcdf0459a747cd28c799c84e4ee5a5bc1a3cd2c2131c50529342
+  collected_by: claim-auditor
+- id: EV-0305
+  kind: device-observation
+  title: 'Q-083 legs of 2026-12-15: the expectations written before each leg beside the outcomes (A to
+    E for the queue, O1 to O3 for the open)'
+  collected: '2026-12-15'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q083-reconnect-20261215; watch/watch-log-to-0314.txt
+    (frozen copy of the watch log to 03:14), outcomes from state/q083-queue.md and state/q083-open-phone.md;
+    checked in state/q083-check.md
+  summary: 'ONE install (the yes install: a trial user, one lesson on 2026-12-02), the two legs of 2026-12-15
+    (US Eastern, real clock, an emulator). The watch log holds five expectation lines stamped 02:54:19,
+    five seconds before the net-on note of 02:54:24, and four (O1 to O4) stamped 03:10:35, the same second
+    as the net-on note of the second leg and above it (that note reads the device clock at 03:10:34).
+    Outcomes, judged against each line as written and against what was received: A (the pause holds; no
+    message with a title or body first sent in the window; 0 to 3 messages, each a silent_tracking_push;
+    the phone posts nothing, sets no alarm, keeps the default icon) FAILED, a year_in_review push with
+    title and body arrived, the 3 messages were not all silent, the phone posted and set its follow-up
+    alarm; the default icon held; two silent pushes came, one on 12-13 and one on 12-14, not near 12:01.
+    B (practice pushes return by the calendar on 12-13 or 12-14, after the 2024 log of EV-0053) FAILED,
+    no practice push received. C (the contact of 12-12 counted as a return) FAILED, no practice push received.
+    D (a kind with words that is no practice reminder, a campaign named first, alone or with B or C) HELD
+    alone, the campaign push year_in_review. E (a dropped queue) did not occur, as expected. The chief''s
+    order of belief was A, then B or C, then D alone. O1 (a welcome-back screen first; online a review
+    offer, a profile ask or a year-in-review entry may be added; the open ends on the home screen; no
+    lesson) HELD, welcome back with START MINI REVIEW, no profile ask, the year-in-review button on the
+    home screen, an event badge not expected. O2 (the app writes its copy of the user and its experiments
+    file and sets a lost-streak icon alarm for this evening) HELD; of its two branches only the first
+    half of (a) is seen, the notification and its follow-up alarm stayed through the open. O3 (no push
+    while open or just after) HELD for the 3 min 18 s online. O4 (the next read) is open. Limits: one
+    install; a received queue, not what was sent; the 53h27m in the 02:54:19 note is a slip for 53 h 28
+    min 2 s. Checked by the claim-auditor (state/q083-check.md).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-reconnect-20261215/watch/watch-log-to-0314.txt
+  sha256: 4a4451e9969646d848cc94c7b9df13d8ba8f833eb744c84a97446a704b233dfd
+  collected_by: claim-auditor
+- id: EV-0306
+  kind: device-observation
+  title: 'The phone''s own follow-up for year_in_review, network off: re-posted at 04:41:38 after a clock
+    jump at the Mac''s wake, 129 s past its window (Q-083)'
+  collected: '2026-12-15'
+  source: 'duo-root (Android 13), the yes install of Q-040 run A; run folder q083-reconnect-20261215:
+    masked/logcat-to-0516.txt (lines 49631 to 52450), watch/watch-log-to-0516.txt, state/pmset-0300-0516.txt
+    (the Mac''s pmset log), dumps 04-offline-after-open and 05-after-follow-up, observe-only Frida hooks
+    read by scripts/harvest-events.py --from 83; checked in state/q083-check.md'
+  summary: 'ONE install (the yes install: a trial user, one lesson on 2026-12-02), ONE alarm, an emulator
+    (duo-root, Android 13), the network off (airplane mode since 03:13:53 on 2026-12-15, US Eastern),
+    the real clock with no clock move by us, BUT the emulator stood still while the Mac slept (on battery,
+    lid closed at 04:18:49) and Android''s clock was set forward at each wake (log: ''Setting time of
+    day'', 04:18:51 to 04:23:51, 04:24:38 to 04:41:37, and three more; about 55 min in all, matching the
+    uptime), so the delivery time is not Android''s choice inside the window. The alarm: SHOW_FOLLOW_UP_NOTIFICATION,
+    set at 02:54:31 for the year_in_review notification (a push with resend_driver client, EV-0302), for
+    03:54:30.430 with a window of +44m59s225ms, ending 04:39:29.655; still pending after the one open
+    of 03:11 to 03:12 (EV-0304) in the dump of 03:13:56. No FollowUpNotificationWorker line while the
+    device clock ran inside the window (to 04:18:51.015, and 04:23:51 to 04:24:38.012). At the Mac''s
+    dark wake of 04:41:37 (its own SleepService wake, requested at 04:24:38) Android''s clock jumped past
+    the window''s end, and at 04:41:38.332 the app (process 6657, started by the open) scheduled FollowUpNotificationWorker,
+    started it at .349, logged ''Re-pinging user with follow-up notification (tag=year_in_review, id=0)''
+    at .354, cancelled the notification and its group summary (.419, .420) and posted both again on the
+    channel duolingo (.430, .433; the hooks saw a channel call, importance 3, and two notify calls with
+    the same title and text); worker SUCCESS at .486; notification_alert for id 0 at .633 ([..,0,1,0]);
+    the summary muted. That is 128.7 s after the window''s end in wall time and 1 h 47 min 9 s after the
+    first post. A request for the user failed for want of a network (.390); tracking workers ran. No sysui_heads_up_status
+    line for any package in the whole log (02:52:03 to 05:16:06). The dump of 05:15:48: no follow-up alarm
+    left (no further alarm set, by the hooks and the dump), the icon alarm of 21:00:30 and the widget
+    alarm of 00:27:00 remain, the notification and its summary in the shade, the default icon. Against
+    EV-0262: that copy came inside its window on a running clock, from a new process, with a heads-up;
+    this one after a clock jump, from the open''s process, with none. Not read: the alarm''s delivery
+    itself (the log shows the worker only; that the alarm started it is inferred), the screen, the three
+    session reads of the alarm list (03:57:17, 04:06:59, 04:16:19; in no file), what followed after 05:16.
+    The expectation O2 (a) held for the stay and the re-post; its ''in its window'' was not tested. Checked
+    by the claim-auditor (state/q083-check.md, rows U1 to U23).'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-reconnect-20261215/state/q083-follow-up.md
+  sha256: d89996075bb4c106049e301e60b05d4fd44b588450031049d148c72afa389a2a
+  collected_by: claim-auditor
