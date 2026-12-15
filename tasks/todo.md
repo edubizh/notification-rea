@@ -43,14 +43,17 @@ session, and after step 1 it restarts its own recorders.
       `workspace/audit/s47/rulings.md`; one Opus applier carries them and writes
       `workspace/audit/s47/applier-log.md`. Open: read that log, rule on what it left, `make check`,
       commit. No edit of the applier's files while it works.
-- [ ] 3. The evening's read: status, the three event reads with `--payload` (count by `msg-NNNN`),
+- [x] 3. (Done, 21:44 and 23:31 EST: the test account's first push and first reminder mail, both 23
+      hours after the lesson's end; then nothing more by 23:31. Record sections 2.4 to 2.6.)
+      The evening's read: status, the three event reads with `--payload` (count by `msg-NNNN`),
       the inbox, `pmset -g log` for the hours before "awake" is written. Set it beside the line of
       18:13:57 in `watch.log` (22:13:47, 22:19:02, 22:22:50 or 22:43:47 to 22:52:50 EST, and a
       second delivery 30 minutes on). Durations from `date`. Sections 2 and 3 of the record.
 - [ ] 4. The checker on sections 2 and 3; it registers. Then the findings, the catalog, the report's
       lines, and the simulator's observed data only if the test account's push has a time.
-- [ ] 5. The rig after the evening: stop it (`scripts/webpush-rig.sh stop`, never in a browser's
-      first minutes online) or keep one browser, decided from what came, with the reason in STATUS.
+- [x] 5. The rig was stopped at 23:31 EST (battery at 12%; record section 3). Chrome's log records
+      to about 23:31 EST on 12-17. The next reads are queue reads at any kickoff (STATUS,
+      Constraints).
 - [ ] 6. `/handoff`. Slice 6 is the write-up after the stop day (about 12-21), with the audit of
       everything Q-084 wrote; Q-084 is answered there.
 
