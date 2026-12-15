@@ -37,14 +37,26 @@ notifications:
     without a lesson. Each was sent six times while the phone was off. The last, the evening reminder
     of 12-06, was received after its fifth send; a sixth was not received while the phone stayed
     online to 21:23:39, about two minutes after that send was due, nor in the queue read on 12-09
-    (EV-0134, EV-0243). On the web, one push of type practice was received on 2026-12-14 by the
-    browser of a trial user who never finished a lesson and whose last recorded walk was five days
-    before. Its payload names a send time of 17:03:35 in the user's zone, where that user's object
-    held a reminder time of 17:00 on 2026-11-30 (EV-0289, EV-0047); that the setting gave the hour
-    is a reading of one push (inferred). The payload says it is neither a practice-reminder extra
-    nor a churn-prevention extra, and that it is managed by a slot, with slot_index 2 and
-    day_offset 5; no Android delivery of ours carried a slot or a day_offset key (EV-0294). It was
-    received a second time 30 minutes later with retry_count 1 (EV-0290).
+    (EV-0134, EV-0243). On the web, a push of type practice was received on 2026-12-14 by the
+    browser of a trial user for whom our walks record no finished lesson (EV-0289, EV-0287); that
+    it belongs under this entry is inferred from its type's name, and its payload says it is not
+    a practice-reminder extra (below). The user's last recorded walk was on 2026-12-09, 22:08 to
+    22:23 UTC, about five days before the send (4 days 23 hours and 40 to 56 minutes; EV-0233,
+    EV-0234); what day_offset counts is not shown (EV-0289). The payload's notification_send_time
+    is 17:03:35 in the user's zone (EV-0289). On 2026-11-30, 14 days before, the object of a trial
+    user made that day held a reminder time of 17:00 for its Spanish course, with smart scheduling
+    on (EV-0047); the entry names no browser profile, so that it was this user's is not shown by
+    it. The push is for French, a course the user added and made current on 2026-12-09 (EV-0233),
+    whose reminder time was not read. Three readings of the hour stay open side by side, none
+    preferred: the reminder hour; the time of day of the 12-09 walk, which the send precedes by 4
+    to 20 minutes; and a slot of the day (slot_index 2), which may be either (inferred). The
+    payload says it is neither a practice-reminder extra nor a churn-prevention extra, and that it
+    is managed by a slot, with slot_index 2 and day_offset 5; none of the 140 deliveries to our one
+    Android install, in the four runs read, carried a slot or a day_offset key, and the difference
+    may follow the user's state and not the platform (EV-0294). A second delivery with the same
+    type, words, send time, day_offset and slot_index and with retry_count 1 was received 30
+    minutes later; that it is the same push sent again is inferred, since the ids are masked
+    (EV-0290).
   conditions:
   - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024). A new web user starts with both on, and with smart scheduling on (2026-11-30).
   - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
@@ -61,7 +73,7 @@ notifications:
   - "Ready to practice? / Dive into your Spanish lesson now! (Android push received by our install, flagged churn prevention, with the button Remind me later, 2026-12-03; EV-0126)"
   - "READY? / It's Spanish time! · Brain break time 💡 / Take a moment to refresh with Spanish! (the two practice pushes sent to our install on the second day without a lesson, 2026-12-04; EV-0134)"
   - "I miss you! / Think you have a few minutes for Spanish? (both practice pushes of the third day, 2026-12-05; EV-0134)"
-  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser, five days after its last recorded walk, 2026-12-14; EV-0289)"
+  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser on 2026-12-14, about five days, 4 days 23 hours and 40 to 56 minutes, after its last recorded walk; what day_offset counts is not shown; EV-0289, EV-0233, EV-0234)"
   - "(눈_눈) / I see you. Do your lesson. · I’m not above begging / Please, please, please do a Spanish lesson · Lily / You still doing this? (the three practice pushes of the fourth day, the day after the streak's last evening; the last one is shaped as a message from the character Lily, 2026-12-06; EV-0134, EV-0135)"
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
@@ -74,7 +86,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0289, EV-0290, EV-0294]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294]
   open_questions: [Q-050, Q-054, Q-059, Q-084]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -522,13 +534,17 @@ notifications:
     received none in 11 min 29 s and 10 min 29 s online, about four days after they subscribed
     (EV-0277); that does not
     show what was sent. The first push was received on 2026-12-14 at 22:03:36.961 UTC (17:03:36 EST),
-    by the browser of the trial user made on 2026-11-30, who never finished a lesson, in a watch
-    that kept three browsers online without a window (EV-0289). Its type is practice, with its own
-    title, body and icon, the layout objects of a custom notification, and a track object that
-    names a send time (22:03:35 UTC), day_offset 5, slot_index 2 and retry_count 0. A second
+    by the browser of the trial user made on 2026-11-30, for whom our walks record no finished
+    lesson (EV-0287), in a watch that kept three browsers online without a window (EV-0289,
+    EV-0291). Its type is practice, with its own title, body and icon, four layout objects
+    (collapsed_payload, expanded_payload, collapsed_payload_12plus and expanded_payload_12plus)
+    that the web worker's code, as read on 2026-11-30, was not seen to use (EV-0034), and a track
+    object that names a send time (notification_send_time, 22:03:35 UTC), day_offset 5,
+    slot_index 2 and retry_count 0. A second
     delivery with the same words and send time and with retry_count 1 was received 30 minutes
     later (EV-0290). The other trial user and the test account had no push in Chrome's log at
-    18:12 EST that day; the Mac slept from 17:38 to 18:11 (EV-0291). Which other notification
+    18:12 EST that day; the Mac was in a dark-wake state from 17:07 and asleep, with short dark
+    wakes, from 17:38 to 18:11 (EV-0291). Which other notification
     types are sent this way, and to whom, is not known (Q-084).
   conditions:
   - The browser has granted the Notification permission.
@@ -536,7 +552,7 @@ notifications:
   payload_fields: [title, body, icon, $target, track]
   copy_examples:
   - 'Learning a language requires practice every day. (the fallback body when the payload has none; the fallback title is "Duolingo")'
-  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (the one web push received, type practice, by a trial user who never finished a lesson, 2026-12-14; EV-0289)"
+  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (the first web push received, in two deliveries, as of 18:12 EST on 2026-12-14; type practice, by a trial user for whom our walks record no finished lesson; EV-0289, EV-0290, EV-0287)"
   deep_link: >-
     A click opens / in a new window. The code's attempt to focus an open tab compares the tab's
     absolute URL with "/", which by our reading never matches (inferred from the code, EV-0034).
@@ -546,15 +562,17 @@ notifications:
     subscription removed (EV-0272). The user object also carries a push switch for the practice
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   confidence: confirmed
-  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0289, EV-0290, EV-0291]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291]
   open_questions: [Q-084]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
     both, a new push replaces the previous one and alerts again; that consequence is inferred, and
     browsers differ. Delivery is reported back as a "notification received" event when the payload
-    names a numeric target (EV-0034). Seen in the service worker's code, and once on a real push: the
-    worker of the one push received on 2026-12-14 posted that event to excess.duolingo.com
-    (EV-0289); nobody saw a screen, since the browser ran without a window.
+    names a numeric target (EV-0034). Seen in the service worker's code as read on 2026-11-30, and
+    on a real push: at the first delivery of the first push received, on 2026-12-14, the worker
+    posted that event to excess.duolingo.com (EV-0289); that it came from that code path is
+    inferred, since our reader masks the target and the worker was not read again. Nobody saw a
+    screen, since the browser ran without a window.
     Since 2026-12-13 the plan is to read a received push from Chrome's own log of push events: by the
     code it keeps the decrypted payload and the shown title and body for three days of recording, and
     loses them with the worker's registration (EV-0273). It was rehearsed only on at most two pushes

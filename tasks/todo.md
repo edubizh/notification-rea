@@ -33,11 +33,16 @@ session, and after step 1 it restarts its own recorders.
       after tonight need no new command while Chrome's log records (to 15:19 EST on 12-17):
       `scripts/webpush-rig.sh start <new run dir> <the three profile:port pairs>`, ten minutes,
       the three event reads, `stop`. After that hour a held `record` leg comes first.
-- [ ] 2b. Checkpoint commit. While the waiter runs: one `claim-audit` run on what slices 3 and 4
+- [x] 2b. (Applied at 19:05 EST: 24 of 24, five with one part declined; EV-0287 amended; the copies
+      in the report, D4 and the web notes followed. Committed as the second checkpoint.)
+      Checkpoint commit. While the waiter runs: one `claim-audit` run on what slices 3 and 4
       wrote and nobody read (the two sections of 12-14 in the longitudinal notes; the catalog's 28
-      lines; focus files in `workspace/audit/s47/`). Started at 18:49 EST. Its fixes are applied
-      before tonight's section is written into the same file; no edit of those two files while it
-      reads them.
+      lines; focus files in `workspace/audit/s47/`). Checkpoint `768dd64` pushed at 18:49 EST. The
+      run reported at 18:53: 50 claims, three votes each, 28 upheld, 18 to fix, 4 to review
+      (`workspace/audit/s47/runA-longitudinal-catalog.json`). The chief's rulings U1 to U14 are in
+      `workspace/audit/s47/rulings.md`; one Opus applier carries them and writes
+      `workspace/audit/s47/applier-log.md`. Open: read that log, rule on what it left, `make check`,
+      commit. No edit of the applier's files while it works.
 - [ ] 3. The evening's read: status, the three event reads with `--payload` (count by `msg-NNNN`),
       the inbox, `pmset -g log` for the hours before "awake" is written. Set it beside the line of
       18:13:57 in `watch.log` (22:13:47, 22:19:02, 22:22:50 or 22:43:47 to 22:52:50 EST, and a

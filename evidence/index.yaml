@@ -1581,13 +1581,13 @@ evidence:
     holding the Mac awake. In the rehearsal (EV-0286) a stored push was received 2.2 s after the watcher
     attached. So nothing was received - for the test account, no push with a lifetime reaching 15:19:22
     EST reached this browser's subscription in the 16 h 35 min after the lesson's end; for the trial users,
-    none in the 16 h 51 min since their browsers closed. The Mac slept on battery from 11:09 to 15:10
-    EST (pmset), before any profile went online. This does not show that nothing was sent - a push with
-    a short lifetime that expired, one dropped by the push service or one sent to another endpoint leaves
-    the same trace; the app id is Chrome's own list, not proof that the push service or Duolingo still
-    holds the subscription; the trial users never finished a lesson, so their silence says nothing of
-    users who did; one account, ten minutes, and webpush-rig.sh was rewritten at 15:20:58 EST, after the
-    starts.
+    none in the 16 h 51 min since their browsers closed. The Mac slept on battery for most of 11:09:21
+    to 15:10:28 EST (pmset), with dark wakes between and one full wake from 14:05:32 to 14:09:37, before
+    any profile went online. This does not show that nothing was sent - a push with a short lifetime that
+    expired, one dropped by the push service or one sent to another endpoint leaves the same trace; the
+    app id is Chrome's own list, not proof that the push service or Duolingo still holds the subscription;
+    the trial users never finished a lesson, so their silence says nothing of users who did; one account,
+    ten minutes, and webpush-rig.sh was rewritten at 15:20:58 EST, after the starts.
   platform: web
   artifact: workspace/web/q084/read-20261214-checked.md
   sha256: eeea389c9f2fb296f75594461d526f534f17c2e4416572512ba9e018428112e8
