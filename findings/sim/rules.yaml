@@ -51,7 +51,7 @@ params:
     confidence: published
     evidence: [EV-0042, EV-0043, EV-0004, EV-0033]
     setting: true
-    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). With one lesson it cannot tell a delay of 24 hours from the clock time of the day before. Three more reminders of that install were timed (EV-0134, 2026-12-06): 20:01:35, 20:01:35 and 20:01:34 on the next three days, which is 24, 48 and 72 hours after the app last wrote its copy of the user, at a contact that was no lesson, and nowhere near the lesson''s hour. So on that install the gap the server kept was 24 hours. The published 23.5 stays the value here. It is marked as a setting so that a scenario of an install whose delay was measured can state it, as q055-install does with 24; it is no choice of the user''s. At 24 hours a learner who practices at the same minute every day gets no reminder in the simulator, because the lesson comes first at a tie.'
+    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). With one lesson it cannot tell a delay of 24 hours from the clock time of the day before. Three more reminders of that install were timed (EV-0134, 2026-12-06): 20:01:35, 20:01:35 and 20:01:34 on the next three days, which is 24, 48 and 72 hours after the app last wrote its copy of the user, at a contact that was no lesson, and nowhere near the lesson''s hour. So on that install the gap the server kept was 24 hours. On the web, the first practice push to the project''s one test account names a send time 23 hours 0 minutes 0 seconds after the end of its one lesson, in whole seconds on two clocks; that the send was counted from the lesson''s end is a reading of one push (inferred) (EV-0295, 2026-12-14). The published 23.5 stays the value here. It is marked as a setting so that a scenario of an install whose delay was measured can state it, as q055-install does with 24; it is no choice of the user''s. At 24 hours a learner who practices at the same minute every day gets no reminder in the simulator, because the lesson comes first at a tie.'
   contact_moves_reminder:
     value: true
     confidence: inferred
@@ -146,7 +146,7 @@ params:
     value: '17:00'
     confidence: inferred
     evidence: [EV-0047, EV-0049]
-    note: 'A placeholder. No record gives the hour at which a reminder email arrives. The web settings page puts the reminder time under the email reminder (EV-0049), and that time is 17:00 for a new user (EV-0047), so it stands in.'
+    note: 'A placeholder. No public record gives the hour at which a reminder email arrives (changed on 2026-12-15, Q-084: this said no record). The web settings page puts the reminder time under the email reminder (EV-0049), and that time is 17:00 for a new user (EV-0047), so it stands in. The one reminder mail received, by the test account''s inbox on 2026-12-14, held the rule''s day and not this hour: it is dated 21:43:49 EST, two seconds after the account''s first web push''s send time at face value, each on its sender''s clock, and not 17:00; one mail, so the placeholder stays (EV-0296).'
   email_stop_after_days:
     value: 7
     confidence: published
@@ -488,9 +488,13 @@ rules:
     gone.
 # Email (Q-051, Q-052). These three rules need `email: true` in the profile: an account with an
 # email address, and the email switches as a new user has them, all on (EV-0047). None of our
-# Android test installs has an account, and no reminder email has reached an inbox of ours. Since
-# 2026-12-13 a web test account with an email address exists; its inbox holds the two mails of its
-# sign-up (EV-0281), which none of these rules is about (Q-084).
+# Android test installs has an account. Since 2026-12-13 a web test account with an email address
+# exists; its inbox received the two mails of its sign-up (EV-0281), which none of these rules is
+# about, and on 2026-12-14 its first reminder mail, of the campaign practice_reminder, dated two
+# seconds after the account's first web push's send time at face value, each on its sender's clock
+# (EV-0296). Against R-EMAIL-PRACTICE-REMINDER the day held and the placeholder hour, 17:00, did
+# not: the mail is dated with the push. One mail, so the rules and their placeholders stay (Q-084;
+# changed on 2026-12-15: this said no reminder email had reached an inbox of ours).
 - id: R-EMAIL-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
   surface: email
@@ -502,7 +506,7 @@ rules:
     inactive_days_max: $email_stop_after_days-1
     profile: {email: true}
   confidence: inferred
-  evidence: [EV-0052, EV-0053, EV-0047, EV-0049]
+  evidence: [EV-0052, EV-0053, EV-0047, EV-0049, EV-0296]
   reasoning: >-
     Two third-party records of real inboxes show a reminder email in the owl's voice on most days of
     a new signup's first week: on days 1, 2, 3, 5 and 6 in a 2026 archive (EV-0052), and 12 emails in
@@ -515,7 +519,12 @@ rules:
     without a lesson: for a learner who practices later than the
     email's hour that means an email on every day, which no record covers. The rule sends one on
     every day, where the archive skips day 4. And the hour is a placeholder. The email does not
-    need the notification permission.
+    need the notification permission. One reminder mail has reached an inbox of ours: the test
+    account's, on 2026-12-14, of the campaign practice_reminder, dated 21:43:49 EST, two seconds
+    after the account's first web push's send time at face value, each on its sender's clock
+    (EV-0296). Against this rule the day held, as the mail's own strip of days counts them, and
+    the placeholder hour did not; that is one mail, so the rule and its placeholder stay (EV-0296;
+    added on 2026-12-15, Q-084).
 - id: R-EMAIL-LAST-REMINDER
   emits: N-REMINDER-STOP-NOTICE
   surface: email

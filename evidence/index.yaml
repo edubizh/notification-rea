@@ -1785,3 +1785,246 @@ evidence:
   artifact: workspace/web/q084/read-20261214-evening/android-track-keys.txt
   sha256: a0337b5572835862f02193b0b7bd2bf29b4dbb82f817064cf24d913e6a3ffc3a
   collected_by: claim-auditor
+- id: EV-0295
+  kind: web-runtime
+  title: Web push 1 to the test account q084e - practice push 'Your daily nudge', received 2026-12-15
+    02:43:50.496Z (21:43:50 EST on 12-14), send_time 02:43:47Z
+  collected: '2026-12-15'
+  source: Profile chrome-profile-q084e-20261213 (the test account, signed up on the web on 2026-12-13
+    EST, EV-0280), Chrome 158.0.8127.108 headless on macOS in the rig workspace/web/q084/rig-20261214;
+    Chrome's push and notification log and the worker's requests read through scripts/webpush-events.py
+    (ids masked) at 21:44:12 EST, frozen as workspace/web/q084/read-20261214-evening/events-214412.txt
+    with status-214412.txt and waiter-s47-1.txt; the lesson's end from the e1 walk's notes as cited in
+    EV-0288, the sign-up from EV-0280 and EV-0281, the browser's close from EV-0282; checked by the claim
+    auditor on 2026-12-15 (Q-084)
+  summary: One push to the test account's profile q084e, its first in Chrome's log (this profile's watcher
+    had started at 01:45:58.865Z and wrote no browser-gone before it; the session's waiter printed NEW
+    PUSH at 21:44:30 EST). Chrome's log - 'Push message received' 2026-12-15T02:43:50.496Z (msg-8849,
+    encrypted, success), the watcher attached to /gcm-service-worker.js at .499, 'Push event dispatched'
+    .502, three worker requests at .504 (OPTIONS and POST to excess.duolingo.com/, GET of the icon wave-duo.png
+    on d2h7jmc5kw17oy.cloudfront.net), 'response 200' lines at .590, .607 and .667 that do not name their
+    request, 'Notification displayed' .601 (title 'Your daily nudge', body 'Time for Spanish', no message
+    id on this line), 'Push event completed' Success .602. The POST body has event_type 'notification
+    received', event_timestamp 02:43:50Z, client_id web and attributes with the same 25 names as the payload's
+    track 'notification received' plus distinct_id and Client. Payload, 39 keys - type practice, notification_template,
+    title, body, streak_earnback_eligible false, num_streak_freezes 2, icon, timezone America/Indianapolis,
+    notification_id, $target, 25 track keys under 'notification received' and 4 under 'notification click',
+    the same track key names as onb1's push (EV-0289); no communication keys and no layout objects, both
+    of which onb1's push had (3 communication keys, 64 layout leaf keys). Track 'notification received'
+    - notification_type practice, notification_send_time 2026-12-15T02:43:47Z, utc_offset -5.0, day_offset
+    1, streak 1, learning_language es, direction es<-en, header_image_path_asset butterfly, header_image_widget_asset
+    shouting, num_streak_freezes 2, is_practice_reminder_extra false, is_churn_prevention_extra false,
+    is_notification_managed_by_slot true, slot_index 1, is_silent false, retry_count 0. Distances from
+    the send time, computed in one command - 23 h 0 min 0 s after the lesson's end at 03:43:47Z on 12-14
+    (22:43:47 EST on 12-13, whole seconds), 22 h 54 min 44.9 s after the sign-up's 200 at 03:49:02.063Z,
+    22 h 50 min 57 s after the browser's close at 03:52:50Z (a line the chief wrote); Chrome's receipt
+    3.496 s after the send time at face value. Limits - one account, one push, one evening; the send time
+    is a server field at whole seconds and the other stamps are the Mac's clock, so no latency is measured
+    and the 23 hours span two clocks; user, device and notification ids and the template uuids are masked,
+    so their equality across lines is not shown; 'displayed' is Chrome's log line in a headless browser,
+    nobody saw the screen; that the send was counted from the lesson's end is a reading of one push (inferred),
+    and what day_offset and slot_index count is not shown.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/events-214412.txt
+  sha256: 7b9f547bb421dcee66a008217ac5e25c80db0a1acb7a9a2803aad28bbb2402fe
+  collected_by: claim-auditor
+- id: EV-0296
+  kind: email
+  title: First reminder mail to the test account - 'Your Spanish lesson is waiting' from duolingo, dated
+    2026-12-15 02:43:49Z, 2 s after its web push's send time
+  collected: '2026-12-15'
+  source: The project's test inbox read through scripts/inbox.py (pull at 2026-12-15 02:45:45Z, list and
+    show at 21:46:03 EST on 12-14), frozen as workspace/web/q084/read-20261214-evening/mail-3-show-214603.txt
+    and mail-list-214603.txt; the pulls from workspace/mail/q084/pulls.log, frozen as pulls-log-to-20261215-0432Z.txt;
+    the push from events-214412.txt; checked by the claim auditor on 2026-12-15 (Q-084)
+  summary: The third mail in the test account's mailbox, the first after the two sign-up mails of EV-0281.
+    Date header Tue, 15 Dec 2026 02:43:49 +0000 (21:43:49 EST on 12-14), From 'duolingo' (sender address
+    hello at duolingo.com), subject 'Your Spanish lesson is waiting' with an alarm-clock sign, 89384 bytes;
+    its header names include List-Unsubscribe, List-Unsubscribe-Post (List-Unsubscribe=One-Click), List-Id,
+    Feedback-ID and X-SES-Outgoing. The reader tags the List-Unsubscribe link, the HTML part's three course
+    links and its unsubscribe link with campaign practice_reminder; the four social links (Instagram,
+    X, Facebook, TikTok) carry no campaign; 15 images. The text part - START A LESSON with a course link,
+    'Come back and keep learning', 'Each lesson improves your Spanish!', a strip of seven days Tu, We,
+    Th, Fr, Sa, Su, Mo with a check on Su and a cross on the six others, an unsubscribe line and Duolingo's
+    postal address in Pittsburgh. Its Date is 2 s after the test account's push's notification_send_time
+    02:43:47Z (EV-0295), 22 h 54 min 47 s after the sign-up's 03:49:02Z and 23 h 0 min 2 s after the lesson's
+    end at 03:43:47Z. Pulls - seven from 23:13:56Z on 12-14 to 02:30:29Z on 12-15 each found 2 messages,
+    the last 13 min 20 s before the Date; the pull at 02:45:45Z, 1 min 56 s after it, found 3 messages,
+    1 new; pulls at 03:15:45Z, 03:45:50Z, 04:15:56Z and 04:31:17Z found 3, 0 new. Limits - one account,
+    one mail, one evening; the Date header is the sender's clock and the send time the push server's,
+    both whole seconds, so the 2 s is face value and no order of sending is shown; a pull counts messages,
+    it does not show when the mail reached the mailbox; the strip's days are not dated, and that Su is
+    12-13 in the account's zone (the lesson's local day) and Mo is 12-14 is a reading (inferred); the
+    test mailbox's address is masked; the mail was read through the tool, not in a mail client.
+  platform: email
+  artifact: workspace/web/q084/read-20261214-evening/mail-3-show-214603.txt
+  sha256: 5e60f4e494ffd4a51214d8d1f4e6ef046d0b1c974e6e317cff6f5fb7dbfe50ac
+  collected_by: claim-auditor
+- id: EV-0297
+  kind: web-runtime
+  title: Web-push watch 2026-12-14 21:44 to 23:31 EST - no new message id for any of the three profiles
+    after the test account's push; Mac fully awake from 21:07:34
+  collected: '2026-12-15'
+  source: The rig workspace/web/q084/rig-20261214 (profiles onb1, q024b and the test account q084e; Chrome
+    158.0.8127.108 headless on macOS) and the Mac's power log; frozen files in workspace/web/q084/read-20261214-evening
+    - events-233103.txt, status-233103.txt, heartbeat-to-2332.txt, pmset-1815-2146.txt and pmset-2146-2332.txt
+    (pmset -g log, filtered), rig-log-to-2332.txt, waiter-s47-2.txt and pulls-log-to-20261215-0432Z.txt;
+    checked by the claim auditor on 2026-12-15 (Q-084)
+  summary: Coverage from the test account's first push (21:43:50 EST, EV-0295) to the stop. At 23:31:03
+    EST Chrome's log held the same message ids as at 21:44:12 - msg-8849 three times (q084e), msg-9070
+    nine and msg-9243 six times (onb1's two deliveries of EV-0289 and EV-0290, read back at each watcher
+    start), none for q024b; the only new line is q084e's 'Notification closed' at 02:44:15.819Z, 25.218
+    s after 'Notification displayed', with no click event (onb1's first notification closed 25.210 s after
+    its display). A waiter counting message ids per profile started at 21:45:39 with 2 0 1 and ended at
+    23:30:58 with nothing new, 1 h 47 min 7.5 s after the receipt. Mac - pmset logged Clamshell Sleep
+    at 20:43:33 (all three watchers wrote browser-gone at 01:43:28.641Z, 4.36 s before); asleep 20:43:33-20:45:34,
+    20:46:21-21:01:54, 21:01:56-21:02:50, 21:03:35-21:04:27, 21:05:12-21:05:37 and 21:06:22-21:07:06 (20
+    min 29 s); dark wakes 20:45:34-20:46:21, 21:01:54-21:01:56, 21:02:50-21:03:35, 21:04:27-21:05:12,
+    21:05:37-21:06:22 and 21:07:06-21:07:34 (3 min 32 s); DarkWake to FullWake by user activity at 21:07:34;
+    the filtered log has no line from 21:46 to 23:32 (0 lines; the same file for 18:15 to 21:46 has 37,
+    24 of them Assertions, none before 20:43:29). The watchers were restarted at 20:45:48, 20:45:53 and
+    20:45:58 by a waiter of the chief (rig.log), not by the heartbeat. Heartbeat - status lists no gap
+    after 21:03:26; steps of 132 s and 103 s to 21:07:21, then at most 62 s to the last line at 23:30:51;
+    hold none from 22:57:44 at 24% (floor 25%); battery 12% at 23:30:51; every line up for all three browsers.
+    Push connection - 45 reads from 21:09:21 to 23:25:49 EST (15 a profile, about every ten minutes; Chrome's
+    last stamps 04:25:50.554Z to 04:25:51.708Z), all READY and CONNECTED and registered for https://www.duolingo.com;
+    no read from 20:39:09 to 21:09:21. Inbox - pulls at 03:15:45Z, 03:45:50Z, 04:15:56Z and 04:31:17Z
+    held 3 messages, 0 new. So no second delivery of msg-8849 (expected at about 22:13:51 EST with retry_count
+    1), no streak saver (22:00 or 22:28:34) and no push at 22:28:04 or 22:34:52 reached these browsers
+    while the Mac was fully awake from 21:07:34 to 23:30:51. Limits - three users, one evening; CONNECTED
+    is a ten-minute sample; a heartbeat line shows that the process ran, not the Mac's state, and its
+    lid=open at 20:46:09 and 21:03:26 to 21:07:21 conflicts with pmset's Clamshell Sleep; the pmset filter's
+    command is in no frozen file, so its scope is shown only by the lines it gave; a push sent from 20:43:33
+    to 21:07:34 with a lifetime shorter than the rest of that span would leave nothing; 'closed' is Chrome's
+    log line in a headless browser, nobody saw the screen, and which notification it closed is inferred
+    from there being one; masked ids.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/events-233103.txt
+  sha256: a23cb8fafa2d0b907845a572557d624dcf28d79b308ad797b47a047e962327f2
+  collected_by: claim-auditor
+- id: EV-0298
+  kind: web-runtime
+  title: Chrome History of trial user onb1's profile - 23 visits on 11-30 and 12-09 EST, none after; the
+    12-09 walk began 5 days and 1 s before its push's send
+  collected: '2026-12-15'
+  source: Profile chrome-profile-onb1-20261130 (the trial user made 2026-11-30 EST), its Default/History
+    read from a temporary copy at 21:47:50 EST on 2026-12-14 (visit start in UTC, duration, URL cut at
+    34 characters), frozen as workspace/web/q084/read-20261214-evening/onb1-history-visits.txt; the push
+    from EV-0289; the reminder setting from EV-0047; checked by the claim auditor on 2026-12-15 (Q-084)
+  summary: 23 visits, all to www.duolingo.com. 13 on 2026-12-01 UTC from 01:34:46 to 01:47:26 (11-30 20:34
+    to 20:47 EST) - / for 133.0 s, /register, /welcome nine times, /settings/ twice. 10 on 2026-12-09
+    from 22:03:34 to 22:14:51 UTC - / at 22:03:34 for 0.6 s, /learn from 22:03:34 for 333.9 s, /lesson
+    at 22:09:08 for 37.8 s, /learn at 22:09:46 and 22:10:35, /courses at 22:12:09, /enroll/fr at 22:12:29,
+    /learn at 22:12:29, 22:13:26 and 22:14:51 (duration 0); six /learn visits and one /lesson visit that
+    day. No visit after 22:14:51Z on 12-09. The push of EV-0289 has notification_send_time 22:03:35Z on
+    12-14, 5 days and 1 s after the load of / at 22:03:34Z on 12-09 at the file's whole seconds. 23 h
+    before that send is 23:03:35Z on 12-13, and 23:03:35Z on 12-09 is 4 d 23 h before it; no visit falls
+    at either. Limits - one profile, one push; History records page visits, not requests, so a browser
+    left open or a headless run without a page load leaves no visit; both sides of the 5 days and 1 s
+    are whole seconds on two clocks (the Mac's on 12-09, the server's field), so the match is within about
+    2 s; the 17:03:35 EST send also lies 3 min 35 s after the 17:00 reminder setting of EV-0047 (read
+    for the Spanish course 14 days before), so the walk-start reading is one of two (inferred); the copy's
+    deletion and the tool used are not in the file.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/onb1-history-visits.txt
+  sha256: 08f7156fcaaafdcd9870a2cd898112abb1783254530a6b9e577871a8bb55d31b
+  collected_by: claim-auditor
+- id: EV-0299
+  kind: web-runtime
+  title: Chrome History of the test account's profile q084e - 18 visits on 12-13 EST, lesson page 762
+    s; no 24 h multiple gives its push's send time
+  collected: '2026-12-15'
+  source: Profile chrome-profile-q084e-20261213 (the test account), its Default/History read from a temporary
+    copy at 21:47:50 EST on 2026-12-14 (visit start in UTC, duration, URL cut at 34 characters), frozen
+    as workspace/web/q084/read-20261214-evening/q084e-history-visits.txt; the push from events-214412.txt;
+    the lesson's end and sign-up from the e1 walk (EV-0280, EV-0288); checked by the claim auditor on
+    2026-12-15 (Q-084)
+  summary: 18 visits, all on 2026-12-14 UTC from 03:28:04 to 03:50:17 (12-13 22:28:04 to 22:50:17 EST;
+    the last lasts to 03:51:36) - / at 03:28:04 for 23.7 s, /register, /welcome nine times (03:28:54 to
+    03:32:52), /lesson from 03:34:52 for 762.0 s, /lesson?is (cut) at 03:47:34 for 87.2 s, /lesson at
+    03:49:02 for 0 s, /learn at 03:49:02, /verify/<code> at 03:49:48, /learn at 03:49:50, /settings/ at
+    03:50:17 for 79.1 s. The test account's push (EV-0295) has notification_send_time 02:43:47Z on 12-15;
+    24 h before it is 02:43:47Z on 12-14, 44 min 17 s before the first visit, and no whole number of days
+    from any visit start (times of day 03:28:04 to 03:50:17) gives 02:43:47. The send is 23 h 0 min 0
+    s after the lesson's end at 03:43:47Z, which lies inside the 762 s /lesson visit and is not itself
+    a History entry. Limits - one profile, one push; History records page visits, not requests, so the
+    lesson's end and the sign-up's request are not visits; that the cut /lesson?is visit is the sign-up's
+    page is the e1 walk's reading (EV-0280), not shown here; the 23 h fit is of one push across two clocks
+    (inferred).
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/q084e-history-visits.txt
+  sha256: 80de114440d01df6fdd1a1ea2dc3af86fd903f6ee9e226b94914ee04b1faae18
+  collected_by: claim-auditor
+- id: EV-0300
+  kind: web-runtime
+  title: Written before the hours on 2026-12-14 (watch.log, 18:41:26 to 21:48:33 EST) - branches T1 to
+    T3, predictions P1 to P7 for the web pushes, outcomes to 23:31
+  collected: '2026-12-15'
+  source: The chief's watch log workspace/web/q084/watch.log, frozen as workspace/web/q084/read-20261214-evening/watch-log-to-20261214-2332.txt
+    (lines 145 to 149, each stamped by date in its own command); the rule set's transcript workspace/web/q084/ruleset-q084-web-account-20261214.md;
+    outcomes from events-214412.txt, events-233103.txt, mail-3-show-214603.txt, pulls-log-to-20261215-0432Z.txt
+    and the pmset and heartbeat files of that folder; checked by the claim auditor on 2026-12-15 (Q-084)
+  summary: Line of 18:41:26 EST - the rule set's transcript for the test account (simulated events, not
+    observations) has for 12-14 EST a reminder mail at 17:00, a streak-saver push at 22:00 and a practice
+    push at 22:13; branch T1 (the rules - a streak saver at about 22:00 and a practice push first sent
+    at 22:13:47 or 22:19:02, 22:22:50, 22:43:47 to 22:52:50, each again 30 min later with retry_count
+    1), T2 (a practice push by the account's reminder hour in a slot - nothing tonight, the first at about
+    17:03:35 EST on 12-15) and T3 (nothing tonight nor at 17:03 on 12-15). Line of 18:46:12 - the scenario
+    file was taken out of findings/ (it is workspace/web/q084/q084-web-account.scenario.yaml; findings/sim/scenarios/q084-web-account.yaml
+    does not exist on 2026-12-15). Line of 18:55:04 - onb1's hour has two readings, its last walk's time
+    of day or the 17:00 reminder setting. Line of 21:45:25, 1 min 34.5 s after the push's receipt - P1
+    a second delivery at about 22:13:51 with retry_count 1; P2 further deliveries with retry_count 2 and
+    up; P3 a streak saver at about 22:00 (22:28:34 on the Android install); P4 onb1's push as 23 h after
+    a last contact at 23:03:35Z on 12-09, to be looked up; P5 the next practice push at 21:43:47 EST on
+    12-15 with day_offset 2. Line of 21:48:33 - P6 a push at 22:28:04 or 22:34:52 EST; P7 a second mail.
+    Outcomes to 23:31 EST (EV-0295, EV-0296, EV-0297) - T2 failed (a practice push was sent at 21:43:47);
+    T1's practice push came at another minute (21:43:47 is before every R2 candidate) and T1's streak
+    saver and 30-min repeat did not come; the mail rule's day held and its 17:00 failed (Date 21:43:49
+    EST); P1, P2, P3 and P6 none, with the Mac fully awake from 21:07:34 to 23:30:51; P7 none by 04:31:17Z;
+    P4 was looked up in History (EV-0298) and its arithmetic is off - 23:03:35Z on 12-09 is 4 d 23 h before
+    the send, and 23 h before it is 23:03:35Z on 12-13; P5 lies after this evening. Each line is stamped
+    before every hour it names (T1's earliest 22:00, P1 22:13:51, P3 22:00, P6 22:28:04). Limits - the
+    stamps are the lines' own, by date in the same command, with no independent write time; one account,
+    one evening; T2's failure refutes nothing tonight, not the slot (the push is slot-managed, slot_index
+    1); that the push was counted from the lesson's end is a post-hoc reading of one push (inferred).
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/watch-log-to-20261214-2332.txt
+  sha256: 7a8dd3c16684d70a3203285b9d6b6361c55bcf8f8a17c9ebc6b63b3d36c99708
+  collected_by: claim-auditor
+- id: EV-0301
+  kind: web-runtime
+  title: Web-push rig 2026-12-14 - heartbeat replaced 18:38:39 EST with one that restarts ended watchers
+    (never used live), waiter restarts 20:45, floor 25%, stop 23:31
+  collected: '2026-12-15'
+  source: The rig's own log workspace/web/q084/rig-20261214/rig.log, frozen as workspace/web/q084/read-20261214-evening/rig-log-to-2332.txt;
+    the rehearsal folder workspace/web/q084/mend-rehearsal (NOTES.md, heartbeat.log, rig.log, chrome-start.txt,
+    pid files); scripts/webpush-rig.sh as committed in 768dd64 (18:49:18 EST); heartbeat-to-2332.txt,
+    events-214412.txt and status-233103.txt of the frozen folder; checked by the claim auditor on 2026-12-15
+    (Q-084)
+  summary: rig.log has 25 lines. Starts at 15:19:14, 15:19:18 and 15:19:22 EST, online by the guard at
+    15:19:17, 15:19:21 and 15:19:25; heartbeat started 15:19:25, holding the Mac awake on battery until
+    23:45 while at 40% or more; the hand restart of the watchers at 18:12:25. At 18:38:39 'heartbeat replaced
+    (pid 96068 ended)', the new one restarting a watcher that has ended, browsers and watchers not touched;
+    heartbeat lines at 18:37:42 and 18:38:39 on either side, and no watch-start in any profile's log between
+    18:12:25 and 20:45:48. The script (scripts/webpush-rig.sh lines 26, 111-112, 204-206) restarts a watcher
+    whose pid is gone while its browser answers, writes 'watcher restarted' into rig.log and lists those
+    lines in status; it was committed at 18:49:18, after the live replacement. Rehearsal at 18:37 to 18:39
+    on the scratch profile with no network (Chrome started held; push connection WAITING FOR BACKOFF)
+    - its heartbeat wrote watcher-restarted at 18:37:09 and again at 18:38:10 after the chief ended the
+    watcher with kill (18:37:28 by the notes), and its pid file then held a new pid. Live - the three
+    watchers wrote browser-gone at 01:43:28.641Z (20:43:28 EST; pmset Clamshell Sleep at 20:43:33) and
+    rig.log has 'the chief's waiter restarted the watcher' at 20:45:48, 20:45:53 and 20:45:58, inside
+    the dark wake of 20:45:34 to 20:46:21; the heartbeat wrote no line from 20:43:10 to 20:46:09 and no
+    watcher-restarted all evening, and no watcher ended after 20:45:58 (all running at 23:31:03). At 21:45:25
+    'heartbeat restarted with the battery floor at 25% (was 40%)', the hold still ending at 23:45; the
+    hold went to none at 22:57:44 at 24%. Stop - 'asked Chrome to quit' at 04:31:21.284Z, 04:31:22.378Z
+    and 04:31:23.490Z, each 'gone', then 'stopped' at 23:31:22, 23:31:23 and 23:31:24 EST. Limits - one
+    run; the heartbeat's restart was shown only in the rehearsal, with kill and no network, not for a
+    watcher ended by the browser closing the connection or by a sleep, and never on the live run; the
+    record leg before the stop (webpush-watch.mjs record, 'notifications set ok observe ok') and the checks
+    after it (no project Chrome, no rig process) have no frozen output; the watchers' and heartbeats'
+    pids other than 96068 are in the notes only.
+  platform: web
+  artifact: workspace/web/q084/read-20261214-evening/rig-log-to-2332.txt
+  sha256: 0874abfc71aab22275ed5ba5f2508e4fae149448e69f76159f313719db6903b1
+  collected_by: claim-auditor

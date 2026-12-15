@@ -40,23 +40,49 @@ notifications:
     (EV-0134, EV-0243). On the web, a push of type practice was received on 2026-12-14 by the
     browser of a trial user for whom our walks record no finished lesson (EV-0289, EV-0287); that
     it belongs under this entry is inferred from its type's name, and its payload says it is not
-    a practice-reminder extra (below). The user's last recorded walk was on 2026-12-09, 22:08 to
-    22:23 UTC, about five days before the send (4 days 23 hours and 40 to 56 minutes; EV-0233,
-    EV-0234); what day_offset counts is not shown (EV-0289). The payload's notification_send_time
+    a practice-reminder extra (below). By the profile's own History file the user's last recorded
+    walk began with a load of the site at 22:03:34 UTC on 2026-12-09, five days and one second
+    before the send, in whole seconds on two clocks, so a match within about two seconds (EV-0298,
+    EV-0233, EV-0234; corrected on 2026-12-15, Q-084: this gave the walk as 22:08 to 22:23 UTC,
+    the span of its capture, and the send as 4 days 23 hours and 40 to 56 minutes after it); what
+    day_offset counts is not shown (EV-0289). The payload's notification_send_time
     is 17:03:35 in the user's zone (EV-0289). On 2026-11-30, 14 days before, the object of a trial
     user made that day held a reminder time of 17:00 for its Spanish course, with smart scheduling
     on (EV-0047); the entry names no browser profile, so that it was this user's is not shown by
     it. The push is for French, a course the user added and made current on 2026-12-09 (EV-0233),
     whose reminder time was not read. Three readings of the hour stay open side by side, none
-    preferred: the reminder hour; the time of day of the 12-09 walk, which the send precedes by 4
-    to 20 minutes; and a slot of the day (slot_index 2), which may be either (inferred). The
+    preferred: the reminder hour, which the send follows by 3 minutes 35 seconds; the time of day
+    at which the 12-09 walk began, which the send follows by one second, in whole seconds on two
+    clocks (EV-0298; corrected on 2026-12-15, Q-084: this gave the walk as 22:08 to 22:23 UTC, the
+    span of its capture, and said the send precedes it by 4 to 20 minutes); and a slot of the day
+    (slot_index 2), which may be either (inferred). The
     payload says it is neither a practice-reminder extra nor a churn-prevention extra, and that it
     is managed by a slot, with slot_index 2 and day_offset 5; none of the 140 deliveries to our one
     Android install, in the four runs read, carried a slot or a day_offset key, and the difference
     may follow the user's state and not the platform (EV-0294). A second delivery with the same
     type, words, send time, day_offset and slot_index and with retry_count 1 was received 30
     minutes later; that it is the same push sent again is inferred, since the ids are masked
-    (EV-0290).
+    (EV-0290). The browser of the project's one web test account, which had finished one lesson,
+    received its first web push on 2026-12-14 at 21:43:50 EST: type practice, title "Your daily
+    nudge", body "Time for Spanish", and no communication object and no layout objects, both of
+    which the trial user's push had (EV-0295, EV-0289). Its notification_send_time is 02:43:47 UTC
+    on 12-15, 23 hours 0 minutes 0 seconds after the lesson's end, in whole seconds on two clocks
+    (EV-0295); that the send was counted from the lesson's end is a reading of one push
+    (inferred). So three numbers stand side by side for the first reminder after a lesson: 23.5
+    and 24 hours published (EV-0042, EV-0004), 24 hours and 2 seconds on our one Android install
+    (EV-0127), and 23 hours on our one web account (EV-0295). Its track has day_offset 1,
+    slot_index 1, is_notification_managed_by_slot true, streak 1, num_streak_freezes 2, both
+    _extra flags false and retry_count 0; what day_offset and a slot count is not shown (EV-0295).
+    No second delivery and no other push reached any of the three watched browsers in the 1 hour
+    47 minutes after it, with the Mac fully awake from 21:07:34 EST to the stop at 23:31; why the
+    trial user's push had a second delivery and this one not is not shown (EV-0297, EV-0290). No
+    streak saver was received that evening; the span from 20:43:33 to 21:07:34 EST, when the Mac
+    slept, is not covered (EV-0297). The same evening the account's inbox received its first
+    reminder mail, of the campaign practice_reminder, dated 02:43:49 UTC on 12-15: two seconds
+    after the push's send time at face value, each on its sender's clock (EV-0296). Against the
+    email rule (inferred from EV-0052, EV-0053) the day held, as the mail's own strip of days
+    counts them (inferred), and the placeholder hour, 17:00 (EV-0047, EV-0049), did not: the mail
+    is dated with the push. That is one mail, not a rule (EV-0296).
   conditions:
   - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024). A new web user starts with both on, and with smart scheduling on (2026-11-30).
   - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
@@ -73,7 +99,9 @@ notifications:
   - "Ready to practice? / Dive into your Spanish lesson now! (Android push received by our install, flagged churn prevention, with the button Remind me later, 2026-12-03; EV-0126)"
   - "READY? / It's Spanish time! · Brain break time 💡 / Take a moment to refresh with Spanish! (the two practice pushes sent to our install on the second day without a lesson, 2026-12-04; EV-0134)"
   - "I miss you! / Think you have a few minutes for Spanish? (both practice pushes of the third day, 2026-12-05; EV-0134)"
-  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser on 2026-12-14, about five days, 4 days 23 hours and 40 to 56 minutes, after its last recorded walk; what day_offset counts is not shown; EV-0289, EV-0233, EV-0234)"
+  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser on 2026-12-14, sent five days and one second after its last recorded walk began, in whole seconds on two clocks; corrected on 2026-12-15, Q-084: this gave about five days, 4 days 23 hours and 40 to 56 minutes, from the walk as 22:08 to 22:23 UTC, the span of its capture; what day_offset counts is not shown; EV-0289, EV-0298)"
+  - "Your daily nudge / Time for Spanish (web push received by the test account's browser on 2026-12-14, the first reminder after its one lesson; EV-0295)"
+  - "Your Spanish lesson is waiting ⏰ (email subject; in the text START A LESSON, Come back and keep learning, Each lesson improves your Spanish! and a strip of seven days; received by the test account's inbox on 2026-12-14, dated with its web push; EV-0296)"
   - "(눈_눈) / I see you. Do your lesson. · I’m not above begging / Please, please, please do a Spanish lesson · Lily / You still doing this? (the three practice pushes of the fourth day, the day after the streak's last evening; the last one is shaped as a message from the character Lily, 2026-12-06; EV-0134, EV-0135)"
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
@@ -86,13 +114,15 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298]
   open_questions: [Q-050, Q-054, Q-059, Q-084]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
     the notification service marks eligible. Delivery is server_push because that paper describes a
     server-side notification service. A local fallback is not ruled out (H-06, Q-033). The email
-    surface rests on the email switch in EV-0022 and on the emailEnabled field in EV-0047. With a
+    surface rests on the email switch in EV-0022, on the emailEnabled field in EV-0047, and, since
+    2026-12-14, on one reminder mail received by the test account's inbox, of the campaign
+    practice_reminder (EV-0296; changed on 2026-12-15, Q-084). With a
     delay of 23.5 hours the reminder lands half an hour before the time of yesterday's practice, and
     a user who practices earlier than that gets none that day, because the next one is counted from
     the new session (EV-0042). Inferred, not published: that the fixed-time reminder is skipped once
@@ -118,10 +148,14 @@ notifications:
     with which the code cancels the phone's copy (EV-0156). The copy came from the server: one
     hour after the phone reported the reminder as received, a silent push made the phone take the
     showing reminder down and post it again, with an alert (EV-0129). The label observed covers the
-    android_push surface only: that the reminder exists as a server push to Android, how it was shown,
-    and its daily sends on one install from 12-03 to 12-06 (EV-0126, EV-0127, EV-0134). The ios_push and
-    email surfaces are published, not observed (EV-0022, EV-0047, EV-0052, EV-0053), and the email is sent
-    as email, whatever the delivery field says for the pushes. The delay rule and the stop still rest on
+    android_push surface: that the reminder exists as a server push to Android, how it was shown,
+    and its daily sends on one install from 12-03 to 12-06 (EV-0126, EV-0127, EV-0134); and one
+    reminder mail, received by the test account's inbox on 2026-12-14 (EV-0296; corrected on
+    2026-12-15, Q-084: this said the android_push surface only). The ios_push surface is published,
+    not observed (EV-0022), and the email surface's rules rest on the published records
+    (EV-0047, EV-0052, EV-0053; corrected on 2026-12-15, Q-084: this said the email surface was
+    published, not observed), and the email is sent as email, whatever the delivery field says for
+    the pushes. The delay rule and the stop still rest on
     the published sources. A tap, made once and offline (EV-0148): Android started the launch
     activity with a small trampoline on top (action practice), and two seconds later the app started its
     lesson screen by itself; without a network that screen closed at once. The click took the reminder
@@ -544,7 +578,14 @@ notifications:
     delivery with the same words and send time and with retry_count 1 was received 30 minutes
     later (EV-0290). The other trial user and the test account had no push in Chrome's log at
     18:12 EST that day; the Mac was in a dark-wake state from 17:07 and asleep, with short dark
-    wakes, from 17:38 to 18:11 (EV-0291). Which other notification
+    wakes, from 17:38 to 18:11 (EV-0291). The second push was received at 21:43:50 EST the same
+    evening, by the browser of the project's one web test account, which had finished one lesson:
+    type practice, title "Your daily nudge", body "Time for Spanish", with no communication object
+    and no layout objects, and a notification_send_time 23 hours 0 minutes 0 seconds after the
+    lesson's end, in whole seconds on two clocks (EV-0295). No second delivery and no other push
+    reached any of the three browsers in the 1 hour 47 minutes after it, with the Mac fully awake
+    from 21:07:34 EST to the stop at 23:31; why one push had a second delivery and the other not
+    is not shown (EV-0297, EV-0290). Which other notification
     types are sent this way, and to whom, is not known (Q-084).
   conditions:
   - The browser has granted the Notification permission.
@@ -553,6 +594,7 @@ notifications:
   copy_examples:
   - 'Learning a language requires practice every day. (the fallback body when the payload has none; the fallback title is "Duolingo")'
   - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (the first web push received, in two deliveries, as of 18:12 EST on 2026-12-14; type practice, by a trial user for whom our walks record no finished lesson; EV-0289, EV-0290, EV-0287)"
+  - "Your daily nudge / Time for Spanish (the second web push received, the first to a user with a finished lesson: the test account's browser, at 21:43:50 EST on 2026-12-14; type practice, delivered once as far as watched; EV-0295, EV-0297)"
   deep_link: >-
     A click opens / in a new window. The code's attempt to focus an open tab compares the tab's
     absolute URL with "/", which by our reading never matches (inferred from the code, EV-0034).
@@ -562,7 +604,7 @@ notifications:
     subscription removed (EV-0272). The user object also carries a push switch for the practice
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   confidence: confirmed
-  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297]
   open_questions: [Q-084]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
