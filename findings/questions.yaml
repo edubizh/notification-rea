@@ -2278,7 +2278,10 @@ questions:
     itself on the sixth day, with the reminder tied to the app''s last write of its user copy, is
     not excluded; it is one install and one open, on an emulator. The expectation written before
     the network named this branch and 24 hours among three distances; its line for the flagged
-    push''s hour failed (EV-0309). Not answered, and not readable on this install once the online
+    push''s hour failed (EV-0309). The phone showed one notification for the twelve receipts,
+    and its own one-hour follow-up posted the flagged push again at 20:16:51, offline, with that
+    push''s first alert, 42 minutes after the alarm''s time (EV-0310). Not answered, and not
+    readable on this install once the online
     block (Q-005, Q-040, Q-041) has used the phone: how long the pause lasts untouched, what the
     server counted at the open, whether a second notice follows seven more days away, and what the
     stop count runs from, which the question had set aside. The simulator does not model a return
@@ -2296,6 +2299,7 @@ questions:
   - EV-0305
   - EV-0306
   - EV-0309
+  - EV-0310
 - id: Q-084
   question: 'Which real sends reach the project''s other surfaces, and do they agree with the rules
     that so far rest on published sources only? (1) Web push: a walk that allows the browser''s

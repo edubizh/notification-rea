@@ -1,8 +1,11 @@
 # Current slice
 
-**Q-083, slice 2 of 2: the read after the open** (2026-12-16, from 18:24 EST; the session kicked
-off at 16:43 on battery and waited for AC power). Deliverable: `findings/longitudinal/README.md`,
-the section "The fourteenth day", and the answer of Q-083.
+(no slice in progress)
+
+**Last: Q-083, slice 2 of 2: the read after the open, ended on 2026-12-16** (from 18:24 EST; the
+session kicked off at 16:43 on battery and waited for AC power). Q-083 is answered, in part:
+`findings/longitudinal/README.md`, the section "The fourteenth day", and the answer in the
+registry. The emulator is off since 20:18.
 
 - [x] Power and disk: AC from about 18:23; the smali and jadx trees removed for room; the emulator
       booted on the second try (it refuses to start on a short disk).
@@ -10,11 +13,9 @@ the section "The fourteenth day", and the answer of Q-083.
       `q083-day14-offline` at 18:50.
 - [x] The record, the checker (EV-0309), the findings section, the copies by one applier, the
       answer of Q-083 (in part), Q-085 registered, `make check` green.
-- [ ] The app's own one-hour follow-up, due 19:34:47 with a window to 20:18:47: the emulator is
-      up, offline, on the real clock for it. Read it (`scripts/harvest-events.py --from 102`, the
-      masked log's "Re-pinging" line and Android's alert line), have it registered, add one bullet
-      to the section, then `scripts/harvest-rig.sh stop` and `adb shell reboot -p`, and bring
-      STATUS's emulator line up to date.
+- [x] The app's own one-hour follow-up: it re-posted the flagged push at 20:16:51, offline, with a
+      new alert, 42 minutes after the alarm's time and inside its window. Read, checked and in the
+      section; rig stopped and the emulator powered off at 20:18.
 
 **Next: `/kickoff Q-085`, at any hour and in any power state** (one slice, no device): the
 simulator after the yes install's eleventh to fourteenth day.

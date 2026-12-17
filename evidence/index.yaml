@@ -2322,3 +2322,44 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q083-read2-20261216/state/q083-read2-queue.md
   sha256: b854083329368469e93987d70f6ad1834fac1113889be5027f33b174f49f0b08
   collected_by: claim-auditor
+- id: EV-0310
+  kind: device-observation
+  title: 'The app''s one-hour follow-up of a real practice push, offline on the real clock: re-posted
+    20:16:51, 42 min after the alarm time, and alerted (Q-083)'
+  collected: '2026-12-16'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q083-read2-20261216 after
+    the read; masked/logcat.txt (copy of 20:17), scripts/harvest-events.py --from 102 (masked), nrea clock-brief
+    of 04-after-follow-up, watch/watch.log, pmset -g log; checked in state/q083-read2-check.md
+  summary: ONE install (the yes install, a trial user, one lesson on 2026-12-02, one open without a lesson
+    on 2026-12-15, EV-0304), ONE alarm, an emulator (duo-root, Android 13), the network off (airplane
+    mode since 18:49:42 on 2026-12-16, US Eastern), the real clock with no clock move, and the Mac awake
+    and on AC power the whole time (pmset log has no Sleep, Wake or DarkWake line from 19:00 to 20:19:04;
+    the device log has no 'Setting time of day' line). The push is B, the churn-prevention practice push
+    'Your daily nudge' (resend_driver client), first posted at 18:34:46.931 on the channel id_practice_wobble_ding_haptic,
+    where Android muted it as 'recently noisy' (EV-0309). The alarm SHOW_FOLLOW_UP_NOTIFICATION was set
+    for 19:34:47.944 (the app's log 'Scheduled ONE_HOUR follow-up notification ... exact=false'), with
+    a window printed as +44 min by clock-brief. Android killed the app's idle process 1965 at 19:22:52.327
+    ('empty for 1988s') and started process 6288 at 19:39:17.279 for WorkManager's job service, not for
+    a broadcast; no FollowUpNotificationWorker or 'Re-pinging' line from 19:34 to 20:16:51. At 20:16:51.351
+    Android unfroze 6288 ('sync unfroze'); WorkManager scheduled RefreshWidgetWorker (.382) and FollowUpNotificationWorker
+    (.392, started .410), and the app logged 'Re-pinging user with follow-up notification (tag=practice,
+    id=0)' at .417, 42 min 4 s after the alarm's time by the seconds. At .525 the summary was cancelled
+    (reason 8) and B with it (reason 12), each after 1 h 42 min 4.6 s in the shade; B was posted again
+    on the same channel at .531 and the summary at .544 (the hooks saw both posts with the same title
+    and text); worker SUCCESS at .554. notification_alert for B at .734 with the fields 1,1,0, B's first
+    alert; the summary muted as 'recently noisy' at .744; no sysui_heads_up_status line in the whole log.
+    Offline the app's requests for the user failed (.436, .507) and a reengagement image failed to load
+    (.502). The dump of 20:17:28 has B and its summary in the shade, no follow-up alarm left, no new one
+    (no 'Scheduled' line, no alarm set by the hooks), the icon alarm of 21:00:30 and the default icon.
+    What the log shows is the worker, not the alarm's delivery; that the alarm started the worker is inferred
+    from the second and from the alarm being gone, and nothing in the log names it. Not known to the second,
+    the window's end (clock-brief prints minutes; the same kind of alarm had +44 min 59 s in EV-0306),
+    so the post was inside the window as printed. Limits. One alarm, one install, an emulator, the Mac
+    awake; the screen and any heads-up were not seen; that resend_driver client is what asks for this
+    copy is a correlation over the pushes seen (inferred). Checked against the run's files by the claim-auditor
+    (state/q083-read2-check.md, section The follow-up).
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-read2-20261216/state/q083-read2-follow-up.md
+  sha256: 6bfa2f6f5b159662c89af98fb6df50cc7687baba22fcc5e8875447e788e222a5
+  collected_by: claim-auditor
