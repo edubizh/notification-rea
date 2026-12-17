@@ -290,9 +290,12 @@ rules:
     as a disagreement. No practice push of any kind was received that was sent on the notice's
     day, on the next day or on 2026-12-12 up to 21:11, when the queue was read (EV-0259), which
     is what the reminder's and the churn-prevention pushes' rules give. How long the pause
-    lasts, and what ends it, a lesson included, were not seen; by the read of 2026-12-15 no
-    practice push had been received with a send time in the four days and eight hours after the
-    notice's first send (EV-0259, EV-0302).
+    lasts for a user who does nothing, and what ends it, a lesson included, were not seen; by the
+    reads of 2026-12-15 and 2026-12-16 no practice push had been received with a send time in the
+    five days and eight hours after the notice's first send, and the first after it came 24 hours
+    and one second after the app's write of its user copy at one open without a lesson, which by
+    our reading brought it back and which the rule set does not yet model (2026-12-16; Q-085
+    holds it; EV-0259, EV-0302, EV-0304, EV-0309).
 - id: R-REMINDER-STOP-NOTICE-FIXED
   emits: N-REMINDER-STOP-NOTICE
   surface: push

@@ -32,7 +32,11 @@ notifications:
     (EV-0134): the reminder was first sent at 20:01:35, 20:01:35 and 20:01:34, and not at the lesson's
     hour. That is 24, 48 and 72 hours after the app last wrote its copy of the user (a report of the
     phone's zone, no lesson); that this write set the hour is a reading, and a fixed daily slot set by
-    the zone change or by other activity at that moment fits as well (inferred). The push flagged churn
+    the zone change or by other activity at that moment fits as well (inferred). After the stop notice
+    and one open without a lesson, at which the app wrote its copy of the user at 03:11:40 on
+    2026-12-15, the next reminder had a first send time of 03:11:41 on 12-16, 24 hours and one second
+    later, and none was received at the old 20:01:35 (EV-0304, EV-0309); that the open brought it
+    back is a reading of one install after one open (inferred). The push flagged churn
     prevention came every day, at 17:31, 16:21 and 16:59, and a second one at 18:02 on the fourth day
     without a lesson. Each was sent six times while the phone was off. The last, the evening reminder
     of 12-06, was received after its fifth send; a sixth was not received while the phone stayed
@@ -114,7 +118,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309]
   open_questions: [Q-050, Q-054, Q-059, Q-084]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -196,14 +200,16 @@ notifications:
     That is one hour, to the second, before 20:01:35, at which the reminders of the second and
     third day were sent (EV-0134); that the later ones were due at that second too is our reading.
     No practice push was received from that day or from the two days and two hours read after it
-    (EV-0259), and, by the read of 2026-12-15, none with a send time in the four days and eight
-    hours after the notice's first send (EV-0259, EV-0302). Email: a "last reminder" on day 7 or 8 of two inbox logs (2024, 2026), counted from
+    (EV-0259), and, by the reads of 2026-12-15 and 2026-12-16, none with a send time in the five days
+    and eight hours after the notice's first send, before 03:11:41 on 12-16 (EV-0259, EV-0302,
+    EV-0309). Email: a "last reminder" on day 7 or 8 of two inbox logs (2024, 2026), counted from
     the signup in the 2026 archive and from the log's first mail in 2024, whose author does not say
     when the account was made. Neither log shows a user who practices: the 2026 archive describes
     its mails as reminders to a recipient who "has not practiced English yet", and the 2024 log
     does not say whether a lesson was done (EV-0052, EV-0053).
   suppression:
   - It is described as the last reminder "for now". What restarts the push reminders is not stated.
+  - On our install, opened once without a lesson after four days and eight hours of the pause, a practice push was first sent 24 hours and one second after the app's write of its user copy at that open (EV-0304, EV-0309). That the open brought the reminders back is a reading of one install after one open (inferred), since no install left unopened was read on those days, so a pause that ends by itself on the sixth day is not excluded.
   - On our install the deliveries of the fourth day, which the server had learned of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). Nor did those of the seventh day, which are a second test only if the server registered them, and that is not shown (EV-0211).
   - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
   copy_examples:
@@ -214,7 +220,7 @@ notifications:
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302, EV-0304, EV-0309]
   open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
@@ -247,11 +253,17 @@ notifications:
     That fits the CEO's five days if the notice comes the day after the fifth such day; in his
     retellings of 2025 the notice was the fifth day's own push [published: EV-0160, EV-0161], which
     counted this way would be 12-09. One install cannot separate them.
-    How long the pause lasts was not seen. With the reads of 2026-12-12 and 2026-12-15, no practice
-    push, with the churn-prevention flag or without it, and no second notice was received with a send
-    time in the 103 hours and 52 minutes from the notice's first send to the reconnect at 02:54:24 on
-    12-15; all the messages read had a lifetime of 28 days, and one with a shorter lifetime could have
-    expired unseen (EV-0259, EV-0302). The label observed covers the Android push on one
+    How long the pause lasts for a user who does nothing was not seen. With the reads of 2026-12-12,
+    2026-12-15 and 2026-12-16, no practice push, with the churn-prevention flag or without it, and no
+    second notice was received with a send time in the 5 days, 8 hours and 10 minutes from the
+    notice's first send to 03:11:41 on 12-16; all the messages read had a lifetime of 28 days, and one
+    with a shorter lifetime could have expired unseen (EV-0259, EV-0302, EV-0304, EV-0309). The
+    install was opened once, without a lesson, at 03:11 on 12-15, after 4 days and 8 hours of the
+    pause (EV-0304). Then a practice push without the flag, "Miss youuu", was first sent at
+    03:11:41 on 12-16, 24 hours and one second after the app's write of its user copy at that open,
+    and a flagged one at 16:04:52, each received six times (EV-0309). That the open brought the
+    reminders back is a reading of one install after one open (inferred, EV-0309); this install
+    can no longer show the pause of a user who does nothing (Q-083, answered in part). The label observed covers the Android push on one
     install of 6.106.7 (2508); that this push is the notice Duolingo describes is read from its
     words and from what followed it. The trigger and the days are published, the email surface is
     published (EV-0052, EV-0053), and the iOS push surface is inferred: the server sends the

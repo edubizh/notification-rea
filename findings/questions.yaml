@@ -2254,9 +2254,48 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
-  status: in_progress
+  status: answered
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
+  answer: 'Answered in part, in two slices with an audit between them. (1) How long the pause lasts
+    was not seen for a user who does nothing. No practice push with a send time between the
+    notice''s first send (19:01:35 on 2026-12-10) and 03:11:41 on 2026-12-16 was received at any of
+    four reads (EV-0259, EV-0302, EV-0304, EV-0309): 5 days 8 hours 10 minutes. The install was
+    opened once, without a lesson, 4 days 8 hours 10 minutes after the notice''s first send
+    (EV-0304), so the pause''s own length can no longer be read on it. (2) What was received from
+    the pause: no practice push and no second notice; one campaign push, the second of the type
+    year_in_review, with a send time of 18:02:26 on 12-14 (EV-0302); and one silent_tracking_push
+    on each of 12-12 to 12-16, which went on after the reminders had come back (EV-0259, EV-0302,
+    EV-0309). A message with a lifetime shorter than its wait would have expired unseen; those
+    received carried 28 days. (3) What brought the reminders back. After the one open without a
+    lesson (launched at 03:11:36 on 12-15: a welcome-back screen closed by its cross, about 41
+    seconds in front; the app wrote its copy of the user at 03:11:40; EV-0304), a practice push
+    without the churn-prevention flag was received with a first send time of 03:11:41 on 12-16,
+    24 hours and one second after that write, and a flagged one with a first send time of 16:04:52
+    on 12-16; each was received six times (EV-0309). A receipt alone, on 12-12, had been followed
+    by no practice push in 53 hours (EV-0259, EV-0302). That the open brought the reminders back is
+    a reading (inferred): no install left unopened was read on those days, so a pause that ends by
+    itself on the sixth day, with the reminder tied to the app''s last write of its user copy, is
+    not excluded; it is one install and one open, on an emulator. The expectation written before
+    the network named this branch and 24 hours among three distances; its line for the flagged
+    push''s hour failed (EV-0309). Not answered, and not readable on this install once the online
+    block (Q-005, Q-040, Q-041) has used the phone: how long the pause lasts untouched, what the
+    server counted at the open, whether a second notice follows seven more days away, and what the
+    stop count runs from, which the question had set aside. The simulator does not model a return
+    after an open yet: Q-085. Written up in findings/longitudinal/README.md, the sections "The
+    eleventh to thirteenth day" and "The fourteenth day". Slice 1''s text was audited on
+    2026-12-15 (127 statements, 93 held, all applied or declined with a reason). Slice 2''s record
+    was held against the run''s files by one checker (26 statements: 16 held, 8 corrected, 2 not
+    verifiable), and its findings text is not audited.'
+  confidence: observed
+  evidence:
+  - EV-0259
+  - EV-0302
+  - EV-0303
+  - EV-0304
+  - EV-0305
+  - EV-0306
+  - EV-0309
 - id: Q-084
   question: 'Which real sends reach the project''s other surfaces, and do they agree with the rules
     that so far rest on published sources only? (1) Web push: a walk that allows the browser''s
@@ -2273,3 +2312,21 @@ questions:
   status: in_progress
   budget_slices: 6
   spent_slices: 5
+- id: Q-085
+  question: 'What does the simulator need after the yes install''s eleventh to fourteenth day
+    (Q-083)? Its observed file and its scenario end on the tenth day. The reads of 2026-12-15 and
+    2026-12-16 add a campaign push in the pause, one silent push a day, one open without a lesson
+    on the thirteenth day, and a practice push first sent 24 hours and one second after the app''s
+    write of its user copy at that open, with a flagged one the same afternoon (EV-0302, EV-0304,
+    EV-0309). Put those days into the replay data with a test that pins the counts; decide whether
+    the return after an open becomes a rule or stays an observation that a test names, since two
+    readings fit (the open brought the reminders back, or the pause ended by itself with the
+    reminder tied to the last write); then regenerate the transcripts and the lifecycle model and
+    carry the numbers to the prose. No device is needed. Registered on 2026-12-16 at the end of
+    Q-083, as Q-082 followed Q-059.'
+  phase: P5
+  deliverable: findings/sim/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0

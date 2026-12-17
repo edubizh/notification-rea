@@ -2264,3 +2264,61 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q083-audit-20261215/lapsedinfo-response-fields.txt
   sha256: a470fe74858812646b0225b6fdd846962d8bef3c907c229640a943408f157ef3
   collected_by: chief
+- id: EV-0309
+  kind: device-observation
+  title: 'Reconnect of 2026-12-16: after the open, a practice push first sent 03:11:41, 24 h 0 min 1 s
+    after the user write, and a flagged one at 16:04:52 (Q-083)'
+  collected: '2026-12-16'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q083-read2-20261216; scripts/harvest-rig.sh
+    with observe-only Frida hooks read by scripts/harvest-events.py --payload (timeline-payload-first.txt,
+    ids masked), masked/logcat.txt, nrea clock-brief of three dumps; checked in state/q083-read2-check.md
+  summary: ONE install (the yes install, a trial user, one lesson on 2026-12-02 at 03:07, opened once
+    since, on 2026-12-15 at 03:11 by an adb launch, without a lesson, EV-0304), read on the real clock
+    (no clock move; device clock 0 to +1 s from the Mac's) on an emulator (duo-root, Android 13). The
+    phone had been offline since 03:13:53 on 2026-12-15 (EV-0304); cold boot at 18:31:34 on 2026-12-16
+    with the network held and the hooks attached; five predictions written at 18:33:31, before the network;
+    online from 18:34:41 to 18:49:42 US Eastern (15 min 1 s), 39 h 20 min 48 s after going offline; nothing
+    opened or tapped. Firebase delivered 14 messages at 18:34:45 and 18:34:46 and nothing more in the
+    15 minutes; none without a type. They are four pushes. (1, 2) Two of type silent_tracking_push, each
+    received once with retry_count 0, sent 06:41:34 on 12-15 and 07:35:16 on 12-16, the first 24 h 2 min
+    48 s after the one of 06:38:46 on 12-14 (EV-0302), the second 24 h 53 min 42 s after the first. (3)
+    Practice push A, title 'Miss youuu', body 'Do your Spanish today? For me?', is_churn_prevention_extra
+    false, icon false, notification_template c29d1285-52fe-4d3c-88ce-cef56d2d39bc, received six times
+    (retry_count 0 to 5) with send times 03:11:41, 03:16:42, 03:27:42, 03:28:42, 03:43:43 and 04:31:45
+    on 12-16, about 0, 5, 16, 17, 32 and 80 minutes (the ladder of EV-0134 and EV-0243). (4) Practice
+    push B, title 'Your daily nudge', body 'Time for Spanish', is_churn_prevention_extra true, icon an
+    image wave-duo.png, notification_template 6b688121-8ac4-4061-87de-330c3fe94c39, received six times
+    with send times 16:04:52, 16:09:52, 16:20:53, 16:21:55, 16:36:56 and 17:24:57 on 12-16, its first
+    12 h 53 min 11 s after A's; its 2nd to 6th receipts carry a key is_final_retry (true on the sixth)
+    that none of A's carries. Both carry resend_driver client, google.ttl 2419200, priority normal, one
+    action 'Start lesson' (duolingo://lesson), num_streak_freezes 0 and streak_frozen false; neither carries
+    is_high_priority, a timer or collapsed and expanded payloads. A's first send is 24 h 0 min 1 s after
+    03:11:40 on 12-15, the second at which the app wrote its copy of the user during the open (by the
+    file's write time, to the second; EV-0304); 6 d 6 h 29 min 49 s after the first send of the last practice
+    push before the stop notice (20:41:52 on 12-09, EV-0259); 14 d 0 h 4 min 30 s after the lesson. Not
+    received, a practice push with a send time before 03:11:41 on 12-16 (none on 12-15 after the open,
+    none at the old second 20:01:35), a second flagged push on 12-16 up to 18:49:42, streak_saver, a second
+    passive_aggressive, a campaign push, any kind not seen before. With EV-0259, EV-0302 and EV-0304,
+    no practice push with a send time from the stop notice's first send (19:01:35 on 12-10) to 03:11:41
+    on 12-16 was received, 5 d 8 h 10 min 6 s. Of the predictions written before the network, prediction
+    2 (back, anchored at the open) held in its 24-hour candidate to within seconds (it named 03:11:40
+    and six sends by 04:31:40; the sixth came 5 s later), its flagged line (a first send between 16:21
+    and 17:34) failed, and predictions 1 and 3 failed. The phone's side, Android enqueued A under the
+    tag practice on the channel id_practice_reminders_v2_haptic with a group summary at 18:34:46.281 and
+    logged one alert for it (sound and vibration flags set); at 18:34:46.898 and .905 the summary and
+    A were cancelled (the app's cancel of the summary, A following it, by Android's reason codes as we
+    read them), and the app posted B on id_practice_wobble_ding_haptic at 18:34:46.931; Android logged
+    'Muting recently noisy' for B and no alert line, and B with its summary was in the shade at 18:36:15
+    and 18:49:56. The ten other practice deliveries were not posted, and no log line names them. The app
+    scheduled one ONE_HOUR follow-up for 19:34:47 and did not write its copy of the user while online
+    (still 03:11:40 on 12-15). Limits. This is what was received, not what was sent; a message with a
+    lifetime shorter than its wait would have expired unseen (the 14 received carried 28 days); one install,
+    one open, an emulator. That the open brought the reminders back is a reading, since no unopened install
+    was read on these days and a pause ending on 12-16 by itself with the anchor at the last write is
+    not excluded; that the mute came from Android's per-app alert rate limit is read from the log line.
+    Checked against the run's files by the claim-auditor (state/q083-read2-check.md).
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q083-read2-20261216/state/q083-read2-queue.md
+  sha256: b854083329368469e93987d70f6ad1834fac1113889be5027f33b174f49f0b08
+  collected_by: claim-auditor
