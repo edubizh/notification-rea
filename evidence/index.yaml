@@ -5,8 +5,8 @@ version: 1
 evidence:
 - id: EV-0325
   kind: device-observation
-  title: 'The phone''s two one-hour follow-ups of 2026-12-25, offline, real clock: re-posted 13:20:55,
-    18 min 54 s after the alarms'' time; one alert, a heads-up (Q-087)'
+  title: 'Two one-hour follow-ups of 2026-12-25, offline, real clock: re-posted 13:20:55.1, 18 min 54.5
+    to 54.8 s after the alarms'' times; one alert, a heads-up (Q-087)'
   collected: '2026-12-25'
   source: duo-root (Android 13), the yes install of Q-040 run A; run folder q087-reconnect-20261225 after
     the read; Android's and the app's log from 12:18:24 to 13:21:48 (state/logcat-masked-follow-up.txt,
@@ -32,23 +32,33 @@ evidence:
     id 0 on duolingo_high_priority, ''Goodbye, I guess'' / ''You’re over it, I can tell. I’ll stop bothering
     you.''; their summaries on id_practice_reminders_v2_haptic and duolingo. Android''s enqueue lines
     run from 13:20:55.115 to .130; the hooks stamp the same posts 13:20:54, to the whole second, on a
-    clock that ran 0.21 to 0.27 s behind the log''s. One notification_alert, for the practice post, at
-    13:20:55.321 (fields 1,1,0), then ''Muting recently noisy'' 1, 4 and 11 ms later for the stop notice
-    and both summaries, so the stop notice has had no alert line at either of its two posts. It went up
-    as a heads-up from 13:20:55.579 to 13:21:01.289 (5.710 s; airtime 5660 ms, importance HIGH and interruptive
-    in its record). The posts came 18 min 54 s after the alarms'' time by the seconds (18 min 54.5 to
-    54.8 s by the log), 26 min before the windows'' end; the two earlier follow-ups came 43 min 12 s (EV-0262)
-    and 42 min 4 s (EV-0310) after theirs, and in all three the process that set the alarm had been killed
+    clock that, by a fit to 19 job lines in the run''s check (a reading: it assumes each hook fires with
+    its log line), ran 0.21 to 0.27 s behind the log''s. One notification_alert, for the practice post,
+    at 13:20:55.321 (fields 1,1,0), then ''Muting recently noisy'' 1, 4 and 11 ms later for the stop notice
+    and both summaries, so this stop notice, the second, has had no alert line at either of its two posts
+    (the first notice''s follow-up copy did alert, EV-0262). It went up as a heads-up from 13:20:55.579
+    to 13:21:01.289 (5.710 s; airtime 5660 ms, importance HIGH and interruptive in its record). The posts''
+    enqueue lines came 18 min 54.5 to 54.8 s after the alarms'' times (both to the millisecond, whichever
+    alarm goes with which post), 26 min before the windows'' end. Measured one way in all three, from
+    the alarm''s time to the scheduling of FollowUpNotificationWorker, both to the millisecond as the
+    entries give them: 18 min 54.4 to 54.7 s here, 43 min 12.6 s for EV-0262 and 42 min 3.4 s for EV-0310
+    (computed on 2026-12-25 in the audit); and in all three the process that set the alarm had been killed
     before the alarm''s time. The dump of 13:21:48 has no alarm of the app (no follow-up and no icon alarm)
-    and the four posts in the shade; no ''Scheduled'' follow-up line was logged, so the copies set no
-    further follow-up. Also logged: UnhingedAppIconUpdateWorker, two TrackNotificationShownWorker and
-    two TrackNotificationReceivedWorker runs, all SUCCESS. Readings: that the alarms started the workers
-    (the log shows the unfreeze and the workers, not the alarm''s delivery, and ties no worker to an alarm);
-    that the mutes are Android''s per-app alert rate limit; that notification_panel_revealed with a load
-    of 1 at .578 is the heads-up and not a pulled shade. Not shown: the screen; a touch that did nothing;
-    which alarm belongs to which post; why Android delivered them 18 min 54 s late and not at once. Limits:
-    one install, two alarms, one emulator, logs and dumps only. Checked against the run''s files by the
-    claim-auditor (state/q087-follow-up-check.md in the run folder).'
+    and the four posts in the shade; no ''Scheduled'' follow-up line was logged, so the copies had set
+    no further follow-up by 13:21:48, when the log and the dump end, 54 s after the re-posts. Also logged:
+    UnhingedAppIconUpdateWorker, two TrackNotificationShownWorker and two TrackNotificationReceivedWorker
+    runs, all SUCCESS. Readings: that the alarms started the workers (the log shows the unfreeze and the
+    workers, not the alarm''s delivery, and ties no worker to an alarm); that the mutes are Android''s
+    per-app alert rate limit; that notification_panel_revealed with a load of 1 at .578 is the heads-up
+    and not a pulled shade. Not shown: the screen; a touch that did nothing; which alarm belongs to which
+    post; why the posts came about 19 min after the alarms'' times and not at once. Limits: one install,
+    two alarms, one emulator, logs and dumps only. Checked against the run''s files by the claim-auditor
+    (state/q087-follow-up-check.md in the run folder). Amended on 2026-12-25 (Q-088 audit): the title
+    and body said 18 min 54 s after the alarms'' time, by the seconds, against a re-post of 13:20:55;
+    they now give 18 min 54.5 to 54.8 s by Android''s log, and the three follow-ups'' lateness by one
+    method (43 min 12 s and 42 min 4 s before); "set no further follow-up" is bounded to the 54 s to the
+    end of the log and the dump; the hooks'' clock offset is now a reading from a fit; the stop notice
+    without an alert line is scoped to the second notice.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/state/logcat-masked-follow-up.txt
@@ -56,41 +66,46 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0326
   kind: device-observation
-  title: Practice push words received in two weeks on one install, checked; 6 of 13 week-one templates
-    came again in week two, 3 template ids on both kinds (Q-088)
+  title: 'Push words received in two weeks on one install, checked: 6 of 13 week-one wordings came again
+    in week two; in week two, 3 template ids on both kinds (Q-088)'
   collected: '2026-12-25'
   source: the yes install of Q-040 run A on duo-root (Android 13), run folders q043-harvest-20261203a,
     q055-reconnect-20261206, q058-reconnect-20261209, q059-reconnect-20261212, q083-read2-20261216 and
     q087-reconnect-20261225 (queue tables and the masked payload timelines of scripts/harvest-events.py);
     finder table workspace/audit/s56/words.md, checker report words-check.md
-  summary: ONE install (the yes install of Q-040 run A, a trial user, Duolingo 6.106.7 (2508)) on an emulator
-    (duo-root, Android 13), read on the real clock in five reconnects; times US Eastern. Every row of
-    the artifact is a push RECEIVED, not what was sent; first sent is Firebase's google.sent_time of the
-    copy with retry_count 0. 32 rows, the 30 practice pushes with words first sent 12-03 to 12-21 and
-    the two stop notices; all 32 held against the payload-derived files on date, first sent, the flag
+  summary: 'ONE install (the yes install of Q-040 run A, a trial user, Duolingo 6.106.7 (2508)) on an
+    emulator (duo-root, Android 13), read on the real clock in five reconnects; times US Eastern. Every
+    row of the artifact is a push RECEIVED, not what was sent; first sent is Firebase''s google.sent_time
+    of the copy with retry_count 0. 32 rows, the 30 practice pushes with words first sent 12-03 to 12-21
+    and the two stop notices; all 32 held against the payload-derived files on date, first sent, the flag
     is_churn_prevention_extra, title, body (exact code points) and notification_template; the 12-16 pair
-    (Miss youuu, Your daily nudge) rests on payload lines of its run, not only on the chief's note. Counted
-    by title and body together. (a) 13 distinct in week one (12-03 to 12-09), 9 in week two (12-16 to
-    12-21), 6 in both, 7 week one only, 3 week two only; by template id 16, 9, 6 in both (08329bb0, 4a88bde8,
-    5d27ed52, 0a5a3d43, 9448589e, f03b9957), 10 and 3 (c29d1285, d104ec08, 6b688121). No template of 12-03
-    to 12-05 came again in week two. (b) Week one unflagged 7 received, 6 templates, 6 ids; flagged 11
-    received, 9 templates, 10 ids. Week two unflagged 6, 6, 6; flagged 6, 6, 6. (c) Week one, no template
-    id on both kinds, but the same words on both kinds twice under two ids each (I miss you! on 12-05,
-    130b92c5 flagged and a12b4ddc not; I'm begging you, c89569c4 flagged on 12-07 and 12-09, 4a88bde8
-    not on 12-07). Week two, three ids on both kinds, c29d1285 (not flagged 12-16, flagged 12-17), 08329bb0
-    (flagged 12-18, not 12-21), f03b9957 (not flagged 12-19, flagged 12-21); within 12-17 to 12-21 alone
-    (EV-0321) it is the last two. Across the weeks 9448589e went from flagged to not, 4a88bde8 from not
-    to flagged. (d) The 6 shared templates give 14 pairings of a week-one with a week-two receipt; 2 share
-    a day number by US Eastern calendar day (08329bb0 on day 6, 12-08 and 12-21; the I'm-not-above-begging
-    words on day 4, 12-06 and 12-19, under two ids and both kinds), 1 by template id, and 1 by GMT calendar
-    day; no order by day number is shown. (e) The last flagged push received before each stop notice has
-    the same id, f03b9957 (12-09 18:32:26 and 12-21 16:56:43); the last push of any kind before each differs;
-    one pair. The notices, b6aa9001 'Fine. I get it.' first sent 12-10 19:01:35, and 9dc64b63 'Goodbye,
-    I guess' first sent 12-22 02:11:40, share no words with any practice push. findings/android/copy-templates.md
-    names none of the week-two words (grep). Not verifiable, nothing among the 32 rows; whether the server
-    counts days in GMT or US Eastern is not read. Limits, one install, one trial user, one account; a
-    push with a lifetime shorter than its wait would have expired unseen. Checked by the claim-auditor
-    against EV-0126, EV-0134, EV-0243, EV-0259, EV-0309, EV-0321, EV-0322.
+    (Miss youuu, Your daily nudge) rests on payload lines of its run, not only on the chief''s note. Here
+    a wording is a title and body together, and a template id is the payload''s notification_template;
+    counts are of wordings unless ids are named. (a) 13 distinct in week one (12-03 to 12-09), 9 in week
+    two (12-16 to 12-21), 6 in both, 7 week one only, 3 week two only; by template id 16, 9, 6 in both
+    (08329bb0, 4a88bde8, 5d27ed52, 0a5a3d43, 9448589e, f03b9957), 10 and 3 (c29d1285, d104ec08, 6b688121).
+    No wording and no template id of 12-03 to 12-05 came again in week two. (b) Week one unflagged 7 received,
+    6 wordings, 6 template ids; flagged 11 received, 9 wordings, 10 template ids. Week two unflagged 6,
+    6, 6; flagged 6, 6, 6. (c) Week one, no template id on both kinds, but the same words on both kinds
+    twice under two ids each (I miss you! on 12-05, 130b92c5 flagged and a12b4ddc not; I''m begging you,
+    c89569c4 flagged on 12-07 and 12-09, 4a88bde8 not on 12-07). Week two, three ids on both kinds, c29d1285
+    (not flagged 12-16, flagged 12-17), 08329bb0 (flagged 12-18, not 12-21), f03b9957 (not flagged 12-19,
+    flagged 12-21); within 12-17 to 12-21 alone (EV-0321) it is the last two. Across the weeks 9448589e
+    went from flagged to not, 4a88bde8 from not to flagged. (d) The 6 shared wordings give 14 pairings
+    of a week-one with a week-two receipt; 2 share a day number by US Eastern calendar day (08329bb0 on
+    day 6, 12-08 and 12-21; the I''m-not-above-begging words on day 4, 12-06 and 12-19, under two ids
+    and both kinds), 1 by template id, and 1 by GMT calendar day; no order by day number is shown. (e)
+    The last flagged push received before each stop notice has the same id, f03b9957 (12-09 18:32:26 and
+    12-21 16:56:43); the last push of any kind before each differs; one pair. The notices, b6aa9001 ''Fine.
+    I get it.'' first sent 12-10 19:01:35, and 9dc64b63 ''Goodbye, I guess'' first sent 12-22 02:11:40,
+    share no words with any practice push. findings/android/copy-templates.md names none of the week-two
+    words (grep). Not verifiable, nothing among the 32 rows; whether the server counts days in GMT or
+    US Eastern is not read. Limits, one install, one trial user, one account; a push with a lifetime shorter
+    than its wait would have expired unseen. Checked by the claim-auditor against EV-0126, EV-0134, EV-0243,
+    EV-0259, EV-0309, EV-0321, EV-0322. Amended on 2026-12-25 (Q-088 audit): "templates" was used both
+    for wordings (title and body) and for template ids; the title and body now say wordings for the first
+    and template ids for the second, the title scopes the 3 ids on both kinds to week two, and the absence
+    for 12-03 to 12-05 is said of both, rechecked on 2026-12-25 in the audit.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/audit/s56/words-checked.md
@@ -585,3 +600,34 @@ evidence:
   artifact: workspace/traffic/q040-walk3-evidence/07-tracker-messages.txt
   sha256: da15b2fec5439cbbc0babbb99f02f75a0c7ec216efbf9dd15909644c753404a4
   collected_by: claim-auditor
+- id: EV-0340
+  kind: device-observation
+  title: 'Keys over the 66 deliveries of 2026-12-25: app_icon_update in none, is_high_priority in the
+    notice''s six, is_final_retry in five (Q-088)'
+  collected: '2026-12-25'
+  source: duo-root (Android 13), the yes install of Q-040 run A; run folder q087-reconnect-20261225; the
+    hook's payloads read with scripts/harvest-events.py --payload, counted by the chief on 2026-12-25
+  summary: 'A count of payload keys over the 66 deliveries that one Android install received at the reconnect
+    of 2026-12-25 (60 of type practice, 6 of type passive_aggressive; the same deliveries as EV-0321).
+    Each key was counted two ways, as a top-level key of the data map and as a string anywhere in the
+    delivery''s printed payload, the track object included; the two counts agree for every key below.
+    app_icon_update is in none of the 66. is_high_priority is in 6, value true, all six of type passive_aggressive
+    (the second stop notice''s six copies). is_final_retry is in 5, the copies with retry_count 1 to 5
+    of the practice push first sent at 03:11:41 on 2026-12-17, false four times and true on the copy with
+    retry_count 5; the copy with retry_count 0 does not hold the key. is_churn_prevention_extra is in
+    the 60 practice deliveries, true in 30 and false in 30; is_practice_reminder_extra is in the same
+    60, false in all. is_streak_saver_extra is in none. resend_driver is client in all 66, stale_notif_condition
+    after_two in all 66, num_streak_freezes 0 in all 66, notif_grouping_condition type in all 66, streak_earnback_eligible
+    false in all 66. The same reader was then run, on the same day, over the hook files of all seven reads
+    of real sends on this install (16 deliveries on 2026-12-03, 53 on 12-06, 64 on 12-09, 7 on 12-12,
+    3 on 12-15, 14 on 12-16, 66 on 12-25: 223 in all): the name app_icon_update is on no line of any of
+    the seven, and is_high_priority is on 6 lines of the read of 12-12 and 6 of the read of 12-25, the
+    copies of the two stop notices (EV-0261 and EV-0311 had counted the first 157). Limits: one install
+    of one trial user; what was received, not what was sent; the count reads the hook''s printed payloads,
+    in which ids are replaced, and does not read the app''s code for what it does with a key; the runs
+    of 2026-12-09 that delivered payloads of our own, offline, are not in it.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/state/key-counts-66.txt
+  collected_by: chief
+  sha256: 4e19bc22d02baec970d7053508559e70849408e5e40cf5fdc7cc6f3137f38d0b

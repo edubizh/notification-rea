@@ -239,8 +239,9 @@ def test_the_observed_file_counts_what_the_findings_count() -> None:
 def test_the_file_sorts_its_sends_into_matched_disagreeing_and_unruled() -> None:
     # The counts that findings/sim/README.md gives: 37 of 54 within the stated distance, ten
     # named disagreements, seven sends without a rule. Of the eighteen sends from the eleventh
-    # day on, eleven practice pushes and the second notice have a rule since the count that ends
-    # them runs from the contact; the five silent pushes and the second campaign push have none.
+    # day on, twelve practice pushes and the second notice have a rule since the count that ends
+    # them runs from the contact; four silent pushes and the second campaign push have none (the
+    # fifth silent push is on the tenth day).
     sends = OBSERVED["sends"]
     unruled = [send for send in sends if send["rule"] is None]
     disagreeing = [send for send in sends if "simulated" in send]
@@ -248,6 +249,11 @@ def test_the_file_sorts_its_sends_into_matched_disagreeing_and_unruled() -> None
     assert (len(sends), len(matched), len(disagreeing), len(unruled)) == (54, 37, 10, 7)
     late = [send for send in sends if send["day"] > 10]
     assert len(late) == 18
+    assert [send["type"] for send in late if send["rule"] is not None].count("practice") == 12
+    assert sorted(send["type"] for send in late if send["rule"] is None) == [
+        *["silent_tracking_push"] * 4,
+        "year_in_review",
+    ]
     assert [send["type"] for send in late if send["rule"] is None] == [
         "silent_tracking_push",
         "silent_tracking_push",
@@ -330,8 +336,9 @@ def test_each_stop_notice_is_on_its_day_and_an_hour_from_the_simulated_minute() 
     later = [s for s in OBSERVED["sends"] if s["type"] == "practice" and s["day"] > 7]
     assert (later[0]["day"], later[0]["at"]) == (14, "03:11:41")
     assert moment(later[0]) - moment(seen[0]) == timedelta(days=5, hours=8, minutes=10, seconds=6)
-    # After the second notice the simulator sends no practice push to the end of the scenario,
-    # and no message received has a send time after that notice's sixth send (EV-0321).
+    # After the second notice the simulator sends no push of the three practice rules to the end
+    # of the scenario (its silent re-posts of the twenty-third day are another rule's), and no
+    # push received was first sent after that notice's first send (EV-0321).
     assert not [e for e in EVENTS if e.rule in PRACTICE and e.day >= 20]
     assert max(moment(send) for send in OBSERVED["sends"]) == moment(seen[1])
 
@@ -473,8 +480,9 @@ def test_the_second_flagged_push_did_not_come_back_with_the_first() -> None:
     # The rule sends a second flagged push on every day on which the streak is lost and the
     # practice pushes run: the fourth to seventh day, where the install received one each
     # (EV-0134, EV-0243), and the fourteenth to nineteenth, where it received none (EV-0309,
-    # EV-0321). So a lost streak alone did not bring it on this install; the rule is left as it
-    # was read from the first week, and the six are listed as not seen.
+    # EV-0321). So, by what was received, a lost streak alone did not bring it on this install
+    # (our reading; what it needs is not known); the rule is left as it was read from the first
+    # week, and the six are listed as not seen.
     second = [e for e in EVENTS if e.rule == "R-CHURN-PREVENTION-SECOND"]
     assert [e.day for e in second] == [4, 5, 6, 7, 14, 15, 16, 17, 18, 19]
     received = [s["day"] for s in OBSERVED["sends"] if s["rule"] == "R-CHURN-PREVENTION-SECOND"]

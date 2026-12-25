@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from nrea import yamlio
 from nrea.cli import main
 from nrea.paths import RepoPaths
 from nrea.sim import files
@@ -530,3 +531,41 @@ def test_the_report_counts_what_the_lifecycle_tables_do_not_hold() -> None:
         f"the {len(absent)} of {len(entries)} catalog entries and the {len(silent)} of "
         f"{len(ruleset.rules)} rules that the tables do not hold"
     ) in report
+
+
+def test_the_stop_days_and_practice_days_that_the_file_names_are_those_of_its_tables() -> None:
+    # The bullet "Three stop days" names days in words. They are string literals in the
+    # generator, so a rule change would leave them stale with nothing to say so (found in the
+    # audit of Q-088). Derive them from the firings, and hold the sentence that says which of
+    # the simulated pushes of days 14 to 19 the install did not receive.
+    found = firings(files.simulate_all(PATHS))
+    stop = sorted(
+        {d for f in found if f.emits == "N-REMINDER-STOP-NOTICE" for d in f.inactive_days if d}
+    )
+    assert stop == [7, 8, 20]
+    practice = {
+        rule: sorted({d for f in found if f.rule == rule for d in f.inactive_days if d})
+        for rule in ("R-PRACTICE-REMINDER", "R-CHURN-PREVENTION-PUSH", "R-CHURN-PREVENTION-SECOND")
+    }
+    assert practice["R-PRACTICE-REMINDER"] == [*range(1, 8), *range(14, 20)]
+    assert practice["R-CHURN-PREVENTION-PUSH"] == [*range(1, 8), *range(14, 20)]
+    assert practice["R-CHURN-PREVENTION-SECOND"] == [*range(4, 8), *range(14, 20)]
+    text = render_lifecycle(PATHS)
+    assert "stop notice on inactive days 7, 8 and 20" in " ".join(text.split())
+    assert "practice reminders on days 1 to 7 and 14 to 19" in " ".join(text.split())
+    # The install received no second flagged push on days 14 to 19: the observed file lists the
+    # rule's six events as not seen, and the file must say that they are the rule's.
+    observed = yamlio.load(PATHS.sim_rules.parent / "observed" / "q055-install.yaml")
+    unseen = sorted(
+        entry["day"]
+        for entry in observed["not_seen"]
+        if entry["rule"] == "R-CHURN-PREVENTION-SECOND" and entry["day"] >= 14
+    )
+    assert unseen == [*range(14, 20)]
+    assert "is the rule's and not the install's: R-CHURN-PREVENTION-SECOND" in " ".join(
+        text.split()
+    )
+    # Its rule cites no entry of the second week as evidence: those entries show days on which
+    # the rule fires and the install received none.
+    second = next(r for r in files.load_ruleset(PATHS).rules if r.id == "R-CHURN-PREVENTION-SECOND")
+    assert not {"EV-0309", "EV-0321"} & set(second.evidence)

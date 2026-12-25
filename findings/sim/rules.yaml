@@ -38,8 +38,8 @@
 # notice was first sent on the eighth day, as a push from the server, an hour before 20:01:35, the
 # second of the reminders of 12-04 and 12-05, and received at the reconnect of 2026-12-12; no
 # practice push sent from then to 21:11 on 2026-12-12 was received. The
-# stop day is now a setting that a scenario may state (q055-install, clock-run-pilot and
-# clock-run-tap, all of the same install: 8); 7 stays the value, a published number that this rule
+# stop day is now a setting that a scenario may state (until Q-088 q055-install, clock-run-pilot
+# and clock-run-tap, all of the same install, stated 8); 7 stays the value, a published number that this rule
 # set counts from the last lesson and places on the seventh day by our reading. The notice's hour is
 # a named disagreement in observed/q055-install.yaml, and the nine re-posts the simulator sends
 # after the return of 2026-12-09 are listed there as not seen. Audited on 2026-12-13 (Q-082), and
@@ -48,8 +48,8 @@
 # fourteenth day. No rule and no value changed. In the pause after the notice it received a second
 # campaign push and one silent push a day; it was opened once, without a lesson, on the thirteenth
 # day, and on the fourteenth it received two practice pushes, the first sent 24 hours and one
-# second after the app's write of its user copy at that open. No rule brings a practice push back
-# without a lesson, by decision (2026-12-24): at least two readings fit that one install (the
+# second after the app's write of its user copy at that open. Until Q-088 no rule brought a
+# practice push back without a lesson, by decision (2026-12-24): at least two readings fit that one install (the
 # open ended the pause, or the pause ended by itself). A rule for the first would fire only in
 # the scenario it was read from; a rule for the second would fire in every scenario that runs
 # past its stop day, and it needs the pause's length for a user who does nothing, which was not
@@ -59,10 +59,12 @@
 # 12-22; each of its two notices was first sent 6 days and 23 hours after the app last wrote its
 # copy of the user. From that comes one switch, contact_moves_stop: the count of days that ends
 # the practice pushes and places the notice runs from the last lesson or from a later contact
-# that a scenario lists. With it the published 7 gives both notices, and the three scenarios of
-# that install state no stop day of their own. The switch is one of at least two readings, which
-# give the same sends in the one scenario where it fires after a stop; its note says where they
-# part. Still not modeled: a pause that ends by itself, the notice's hour, and what moves the
+# that a scenario lists. With it the published 7 gives the day of both notices (their hour stays
+# a named disagreement), and the three scenarios of that install state no stop day of their own.
+# For a contact that a scenario lists, this replaces the decision of 2026-12-24. Both notices
+# were in hand when the switch was built: it fits them and tests neither. The switch is one of
+# at least two readings, which give the same sends in the one scenario where it fires after a
+# stop; its note says where they can part. Still not modeled: a pause that ends by itself, the notice's hour, and what moves the
 # flagged push. The second flagged push fires in the second week, where the install received
 # none: observed/q055-install.yaml lists the six as not seen.
 version: 1
@@ -81,8 +83,8 @@ params:
   contact_moves_stop:
     value: true
     confidence: inferred
-    evidence: [EV-0134, EV-0259, EV-0304, EV-0309, EV-0321, EV-0322, EV-0004, EV-0020]
-    note: 'A switch. On: the count of days that ends the practice pushes and places the stop notice runs from the last lesson, or from a later contact that a scenario lists, the same contact that moves the reminder (contact_moves_reminder). On the one install whose sends we read, each of its two stop notices was first sent 6 days and 23 hours, to within about a second, after the app last wrote its copy of the user: the first at 19:01:35 on 2026-12-10, after the write of 20:01:34 on 12-03, a contact that was no open, and the second at 02:11:40 on 12-22, after the write of 03:11:40 on 12-15, at one open without a lesson (EV-0134, EV-0259, EV-0304, EV-0322). In calendar days each notice lies on the seventh day after the day of its write, so with the switch on the published stop_after_days gives both, and the scenarios of that install state no stop day of their own. That is a test on the first notice of something read from the second, on the same install. That the write is what the count runs from is our reading, and at least one other fits every date in hand: the open started no count again, the pause after the first notice ended by itself, and a notice is due six days less an hour after the first reminder at the reminders'' current second (EV-0322). In the one scenario with a contact after a stop, q055-install, both give the same sends: six reminders at the contact''s minute and a notice on the seventh day. They part for an install left unopened after a notice, which no scenario is and which had not been read when this was written (Q-089), and for a contact early in a pause, where this switch brings the pushes back on the next day and the other reading would have them wait for the pause to end. So the switch is the first reading''s mechanism, kept because the two cannot be told apart where it fires. The simulator has no pause that ends by itself. A contact here is a moment at which the app wrote its copy of the user: the two reconnects of 2026-12-06 and 12-09, at which the phone received pushes and the app did not write that copy, are no contacts in the scenario, and the first notice came on its day after both (EV-0135, EV-0244). Like contact_moves_reminder the switch touches no scenario without contacts. Off: the count runs from the last lesson alone, which is how this rule set reads the published accounts (EV-0004, EV-0020).'
+    evidence: [EV-0134, EV-0259, EV-0304, EV-0309, EV-0321, EV-0322, EV-0135, EV-0243, EV-0244, EV-0260, EV-0302, EV-0319, EV-0320, EV-0004, EV-0020]
+    note: 'A switch. On: the count of days that ends the practice pushes and places the stop notice runs from the last lesson, or from a later contact that a scenario lists, the same contact that moves the reminder (contact_moves_reminder). On the one install whose sends we read, each of its two stop notices was first sent 6 days and 23 hours, to within about a second, after the app last wrote its copy of the user: the first at 19:01:35 on 2026-12-10, after the write of 20:01:34 on 12-03, a contact that was no open, and the second at 02:11:40 on 12-22, after the write of 03:11:40 on 12-15, at one open without a lesson (EV-0134, EV-0259, EV-0304, EV-0322). In calendar days each notice lies on the seventh day after the day of its write, so with the switch on the published stop_after_days gives the day of both (their hour stays a named disagreement), and the scenarios of that install state no stop day of their own. Both notices were in hand when the switch was built, so it fits them and tests neither: the count from the write was first read from the first notice, and the second repeated its distance, on the same install (EV-0259, EV-0322). That the write is what the count runs from is our reading, and at least one other fits every date in hand: the open started no count again, the pause after the first notice ended by itself, and a notice is due six days less an hour after the first reminder at the reminders'' current second (EV-0322). A count of six reminders at the current second gives the same two dates and is that reading in another form: six reminders without the churn-prevention flag were first sent between each write and its notice (EV-0134, EV-0243, EV-0309, EV-0321). In the one scenario with a contact after a stop, q055-install, both give the same sends: six reminders at the contact''s minute and a notice on the seventh day. They can part for an install left unopened after a notice for longer than the first pause had lasted when the next practice push was first sent (5 days and 8 hours), which no scenario runs long enough to show: reminders that come back with no open would speak against this switch''s reading, and none by a read would not exclude the other reading with a longer pause (Q-089). They also part for a contact early in a pause, where this switch brings the pushes back on the next day and the other reading would have them wait for the pause to end. So the switch is the first reading''s mechanism, kept because the two cannot be told apart where it fires. The simulator has no pause that ends by itself. A contact here is a moment at which the app wrote its copy of the user: the reconnects of 2026-12-06, 12-09 and 12-12, at which the phone received pushes and the app did not write that copy, are no contacts in the scenario; the first notice came on its day after the first two, and no practice push was received with a send time between the third and 02:54 on 12-15 (EV-0135, EV-0244, EV-0260, EV-0302). Whether the app rewrote that copy at the reconnect of 2026-12-25, at which it sent its receipts and fetched the user''s streak data, was not recorded; the scenario lists no contact there (EV-0319, EV-0320). Like contact_moves_reminder the switch touches no scenario without contacts. Off: the count runs from the last lesson alone, which is how this rule set reads the published accounts (EV-0004, EV-0020).'
   resend_minutes:
     value: [5, 16, 17, 32, 80]
     confidence: observed
@@ -113,7 +115,7 @@ params:
     confidence: published
     evidence: [EV-0004, EV-0050, EV-0020, EV-0033, EV-0127, EV-0134, EV-0135, EV-0243, EV-0254, EV-0259, EV-0304, EV-0309, EV-0321, EV-0322]
     setting: true
-    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. The one install whose sends we read received two stop notices. By the send times of what it received, it was sent a reminder for each of the seven days after its lesson and the first notice on the eighth, 2026-12-10 (EV-0127, EV-0134, EV-0243, EV-0259), and after one open without a lesson on 12-15 a reminder for each of the next six days and the second notice on 12-22, its twentieth day without a lesson (EV-0304, EV-0309, EV-0321, EV-0322). For the first notice alone, at least three readings gave the day and could not be told apart: seven reminders and then the notice, counted in days without a lesson (by the blog post''s seven days of at-risk WAU that is the first at-risk MAU day, EV-0019; the lifecycle model takes six days, our choice between two published accounts, so there it is the second); the seventh day after 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, 24, 48 and 72 hours before the reminders of 12-04 to 12-06, to within a second (EV-0134, EV-0135; that the write set their hour is our reading); or five days that no streak freeze covered, since the install''s two freezes covered 12-03 and 12-04 by the phone''s own count and the CEO''s number is five, if the notice comes the day after the fifth such day (EV-0020, EV-0134, EV-0254); in his retellings of 2025 the notice was the fifth day''s own push (EV-0160, EV-0161), which counted this way would be 12-09. The second holds for the day and misses the hour by one: seven 24-hour days from that minute end at 20:01:34 on 2026-12-10, and the notice was first sent at 19:01:35. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; under the first, every user would get it on the eighth; under the third, a user with no freeze on the sixth. The second notice parts them in part. The first reading does not give it: the install did no second lesson, and the notice was first sent 19 days and 23 hours after the one it did (EV-0322). The second reading gives it as it gave the first: 6 days and 23 hours after the write of 03:11:40 on 12-15, at the open, which is again an hour short of seven 24-hour days (EV-0304, EV-0322). The third was not worked through by that read. By our arithmetic, and if the open starts that count again, five days after 12-15 that no freeze covered end on 12-20 and would put the notice on 12-21, a day before it was first sent; every payload of that week says no freeze was held (EV-0321). So since 2026-12-25 this rule set counts the 7 from the last lesson or from a later contact that a scenario lists (contact_moves_stop). That gives both notices of that install, and its three scenarios (q055-install, clock-run-pilot, clock-run-tap), which stated 8 until then, state no stop day of their own. A user with no such contact gets the notice on the seventh day without a lesson, as before: the sources give the number, and counting it from the last lesson and placing the notice on that day are this rule set''s reading. The count from a write is itself one of at least two readings that fit both notices (contact_moves_stop). The value stays a setting, so that a scenario of an install whose stop was measured otherwise can state it; it is no choice of the user''s, and a value a scenario states carries no label in its transcript.'
+    note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. The one install whose sends we read received two stop notices. By the send times of what it received, it was sent a reminder for each of the seven days after its lesson and the first notice on the eighth, 2026-12-10 (EV-0127, EV-0134, EV-0243, EV-0259), and after one open without a lesson on 12-15 a reminder for each of the next six days and the second notice on 12-22, its twentieth day without a lesson (EV-0304, EV-0309, EV-0321, EV-0322). For the first notice alone, at least three readings gave the day and could not be told apart: seven reminders and then the notice, counted in days without a lesson (by the blog post''s seven days of at-risk WAU that is the first at-risk MAU day, EV-0019; the lifecycle model takes six days, our choice between two published accounts, so there it is the second); the seventh day after 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, 24, 48 and 72 hours before the reminders of 12-04 to 12-06, to within a second (EV-0134, EV-0135; that the write set their hour is our reading); or five days that no streak freeze covered, since the install''s two freezes covered 12-03 and 12-04 by the phone''s own count and the CEO''s number is five, if the notice comes the day after the fifth such day (EV-0020, EV-0134, EV-0254); in his retellings of 2025 the notice was the fifth day''s own push (EV-0160, EV-0161), which counted this way would be 12-09. The second holds for the day and misses the hour by one: seven 24-hour days from that minute end at 20:01:34 on 2026-12-10, and the notice was first sent at 19:01:35. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; under the first, every user would get it on the eighth; under the third, a user with no freeze on the sixth. The second notice parts them in part. The first reading does not give it: the install did no second lesson, and the notice was first sent 19 days and 23 hours after the one it did (EV-0322). The second reading gives it as it gave the first: 6 days and 23 hours after the write of 03:11:40 on 12-15, at the open, which is again an hour short of seven 24-hour days (EV-0304, EV-0322). The third was not worked through by that read. By our arithmetic, and if the open starts that count again, five days after 12-15 that no freeze covered end on 12-20 and would put the notice on 12-21, a day before it was first sent (counted with the open''s own day, two days before; counted from the day after the stretch''s first reminder, on 12-22, the day it was first sent, which is the second reading in another form); every payload received for 12-16 to 12-22 says no freeze was held (EV-0309, EV-0321). So since 2026-12-25 this rule set counts the 7 from the last lesson or from a later contact that a scenario lists (contact_moves_stop). That gives the day of both notices of that install, with their hour a named disagreement, and its three scenarios (q055-install, clock-run-pilot, clock-run-tap), which stated 8 until then, state no stop day of their own. A user with no such contact gets the notice on the seventh day without a lesson, as before: the sources give the number, and counting it from the last lesson and placing the notice on that day are this rule set''s reading. The count from a write is itself one of at least two readings that fit both notices (contact_moves_stop). The value stays a setting, so that a scenario of an install whose stop was measured otherwise can state it; it is no choice of the user''s, and a value a scenario states carries no label in its transcript.'
   streak_saver_time:
     value: '22:00'
     confidence: published
@@ -429,14 +431,16 @@ rules:
     the day of the stop notice, to 21:11 on 2026-12-12, when the queue was read (EV-0259), nor, by
     the read of 2026-12-15, any with a send time in the 103 hours and 52 minutes from the notice's
     first send to the reconnect at 02:54:24 on 12-15 (EV-0302): that is what the
-    rule gives on the stop day that the scenario q055-install states. By the read of
+    rule gives after the stop day, which is counted from the contact of 2026-12-03
+    (contact_moves_stop; until Q-088 the scenario q055-install stated that day). By the read of
     2026-12-16 none was received with a send time on 12-15 either, the day of one open without
     a lesson, and one was received that was first sent at 16:04:52 on 12-16, 12 hours and 53
     minutes after that day's reminder (EV-0304, EV-0309), and one for each of the five days
-    after it, first sent between 16:56:43 and 17:50:38 (EV-0321). Since Q-088 the rule gives
-    those six: its count runs from the contact of 12-15 (contact_moves_stop), so it sends none
-    on the day of the contact and one on each of the six days after it, where it had sent none
-    after the stop (Q-085). Whether the rule that
+    after it, first sent between 16:56:43 and 17:50:38 (EV-0321). Since Q-088 the rule sends
+    one on each of those six days, four of them within 40 minutes of its stand-in and two named
+    disagreements: its count runs from the contact of 12-15 (contact_moves_stop), so it sends
+    none on the day of the contact and one on each of the six days after it, where it had sent
+    none after the stop (Q-085). Whether the rule that
     stops the reminders stops this push too, or another one, is not known. Who gets it is
     not known. That install was a new trial user with one lesson, so the profile key
     churn_prevention says whether a scenario's user is sent it. Once the streak is lost a second
@@ -455,7 +459,7 @@ rules:
     inactive_days_max: {days: $stop_after_days-1, contacts: $contact_moves_stop}
     profile: {churn_prevention: true}
   confidence: inferred
-  evidence: [EV-0134, EV-0243, EV-0126, EV-0131, EV-0259, EV-0309, EV-0321]
+  evidence: [EV-0134, EV-0243, EV-0126, EV-0131, EV-0259]
   reasoning: >-
     On the one install whose sends we read, a second push flagged is_churn_prevention_extra came
     on each of the four days after the streak's last evening, first sent at 18:02, 19:32, 19:02
@@ -475,10 +479,15 @@ rules:
     that evening and the five days after it: one flagged push for each of 12-16 to 12-21 and no
     second one, by what was received, with the streak lost throughout (EV-0321). Since Q-088
     this rule fires on those six days, because the count that ends it runs from the contact of
-    12-15 (contact_moves_stop). So the second week speaks against a lost streak as the whole
-    trigger. Something tied to the days since the last lesson would fit both weeks, and so
-    might other things that differ between them; the rule is left as it was read from the
-    first week, and observed/q055-install.yaml lists the six as not seen. Who gets it is
+    12-15 (contact_moves_stop). So, by what was received, the second week speaks against a
+    lost streak as the whole trigger, and neither of the first week's two candidates gives
+    both weeks as it stands. Something tied to the days since the last lesson would fit both
+    weeks, and so might other things that differ between them: a window after the streak's
+    loss, a state that the open reset, a change on the server, an experiment arm. What this
+    push needs is not known; the rule is left as it was read from the first week, and
+    observed/q055-install.yaml lists the six as not seen. The entries of 2026-12-16 and 12-25
+    (EV-0309, EV-0321) are cited here and are not in this rule's evidence list: they show days
+    on which the rule fires and the install received none. Who gets it is
     not known, so it sits behind the same profile key. One of the four carried a two-hour timer
     and the words "Claim a bonus chest with a quick lesson!" (EV-0243); the simulator does not
     model what a push says.

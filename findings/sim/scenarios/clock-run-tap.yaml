@@ -29,7 +29,7 @@ profile:
   reminder_delay_hours: 24
   # No stop day of its own since Q-088: the rule set's count of 7 days runs from the contact of
   # day 1 (contact_moves_stop), which gives the eighth day without a lesson, the day on which
-  # q055-install, the same user's install, was first sent its stop notice (EV-0259, EV-0322).
+  # q055-install, the same user's install, was first sent its first stop notice (EV-0259).
   # This copy has no network and never gets the notice.
   server_repost: true
   churn_prevention: true

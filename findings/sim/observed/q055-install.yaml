@@ -1,7 +1,8 @@
 # What our own install received over twenty-four days, each message with the server's send time,
 # and what the phone did with it (Q-055, Q-058, Q-059, Q-083, Q-087; the eleventh to fourteenth
-# day added in Q-085, the fifteenth to twenty-fourth in Q-088). This
-# file is observation apart from the fields
+# day added in Q-085, the fifteenth to twenty-third, to 2026-12-25, in Q-088). This
+# file is observation apart from the mapping to rules (`rule`, `within_minutes`,
+# `within_seconds`), the prose (`gap`, `why`) and the fields
 # the legend below names as the simulator's (`simulated`, `simulated_sent`, and the
 # `not_seen` entries with their `count`): every other value is read from Firebase's send times and
 # from the phone's own log, and cites its evidence. A push sent with a lifetime shorter than its
@@ -24,15 +25,17 @@ start: '2026-12-02'
 # minute is neither seen nor not seen, and the tests leave it out.
 read_until: {day: 23, at: '12:16'}
 # The minute at which the phone was powered off after that read. It had stayed on without a
-# network, on the real clock, for its own two follow-up alarms (EV-0325). The reads before it
+# network, on the real clock, for its own two follow-up alarms (EV-0325). Two reads before it
 # ended the same way: the network off at 21:26:22 on 2026-12-12 and the phone off at 23:00:19
-# (EV-0262), at 03:13:53 and 05:16 on 12-15 (EV-0304, EV-0306), and at 18:49:42 and 20:18 on
-# 12-16 (EV-0310).
+# (EV-0262), and at 18:49:42 and 20:18 on 12-16 (EV-0310). On 12-15 the network went off at
+# 03:13:53, the phone was read to 05:16 (EV-0304, EV-0306) and powered off unread later that
+# day.
 phone_until: {day: 23, at: '13:22'}
 # The second at which the app last wrote its copy of the user before the first week's evening
 # reminders: woken as the phone came back on 2026-12-03, with the app not opened since the lesson
 # (EV-0134). The scenario lists this minute as a contact. The first stop notice was first sent
-# 6 days, 23 hours and one second after it (EV-0259, EV-0322).
+# 6 days and 23 hours after it, to within about a second: 1.096 s past by the stamps, and the
+# write's time is a file time, known to the second (EV-0259, EV-0322).
 first_write: {day: 1, at: '20:01:34', evidence: [EV-0134, EV-0322]}
 # The second at which the app wrote its copy of the user during the one open without a lesson, on
 # the thirteenth day, by the file's write time (EV-0304). The reminder of the fourteenth day was
@@ -162,7 +165,8 @@ sends:
 # (EV-0259). Until 2026-12-25 the scenario stated that stop day as measured (`stop_after_days`
 # of 8). Since Q-088 it states none: the seven days run from the contact of the first day
 # (`contact_moves_stop`), so this is the sixth day of the count and its three pushes have their
-# rules. That the contact is what the count runs from is our reading of this one install.
+# rules. That the contact is what the count runs from is our reading, one of at least two that
+# fit this one install (EV-0322).
 - {day: 7, at: '17:15:41', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0243]}
 # The stand-in 18:32 is the minute of this very push (churn_prevention_second_time), so this
 # match is a fit and tests nothing.
@@ -442,7 +446,8 @@ reconnects:
     Fed the observed send times, the delivery rules give the phone's 14 messages and its two
     posts: two practice pushes sent six times each, twelve hours apart, each posted once, and
     two silent pushes (EV-0309). The scenario's own run has the two practice pushes with six
-    sends each as well, since the count that ends them runs from the contact of the day before.
+    sends each as well, since in the rule set the count that ends them runs from the contact of
+    the day before (contact_moves_stop, one of at least two readings).
     It also has a second flagged push, sent once at 18:32, two minutes before the phone came
     back, which the install did not get (`not_seen`), and it has no rule for the silent pushes.
   evidence: [EV-0309]

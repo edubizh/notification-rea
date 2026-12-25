@@ -6,8 +6,9 @@ description: >-
   allowed notifications, did one lesson at 03:07 on 2026-12-02 and did not open the app again
   until the thirteenth day after it. The phone
   was off eight times; each of the first seven times it came back, Firebase handed over what the
-  server had sent meanwhile and was still queued. At the first return the app reached the server without a lesson, and from then on the
-  reminder kept that minute as its base. The settings are the install's own, as read from it:
+  server had sent meanwhile and was still queued. At the first return the app reached the server without a lesson, and the scenario takes that
+  minute as the reminder's base (contact_moves_reminder, inferred) until the contact of the
+  thirteenth day. The settings are the install's own, as read from it:
   control for the phone's own re-send, the streak alarm and the re-asks; the server's re-post on;
   the pushes flagged churn prevention on; two streak freezes; a reminder delay of 24 hours, as
   measured. It states no stop day: the rule set's seven days run from the last contact
@@ -28,9 +29,11 @@ description: >-
   opened (EV-0321), then on without a network until it was powered off at 13:22 (EV-0325).
   The rule set stops every practice push on the stop day, and the count of days to that stop
   runs from the last lesson or the last contact. So the scenario sends none from the first
-  notice to the day after the contact of the thirteenth day, then practice pushes for six days
-  and a second notice on the twentieth; the install received two practice pushes for each of
-  those six days and a second notice first sent on the twentieth (EV-0309, EV-0321, EV-0322).
+  notice to the day after the contact of the thirteenth day, then three practice pushes a day
+  for six days and a second notice on the twentieth; the install received two practice pushes
+  for each of those six days (the second flagged one is the rule's and was not received) and a
+  second notice first sent on the twentieth, about an hour before the scenario's minute
+  (EV-0309, EV-0321, EV-0322).
   That the contact is what the count runs from is one of at least two readings of this install,
   which give the same sends here (EV-0322).
   What the server really sent is in findings/sim/observed/q055-install.yaml, and
