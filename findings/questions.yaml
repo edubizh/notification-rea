@@ -88,9 +88,9 @@ questions:
   phase: P0
   deliverable: findings/traffic/README.md
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 2
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-010
   question: What has Duolingo publicly said about its notification strategy (engineering blog, KDD 2020
     recovering-bandit paper, talks, patents, earnings calls, investor letters)?
@@ -2503,3 +2503,21 @@ questions:
   status: open
   budget_slices: 1
   spent_slices: 0
+- id: Q-087
+  question: 'What did Firebase keep for the yes install between 18:49 EST on 2026-12-16, when the
+    phone left the network after the read of that day, and one more reconnect on 2026-12-25,
+    ten days after its one open without a lesson: did the practice pushes go on after their
+    return on 12-16 (EV-0309), did a second stop notice come, and was the queue dropped past 100
+    waiting messages (EV-0133)? One short reconnect from the install''s live disk state, made
+    before the online block (Q-005, Q-040, Q-041) puts another state of the same phone online,
+    which may end this install''s line of real sends. The read runs under the proxy that Q-005
+    sets up, so that the app''s own requests around a delivery are on the wire. The expectation
+    goes into the watch log before the network, each branch whole. A message with a lifetime
+    shorter than its wait would have expired unseen. Registered on 2026-12-25 at the kickoff of
+    Q-005, as the board asked for before this read; one slice.'
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: could
+  status: in_progress
+  budget_slices: 1
+  spent_slices: 1

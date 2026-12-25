@@ -4,7 +4,7 @@
 #   duo-root : API 33, Google APIs image  -> rootable + GMS (FCM works), writable system for the CA,
 #              Frida, clock experiments. API 33 = Android 13 (POST_NOTIFICATIONS exists) and the CA
 #              store is still under /system (API 34+ moved it into an APEX).
-# Usage: scripts/emulator.sh create [duo-root|duo-play] | start <avd> | install-ca | proxy on|off
+# Usage: scripts/emulator.sh create [duo-root|duo-play] | start <avd> | ca-mount | install-ca | proxy on|off
 #        | net on|off | clock +<n>[h|d]|reset | pull-apk [serial] | serial <avd>
 # The device runs in the Mac's timezone unless EMU_TZ names another one (e.g. EMU_TZ=Europe/Paris).
 # EMU_HOLD_NET=1 with `start` boots with the network held back (nothing leaves the device, then
@@ -98,6 +98,40 @@ case "${1:-}" in
     adb -s "$s" push "workspace/$h.0" "/system/etc/security/cacerts/$h.0"
     adb -s "$s" shell chmod 644 "/system/etc/security/cacerts/$h.0"
     adb -s "$s" reboot; echo "CA installed as system cert ($h.0); emulator rebooting";;
+  ca-mount)
+    # The mitmproxy CA in the system store by way of a tmpfs over the store's folder. Nothing is
+    # written to the system image and nothing reboots; a reboot or a snapshot load takes it away.
+    # Works on API 33 (from Android 14 the store is in an APEX, which this does not reach). The
+    # mount is made in the root mount namespace and reaches running apps; the last lines show it
+    # in the namespace of each process named in EMU_CA_CHECK.
+    s="$(serial_of duo-root)"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"
+    [ -f "$ca" ] || { echo "run mitmdump once to generate $ca"; exit 1; }
+    h="$(openssl x509 -inform PEM -subject_hash_old -in "$ca" | head -n1)"
+    cat >workspace/ca-mount.device.sh <<'EOS'
+set -e
+d=/system/etc/security/cacerts; h="$1"; t=/data/local/tmp
+if grep -q " $d tmpfs " /proc/mounts; then echo "a tmpfs is already over $d"
+else
+  before="$(ls $d | wc -l)"
+  rm -rf $t/ca-copy; mkdir -m 700 $t/ca-copy; cp $d/* $t/ca-copy/
+  mount -t tmpfs tmpfs $d
+  cp $t/ca-copy/* $d/; rm -rf $t/ca-copy
+  echo "tmpfs mounted over $d ($before certificates copied back)"
+fi
+cp $t/$h.0 $d/$h.0
+chown root:root $d $d/*; chmod 755 $d; chmod 644 $d/*
+chcon u:object_r:system_file:s0 $d $d/*
+echo "in the store now: $(ls $d | wc -l), ours: $(ls -Z $d/$h.0)"
+EOS
+    adb -s "$s" push "$ca" "/data/local/tmp/$h.0" >/dev/null
+    adb -s "$s" push workspace/ca-mount.device.sh /data/local/tmp/ca-mount.sh >/dev/null
+    adb -s "$s" shell "su 0 sh /data/local/tmp/ca-mount.sh $h"
+    for p in ${EMU_CA_CHECK:-com.duolingo com.google.android.gms.persistent}; do
+      for pid in $(adb -s "$s" shell "su 0 pidof $p" | tr -d '\r'); do
+        n="$(adb -s "$s" shell "su 0 grep -c 'security/cacerts .*tmpfs' /proc/$pid/mountinfo" | tr -d '\r')"
+        echo "$p (pid $pid): tmpfs over the store in its namespace: $n"
+      done
+    done;;
   proxy)
     s="$(serial_of duo-root)"
     if [ "${2:-}" = on ]; then adb -s "$s" shell settings put global http_proxy 10.0.2.2:8080

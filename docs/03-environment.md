@@ -252,11 +252,16 @@ The MacBook sleeps when the lid is closed on battery. `caffeinate` cannot preven
 
 ## Traffic capture
 
-1. `scripts/mitm.sh <name>`. This listens on `:8080` and writes `workspace/traffic/<name>.raw.har`. When you stop it, it sanitizes the HAR automatically.
-2. `scripts/emulator.sh install-ca` (once), then `scripts/emulator.sh proxy on`. Use the app. Then `proxy off`.
-3. Give agents and rea **only the `.sanitized.har`**. Treat the raw HAR like a password.
+The order that worked on 2026-12-25 (Q-005, on the yes install's reconnect; the run's log is `workspace/android/6.106.7-2508/q087-reconnect-20261225/watch/watch.log`):
 
-If the app refuses connections through the proxy, it is pinning. Record that as evidence and go to ADR 0002. **Don't bypass it by default.**
+1. Boot with the network held and attach the hooks ("A short reconnect", steps 1 to 3). **Name the install's zone at the start** (`EMU_TZ=<zone> EMU_HOLD_NET=1 scripts/emulator.sh start duo-root`) whenever the Mac's zone is not the install's: the start script gives the phone the Mac's zone. On 12-25 the Mac was in another zone than on 12-16; the first boot ran in it for a minute, offline, and four of the tracker's events carried its name to the server later.
+2. `scripts/emulator.sh ca-mount`: the proxy's CA over the system store as a tmpfs. Nothing is written to the system image and nothing reboots. A reboot or a snapshot load takes it away, and a snapshot saved after it holds it. Its last lines must show the tmpfs in the mount namespace of the app's process and of Play services. `install-ca` (the system image rewritten, two reboots) was not needed on API 33 and has not been run.
+3. `scripts/mitm.sh start <name>`, then `scripts/emulator.sh proxy on`, both before the network comes on. The proxy runs detached, listens on the Mac's loopback only, opens the TLS of Duolingo's hosts only and passes every other connection through, so Play services and Firebase's own connection are not touched.
+4. Use the phone. `scripts/mitm.sh hosts <name>` shows at any moment which hosts were asked for and how each handshake ended. A `client-failed` line on a Duolingo host is what pinning looks like from the proxy: then `proxy off`, record the refusal as evidence and go to ADR 0002. **Don't bypass it.**
+5. `scripts/emulator.sh net off`, `scripts/emulator.sh proxy off`, then `MITM_LITERALS="$(cat workspace/accounts/<the install's uid file>)" scripts/mitm.sh stop <name>`, which writes the HAR and sanitizes it.
+6. Give agents and rea **only the `.sanitized.har`** and the `.tls.jsonl` (host names and handshake outcomes). Treat the raw HAR and the proxy's own log like a password.
+
+Read an install's queue before another state of the same phone goes online. A state without that install logs in to Firebase as the same device, and may be handed the queue or report the app as gone. That is our reading of how Firebase treats one device, and it was not tested.
 
 ## Paths
 
