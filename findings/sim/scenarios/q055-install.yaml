@@ -1,10 +1,11 @@
 # Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
 id: q055-install
-title: Our own Android install, as it was for eleven days
+title: Our own Android install, as it was for fifteen days
 description: >-
-  The one install whose real sends were read (Q-055, Q-058, Q-059): a trial user who allowed
-  notifications, did one lesson at 03:07 on 2026-12-02 and never opened the app again. The phone
-  was off five times; each of the first four times it came back, Firebase handed over what the
+  The one install whose real sends were read (Q-055, Q-058, Q-059, Q-083): a trial user who
+  allowed notifications, did one lesson at 03:07 on 2026-12-02 and did not open the app again
+  until the thirteenth day after it. The phone
+  was off seven times; each of the first six times it came back, Firebase handed over what the
   server had sent meanwhile and was still queued. At the first return the app reached the server without a lesson, and from then on the
   reminder kept that minute as its base. The settings are the install's own, as read from it:
   control for the phone's own re-send, the streak alarm and the re-asks; the server's re-post on;
@@ -15,11 +16,21 @@ description: >-
   delivered (EV-0259); the
   scenario keeps the server's re-post on throughout, and the observed file says so. After the
   fourth read the phone stayed on without a network, on the real clock, until it was powered off.
+  On the thirteenth day (2026-12-15) the phone came back at 02:54 and the app was opened once,
+  at 03:11, without a lesson; the app wrote its copy of the user in that minute, so the scenario
+  lists the open and, at the same minute, a contact (EV-0304). The network was off for about a
+  minute before the open, for a snapshot, which the scenario leaves out; it went off for good at
+  03:13, and the phone was read to 05:16 (EV-0306) and powered off later that day, unread, so the
+  scenario has it off from 05:16. On the fourteenth day it was back from 18:34 to 18:49, then on
+  without a network until it was powered off at 20:18 (EV-0309, EV-0310). The rule set stops
+  every practice push on the stop day and has no rule that brings one back without a lesson, so
+  the scenario sends none after the notice; the install received two on the fourteenth day
+  (EV-0309), which the observed file holds as data.
   What the server really sent is in findings/sim/observed/q055-install.yaml, and
   tests/test_sim_replay.py sets the two side by side.
 platform: android
 start: '2026-12-02'
-days: 11
+days: 15
 install_at: '02:57'
 profile:
   push_permission: true
@@ -48,8 +59,15 @@ phone_off:
 - {from: {day: 2, at: '00:28'}, to: {day: 4, at: '21:10'}}
 - {from: {day: 4, at: '21:24'}, to: {day: 7, at: '22:55'}}
 - {from: {day: 7, at: '23:10'}, to: {day: 10, at: '21:11'}}
-- {from: {day: 10, at: '23:00'}}
+- {from: {day: 10, at: '23:00'}, to: {day: 13, at: '02:54'}}
+- {from: {day: 13, at: '05:16'}, to: {day: 14, at: '18:34'}}
+- {from: {day: 14, at: '20:18'}}
 contacts:
 - {day: 1, at: '20:01'}
+- {day: 13, at: '03:11'}
+opens:
+- {day: 13, at: '03:11'}
 no_network:
 - {from: {day: 10, at: '21:26'}, to: {day: 10, at: '23:00'}}
+- {from: {day: 13, at: '03:13'}, to: {day: 13, at: '05:16'}}
+- {from: {day: 14, at: '18:49'}, to: {day: 14, at: '20:18'}}

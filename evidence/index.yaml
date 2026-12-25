@@ -2363,3 +2363,41 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q083-read2-20261216/state/q083-read2-follow-up.md
   sha256: 6bfa2f6f5b159662c89af98fb6df50cc7687baba22fcc5e8875447e788e222a5
   collected_by: claim-auditor
+- id: EV-0311
+  kind: device-observation
+  title: is_final_retry is in none of the 143 real deliveries read before 2026-12-16 and in 5 of that
+    day's 14, a top-level key of one flagged practice push (Q-085)
+  collected: '2026-12-16'
+  source: duo-root (Android 13), the yes install of Q-040 run A; the observe-only Frida hook files of
+    the six runs with real deliveries (q043-harvest-20261203a, q055-reconnect-20261206, q058-reconnect-20261209,
+    q059-reconnect-20261212, q083-reconnect-20261215, q083-read2-20261216), read with scripts/harvest-events.py
+    --payload and counted by delivery on 2026-12-16
+  summary: "ONE install, a count over what it RECEIVED, made on 2026-12-16 from the hook files of the\
+    \ six runs in which the hooks recorded real pushes; the hook records every key of each delivery's\
+    \ data map (EV-0261). Deliveries per run, 16 on 2026-12-03, 53 on 12-06, 64 on 12-09, 7 on 12-12,\
+    \ 3 on 12-15 and 14 on 12-16, 157 in all. The key is_final_retry is in none of the 143 deliveries\
+    \ of the first five runs, neither as a key of the data map nor inside the track object (searched as\
+    \ a string over each delivery's whole printed payload). It is in 5 of the 14 deliveries of 2026-12-16,\
+    \ each time as a top-level key of the data map, with the value false in four and true in one; by EV-0309\
+    \ these five are the second to sixth receipts of the practice push flagged churn prevention that was\
+    \ first sent at 16:04:52 on 12-16, and the six receipts of the unflagged practice push first sent\
+    \ at 03:11:41 that day carry no such key. Before that day the install had received 18 practice pushes,\
+    \ 17 of them six times and one five times, and the stop notice six times (EV-0261, EV-0259), with\
+    \ retry_count running to 5 and no such key. As a control, a plain count of lines in the same six raw\
+    \ hook files finds retry_count in every one and is_final_retry in the last only (10 lines, two for\
+    \ each of the five deliveries); the nine hook files of Q-046, which hold payloads of our own, and\
+    \ four of 2026-12-02, which hold no delivery, have no line with the key. Limits. This is what was\
+    \ received and recorded, not what was sent; one install; one push carries the key, so whether it is\
+    \ new on the server from 2026-12-16, belongs to the flagged kind, or to a user after an open is not\
+    \ known; what the app does with the key was not read in the code.\n Counted the same way on the same\
+    \ day, the keys is_high_priority and app_icon_update are in none of the 17 deliveries of 2026-12-15\
+    \ and 12-16 (3 and 14), so of the 157 only the stop notice's six sends carry is_high_priority (EV-0261).\
+    \ Counted on 2026-12-24 over the same six masked timelines, no line of any of the 157 deliveries holds\
+    \ the string intended, as a key or as a value (as a control, every timeline has two lines with retry_count\
+    \ for each of its deliveries); so no message this install received carried a key whose name holds\
+    \ that word."
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/audit/s52/is-final-retry-count-20261216.txt
+  collected_by: chief
+  sha256: 70b5093072ffc3fe28588e1118e136617cd6fd739f9d3d1ce6297e0fca1aa11c

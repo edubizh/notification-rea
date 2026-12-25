@@ -44,6 +44,16 @@
 # a named disagreement in observed/q055-install.yaml, and the nine re-posts the simulator sends
 # after the return of 2026-12-09 are listed there as not seen. Audited on 2026-12-13 (Q-082), and
 # the corrections of that audit at the P5 gate the same evening.
+# State after Q-083 (2026-12-16, taken into the replay in Q-085): the same install's eleventh to
+# fourteenth day. No rule and no value changed. In the pause after the notice it received a second
+# campaign push and one silent push a day; it was opened once, without a lesson, on the thirteenth
+# day, and on the fourteenth it received two practice pushes, the first sent 24 hours and one
+# second after the app's write of its user copy at that open. No rule brings a practice push back
+# without a lesson, by decision: two readings fit that one install (the open ended the pause, or
+# the pause ended by itself), and a rule would fire only in the scenario it was read from. The
+# two pushes are data in observed/q055-install.yaml (`stopped`), and tests/test_sim_replay.py
+# holds what both readings share, the reminder's timing from the write, and says what the rules
+# give with the stop lifted.
 version: 1
 params:
   reminder_delay_hours:
@@ -51,22 +61,22 @@ params:
     confidence: published
     evidence: [EV-0042, EV-0043, EV-0004, EV-0033]
     setting: true
-    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). With one lesson it cannot tell a delay of 24 hours from the clock time of the day before. Three more reminders of that install were timed (EV-0134, 2026-12-06): 20:01:35, 20:01:35 and 20:01:34 on the next three days, which is 24, 48 and 72 hours after the app last wrote its copy of the user, at a contact that was no lesson, and nowhere near the lesson''s hour. So on that install the gap the server kept was 24 hours. On the web, the first practice push to the project''s one test account names a send time 23 hours 0 minutes 0 seconds after the end of its one lesson, in whole seconds on two clocks; that the send was counted from the lesson''s end is a reading of one push (inferred) (EV-0295, 2026-12-14). The published 23.5 stays the value here. It is marked as a setting so that a scenario of an install whose delay was measured can state it, as q055-install does with 24; it is no choice of the user''s. At 24 hours a learner who practices at the same minute every day gets no reminder in the simulator, because the lesson comes first at a tie.'
+    note: 'Duolingo''s retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user''s previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). With one lesson it cannot tell a delay of 24 hours from the clock time of the day before. Three more reminders of that install were timed (EV-0134, 2026-12-06): 20:01:35, 20:01:35 and 20:01:34 on the next three days, which is 24, 48 and 72 hours after the app last wrote its copy of the user, at a contact that was no lesson, and nowhere near the lesson''s hour. So on that install the gap the server kept was 24 hours. A fifth case, twelve days later: after the stop notice and one open without a lesson, the next reminder was first sent 24 hours and one second after the app wrote its copy of the user at that open (EV-0304, EV-0309, 2026-12-16). On the web, the first practice push to the project''s one test account names a send time 23 hours 0 minutes 0 seconds after the end of its one lesson, in whole seconds on two clocks; that the send was counted from the lesson''s end is a reading of one push (inferred) (EV-0295, 2026-12-14). The published 23.5 stays the value here. It is marked as a setting so that a scenario of an install whose delay was measured can state it, as q055-install does with 24; it is no choice of the user''s. At 24 hours a learner who practices at the same minute every day gets no reminder in the simulator, because the lesson comes first at a tie.'
   contact_moves_reminder:
     value: true
     confidence: inferred
     evidence: [EV-0127, EV-0134, EV-0126, EV-0128, EV-0135]
-    note: 'A switch. On: the server counts the reminder''s delay from the last lesson, or from a later contact of the app with the server that was no lesson. On the one install whose sends we read, the first reminder came 24 hours after the lesson (EV-0127), and the next three came 24, 48 and 72 hours, to within a second, after 20:01:34 on 2026-12-03, when the app, woken as the phone came back, reported the phone''s timezone and last wrote its copy of the user (EV-0126, EV-0134). That this contact moved the reminder is our reading. Which kind of contact does it is open: an earlier report of the timezone did not move the first reminder (EV-0128), and on 2026-12-06 the phone confirmed 53 pushes without writing its user (EV-0135), which the next reconnect can tell apart (Q-058). So a scenario lists the contacts that count, and one without contacts is not touched by the switch. Off: the reminder counts from the last lesson alone, as Duolingo describes it (EV-0042).'
+    note: 'A switch. On: the server counts the reminder''s delay from the last lesson, or from a later contact of the app with the server that was no lesson. On the one install whose sends we read, the first reminder came 24 hours after the lesson (EV-0127), and the next three came 24, 48 and 72 hours, to within a second, after 20:01:34 on 2026-12-03, when the app, woken as the phone came back, reported the phone''s timezone and last wrote its copy of the user (EV-0126, EV-0134). That this contact moved the reminder is our reading. Which kind of contact does it is open: an earlier report of the timezone did not move the first reminder (EV-0128), and on 2026-12-06 the phone confirmed 53 pushes without writing its user (EV-0135), which the next reconnect can tell apart (Q-058). A second case came on 2026-12-16: the first reminder after the stop notice was first sent 24 hours and one second after 03:11:40 on 12-15, when the app wrote its copy of the user at one open without a lesson, and none was received for 20:01:35, the old second, on 12-15 (EV-0304, EV-0309). That is the timing of this switch a second time, twelve days after the case it was read from, on the same install; both writes of the user copy were followed by it, and the 53 receipts without a write were not, so the scenario q055-install lists that open''s minute as a contact. Whether the open also ended the pause after the notice is another question, which this switch does not answer and no rule models (R-REMINDER-STOP-NOTICE; Q-085). So a scenario lists the contacts that count, and one without contacts is not touched by the switch. Off: the reminder counts from the last lesson alone, as Duolingo describes it (EV-0042).'
   resend_minutes:
     value: [5, 16, 17, 32, 80]
     confidence: observed
     evidence: [EV-0126, EV-0134, EV-0129, EV-0131, EV-0132, EV-0243]
-    note: 'The minutes after its first send at which the server sent a push again to a phone that was off: six sends in 80 minutes, on 19 of the 20 notifications of the types practice and streak_saver that waited on one install, the twentieth received after its fifth send, with retry_count running from 0 to 5 in the payloads (EV-0126, EV-0134, EV-0243). The repeats ran up to 17 seconds past these minutes on the two pushes whose sends were timed one by one (EV-0126). That the phone''s receipt ends the repeats is our reading, which the install fits and does not test. Two pushes of a kind sent six times to the phone while it was off were received before their six sends were over, and neither was received again: the streak saver of 2026-12-03, received at its first send, not again to 00:28:16 nor in the queue read on 2026-12-06 (EV-0131, EV-0132, EV-0134), and the reminder of 2026-12-06, received after its fifth send, whose sixth was not received, neither while the phone stayed online to 21:23:39 nor in the queue read on 2026-12-09 (EV-0134, EV-0243). Only the reminder''s ladder was seen to stop part-way. A ladder that starts only for a message Firebase could not deliver at once fits the streak saver too. Three silent re-posts were also received at their first send on 2026-12-03 and not again (EV-0129, EV-0132), but that kind is sent once in any case on this install: nine were sent to the phone while it was off, each once (EV-0243). Not modeled: Firebase drops a device''s whole queue once more than 100 messages wait, and tells the app so (EV-0133).'
+    note: 'The minutes after its first send at which the server sent a push again to a phone that was off: six sends in 80 minutes, on 19 of the 20 notifications of the types practice and streak_saver that waited on one install, the twentieth received after its fifth send, with retry_count running from 0 to 5 in the payloads (EV-0126, EV-0134, EV-0243). The repeats ran up to 17 seconds past these minutes on the two pushes whose sends were timed one by one (EV-0126). That the phone''s receipt ends the repeats is our reading, which the install fits and does not test. Two pushes of a kind sent six times to the phone while it was off were received before their six sends were over, and neither was received again: the streak saver of 2026-12-03, received at its first send, not again to 00:28:16 nor in the queue read on 2026-12-06 (EV-0131, EV-0132, EV-0134), and the reminder of 2026-12-06, received after its fifth send, whose sixth was not received, neither while the phone stayed online to 21:23:39 nor in the queue read on 2026-12-09 (EV-0134, EV-0243). Only the reminder''s ladder was seen to stop part-way. A ladder that starts only for a message Firebase could not deliver at once fits the streak saver too. Three silent re-posts were also received at their first send on 2026-12-03 and not again (EV-0129, EV-0132), but that kind is sent once in any case on this install: nine were sent to the phone while it was off, each once (EV-0243). The stop notice and the two practice pushes received on 2026-12-16 were each received six times with send times at the same minutes (EV-0259, EV-0309). Five receipts of one of those two, the flagged one, carried a key is_final_retry, false on its second to fifth and true on its sixth; none of the 143 deliveries read before that day carried the key (EV-0311). So on that push the server itself marked the sixth send as the last; what else the key says, and since when it is sent, is not known. Not modeled: Firebase drops a device''s whole queue once more than 100 messages wait, and tells the app so (EV-0133).'
   churn_prevention_time:
     value: '17:00'
     confidence: inferred
     evidence: [EV-0126, EV-0134, EV-0118]
-    note: 'A stand-in for an hour that moved. The push flagged churn prevention was first sent at 16:52, 17:31, 16:21 and 16:59 on four days in a row, on the phone''s clock (EV-0126, EV-0134), and the first of the day at 17:34, 17:06 and 17:15 on the three days after (EV-0243). 17:00 is the reminder time that install stores (EV-0118); whether that is why is not known. On the first of the seven days the server''s record of the user said GMT, and the push still came near 17:00 on the phone''s clock (EV-0126).'
+    note: 'A stand-in for an hour that moved. The push flagged churn prevention was first sent at 16:52, 17:31, 16:21 and 16:59 on four days in a row, on the phone''s clock (EV-0126, EV-0134), and the first of the day at 17:34, 17:06 and 17:15 on the three days after (EV-0243). The one received after the stop notice, on 2026-12-16, was first sent at 16:04:52, earlier than any of the seven (EV-0309); the scenarios do not send it, so the stand-in is not held against it. 17:00 is the reminder time that install stores (EV-0118); whether that is why is not known. On the first of the seven days the server''s record of the user said GMT, and the push still came near 17:00 on the phone''s clock (EV-0126).'
   churn_prevention_second_time:
     value: '18:32'
     confidence: inferred
@@ -293,9 +303,13 @@ rules:
     lasts for a user who does nothing, and what ends it, a lesson included, were not seen; by the
     reads of 2026-12-15 and 2026-12-16 no practice push had been received with a send time in the
     five days and eight hours after the notice's first send, and the first after it came 24 hours
-    and one second after the app's write of its user copy at one open without a lesson, which by
-    our reading brought it back and which the rule set does not yet model (2026-12-16; Q-085
-    holds it; EV-0259, EV-0302, EV-0304, EV-0309).
+    and one second after the app's write of its user copy at one open without a lesson
+    (EV-0259, EV-0302, EV-0304, EV-0309). That the open brought it back is our reading. The rule
+    set has no rule for it, by decision (Q-085, 2026-12-16): the pause ending by itself, with
+    the reminder tied to the app's last write of its user copy, fits that install as well, no
+    install left unopened was read on those days, and a rule would fire only in the scenario it
+    was read from. In the simulator only a lesson brings the reminders back.
+    observed/q055-install.yaml holds the two practice pushes of that day as data.
 - id: R-REMINDER-STOP-NOTICE-FIXED
   emits: N-REMINDER-STOP-NOTICE
   surface: push
@@ -390,7 +404,12 @@ rules:
     the day of the stop notice, to 21:11 on 2026-12-12, when the queue was read (EV-0259), nor, by
     the read of 2026-12-15, any with a send time in the 103 hours and 52 minutes from the notice's
     first send to the reconnect at 02:54:24 on 12-15 (EV-0302): that is what the
-    rule gives on the stop day that the scenario q055-install states. Whether the rule that
+    rule gives on the stop day that the scenario q055-install states. By the read of
+    2026-12-16 none was received with a send time on 12-15 either, the day of one open without
+    a lesson, and one was received that was first sent at 16:04:52 on 12-16, 12 hours and 53
+    minutes after that day's reminder (EV-0304, EV-0309). The rule does not give that one: on
+    that install the flagged push came back with the reminder, and no rule brings either back
+    without a lesson (R-REMINDER-STOP-NOTICE; Q-085). Whether the rule that
     stops the reminders stops this push too, or another one, is not known. Who gets it is
     not known. That install was a new trial user with one lesson, so the profile key
     churn_prevention says whether a scenario's user is sent it. Once the streak is lost a second
@@ -422,7 +441,10 @@ rules:
     with the reminders. On the install it did: one on the seventh day (EV-0243), and none
     received from the eighth, the day of the stop notice, to the read of 21:11 on 2026-12-12
     (EV-0259), nor, by the read of 2026-12-15, any with a send time up to the reconnect at
-    02:54:24 on 12-15 (EV-0302). Who gets it is
+    02:54:24 on 12-15 (EV-0302), nor, by the read of 2026-12-16, a second flagged one with a
+    send time on 12-15 or on 12-16 up to 18:49:42, when the network went off; one flagged push
+    had come back that afternoon, at 16:04:52, so a second one later that evening is neither
+    seen nor excluded (EV-0309). Who gets it is
     not known, so it sits behind the same profile key. One of the four carried a two-hour timer
     and the words "Claim a bonus chest with a quick lesson!" (EV-0243); the simulator does not
     model what a push says.

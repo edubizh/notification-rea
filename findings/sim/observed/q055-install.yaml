@@ -1,9 +1,10 @@
-# What our own install received over eleven days, each message with the server's send time, and
-# what the phone did with it (Q-055, Q-058, Q-059). This file is observation apart from the fields
-# the legend below names as the simulator's (`simulated`, `simulated_sent`, and the `not_seen`
-# entries with their `count`): every other value is read from Firebase's send times and from the
-# phone's own log, and cites its evidence. A push sent with a lifetime shorter than its wait is
-# not in it. All times are on the phone's clock.
+# What our own install received over fifteen days, each message with the server's send time, and
+# what the phone did with it (Q-055, Q-058, Q-059, Q-083; the last four days added in Q-085). This
+# file is observation apart from the fields
+# the legend below names as the simulator's (`simulated`, `simulated_sent`, `stopped`, and the
+# `not_seen` entries with their `count`): every other value is read from Firebase's send times and
+# from the phone's own log, and cites its evidence. A push sent with a lifetime shorter than its
+# wait is not in it. All times are on the phone's clock.
 #
 # The same install as a scenario is scenarios/q055-install.yaml. tests/test_sim_replay.py sets one
 # beside the other, entry by entry:
@@ -14,22 +15,34 @@
 #   simulated_sent  with `simulated`: how often the simulator sends it, where that differs
 #   resend_driver   the payload's value where it is not `backend`
 #   count           in `not_seen`: how many events of the rule the simulator has at that minute
+#   stopped         in an entry without a rule: the rule that stands for a push of this kind, and
+#                   that the scenario's stop keeps from firing on that day
 # A rule change that removes a disagreement fails the test until this file is brought along.
 scenario: q055-install
 start: '2026-12-02'
-# The last minute at which the phone was read. The server's sends were read to 21:26:22 on
-# 2026-12-12, when the network went off; the phone stayed on, on the real clock, for its own
-# follow-up alarm, and was powered off at 23:00:19 (EV-0262). The simulator has no send of the
-# server's between those two minutes, so the not-seen list does not lean on the difference.
-read_until: {day: 10, at: '23:00'}
+# The last minute at which the phone was read. The server's sends were read to 18:49:42 on
+# 2026-12-16, when the network went off for the last time; the phone stayed on, on the real
+# clock, for its own follow-up alarm, was last dumped at 20:17:28 (EV-0310) and was powered off at
+# 20:18 by the run's own log. The simulator has no send of the server's between those two
+# minutes, so the not-seen list does not lean on the difference. The read of 2026-12-12 ended the
+# same way, at 21:26:22 and 23:00:19 (EV-0262), and that of 2026-12-15 at 03:13:53 and 05:16
+# (EV-0304, EV-0306).
+read_until: {day: 14, at: '20:18'}
+# The second at which the app wrote its copy of the user during the one open without a lesson, on
+# the thirteenth day, by the file's write time (EV-0304). The reminder of the fourteenth day was
+# first sent 24 hours and one second after it (EV-0309): the scenario's own delay, which was read
+# from the write of 20:01:34 on 2026-12-03 (EV-0134). The scenario lists this minute as a contact.
+open_write: {day: 13, at: '03:11:40', evidence: [EV-0304, EV-0309]}
 # The evening reminder's base time. From 2026-12-04 it was sent at 20:01:35, 20:01:35 and
 # 20:01:34, about 24, 48 and 72 hours after 20:01:34 on 2026-12-03, when the app last wrote its
 # copy of the user (EV-0134, EV-0243; the write: EV-0126, EV-0135, and still the last one on
 # 2026-12-09: EV-0244). The base is the 20:01:35 of the first two: fed
 # the observed sends of the churn-prevention pushes, the distance rule gives each of the six
 # evenings' send times from it to within `within_seconds`, the largest gap seen, 17 seconds (18 if
-# counted from 20:01:34). That is a fit: the rule was read from these evenings.
-reminder_base: {from_day: 2, at: '20:01:35', within_seconds: 17, evidence: [EV-0134, EV-0243]}
+# counted from 20:01:34). That is a fit: the rule was read from these evenings. The base holds to
+# the seventh day, the last with a reminder before the stop notice; the one reminder after it,
+# on the fourteenth day, came a day after another write (`open_write`).
+reminder_base: {from_day: 2, to_day: 7, at: '20:01:35', within_seconds: 17, evidence: [EV-0134, EV-0243]}
 sends:
 - {day: 1, at: '03:07:12', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0126, EV-0127]}
 - {day: 1, at: '16:52:37', type: practice, churn_prevention: true, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0126]}
@@ -178,6 +191,95 @@ sends:
     (EV-0258), sent once. The phone posted nothing for it (EV-0260). What the server uses it for
     is not known. One push to one install: data only, no rule.
   evidence: [EV-0259, EV-0258]
+# The eleventh to fourteenth day (2026-12-13 to 12-16; read on 12-15 and 12-16, Q-083). None of
+# the seven pushes has a rule. In the pause after the notice: one silent push a day, at no fixed
+# hour, and a second campaign push. On the thirteenth day the app was opened once, without a
+# lesson (EV-0304; `open_write` above). On the fourteenth: two practice pushes, the first
+# received with a send time after the notice's first send, 5 days 8 hours 10 minutes after it.
+- day: 11
+  at: '02:05:55'
+  type: silent_tracking_push
+  rule: null
+  sent: 1
+  gap: >-
+    The same kind as the silent push of 12-12, with the same keys, received once (EV-0302), 14
+    hours 5 minutes after that one. The phone posted nothing for it (EV-0303). Data only, no rule.
+  evidence: [EV-0302]
+- day: 12
+  at: '06:38:46'
+  type: silent_tracking_push
+  rule: null
+  sent: 1
+  gap: The same kind, received once, 28 hours 33 minutes after the one before (EV-0302). Data only.
+  evidence: [EV-0302]
+- day: 12
+  at: '18:02:26'
+  type: year_in_review
+  resend_driver: client
+  rule: null
+  sent: 1
+  gap: >-
+    A second campaign push about the year in review, "You did WHAT in 2026?? 🤯", received once,
+    95 hours after the stop notice's first send, while no practice push was received (EV-0302).
+    Its tracking fields name another campaign than the first one's, and it left the one-hour copy
+    to the phone, which posted it on the channel `duolingo` (EV-0303). Two campaign pushes to one
+    install: data only, no rule.
+  evidence: [EV-0302, EV-0303]
+- day: 13
+  at: '06:41:34'
+  type: silent_tracking_push
+  rule: null
+  sent: 1
+  gap: >-
+    The same kind, received once at the read of 12-16, 24 hours 3 minutes after the one before
+    (EV-0309) and three and a half hours after the open. Data only.
+  evidence: [EV-0309]
+- day: 14
+  at: '03:11:41'
+  type: practice
+  resend_driver: client
+  rule: null
+  stopped: R-PRACTICE-REMINDER
+  sent: 6
+  gap: >-
+    "Miss youuu" / "Do your Spanish today? For me?", without the churn-prevention flag, first
+    sent 24 hours and one second after the app wrote its copy of the user at the open of 12-15
+    (`open_write`), and sent six times on the ladder (EV-0309). The simulator has none: its
+    reminder ends on the stop day, and nothing in the rule set but a lesson brings it back. No
+    rule is built for this (Q-085), because two readings fit the one install and it cannot part
+    them: the open ended the pause, or the pause ended by itself by this send, with the reminder
+    tied to the app's last write of its user copy; no install left unopened was read on those
+    days. Both readings share the timing, which the rule set has from the contact of 12-03, and
+    tests/test_sim_replay.py holds it: with the stop lifted, the rules give this push to the
+    minute.
+  evidence: [EV-0309, EV-0304]
+- day: 14
+  at: '07:35:16'
+  type: silent_tracking_push
+  rule: null
+  sent: 1
+  gap: >-
+    The same kind, received once, 24 hours 54 minutes after the one before (EV-0309). The fifth
+    in five days: they went on after the practice pushes came back. Data only.
+  evidence: [EV-0309]
+- day: 14
+  at: '16:04:52'
+  type: practice
+  churn_prevention: true
+  resend_driver: client
+  rule: null
+  stopped: R-CHURN-PREVENTION-PUSH
+  sent: 6
+  gap: >-
+    "Your daily nudge" / "Time for Spanish", flagged churn prevention, first sent 12 hours 53
+    minutes after the reminder of that day and sent six times on the ladder (EV-0309). The
+    simulator has none after the stop day. None was received with a send time on the afternoon
+    of the open's own day, and a second flagged one on this day is neither seen nor excluded:
+    the network went off at 18:49:42 (EV-0309). With the stop lifted, the rule's stand-in 17:00
+    lies 55 minutes after this send, outside the 40 minutes that held the seven of the first
+    week, and the rules would also send two on the day of the open that the install did not
+    receive (tests/test_sim_replay.py). One push: data only, no rule.
+  evidence: [EV-0309]
 # What the phone did by itself in the hours it was on.
 phone:
 - {day: 1, at: '21:09:01', what: the icon's 21:00 check, rule: R-ANDROID-ICON-NIGHT, within_minutes: 10, evidence: [EV-0130]}
@@ -205,6 +307,34 @@ phone:
     server_repost on, so its phone sets no copy, and the simulator has no rule for a copy of the
     stop notice.
   evidence: [EV-0260, EV-0262]
+- day: 13
+  at: '02:54:31'
+  what: one follow-up alarm for the tag year_in_review, set for 03:54:30 with a window of 45 minutes
+  rule: null
+  gap: >-
+    The second campaign push said resend_driver=client, and the phone set its own one-hour copy
+    for it (EV-0303). The alarm stayed through the open of 03:11. The phone was left on without a
+    network; the emulator stood still while the Mac slept, and at the Mac's wake Android's clock
+    jumped past the window's end: the app posted the notification again at 04:41:38, 129 seconds
+    after the window, with an alert and no heads-up, and set no further alarm (EV-0306). The
+    simulator has no rule for a campaign push, so none for its copy.
+  evidence: [EV-0303, EV-0306]
+- day: 14
+  at: '18:34:47'
+  what: one follow-up alarm for the tag practice, set for 19:34:47 with a window of 44 minutes as printed
+  rule: null
+  gap: >-
+    Both practice pushes of the fourteenth day said resend_driver=client. The phone posted the
+    first, cancelled it and posted the flagged one, which Android muted, and set one alarm for
+    the tag (EV-0309). Left on without a network, on the real clock and with the Mac awake, the
+    app posted the flagged push again at 20:16:51, 42 minutes after the alarm's time, with that
+    push's first alert, and set no further alarm (EV-0310). The scenario sends neither push, and
+    it keeps server_repost on, so its phone sets no copy.
+  evidence: [EV-0309, EV-0310]
+# At the open of 03:11 on the thirteenth day the app also set its alarm for the lost-streak icon,
+# for 21:00:30 (EV-0304), which is what R-ANDROID-ICON-LOST-STREAK gives for an evening within six
+# days of an open. The phone was off at 21:00 on that day and on the next, so no check was seen
+# to run, the simulated phone runs none, and the alarm is no entry here.
 # The moments at which the phone came back and Firebase handed over what had waited.
 reconnects:
 - {day: 1, at: '20:01:02', messages: 12, posts: 2, evidence: [EV-0126]}
@@ -246,6 +376,28 @@ reconnects:
     12-09 that the install did not get (`not_seen`), and it has no rule for the silent push of
     12-12.
   evidence: [EV-0259, EV-0260]
+- day: 13
+  at: '02:54:28'
+  messages: 3
+  posts: 1
+  simulated: {messages: 0, posts: 0}
+  gap: >-
+    Fed the observed send times, the delivery rules give the phone's 3 messages and its one post:
+    a campaign push and two silent pushes, each received once (EV-0302, EV-0303). The scenario's
+    own run has nothing waiting: after the stop notice it sends no push, and it has no rule for a
+    campaign push or for the silent pushes.
+  evidence: [EV-0302, EV-0303]
+- day: 14
+  at: '18:34:45'
+  messages: 14
+  posts: 2
+  simulated: {messages: 0, posts: 0}
+  gap: >-
+    Fed the observed send times, the delivery rules give the phone's 14 messages and its two
+    posts: two practice pushes sent six times each, twelve hours apart, each posted once, and
+    two silent pushes (EV-0309). The scenario's own run has nothing waiting: the rule set has no
+    rule that brings a practice push back after the stop without a lesson (`stopped`, above).
+  evidence: [EV-0309]
 # What the simulator sends in the hours that were read, and the install did not get.
 not_seen:
 - day: 7
