@@ -1,58 +1,42 @@
 # Current slice
 
-**Q-005, slice 1 of 2, with Q-087, slice 1 of 1** (the fifty-fifth session, kicked off at 11:49 EST
-on 2026-12-25 with `/kickoff Q-005`; AC power, lid open, 19 GiB free, the web watch running).
+(no slice in progress)
 
-- **Q-005:** can the Android app's HTTPS be read with a system CA on the rooted emulator, does the
-  app pin, and does the fallback work? Deliverable: `findings/traffic/README.md`, the TLS section.
-- **Q-087** (registered at this kickoff): what Firebase kept for the yes install from 18:49 EST on
-  12-16 to today. Deliverable: `findings/longitudinal/README.md`.
+**Last finished: Q-005, slice 1 of 2, with Q-087, slice 1 of 1** (the fifty-fifth session, kicked
+off at 11:49 EST on 2026-12-25; commits `12f11a2`, `92041ad` and the handoff's). **Q-005 and
+Q-087 are answered. Q-041 is at 2 of 3 slices.**
 
-One device leg serves both: the yes install's reconnect, made under the proxy.
+## Review of that slice
 
-## Why this order
+- **What landed.** One reconnect of the yes install under a proxy, from 12:01:53 to 12:16:53 EST,
+  with nothing opened. The app's HTTPS was read: six of six handshakes accepted on three Duolingo
+  hosts, none refused (EV-0318). The queue held 66 messages: two practice pushes a day for 12-17
+  to 12-21 and a second stop notice, first sent at 02:11:40 on 12-22, 6 days and 23 hours after
+  the app's last write of its user copy, as the first notice had been (EV-0321, EV-0322). On the
+  wire, a receipt for each of the 66 deliveries (EV-0319, EV-0320). The sections are "The first
+  capture" in `findings/traffic/README.md` and "The fifteenth to twentieth day" in
+  `findings/longitudinal/README.md`.
+- **What the check changed.** One checker on the two finders' records: 159 statements, 133 held,
+  20 corrected, 6 not verifiable; it registered EV-0318 to EV-0324. A second, short check for the
+  follow-ups of 13:20:54.
+- **What the expectation missed.** The notice's day (12-22, not 12-23), the count (66, not 80 to
+  100), the silent pushes (none), and the order of belief: a dropped queue had been put first.
+- **What went wrong.** A first boot in the wrong zone, offline, for a minute; the username left
+  in the sanitized capture until the analyst reported it; the documented proxy pattern, which
+  would have read nothing. Each has a line in `tasks/lessons.md` or in STATUS, Constraints.
+- **New tools.** `scripts/emulator.sh ca-mount`, `scripts/mitm.sh start|stop|hosts`,
+  `scripts/mitm-tls-log.py`, with a test for the proxy's host pattern.
+- **Not audited.** Both new sections and the two answers (Q-088, part 3).
+- **Left running:** the web watch `rig-20261224`, on AC power only. The emulator is off.
 
-- The yes install is read first, from its own live disk state. A state of the phone without that
-  install, online, may be handed its queue or may report the app as gone (our reading of how
-  Firebase treats one device id, not tested): `p0-clean` and `q040-decline` stay offline until the
-  read is saved.
-- The CA goes over a tmpfs (`scripts/emulator.sh ca-mount`): nothing is written to the system
-  image, no reboot, and a snapshot load takes it away. The documented `install-ca` rewrites the
-  system overlay and reboots twice.
-- The proxy reads Duolingo's hosts only and listens on the Mac's loopback. Firebase's own
-  connection does not pass through it.
+## Next
 
-## Steps
+**Step 0 of the next kickoff, whatever its question** (counts no slice): `last reboot`,
+`scripts/webpush-rig.sh status`, `scripts/inbox.py pull` (by 2026-12-31 at the latest), each with
+a line in `workspace/web/q084/watch.log`.
 
-- [x] Step 0 (no slice): `last reboot`, the web watch's status, the inbox pull, each in the watch log
-- [x] Q-087 registered; Q-005 in progress
-- [x] The jadx tree rebuilt into `jadx-rebuilt`, before the boot (763 MB)
-- [x] Tools: `scripts/mitm-tls-log.py` (hosts and TLS outcomes, no paths or bodies),
-      `scripts/emulator.sh ca-mount`, `scripts/mitm.sh` detached; rehearsed on the Mac against a
-      neutral host, with a client that trusts the CA and one that does not (commit `12f11a2`)
-- [x] The read: cold boot with the network held (a second one, in the install's zone); hooks; the
-      CA mounted and seen in the app's own mount namespace; proxy on; the expectation at 12:00:51;
-      the network on from 12:01:53 to 12:16:53, nothing opened; proxy off, a dump, the snapshot
-      `q087-day23-offline`
-- [ ] The phone up, offline, until the two follow-up alarms of 13:02 have fired; then the masked
-      copy again, the rig stopped, power off
-- [x] The sanitized capture and the host log to a `traffic-analyst`, the queue to a second finder
-- [ ] One checker holds both records against the run's frozen files and registers
-- [ ] Write-up: the TLS section and the capture's first requests; the read's section; both answers
-- [ ] `/handoff`
+**Then Q-041, slice 3 of 3:** the walk under the proxy on the yes install, on AC power, with the
+disk checked and the install's zone named in the start (STATUS, Now / Next, item 1).
 
-## Agents
-
-`traffic-analyst` (Opus) on the sanitized capture; one Opus checker that registers. The chief
-drives the phone: the read is one shot.
-
-## Done when
-
-Q-005 has an answer that rests on an observation: per host, whether the app's requests decrypted
-or the handshake was refused (then ADR 0002 applies and the refusal is the evidence). Q-087's
-queue is registered beside its expectation, branch by branch.
-
-## After this slice
-
-Q-041 slice 2 (the settings walk on the yes install, under the proxy, from the snapshot of this
-read) and Q-040 slice 2 (a lesson on the no install, online; a sign-up walk under the proxy).
+**Or Q-088** (a should, two slices, no device, any hour): the simulator and the deliverables
+after the second week, and the audit of what this slice wrote.

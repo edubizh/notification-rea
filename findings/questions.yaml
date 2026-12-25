@@ -2558,6 +2558,9 @@ questions:
     queue was not dropped: 66 is under 100. Nothing received has a send time after the notice''s
     last send, 03:31:45 on 12-22, and no silent_tracking_push was received at all (EV-0321). The
     phone posted 11 of the 66, alerted three times and showed the notice as a heads-up (EV-0323).
+    Left offline on the real clock, it posted the last practice push and the notice again at
+    13:20:55, 18 minutes and 54 seconds after its two follow-up alarms'' time, with one alert,
+    for the practice copy (EV-0325).
     The expectation written before the network held in kind, a second week and a second stop,
     and failed in the notice''s day, in the count and in the silent pushes; a dropped queue,
     which we had put first, did not occur (EV-0324). Under the proxy of Q-005 the app''s report
@@ -2574,6 +2577,7 @@ questions:
   - EV-0322
   - EV-0323
   - EV-0324
+  - EV-0325
   - EV-0319
   - EV-0320
 - id: Q-088
