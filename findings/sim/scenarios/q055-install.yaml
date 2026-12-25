@@ -1,16 +1,17 @@
 # Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
 id: q055-install
-title: Our own Android install, as it was for fifteen days
+title: Our own Android install, as it was for twenty-four days
 description: >-
-  The one install whose real sends were read (Q-055, Q-058, Q-059, Q-083): a trial user who
+  The one install whose real sends were read (Q-055, Q-058, Q-059, Q-083, Q-087): a trial user who
   allowed notifications, did one lesson at 03:07 on 2026-12-02 and did not open the app again
   until the thirteenth day after it. The phone
-  was off seven times; each of the first six times it came back, Firebase handed over what the
+  was off eight times; each of the first seven times it came back, Firebase handed over what the
   server had sent meanwhile and was still queued. At the first return the app reached the server without a lesson, and from then on the
   reminder kept that minute as its base. The settings are the install's own, as read from it:
   control for the phone's own re-send, the streak alarm and the re-asks; the server's re-post on;
-  the pushes flagged churn prevention on; two streak freezes; a reminder delay of 24 hours and a
-  stop on the eighth day without a lesson, both as measured. The gaps of the first day are left
+  the pushes flagged churn prevention on; two streak freezes; a reminder delay of 24 hours, as
+  measured. It states no stop day: the rule set's seven days run from the last contact
+  (contact_moves_stop). The gaps of the first day are left
   out, because nothing was due in them. From the seventh day the install's pushes left the
   one-hour copy to the phone, and no re-post was received for what that evening's return
   delivered (EV-0259); the
@@ -23,15 +24,20 @@ description: >-
   03:13, and the phone was read to 05:16 (EV-0306) and powered off later that day, unread, so the
   scenario has it off from 05:16. On the fourteenth day it was back from 18:34 to 18:49, then on
   without a network (EV-0309, EV-0310) until it was powered off at 20:18, by the run's own log.
-  The rule set stops
-  every practice push on the stop day and has no rule that brings one back without a lesson, so
-  the scenario sends none after the notice; the install received two on the fourteenth day
-  (EV-0309), which the observed file holds as data.
+  It stayed off to the twenty-third day (2026-12-25), was back from 12:01 to 12:16 with nothing
+  opened (EV-0321), then on without a network until it was powered off at 13:22 (EV-0325).
+  The rule set stops every practice push on the stop day, and the count of days to that stop
+  runs from the last lesson or the last contact. So the scenario sends none from the first
+  notice to the day after the contact of the thirteenth day, then practice pushes for six days
+  and a second notice on the twentieth; the install received two practice pushes for each of
+  those six days and a second notice first sent on the twentieth (EV-0309, EV-0321, EV-0322).
+  That the contact is what the count runs from is one of at least two readings of this install,
+  which give the same sends here (EV-0322).
   What the server really sent is in findings/sim/observed/q055-install.yaml, and
   tests/test_sim_replay.py sets the two side by side.
 platform: android
 start: '2026-12-02'
-days: 15
+days: 24
 install_at: '02:57'
 profile:
   push_permission: true
@@ -48,9 +54,9 @@ profile:
   email: false
   streak_freezes: 2
   reminder_delay_hours: 24
-  # Measured on this install from one stop notice, first sent on its eighth day without a lesson
-  # (EV-0259); not the user's choice, and it carries no label in the transcript.
-  stop_after_days: 8
+  # No stop day of its own since Q-088: the rule set's count of 7 days runs from the last contact
+  # (contact_moves_stop), which gives both of this install's stop notices, on its eighth and its
+  # twentieth day without a lesson (EV-0259, EV-0322).
   server_repost: true
   churn_prevention: true
 lessons:
@@ -62,7 +68,8 @@ phone_off:
 - {from: {day: 7, at: '23:10'}, to: {day: 10, at: '21:11'}}
 - {from: {day: 10, at: '23:00'}, to: {day: 13, at: '02:54'}}
 - {from: {day: 13, at: '05:16'}, to: {day: 14, at: '18:34'}}
-- {from: {day: 14, at: '20:18'}}
+- {from: {day: 14, at: '20:18'}, to: {day: 23, at: '12:01'}}
+- {from: {day: 23, at: '13:22'}}
 contacts:
 - {day: 1, at: '20:01'}
 - {day: 13, at: '03:11'}
@@ -72,3 +79,4 @@ no_network:
 - {from: {day: 10, at: '21:26'}, to: {day: 10, at: '23:00'}}
 - {from: {day: 13, at: '03:13'}, to: {day: 13, at: '05:16'}}
 - {from: {day: 14, at: '18:49'}, to: {day: 14, at: '20:18'}}
+- {from: {day: 23, at: '12:16'}, to: {day: 23, at: '13:22'}}

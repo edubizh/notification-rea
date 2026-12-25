@@ -1,44 +1,65 @@
 # Current slice
 
-(no slice in progress)
+**Q-088, slice 1 of 2** (the fifty-sixth session, kicked off at 13:53 EST on 2026-12-25; AC power,
+lid open, 12 GiB free; no device). Deliverable: `findings/sim/README.md`, with the rule set, the
+install's scenario and observed file, the regenerated transcripts and D3, and the carry to D4, D7,
+D8 and D9.
 
-**Last finished: Q-005, slice 1 of 2, with Q-087, slice 1 of 1** (the fifty-fifth session, kicked
-off at 11:49 EST on 2026-12-25; commits `12f11a2`, `92041ad` and the handoff's). **Q-005 and
-Q-087 are answered. Q-041 is at 2 of 3 slices.**
+Step 0 (counts no slice) is done: the web watch `rig-20261224` is up and has received nothing;
+the inbox has nothing new; both are a line in `workspace/web/q084/watch.log` at 13:53:51.
 
-## Review of that slice
+## The decision, written before the code
 
-- **What landed.** One reconnect of the yes install under a proxy, from 12:01:53 to 12:16:53 EST,
-  with nothing opened. The app's HTTPS was read: six of six handshakes accepted on three Duolingo
-  hosts, none refused (EV-0318). The queue held 66 messages: two practice pushes a day for 12-17
-  to 12-21 and a second stop notice, first sent at 02:11:40 on 12-22, 6 days and 23 hours after
-  the app's last write of its user copy, as the first notice had been (EV-0321, EV-0322). On the
-  wire, a receipt for each of the 66 deliveries (EV-0319, EV-0320). The sections are "The first
-  capture" in `findings/traffic/README.md` and "The fifteenth to twentieth day" in
-  `findings/longitudinal/README.md`.
-- **What the check changed.** One checker on the two finders' records: 159 statements, 133 held,
-  20 corrected, 6 not verifiable; it registered EV-0318 to EV-0324. A second, short check for the
-  follow-ups of 13:20:54.
-- **What the expectation missed.** The notice's day (12-22, not 12-23), the count (66, not 80 to
-  100), the silent pushes (none), and the order of belief: a dropped queue had been put first.
-- **What went wrong.** A first boot in the wrong zone, offline, for a minute; the username left
-  in the sanitized capture until the analyst reported it; the documented proxy pattern, which
-  would have read nothing. Each has a line in `tasks/lessons.md` or in STATUS, Constraints.
-- **New tools.** `scripts/emulator.sh ca-mount`, `scripts/mitm.sh start|stop|hosts`,
-  `scripts/mitm-tls-log.py`, with a test for the proxy's host pattern.
-- **Not audited.** Both new sections and the two answers (Q-088, part 3).
-- **Left running:** the web watch `rig-20261224`, on AC power only. The emulator is off.
+**Built: one switch, `contact_moves_stop`.** The count of days that ends the practice pushes and
+places the stop notice runs from the last lesson or from a later contact that a scenario lists,
+the same contact that moves the reminder. Why now, where Q-085 built nothing:
 
-## Next
+- Both stop notices lie 6 days 23 hours after the app's last write of its user copy, to within a
+  second (EV-0322). Of the three readings of the first notice's day in the note of
+  `stop_after_days`, only the count from that write gives the second notice's day as well: the
+  count from the last lesson has no lesson to count from, and no freeze was held.
+- With the switch the published 7 gives both notices, so the three scenarios of our install drop
+  their measured `stop_after_days: 8`. That is a test on the first cycle of something read from
+  the second, and one measured value fewer.
+- Both of Q-087's readings give the same sends in the one scenario where a contact follows a
+  stop. The switch is the first reading's mechanism; the note says so, and that no scenario has a
+  contact early in a pause, where the two would part (Q-089).
 
-**Step 0 of the next kickoff, whatever its question** (counts no slice): `last reboot`,
-`scripts/webpush-rig.sh status`, `scripts/inbox.py pull` (by 2026-12-31 at the latest), each with
-a line in `workspace/web/q084/watch.log`.
+**Stays out, as data or as a named disagreement:**
 
-**Then Q-088** (a should, two slices, no device, any hour): the simulator and the deliverables
-after the second week, and the audit of what this slice wrote.
+- the notice's hour (an hour before the reminder's second, both times, one install);
+- the afternoon push's time (the stand-in 17:00 stays; the sends lay 3 to 55 minutes from it);
+- the second flagged push: the rule fires in the second week and the install received none, so
+  a lost streak alone is not its trigger; listed as not seen, rule not rewritten;
+- a pause that ends by itself (Q-089 reads the one case);
+- the silent pushes' absence, and the server's re-posts (the scenario keeps its one switch).
 
-**The phone is not started before 05:00 EST on 2026-12-28.** From then, and by 2027-01-03:
-**Q-089**, one short read of the yes install, unopened since its second stop notice, to see
-whether the reminders came back by themselves. Only after it **Q-041, slice 3 of 3**, the walk
-under the proxy, which opens the app (STATUS, Now / Next, "The order").
+## Steps
+
+- [ ] 1. Tests first: the engine's count from a contact (`tests/test_sim_engine.py`), the schema
+      form `{days, contacts}`, and the replay of days 15 to 23 (`tests/test_sim_replay.py`).
+- [ ] 2. The engine, the schema, `rules.yaml` (the switch, six rules, the notes of
+      `stop_after_days`, `contact_moves_reminder` and the stop notice), the three scenarios.
+- [ ] 3. `observed/q055-install.yaml` to 2026-12-25: eleven pushes, the seventh reconnect, what
+      the simulator sends that was not received.
+- [ ] 4. Regenerate: transcripts, the matrix (must not move), D3. `make check` green, then a
+      checkpoint commit and one line in STATUS.
+- [ ] 5. The prose: "What the fifteenth to twentieth day added" in the simulator's notes, "The
+      simulator after the second week" in the longitudinal notes, every moved number by grep.
+- [ ] 6. The carry, from agents' maps: D4, D7, D8, D9, the catalog's stop notice, the answers
+      that the second week makes stale; the week's words beside the first week's.
+- [ ] 7. `/handoff`.
+
+## Agents (Opus, read-only on tracked files, each writes its file under `workspace/audit/s56/` first)
+
+- four mappers, one a file: D4, D7, D8, D9 against EV-0318 to EV-0325 and this decision;
+- one mapper for the catalog, D3's generator text, the traffic notes' cross-references and the
+  answers in `findings/questions.yaml`;
+- one finder for the two weeks' words by day, and a checker that registers what holds.
+
+## Done when
+
+`make check` is green; the install's scenario runs to 2026-12-25 and the replay tests hold it
+against the 54 pushes; D3 and the transcripts are regenerated; the simulator's notes say what was
+built and what was not, each with its reason; D4, D7, D8 and D9 carry the second week; the commit
+is pushed. Slice 2 is the audit of all of it, of Q-087's section and of the traffic section.

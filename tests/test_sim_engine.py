@@ -748,3 +748,117 @@ def test_a_rule_on_a_lost_streak_runs_after_the_rules_that_give_freezes() -> Non
     lost = {**DAILY_17, "id": "R-LOST", "when": {"streak_lost": True}}
     ruleset = rules(lost, FREE_FREEZE, freezes={"start": 0})
     assert [rule.id for rule in ruleset.in_order] == ["R-FREE-FREEZE", "R-LOST"]
+
+
+# The count of inactive days written as {days, contacts}: it also runs from the scenario's
+# contacts, as the reminder's timing does. PARAMS stops after 5 days.
+STOP_SWITCH: dict[str, Any] = {
+    "contact_moves_stop": {
+        "value": True,
+        "confidence": "inferred",
+        "evidence": ["EV-0322"],
+        "note": "a switch for the tests",
+    }
+}
+FROM_CONTACT: dict[str, Any] = {"after_last_session_hours": {"hours": 24, "contacts": True}}
+
+
+def _counted(days: Any, contacts: Any = "$contact_moves_stop") -> dict[str, Any]:
+    return {"days": days, "contacts": contacts}
+
+
+def _stop_rules(contacts: Any = "$contact_moves_stop", switch: bool = True) -> RuleSet:
+    reminder = {
+        **REMINDER,
+        "at": FROM_CONTACT,
+        "when": {
+            "push_permission": True,
+            "lesson_today": False,
+            "inactive_days_max": _counted("$stop_after_days-1", contacts),
+        },
+    }
+    notice = {
+        **STOP_NOTICE,
+        "at": FROM_CONTACT,
+        "when": {
+            "push_permission": True,
+            "inactive_days_min": _counted("$stop_after_days", contacts),
+            "inactive_days_max": _counted("$stop_after_days", contacts),
+        },
+    }
+    param = {**STOP_SWITCH["contact_moves_stop"], "value": switch}
+    return rules(reminder, notice, params={"contact_moves_stop": param})
+
+
+def test_the_count_of_inactive_days_can_run_from_a_contact() -> None:
+    user = scenario([{"day": 0, "at": "15:00"}], days=10, contacts=[{"day": 2, "at": "20:00"}])
+    # Two reminders count from the lesson. The contact of day 2 moves the reminder to 20:00 and
+    # starts the count again: four more reminders, and the notice five days after the contact.
+    assert sent(simulate(user, _stop_rules())) == [
+        (1, "15:00", "N-PRACTICE-REMINDER"),
+        (2, "15:00", "N-PRACTICE-REMINDER"),
+        (3, "20:00", "N-PRACTICE-REMINDER"),
+        (4, "20:00", "N-PRACTICE-REMINDER"),
+        (5, "20:00", "N-PRACTICE-REMINDER"),
+        (6, "20:00", "N-PRACTICE-REMINDER"),
+        (7, "20:00", "N-REMINDER-STOP-NOTICE"),
+    ]
+
+
+def test_with_the_switch_off_the_count_runs_from_the_lessons_alone() -> None:
+    user = scenario([{"day": 0, "at": "15:00"}], days=10, contacts=[{"day": 2, "at": "20:00"}])
+    lessons_alone = [
+        (1, "15:00", "N-PRACTICE-REMINDER"),
+        (2, "15:00", "N-PRACTICE-REMINDER"),
+        (3, "20:00", "N-PRACTICE-REMINDER"),
+        (4, "20:00", "N-PRACTICE-REMINDER"),
+        (5, "20:00", "N-REMINDER-STOP-NOTICE"),
+    ]
+    assert sent(simulate(user, _stop_rules(contacts=False))) == lessons_alone
+    assert sent(simulate(user, _stop_rules(switch=False))) == lessons_alone
+
+
+def test_a_contact_after_the_stop_brings_the_reminders_and_a_second_notice() -> None:
+    user = scenario([{"day": 0, "at": "15:00"}], days=16, contacts=[{"day": 8, "at": "10:00"}])
+    events = sent(simulate(user, _stop_rules()))
+    assert events[:5] == [
+        (1, "15:00", "N-PRACTICE-REMINDER"),
+        (2, "15:00", "N-PRACTICE-REMINDER"),
+        (3, "15:00", "N-PRACTICE-REMINDER"),
+        (4, "15:00", "N-PRACTICE-REMINDER"),
+        (5, "15:00", "N-REMINDER-STOP-NOTICE"),
+    ]
+    # Nothing on days 6 to 8. The contact of day 8 is followed by four reminders and a notice.
+    assert events[5:] == [
+        (9, "10:00", "N-PRACTICE-REMINDER"),
+        (10, "10:00", "N-PRACTICE-REMINDER"),
+        (11, "10:00", "N-PRACTICE-REMINDER"),
+        (12, "10:00", "N-PRACTICE-REMINDER"),
+        (13, "10:00", "N-REMINDER-STOP-NOTICE"),
+    ]
+
+
+def test_a_contact_counts_from_its_own_moment_on() -> None:
+    daily = {**DAILY_17, "when": {"inactive_days_min": _counted(1, True)}}
+    late = scenario([], days=5, contacts=[{"day": 3, "at": "20:00"}])
+    early = scenario([], days=5, contacts=[{"day": 3, "at": "09:00"}])
+    # At 17:00 on day 3 a contact of 20:00 has not come yet; one of 09:00 makes it day 0.
+    assert [day for day, _, _ in sent(simulate(late, rules(daily)))] == [1, 2, 3, 4]
+    assert [day for day, _, _ in sent(simulate(early, rules(daily)))] == [1, 2, 4]
+
+
+def test_an_event_whose_count_ran_from_a_contact_assumes_the_switch() -> None:
+    user = scenario([{"day": 0, "at": "15:00"}], days=10, contacts=[{"day": 2, "at": "20:00"}])
+    events = [event for event in simulate(user, _stop_rules()) if event.kind != "user"]
+    switch = ("contact_moves_stop", "inferred")
+    # The reminders of days 1 and 2 count from the lesson; from day 3 the contact shortens the
+    # count, and those events say so.
+    assert [switch in event.assumes for event in events] == [False, False, *[True] * 5]
+
+
+def test_a_contact_on_a_lesson_day_changes_no_count_and_is_no_assumption() -> None:
+    user = scenario([{"day": 0, "at": "15:00"}], days=4, contacts=[{"day": 0, "at": "20:00"}])
+    daily = {**DAILY_17, "when": {"inactive_days_min": _counted(1)}}
+    events = [e for e in simulate(user, rules(daily, params=STOP_SWITCH)) if e.kind != "user"]
+    assert [event.day for event in events] == [1, 2, 3]
+    assert all(("contact_moves_stop", "inferred") not in event.assumes for event in events)

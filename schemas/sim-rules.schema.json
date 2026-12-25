@@ -45,6 +45,21 @@
     "hours": { "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/param_ref" }], "description": "May be fractional: 23.5." },
     "minutes_list": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true, "description": "Minutes after a first send, in rising order." },
     "switch": { "anyOf": [{ "type": "boolean" }, { "$ref": "#/$defs/param_ref" }] },
+    "day_count": {
+      "description": "Calendar days since the last active day, the install or a lesson. Written as an object, the count may also run from the scenario's contacts.",
+      "anyOf": [
+        { "$ref": "#/$defs/number" },
+        {
+          "type": "object",
+          "required": ["days"],
+          "additionalProperties": false,
+          "properties": {
+            "days": { "$ref": "#/$defs/number" },
+            "contacts": { "$ref": "#/$defs/switch", "description": "True: a contact of the app with the server that was no lesson starts the count again, from its own moment on, as a lesson does. An event whose count a contact shortened names this switch in its Assumes column." }
+          }
+        }
+      ]
+    },
     "clock": { "anyOf": [{ "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }, { "$ref": "#/$defs/param_ref" }] },
     "param": {
       "type": "object",
@@ -82,8 +97,8 @@
         "lesson_today": { "type": "boolean" },
         "streak_min": { "$ref": "#/$defs/number" },
         "streak_max": { "$ref": "#/$defs/number" },
-        "inactive_days_min": { "$ref": "#/$defs/number" },
-        "inactive_days_max": { "$ref": "#/$defs/number" },
+        "inactive_days_min": { "$ref": "#/$defs/day_count" },
+        "inactive_days_max": { "$ref": "#/$defs/day_count" },
         "last_lesson_within_hours": { "$ref": "#/$defs/hours", "description": "There is a lesson, and the latest one was at most this many hours ago." },
         "weekday": {
           "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 6 }, { "$ref": "#/$defs/param_ref" }],

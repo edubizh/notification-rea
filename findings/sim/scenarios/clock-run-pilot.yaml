@@ -30,10 +30,10 @@ profile:
   email: false
   streak_freezes: 2
   reminder_delay_hours: 24
-  # Carried over from q055-install, the same user's install, which ran on past this snapshot and
-  # was sent one stop notice, first on its eighth day without a lesson (EV-0259). This copy has no
-  # network and never gets the notice. Not the user's choice; no label in the transcript.
-  stop_after_days: 8
+  # No stop day of its own since Q-088: the rule set's count of 7 days runs from the contact of
+  # day 1 (contact_moves_stop), which gives the eighth day without a lesson, the day on which
+  # q055-install, the same user's install, was first sent its stop notice (EV-0259, EV-0322).
+  # This copy has no network and never gets the notice.
   server_repost: true
   churn_prevention: true
 lessons:

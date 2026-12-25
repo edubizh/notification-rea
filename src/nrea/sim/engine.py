@@ -386,10 +386,10 @@ def _holds(
             held, used = ledger.freezes()
             assumed += used
             ok = held.held(at) <= want
-        elif name == "inactive_days_min":
-            ok = days_inactive(active_days, today) >= want
-        elif name == "inactive_days_max":
-            ok = days_inactive(active_days, today) <= want
+        elif name in ("inactive_days_min", "inactive_days_max"):
+            limit, days, used = _inactive(want, at, active_days, scenario, ruleset)
+            assumed += used
+            ok = days >= limit if name == "inactive_days_min" else days <= limit
         elif name == "last_lesson_within_hours":
             ok = bool(past_lessons) and at - max(past_lessons) <= timedelta(hours=want)
         elif name == "weekday":
@@ -417,6 +417,28 @@ def _holds(
         if not ok:
             return None
     return assumed
+
+
+def _inactive(
+    want: Any, at: datetime, active_days: set[date], scenario: Scenario, ruleset: RuleSet
+) -> tuple[int, int, Assumed]:
+    """The limit of an inactive-days condition, the count at ``at``, and what the two assumed.
+
+    The count runs from the last active day: the install or a lesson. Written as
+    ``{days, contacts}``, it also runs from the scenario's contacts up to ``at`` when
+    ``contacts`` is true, and a count that a contact shortened assumes that switch.
+    """
+    today = at.date()
+    plain = days_inactive(active_days, today)
+    if not isinstance(want, Mapping):
+        return want, plain, ()
+    limit, assumed = ruleset.resolve(want["days"], scenario.profile)
+    counts, counted = ruleset.resolve(want.get("contacts", False), scenario.profile)
+    if not counts:
+        return limit, plain, assumed
+    reached = {contact.date() for contact in scenario.contacts if contact <= at}
+    moved = days_inactive(active_days | reached, today)
+    return limit, moved, assumed + (counted if moved != plain else ())
 
 
 def _matches(actual: Any, wanted: Any) -> bool:

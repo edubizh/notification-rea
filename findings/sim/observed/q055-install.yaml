@@ -1,7 +1,8 @@
-# What our own install received over fifteen days, each message with the server's send time, and
-# what the phone did with it (Q-055, Q-058, Q-059, Q-083; the last four days added in Q-085). This
+# What our own install received over twenty-four days, each message with the server's send time,
+# and what the phone did with it (Q-055, Q-058, Q-059, Q-083, Q-087; the eleventh to fourteenth
+# day added in Q-085, the fifteenth to twenty-fourth in Q-088). This
 # file is observation apart from the fields
-# the legend below names as the simulator's (`simulated`, `simulated_sent`, `stopped`, and the
+# the legend below names as the simulator's (`simulated`, `simulated_sent`, and the
 # `not_seen` entries with their `count`): every other value is read from Firebase's send times and
 # from the phone's own log, and cites its evidence. A push sent with a lifetime shorter than its
 # wait is not in it. All times are on the phone's clock.
@@ -15,24 +16,30 @@
 #   simulated_sent  with `simulated`: how often the simulator sends it, where that differs
 #   resend_driver   the payload's value where it is not `backend`
 #   count           in `not_seen`: how many events of the rule the simulator has at that minute
-#   stopped         in an entry without a rule: the rule that stands for a push of this kind, and
-#                   that the scenario's stop keeps from firing on that day
 # A rule change that removes a disagreement fails the test until this file is brought along.
 scenario: q055-install
 start: '2026-12-02'
-# The last minute at which the phone was read. The server's sends were read to 18:49:42 on
-# 2026-12-16, when the network went off for the last time; the phone stayed on, on the real
-# clock, for its own follow-up alarm, was last dumped at 20:17:28 (EV-0310) and was powered off at
-# 20:18 by the run's own log. The simulator has no send of the server's between those two
-# minutes, so the not-seen list does not lean on the difference. The read of 2026-12-12 ended the
-# same way, at 21:26:22 and 23:00:19 (EV-0262), and that of 2026-12-15 at 03:13:53 and 05:16
-# (EV-0304, EV-0306).
-read_until: {day: 14, at: '20:18'}
+# The last minute to which the server's sends were read: the network went off at 12:16:53 on
+# 2026-12-25 and the install was not online again (EV-0321). What the simulator sends after this
+# minute is neither seen nor not seen, and the tests leave it out.
+read_until: {day: 23, at: '12:16'}
+# The minute at which the phone was powered off after that read. It had stayed on without a
+# network, on the real clock, for its own two follow-up alarms (EV-0325). The reads before it
+# ended the same way: the network off at 21:26:22 on 2026-12-12 and the phone off at 23:00:19
+# (EV-0262), at 03:13:53 and 05:16 on 12-15 (EV-0304, EV-0306), and at 18:49:42 and 20:18 on
+# 12-16 (EV-0310).
+phone_until: {day: 23, at: '13:22'}
+# The second at which the app last wrote its copy of the user before the first week's evening
+# reminders: woken as the phone came back on 2026-12-03, with the app not opened since the lesson
+# (EV-0134). The scenario lists this minute as a contact. The first stop notice was first sent
+# 6 days, 23 hours and one second after it (EV-0259, EV-0322).
+first_write: {day: 1, at: '20:01:34', evidence: [EV-0134, EV-0322]}
 # The second at which the app wrote its copy of the user during the one open without a lesson, on
 # the thirteenth day, by the file's write time (EV-0304). The reminder of the fourteenth day was
 # first sent 24 hours and one second after it (EV-0309): the scenario's own delay, which was read
 # from the write of 20:01:34 on 2026-12-03 (EV-0134). The scenario lists this minute as a contact.
-open_write: {day: 13, at: '03:11:40', evidence: [EV-0304, EV-0309]}
+# The second stop notice was first sent 6 days and 23 hours after it (EV-0322).
+open_write: {day: 13, at: '03:11:40', evidence: [EV-0304, EV-0309, EV-0322]}
 # The evening reminder's base time. From 2026-12-04 it was sent at 20:01:35, 20:01:35 and
 # 20:01:34, about 24, 48 and 72 hours after 20:01:34 on 2026-12-03, when the app last wrote its
 # copy of the user (EV-0134, EV-0243; the write: EV-0126, EV-0135, and still the last one on
@@ -40,8 +47,8 @@ open_write: {day: 13, at: '03:11:40', evidence: [EV-0304, EV-0309]}
 # the observed sends of the churn-prevention pushes, the distance rule gives each of the six
 # evenings' send times from it to within `within_seconds`, the largest gap seen, 17 seconds (18 if
 # counted from 20:01:34). That is a fit: the rule was read from these evenings. The base holds to
-# the seventh day, the last with a reminder before the stop notice; the one reminder after it,
-# on the fourteenth day, came a day after another write (`open_write`).
+# the seventh day, the last with a reminder before the first stop notice; the six reminders after
+# it, on the fourteenth to nineteenth day, came whole days after another write (`open_write`).
 reminder_base: {from_day: 2, to_day: 7, at: '20:01:35', within_seconds: 17, evidence: [EV-0134, EV-0243]}
 sends:
 - {day: 1, at: '03:07:12', type: practice, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0126, EV-0127]}
@@ -178,9 +185,10 @@ sends:
     were sent on 12-04 and 12-05 (EV-0134) and from which the distance rule, our reading, holds
     those of 12-07 to 12-09; the simulator sends the notice at that minute. "Fine. I get it." with "You’re
     over Spanish. I’ll pause the reminders." Nothing held it: no other push was received from
-    that day. One notice to one install gives no rule for the hour, and why it came an hour
+    that day. The second notice, on day 20, also came an hour before the reminders' second
+    (EV-0322). Two notices to one install give no rule for the hour, and why each came an hour
     early is not known.
-  evidence: [EV-0259]
+  evidence: [EV-0259, EV-0322]
 - day: 10
   at: '12:01:05'
   type: silent_tracking_push
@@ -234,25 +242,13 @@ sends:
     The same kind, received once at the read of 12-16, 24 hours 3 minutes after the one before
     (EV-0309) and three and a half hours after the open. Data only.
   evidence: [EV-0309]
-- day: 14
-  at: '03:11:41'
-  type: practice
-  resend_driver: client
-  rule: null
-  stopped: R-PRACTICE-REMINDER
-  sent: 6
-  gap: >-
-    "Miss youuu" / "Do your Spanish today? For me?", without the churn-prevention flag, first
-    sent 24 hours and one second after the app wrote its copy of the user at the open of 12-15
-    (`open_write`), and sent six times on the ladder (EV-0309). The simulator has none: its
-    reminder ends on the stop day, and nothing in the rule set but a lesson brings it back. No
-    rule is built for this (Q-085), because two readings fit the one install and it cannot part
-    them: the open ended the pause, or the pause ended by itself by this send, with the reminder
-    tied to the app's last write of its user copy; no install left unopened was read on those
-    days. Both readings share the timing, which the rule set has from the contact of 12-03, and
-    tests/test_sim_replay.py holds it: with the stop lifted, the rules give this push to the
-    minute.
-  evidence: [EV-0309, EV-0304]
+# The second week (Q-087, Q-088). On the fourteenth to nineteenth day the install received one
+# practice push without the churn-prevention flag, first sent within five seconds after 03:11:40
+# plus a whole number of days, and one flagged push in the afternoon (EV-0309, EV-0321). The rule
+# set had none of them until the count that ends the practice pushes ran from the contact of the
+# thirteenth day (`contact_moves_stop`, Q-088). That switch is one of at least two readings of
+# this one install (EV-0322); the other gives the same sends on these days.
+- {day: 14, at: '03:11:41', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0309, EV-0304]}
 - day: 14
   at: '07:35:16'
   type: silent_tracking_push
@@ -267,19 +263,56 @@ sends:
   type: practice
   churn_prevention: true
   resend_driver: client
-  rule: null
-  stopped: R-CHURN-PREVENTION-PUSH
+  rule: R-CHURN-PREVENTION-PUSH
   sent: 6
+  simulated: '17:00'
   gap: >-
     "Your daily nudge" / "Time for Spanish", flagged churn prevention, first sent 12 hours 53
     minutes after the reminder of that day and sent six times on the ladder (EV-0309). The
-    simulator has none after the stop day. None was received with a send time on the afternoon
-    of the open's own day, and a second flagged one on this day is neither seen nor excluded:
-    the network went off at 18:49:42 (EV-0309). With the stop lifted, the rule's stand-in 17:00
-    lies 55 minutes after this send, outside the 40 minutes that held the seven of the first
-    week, and the rules would also send two on the day of the open that the install did not
-    receive (tests/test_sim_replay.py). One push: data only, no rule.
+    rule's 17:00 is a stand-in for an hour that moved: it lies 55 minutes after this send,
+    outside the 40 minutes that held the seven of the first week. None was received with a
+    send time on the afternoon of the open's own day (EV-0309), and the simulator sends none
+    on that day either.
   evidence: [EV-0309]
+- {day: 15, at: '03:11:41', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0321]}
+- {day: 15, at: '17:15:40', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0321]}
+- {day: 16, at: '03:11:40', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0321]}
+- day: 16
+  at: '17:50:38'
+  type: practice
+  churn_prevention: true
+  resend_driver: client
+  rule: R-CHURN-PREVENTION-PUSH
+  sent: 6
+  simulated: '17:00'
+  gap: >-
+    The stand-in again: this flagged push was first sent 50 minutes and 38 seconds after 17:00,
+    later than any of the first week's seven, which lay within 40 minutes of it (EV-0321).
+    The six flagged pushes of the second week were first sent between 16:04:52 and 17:50:38;
+    what moves the hour is not known.
+  evidence: [EV-0321]
+- {day: 17, at: '03:11:44', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0321]}
+- {day: 17, at: '17:34:11', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0321]}
+- {day: 18, at: '03:11:40', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0321]}
+- {day: 18, at: '17:17:31', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0321]}
+- {day: 19, at: '03:11:41', type: practice, resend_driver: client, rule: R-PRACTICE-REMINDER, sent: 6, evidence: [EV-0321]}
+- {day: 19, at: '16:56:43', type: practice, churn_prevention: true, resend_driver: client, rule: R-CHURN-PREVENTION-PUSH, within_minutes: 40, sent: 6, evidence: [EV-0321]}
+- day: 20
+  at: '02:11:40'
+  type: passive_aggressive
+  resend_driver: client
+  rule: R-REMINDER-STOP-NOTICE
+  sent: 6
+  simulated: '03:11'
+  gap: >-
+    The second stop notice, "Goodbye, I guess" with "You’re over it, I can tell. I’ll stop
+    bothering you.", first sent 6 days and 23 hours after the app's write of its user copy at
+    the open (`open_write`), as the first notice was after the write of 12-03 (`first_write`)
+    (EV-0322). The day is the rule set's: the seventh after the contact. The hour is not: the
+    simulator sends the notice at the reminder's minute, and the install's was first sent an
+    hour before the reminders' second, as on day 8. No message received has a send time after
+    this notice's sixth send, at 03:31:45, up to the end of the read (EV-0321).
+  evidence: [EV-0322, EV-0321]
 # What the phone did by itself in the hours it was on.
 phone:
 - {day: 1, at: '21:09:01', what: the icon's 21:00 check, rule: R-ANDROID-ICON-NIGHT, within_minutes: 10, evidence: [EV-0130]}
@@ -328,9 +361,21 @@ phone:
     first, cancelled it and posted the flagged one, which Android muted, and set one alarm for
     the tag (EV-0309). Left on without a network, on the real clock and with the Mac awake, the
     app posted the flagged push again at 20:16:51, 42 minutes after the alarm's time, with that
-    push's first alert, and set no further alarm (EV-0310). The scenario sends neither push, and
-    it keeps server_repost on, so its phone sets no copy.
+    push's first alert, and set no further alarm (EV-0310). The scenario keeps server_repost
+    on, so its phone sets no copy.
   evidence: [EV-0309, EV-0310]
+- day: 23
+  at: '12:02:01'
+  what: two follow-up alarms, for the tags practice and passive_aggressive, each set for 13:02:00 with a window of 44 minutes 59 seconds
+  rule: null
+  gap: >-
+    All eleven pushes of the second week said resend_driver=client. The phone posted each once
+    and set two alarms: one for the last practice post and one for the stop notice (EV-0323).
+    Left on without a network, on the real clock, the app posted both again at 13:20:55, 18
+    minutes and 54 seconds after the alarms' time, with one alert, for the practice post, and
+    set no further alarm (EV-0325). The scenario keeps server_repost on, so its phone sets no
+    copy, and the simulator has no rule for a copy of the stop notice.
+  evidence: [EV-0323, EV-0325]
 # At the open of 03:11 on the thirteenth day the app also set its alarm for the lost-streak icon,
 # for 21:00:30 (EV-0304), which is what R-ANDROID-ICON-LOST-STREAK gives for an evening within six
 # days of an open. The phone had been powered off before 21:00 on that day (at 14:08, by the
@@ -392,13 +437,28 @@ reconnects:
   at: '18:34:45'
   messages: 14
   posts: 2
-  simulated: {messages: 0, posts: 0}
+  simulated: {messages: 13, posts: 3}
   gap: >-
     Fed the observed send times, the delivery rules give the phone's 14 messages and its two
     posts: two practice pushes sent six times each, twelve hours apart, each posted once, and
-    two silent pushes (EV-0309). The scenario's own run has nothing waiting: the rule set has no
-    rule that brings a practice push back after the stop without a lesson (`stopped`, above).
+    two silent pushes (EV-0309). The scenario's own run has the two practice pushes with six
+    sends each as well, since the count that ends them runs from the contact of the day before.
+    It also has a second flagged push, sent once at 18:32, two minutes before the phone came
+    back, which the install did not get (`not_seen`), and it has no rule for the silent pushes.
   evidence: [EV-0309]
+- day: 23
+  at: '12:01:56'
+  messages: 66
+  posts: 11
+  simulated: {messages: 99, posts: 16}
+  gap: >-
+    Fed the observed send times, the delivery rules give the phone's 66 messages and its eleven
+    posts: ten practice pushes and the second stop notice, each sent six times and posted once
+    (EV-0321, EV-0323). Their ladders of sends lie hours apart, so a rule of one post for each
+    notification would give the same eleven. The scenario's own run has those eleven with six
+    sends each. It also has a second flagged push on each of the five days, six sends and one
+    post each, and three silent re-posts of 12-16, none of which the install got (`not_seen`).
+  evidence: [EV-0321, EV-0323]
 # What the simulator sends in the hours that were read, and the install did not get.
 not_seen:
 - day: 7
@@ -412,6 +472,40 @@ not_seen:
     not for the six that said backend (EV-0259). Why is not known. A stop by the count of days
     and a change on the server both fit, so no rule is built, and the scenario has one switch
     for the whole run.
+- day: 14
+  at: '19:34'
+  rule: R-SERVER-REPOST-PRACTICE
+  count: 3
+  why: >-
+    The same switch a week later: one silent re-post for each of the three practice pushes that
+    the scenario's phone received at 18:34 on 2026-12-16. The queue read on 2026-12-25 held no
+    silent re-post, and the two practice pushes the install had received that day said
+    resend_driver=client (EV-0309, EV-0321). The simulator sends fifteen more an hour after
+    the return of 12-25; the server's sends were not read after 12:16 on that day
+    (`read_until`), so those are no entry here.
+- day: 14
+  at: '18:32'
+  rule: R-CHURN-PREVENTION-SECOND
+  why: >-
+    A second flagged push on the fourteenth day. None was received with a send time on that
+    day: not by 18:49:42, when the network went off, and not in the queue read on 2026-12-25
+    (EV-0309, EV-0321).
+- {day: 15, at: '18:32', rule: R-CHURN-PREVENTION-SECOND, why: 'One flagged push was received for this day, not two (EV-0321). See day 19.'}
+- {day: 16, at: '18:32', rule: R-CHURN-PREVENTION-SECOND, why: 'One flagged push was received for this day, not two (EV-0321). See day 19.'}
+- {day: 17, at: '18:32', rule: R-CHURN-PREVENTION-SECOND, why: 'One flagged push was received for this day, not two (EV-0321). See day 19.'}
+- {day: 18, at: '18:32', rule: R-CHURN-PREVENTION-SECOND, why: 'One flagged push was received for this day, not two (EV-0321). See day 19.'}
+- day: 19
+  at: '18:32'
+  rule: R-CHURN-PREVENTION-SECOND
+  why: >-
+    The rule sends a second flagged push on every day on which the streak is lost and the
+    practice pushes run, so on each of the six days of the second week. The install received one
+    flagged push for each of those days and no second one (EV-0309, EV-0321); every message of
+    the week had a lifetime of 28 days, so a second one sent like the first would have waited
+    (EV-0321). In the first week a second one had come on each of the four days after the
+    streak's last evening (EV-0134, EV-0243). So on this install a lost streak alone did not
+    bring it. The rule is left as it was read from the first week; what else its trigger needs
+    is not known.
 - day: 2
   at: '00:00'
   rule: R-STREAK-FREEZE-USED
