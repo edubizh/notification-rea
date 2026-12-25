@@ -2180,7 +2180,8 @@ questions:
     EV-0257, EV-0267), deliveries the server did not register, which the receipt worker''s line in the phone''s
     log cannot show (EV-0211), and re-posts that expired unseen. (3) The replay data.
     findings/sim/observed/q055-install.yaml listed 36 pushes, 140 messages, over eleven days with four
-    returns (43 pushes, 157 messages, fifteen days and six returns since Q-085, 2026-12-24), and
+    returns (43 pushes, 157 messages, fifteen days and six returns since Q-085, 2026-12-24, with
+    the same 27 and seven, and nine without a rule), and
     tests/test_sim_replay.py pinned 27 within the distance the file allows (a minute for
     16, 40 or 61 minutes for 11), seven named disagreements and two pushes without a rule, the campaign
     push and the silent push of 12-12. The seventh day''s three pushes are among the 27 only because
@@ -2354,8 +2355,10 @@ questions:
     practice push back without a lesson. At least two readings fit the one install, and it cannot
     part them (the open ended the pause; or the pause ended by itself by that send, with the
     reminder tied to the app''s last write of its user copy; no install left unopened was read on
-    those days). A rule would fire only in the scenario it was read from, since no other scenario
-    has an open without a lesson that reaches the server after its stop day. And it would need
+    those days). A rule for the first reading would fire only in the scenario it was read from,
+    since no other scenario has an open without a lesson that reaches the server after its stop
+    day; a rule for the second would fire in every scenario that runs past its stop day, and it
+    needs the pause''s length for a user who does nothing, which was not seen. Either would need
     three more guesses: whether the count of days starts again, whether a second notice follows,
     and when the flagged push comes back. (3) What the tests hold instead. The reminder''s timing a
     second time, which both readings share: its first send is 24 hours and one second after the
@@ -2375,7 +2378,10 @@ questions:
     went with them (the scenario''s own run posts 9 at the third return, where the report said 7).
     Not modeled, and named as such: what ends the pause for a user who does nothing, the second
     campaign push, the silent pushes, and the phone''s own copy in this scenario. The slice was
-    started on 2026-12-16 and finished on 2026-12-24.'
+    committed on 2026-12-24; it was begun on 2026-12-16 in a session that ended without a commit,
+    the day on which the count of EV-0311 was made (STATUS.md, session log). One claim-auditor read
+    what the slice wrote on 2026-12-24 (workspace/audit/s53/q085-audit.md): 64 statements, 53
+    held, 10 corrected and one not verifiable, all applied. The corrections are not audited.'
   confidence: inferred
   evidence:
   - EV-0134

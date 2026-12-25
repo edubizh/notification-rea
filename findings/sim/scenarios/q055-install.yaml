@@ -22,7 +22,8 @@ description: >-
   minute before the open, for a snapshot, which the scenario leaves out; it went off for good at
   03:13, and the phone was read to 05:16 (EV-0306) and powered off later that day, unread, so the
   scenario has it off from 05:16. On the fourteenth day it was back from 18:34 to 18:49, then on
-  without a network until it was powered off at 20:18 (EV-0309, EV-0310). The rule set stops
+  without a network (EV-0309, EV-0310) until it was powered off at 20:18, by the run's own log.
+  The rule set stops
   every practice push on the stop day and has no rule that brings one back without a lesson, so
   the scenario sends none after the notice; the install received two on the fourteenth day
   (EV-0309), which the observed file holds as data.

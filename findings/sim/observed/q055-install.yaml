@@ -204,7 +204,7 @@ sends:
   gap: >-
     The same kind as the silent push of 12-12, with the same keys, received once (EV-0302), 14
     hours 5 minutes after that one. The phone posted nothing for it (EV-0303). Data only, no rule.
-  evidence: [EV-0302]
+  evidence: [EV-0302, EV-0303]
 - day: 12
   at: '06:38:46'
   type: silent_tracking_push
@@ -333,8 +333,9 @@ phone:
   evidence: [EV-0309, EV-0310]
 # At the open of 03:11 on the thirteenth day the app also set its alarm for the lost-streak icon,
 # for 21:00:30 (EV-0304), which is what R-ANDROID-ICON-LOST-STREAK gives for an evening within six
-# days of an open. The phone was off at 21:00 on that day and on the next, so no check was seen
-# to run, the simulated phone runs none, and the alarm is no entry here.
+# days of an open. The phone had been powered off before 21:00 on that day (at 14:08, by the
+# run's notes) and on the next (at 20:18, by the run's log), so no check was seen to run, the
+# simulated phone runs none, and the alarm is no entry here.
 # The moments at which the phone came back and Firebase handed over what had waited.
 reconnects:
 - {day: 1, at: '20:01:02', messages: 12, posts: 2, evidence: [EV-0126]}

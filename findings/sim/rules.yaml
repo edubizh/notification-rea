@@ -49,9 +49,11 @@
 # campaign push and one silent push a day; it was opened once, without a lesson, on the thirteenth
 # day, and on the fourteenth it received two practice pushes, the first sent 24 hours and one
 # second after the app's write of its user copy at that open. No rule brings a practice push back
-# without a lesson, by decision: two readings fit that one install (the open ended the pause, or
-# the pause ended by itself), and a rule would fire only in the scenario it was read from. The
-# two pushes are data in observed/q055-install.yaml (`stopped`), and tests/test_sim_replay.py
+# without a lesson, by decision (2026-12-24): at least two readings fit that one install (the
+# open ended the pause, or the pause ended by itself). A rule for the first would fire only in
+# the scenario it was read from; a rule for the second would fire in every scenario that runs
+# past its stop day, and it needs the pause's length for a user who does nothing, which was not
+# seen. The two pushes are data in observed/q055-install.yaml (`stopped`), and tests/test_sim_replay.py
 # holds what both readings share, the reminder's timing from the write, and says what the rules
 # give with the stop lifted.
 version: 1
@@ -71,7 +73,7 @@ params:
     value: [5, 16, 17, 32, 80]
     confidence: observed
     evidence: [EV-0126, EV-0134, EV-0129, EV-0131, EV-0132, EV-0243]
-    note: 'The minutes after its first send at which the server sent a push again to a phone that was off: six sends in 80 minutes, on 19 of the 20 notifications of the types practice and streak_saver that waited on one install, the twentieth received after its fifth send, with retry_count running from 0 to 5 in the payloads (EV-0126, EV-0134, EV-0243). The repeats ran up to 17 seconds past these minutes on the two pushes whose sends were timed one by one (EV-0126). That the phone''s receipt ends the repeats is our reading, which the install fits and does not test. Two pushes of a kind sent six times to the phone while it was off were received before their six sends were over, and neither was received again: the streak saver of 2026-12-03, received at its first send, not again to 00:28:16 nor in the queue read on 2026-12-06 (EV-0131, EV-0132, EV-0134), and the reminder of 2026-12-06, received after its fifth send, whose sixth was not received, neither while the phone stayed online to 21:23:39 nor in the queue read on 2026-12-09 (EV-0134, EV-0243). Only the reminder''s ladder was seen to stop part-way. A ladder that starts only for a message Firebase could not deliver at once fits the streak saver too. Three silent re-posts were also received at their first send on 2026-12-03 and not again (EV-0129, EV-0132), but that kind is sent once in any case on this install: nine were sent to the phone while it was off, each once (EV-0243). The stop notice and the two practice pushes received on 2026-12-16 were each received six times with send times at the same minutes (EV-0259, EV-0309). Five receipts of one of those two, the flagged one, carried a key is_final_retry, false on its second to fifth and true on its sixth; none of the 143 deliveries read before that day carried the key (EV-0311). So on that push the server itself marked the sixth send as the last; what else the key says, and since when it is sent, is not known. Not modeled: Firebase drops a device''s whole queue once more than 100 messages wait, and tells the app so (EV-0133).'
+    note: 'The minutes after its first send at which the server sent a push again to a phone that was off: six sends in 80 minutes, on 21 of the 22 notifications of the types practice and streak_saver that waited on one install to 2026-12-16, the other received after its fifth send, with retry_count running from 0 to 5 in the payloads (EV-0126, EV-0134, EV-0243, EV-0309). The repeats ran up to 17 seconds past these minutes on the two pushes whose sends were timed one by one (EV-0126). That the phone''s receipt ends the repeats is our reading, which the install fits and does not test. Two pushes of a kind sent six times to the phone while it was off were received before their six sends were over, and neither was received again: the streak saver of 2026-12-03, received at its first send, not again to 00:28:16 nor in the queue read on 2026-12-06 (EV-0131, EV-0132, EV-0134), and the reminder of 2026-12-06, received after its fifth send, whose sixth was not received, neither while the phone stayed online to 21:23:39 nor in the queue read on 2026-12-09 (EV-0134, EV-0243). Only the reminder''s ladder was seen to stop part-way. A ladder that starts only for a message Firebase could not deliver at once fits the streak saver too. Three silent re-posts were also received at their first send on 2026-12-03 and not again (EV-0129, EV-0132), but that kind is sent once in any case on this install: nine were sent to the phone while it was off, each once (EV-0243). The stop notice and the two practice pushes received on 2026-12-16 were each received six times with send times at the same minutes (EV-0259, EV-0309). Five receipts of one of those two, the flagged one, carried a key is_final_retry, false on its second to fifth and true on its sixth; none of the 143 deliveries read before that day carried the key (EV-0311). By the key''s name, the server marked the sixth send of that push as the last, which is our reading; what else the key says, and since when it is sent, is not known. Not modeled: Firebase drops a device''s whole queue once more than 100 messages wait, and tells the app so (EV-0133).'
   churn_prevention_time:
     value: '17:00'
     confidence: inferred
@@ -305,10 +307,12 @@ rules:
     five days and eight hours after the notice's first send, and the first after it came 24 hours
     and one second after the app's write of its user copy at one open without a lesson
     (EV-0259, EV-0302, EV-0304, EV-0309). That the open brought it back is our reading. The rule
-    set has no rule for it, by decision (Q-085, 2026-12-16): the pause ending by itself, with
-    the reminder tied to the app's last write of its user copy, fits that install as well, no
-    install left unopened was read on those days, and a rule would fire only in the scenario it
-    was read from. In the simulator only a lesson brings the reminders back.
+    set has no rule for it, by decision (Q-085, 2026-12-24): the pause ending by itself, with
+    the reminder tied to the app's last write of its user copy, fits that install as well, and
+    no install left unopened was read on those days. A rule for the open would fire only in the
+    scenario it was read from; a rule for a pause that ends by itself would fire in every
+    scenario that runs past its stop day, and it needs the pause's length for a user who does
+    nothing, which was not seen. In the simulator only a lesson brings the reminders back.
     observed/q055-install.yaml holds the two practice pushes of that day as data.
 - id: R-REMINDER-STOP-NOTICE-FIXED
   emits: N-REMINDER-STOP-NOTICE
