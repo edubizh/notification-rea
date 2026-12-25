@@ -2604,3 +2604,25 @@ questions:
   status: open
   budget_slices: 2
   spent_slices: 0
+- id: Q-089
+  question: 'After the second stop notice, first sent at 02:11:40 on 2026-12-22, and with the
+    app left unopened: do the practice pushes come back by themselves? Until the online block
+    opens it, the yes install is the one case that parts the two readings Q-087 left (EV-0322).
+    Under the first, the reminders wait for a write of the app''s user copy, and nothing with
+    words is sent. Under the second, the pause ends by itself, and by the first pause''s dates it
+    does so between 4 days 8 hours and 5 days 8 hours after the notice, with the reminder at its
+    second, 03:11:40: a first push on 12-27 or 12-28. A third outcome would be a push at about
+    12:02, a day after the background reconnect of 12-25, in which the app sent 66 receipts and
+    did not write its user copy (EV-0319): a contact without that write restarting the
+    reminders. One short reconnect, nothing opened, under the proxy as on 12-25, not before
+    05:00 EST on 2026-12-28, so that a push of 03:11 that morning has made its six sends, and
+    by 2027-01-03, since a queue that fills at 12 messages a day passes 100 on about the eighth
+    day (EV-0133). It comes before Q-041''s walk, which opens the app and ends the case. Write
+    the expectation first, each branch whole. Registered on 2026-12-25, after Q-087''s handoff,
+    when the order of the next slices was set.'
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0

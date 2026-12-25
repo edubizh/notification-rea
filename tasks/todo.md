@@ -35,8 +35,10 @@ Q-087 are answered. Q-041 is at 2 of 3 slices.**
 `scripts/webpush-rig.sh status`, `scripts/inbox.py pull` (by 2026-12-31 at the latest), each with
 a line in `workspace/web/q084/watch.log`.
 
-**Then Q-041, slice 3 of 3:** the walk under the proxy on the yes install, on AC power, with the
-disk checked and the install's zone named in the start (STATUS, Now / Next, item 1).
-
-**Or Q-088** (a should, two slices, no device, any hour): the simulator and the deliverables
+**Then Q-088** (a should, two slices, no device, any hour): the simulator and the deliverables
 after the second week, and the audit of what this slice wrote.
+
+**The phone is not started before 05:00 EST on 2026-12-28.** From then, and by 2027-01-03:
+**Q-089**, one short read of the yes install, unopened since its second stop notice, to see
+whether the reminders came back by themselves. Only after it **Q-041, slice 3 of 3**, the walk
+under the proxy, which opens the app (STATUS, Now / Next, "The order").
