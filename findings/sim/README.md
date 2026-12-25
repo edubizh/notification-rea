@@ -151,6 +151,8 @@ Three rules, all `decided_by: server`, all behind the profile key `email`: an ac
 
 `email` is a dimension of the matrix. It changes these three rules and no other, and no other dimension changes them. The matrix's "notifications shown" counts the push and local surfaces only, so emails do not move those numbers.
 
+**The account's week, against these rules (2026-12-24, Q-084).** By the pull of 2026-12-24 the same account's inbox had received reminder mails on days 1, 2 and 5 after its lesson, with day 3 after 20:34 EST and day 4 not known, a weekly mail and no reminder on the evening of day 6, and a "last reminder" mail on the seventh evening [observed: EV-0312, EV-0313]. The stop day, `email_stop_after_days` (7), fits. The reminder hour, `email_reminder_time` (17:00), does not: the five mails after the sign-up's two are dated between 20:28:55 and 21:43:49 EST; nor does a reminder on every day before the stop. The weekly placeholders (Monday, 12:00, from the seventh day) do not fit the one weekly mail, dated on a Saturday evening on the sixth day after the sign-up [observed: EV-0312]. No rule and no value changed, and no transcript; what the simulator takes from the week is Q-086 (`findings/longitudinal/README.md`, "The test account's week by mail").
+
 ## What the real sends to one install added (Q-055, Q-054)
 
 One Android install was read for five days (`findings/longitudinal/README.md`, "Real sends to our own install"). Three rules and two parameters come from it. Each is `decided_by: server` and labelled inferred, because one install shows what happened to it and not who else gets it.

@@ -177,7 +177,7 @@ The notification catalog (D1) has 25 entries and the ask catalog (D2) has 27. Th
 | N-NEW-FOLLOWER New follower | D1 | email | not given | confirmed | no rule |
 | N-FRIEND-WINBACK-PROMPT Prompt to bring a lapsed friend back | D1 | in_app | churned | published | no rule |
 | N-YEAR-IN-REVIEW Year in Review | D1 | in_app, email, android_push | any | observed | no rule |
-| N-WELCOME-EMAIL Welcome email | D1 | email | onboarding | published | no rule |
+| N-WELCOME-EMAIL Welcome email | D1 | email | onboarding | observed | no rule |
 | N-FRIEND-ACTIVITY-EMAIL Friend activity email | D1 | email | not given | confirmed | no rule |
 | N-PROMOTION-EMAIL Special promotions email | D1 | email | not given | confirmed | no rule |
 | N-RESEARCH-EMAIL Research participation email | D1 | email | not given | confirmed | no rule |

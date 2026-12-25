@@ -4,8 +4,12 @@
     scripts/inbox.py create     make the mailbox once; its details go to workspace/accounts/
     scripts/inbox.py pull       save every message not yet saved, and print one line for each
     scripts/inbox.py list       the saved messages, one numbered line each (no network)
-    scripts/inbox.py show N     message N: header names, a few header values, its links by host,
-                                its text, with the address replaced and every link cut short
+    scripts/inbox.py show N     message N: header names, a few header values (decoded, then
+                                masked), its links by host, and the text the mail service made
+                                of it, with the address replaced and every link cut short
+    scripts/inbox.py show N --html   the same with the mail's HTML part as text, each image by
+                                its alt text and file name (the saved mails have no text/plain
+                                part, and the service's text can be empty)
 
 The mailbox is at mail.tm (https://mail.tm), a public throwaway-mail service with a documented API
 (https://docs.mail.tm). It keeps the address until it is deleted and EACH MESSAGE FOR 7 DAYS ONLY,
@@ -27,12 +31,15 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import UTC, datetime
+from email.header import decode_header, make_header
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.mail.tm"
 ACCOUNT = ROOT / "workspace" / "accounts" / "q084-inbox.json"
+DUOLINGO = ROOT / "workspace" / "accounts" / "q084-duolingo.json"
 MAIL = ROOT / "workspace" / "mail" / "q084"
 
 
@@ -64,11 +71,92 @@ def members(answer: Any) -> list[dict[str, Any]]:
 
 
 def scrub(text: str) -> str:
-    """A line as it may be printed: the mailbox's own address and name replaced."""
+    """A line as it may be printed: the mailbox's address and the account's name replaced."""
     if ACCOUNT.exists():
         address = json.loads(ACCOUNT.read_text())["address"]
         text = text.replace(address, "<test-address>").replace(address.split("@")[0], "<test-name>")
+    if DUOLINGO.exists():
+        name = str(json.loads(DUOLINGO.read_text()).get("name") or "")
+        if len(name) >= 3:
+            text = text.replace(name, "<account-name>")
+    # A mail wraps each value it fills in between two left-to-right marks: a count (kept) or
+    # the name it greets (seen in a subject line; replaced).
+    text = re.sub("‎(\\d{1,8})‎", r"\1", text)
+    text = re.sub("‎[^‎\n]{1,60}‎", "<account-name>", text)
     return re.sub(r"\d{9,}", "<id>", text)
+
+
+def header_text(value: str) -> str:
+    """A header's value with its encoded words decoded, so that the mask sees what they say.
+
+    A subject with a character outside ASCII travels as `=?utf-8?b?…?=`: base64, in which the
+    account's name is unreadable to `scrub` and readable to anyone who decodes it.
+    """
+    try:
+        return str(make_header(decode_header(value)))
+    except (LookupError, ValueError):
+        return "<a header that could not be decoded>"
+
+
+class _Words(HTMLParser):
+    """The words of a mail's HTML part, a row for each block, and each image by its name."""
+
+    BLOCK = frozenset(
+        {"p", "div", "td", "th", "tr", "table", "br", "li", "ul", "ol", "hr", "center"}
+        | {"blockquote", "h1", "h2", "h3", "h4", "h5", "h6"}
+    )
+    SKIP = frozenset({"style", "script", "head"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.rows: list[str] = []
+        self._buffer: list[str] = []
+        self._skipping = 0
+
+    def _flush(self) -> None:
+        # A preheader is padded with zero-width non-joiners: they are no words.
+        text = " ".join("".join(self._buffer).replace("‌", " ").split())
+        self._buffer = []
+        if text:
+            self.rows.append(text)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self.SKIP:
+            self._skipping += 1
+        elif tag == "img":
+            self._flush()
+            found = dict(attrs)
+            alt = " ".join((found.get("alt") or "").split())
+            # Only the file's own name: the rest of an image's address can carry a token.
+            name = re.split(r"[?#]", found.get("src") or "")[0].rsplit("/", 1)[-1]
+            named = bool(re.fullmatch(r"[A-Za-z0-9_-]{1,60}(@[23]x)?\.[A-Za-z0-9]{2,5}", name))
+            if alt:
+                self.rows.append(f"[image: {alt} | {name}]" if named else f"[image: {alt}]")
+            elif named:
+                self.rows.append(f"[image {name}]")
+            else:
+                self.rows.append("[image]")
+        elif tag in self.BLOCK:
+            self._flush()
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.SKIP:
+            self._skipping = max(0, self._skipping - 1)
+        elif tag in self.BLOCK:
+            self._flush()
+
+    def handle_data(self, data: str) -> None:
+        if not self._skipping:
+            self._buffer.append(data)
+
+
+def html_text(html: str) -> list[str]:
+    """A mail's HTML part as rows of text: no address of a link or an image, no style, no script."""
+    parser = _Words()
+    parser.feed(html)
+    parser.close()
+    parser._flush()
+    return parser.rows
 
 
 def create() -> int:
@@ -166,7 +254,7 @@ def short_link(match: re.Match[str]) -> str:
 LINK = re.compile(r"https?://[^\s<>\"')\]]+")
 
 
-def show(number: int, lines: int) -> int:
+def show(number: int, lines: int, as_html: bool = False) -> int:
     """One saved message as it may be printed: its headers' names, a few values, its text."""
     paths = sorted(MAIL.glob("*.json"))
     if not 1 <= number <= len(paths):
@@ -192,7 +280,7 @@ def show(number: int, lines: int) -> int:
         "List-Unsubscribe-Post",
     ):
         if name in headers:
-            print(f"{name}: {LINK.sub(short_link, scrub(headers[name]))[:200]}")
+            print(f"{name}: {LINK.sub(short_link, scrub(header_text(headers[name])))[:200]}")
     html = " ".join(message.get("html") or [])
     hosts: dict[str, int] = {}
     for link in re.findall(r'href="(https?://[^"]+)"', html):
@@ -200,9 +288,14 @@ def show(number: int, lines: int) -> int:
         hosts[key] = hosts.get(key, 0) + 1
     print("links in the HTML part:", "; ".join(f"{k} x{v}" for k, v in hosts.items()) or "none")
     print(f"images in the HTML part: {len(re.findall(r'<img ', html))}")
-    print("text part:")
-    text = LINK.sub(short_link, scrub(str(message.get("text", ""))))
-    kept = [row.rstrip() for row in text.splitlines() if row.strip()]
+    if as_html:
+        print("HTML part as text:")
+        kept = [LINK.sub(short_link, scrub(row)) for row in html_text(html)]
+    else:
+        # No saved mail has a text/plain part: this is the text the mail service itself made.
+        print("text as the mail service renders it (not a part of the mail):")
+        text = LINK.sub(short_link, scrub(str(message.get("text", ""))))
+        kept = [row.rstrip() for row in text.splitlines() if row.strip()]
     for row in kept[:lines]:
         print("   " + row[:220])
     if len(kept) > lines:
@@ -219,9 +312,12 @@ def main() -> int:
         "number", nargs="?", type=int, help="for show: the message's number in list"
     )
     parser.add_argument("--lines", type=int, default=60, help="for show: lines of text to print")
+    parser.add_argument(
+        "--html", action="store_true", help="for show: the HTML part as text, not the text part"
+    )
     args = parser.parse_args()
     if args.command == "show":
-        return show(args.number or 1, args.lines)
+        return show(args.number or 1, args.lines, args.html)
     return {"create": create, "pull": pull, "list": saved}[args.command]()
 
 

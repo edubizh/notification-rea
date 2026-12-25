@@ -1837,25 +1837,27 @@ evidence:
     show at 21:46:03 EST on 12-14), frozen as workspace/web/q084/read-20261214-evening/mail-3-show-214603.txt
     and mail-list-214603.txt; the pulls from workspace/mail/q084/pulls.log, frozen as pulls-log-to-20261215-0432Z.txt;
     the push from events-214412.txt; checked by the claim auditor on 2026-12-15 (Q-084)
-  summary: The third mail in the test account's mailbox, the first after the two sign-up mails of EV-0281.
-    Date header Tue, 15 Dec 2026 02:43:49 +0000 (21:43:49 EST on 12-14), From 'duolingo' (sender address
-    hello at duolingo.com), subject 'Your Spanish lesson is waiting' with an alarm-clock sign, 89384 bytes;
-    its header names include List-Unsubscribe, List-Unsubscribe-Post (List-Unsubscribe=One-Click), List-Id,
-    Feedback-ID and X-SES-Outgoing. The reader tags the List-Unsubscribe link, the HTML part's three course
-    links and its unsubscribe link with campaign practice_reminder; the four social links (Instagram,
-    X, Facebook, TikTok) carry no campaign; 15 images. The text part - START A LESSON with a course link,
-    'Come back and keep learning', 'Each lesson improves your Spanish!', a strip of seven days Tu, We,
-    Th, Fr, Sa, Su, Mo with a check on Su and a cross on the six others, an unsubscribe line and Duolingo's
-    postal address in Pittsburgh. Its Date is 2 s after the test account's push's notification_send_time
-    02:43:47Z (EV-0295), 22 h 54 min 47 s after the sign-up's 03:49:02Z and 23 h 0 min 2 s after the lesson's
-    end at 03:43:47Z. Pulls - seven from 23:13:56Z on 12-14 to 02:30:29Z on 12-15 each found 2 messages,
-    the last 13 min 20 s before the Date; the pull at 02:45:45Z, 1 min 56 s after it, found 3 messages,
-    1 new; pulls at 03:15:45Z, 03:45:50Z, 04:15:56Z and 04:31:17Z found 3, 0 new. Limits - one account,
-    one mail, one evening; the Date header is the sender's clock and the send time the push server's,
-    both whole seconds, so the 2 s is face value and no order of sending is shown; a pull counts messages,
-    it does not show when the mail reached the mailbox; the strip's days are not dated, and that Su is
-    12-13 in the account's zone (the lesson's local day) and Mo is 12-14 is a reading (inferred); the
-    test mailbox's address is masked; the mail was read through the tool, not in a mail client.
+  summary: 'The third mail in the test account''s mailbox, the first after the two sign-up mails of EV-0281.
+    Date header Tue, 15 Dec 2026 02:43:49 +0000 (21:43:49 EST on 12-14), From ''duolingo'' (sender address
+    hello at duolingo.com), subject ''Your Spanish lesson is waiting'' with an alarm-clock sign, 89384
+    bytes; its header names include List-Unsubscribe, List-Unsubscribe-Post (List-Unsubscribe=One-Click),
+    List-Id, Feedback-ID and X-SES-Outgoing. The reader tags the List-Unsubscribe link, the HTML part''s
+    three course links and its unsubscribe link with campaign practice_reminder; the four social links
+    (Instagram, X, Facebook, TikTok) carry no campaign; 15 images. The mail service''s own text rendering
+    of the mail (not a part of it: no saved mail has a plain-text part, EV-0312) - START A LESSON with
+    a course link, ''Come back and keep learning'', ''Each lesson improves your Spanish!'', a strip of
+    seven days Tu, We, Th, Fr, Sa, Su, Mo with a check on Su and a cross on the six others, an unsubscribe
+    line and Duolingo''s postal address in Pittsburgh. Its Date is 2 s after the test account''s push''s
+    notification_send_time 02:43:47Z (EV-0295), 22 h 54 min 47 s after the sign-up''s 03:49:02Z and 23
+    h 0 min 2 s after the lesson''s end at 03:43:47Z. Pulls - seven from 23:13:56Z on 12-14 to 02:30:29Z
+    on 12-15 each found 2 messages, the last 13 min 20 s before the Date; the pull at 02:45:45Z, 1 min
+    56 s after it, found 3 messages, 1 new; pulls at 03:15:45Z, 03:45:50Z, 04:15:56Z and 04:31:17Z found
+    3, 0 new. Limits - one account, one mail, one evening; the Date header is the sender''s clock and
+    the send time the push server''s, both whole seconds, so the 2 s is face value and no order of sending
+    is shown; a pull counts messages, it does not show when the mail reached the mailbox; the strip''s
+    days are not dated, and that Su is 12-13 in the account''s zone (the lesson''s local day) and Mo is
+    12-14 is a reading (inferred); the test mailbox''s address is masked; the mail was read through the
+    tool, not in a mail client.'
   platform: email
   artifact: workspace/web/q084/read-20261214-evening/mail-3-show-214603.txt
   sha256: 5e60f4e494ffd4a51214d8d1f4e6ef046d0b1c974e6e317cff6f5fb7dbfe50ac
@@ -2401,3 +2403,361 @@ evidence:
   artifact: workspace/audit/s52/is-final-retry-count-20261216.txt
   collected_by: chief
   sha256: 70b5093072ffc3fe28588e1118e136617cd6fd739f9d3d1ce6297e0fca1aa11c
+- id: EV-0312
+  kind: email
+  title: 'Mails 3-7 received by the project''s web test account (days 1, 2, 5, 6, 7): practice_reminder
+    x3, WeeklyUpdate, passive_aggressive; Dates on a quarter-hour grid'
+  collected: '2026-12-24'
+  source: The project's test inbox, mails 3 to 7, read through scripts/inbox.py show N and show N --html
+    (masked), frozen 2026-12-25 as read-20261224/ev-mails-3-to-7-masked.txt with mail-dates.txt; MIME
+    part types and the service's text field checked by the claim auditor (Q-084)
+  summary: 'The project''s one web test account (its one lesson ended 03:43:47Z on 12-14 by the Mac''s
+    clock, e1/NOTES.md): mails 3 to 7 as received in its test inbox, read only through the masked views.
+    Date headers (the sender''s clock): mail 3 2026-12-15 02:43:49Z (Mon 12-14 21:43:49 EST, EV-0296),
+    mail 4 2026-12-16 02:28:50Z (Tue 12-15 21:28:50 EST), mail 5 2026-12-19 01:43:49Z (Fri 12-18 20:43:49
+    EST), mail 6 2026-12-20 01:28:55Z (Sat 12-19 20:28:55 EST), mail 7 2026-12-21 02:43:49Z (Sun 12-20
+    21:43:49 EST). On two clocks they are 23 h 0 min 2 s, 46 h 45 min 3 s, 118 h 0 min 2 s, 141 h 45 min
+    8 s and 167 h 0 min 2 s after the lesson''s end: 4, 5, 8, 9 and 4 quarter-hours before its time of
+    day (22:43:47 EST), plus 2, 3, 2, 8 and 2 s; the sign-up mails 1 and 2 (+5 min 15 s, +5 min 31 s)
+    are not on that grid. All five are from hello at duolingo.com; their header names include List-Unsubscribe,
+    List-Unsubscribe-Post (One-Click), Feedback-ID and X-SES-Outgoing. Campaign by the HTML links and
+    the List-Unsubscribe link: practice_reminder (mails 3, 4, 5), WeeklyUpdate (6), passive_aggressive
+    (7). Words and strips as in the excerpt: mail 4 ''Current streak: 1'' with Mo shown frozen; mail 5
+    ''Current streak: 0'' with Mo and Tu frozen and We, Th no lesson; mail 6 (subject: the account''s
+    name, then '', your streak has… gaps'') a weekly strip Su day, Mo and Tu freeze, We to Sa empty, ''15
+    XP'', ''8 minutes'', ''1 lesson'', postal line 5900 Penn Avenue as in mails 1 and 2, where mails 3
+    to 5 and 7 have 141 S St Clair St, Suite 501; mail 7 the stop mail ''Your last reminder from me'',
+    preheader ''At least for now''. The saved sources hold no text/plain part: the masked ''text part''
+    is the mail service''s own text field (empty for mail 6), and its cross, check and ice marks are not
+    in the HTML. Cannot show: when a mail was sent or how long it took to arrive (the Date is the sender''s
+    stamp); why the Dates fall on the grid; how the freezes were spent; whether other accounts get the
+    same mails or offsets; mails of 12-16 and 12-17 or after mail 7 (see the inbox entry).'
+  platform: web
+  artifact: workspace/web/q084/read-20261224/ev-mails-3-to-7-masked.txt
+  excerpt: 'Mails 3-7 of the project''s web test account, masked views; Date = the sender''s stamp; campaign
+    by links.
+
+    3 Tue, 15 Dec 2026 02:43:49 +0000 practice_reminder ''Your Spanish lesson is waiting ⏰'' (EV-0296)
+
+    4 Wed, 16 Dec 2026 02:28:50 +0000 practice_reminder ''🥹 I’m not that upset! It’s allergies…'' | preheader
+    ''You haven’t done a lesson today'' | START A LESSON | ''Practice your Spanish!'' | ''When you skip
+    your lesson, I spiral.'' | Current streak: 1 | We Th Fr Sa No lesson, Su Streak extended, Mo Streak
+    frozen, Tu Future day
+
+    5 Sat, 19 Dec 2026 01:43:49 +0000 practice_reminder ''👀 Did you misplace the Duolingo app?'' | ''🎤
+    Is this thing on?'' | ''Catch you later?'' | ''You’ve worked so hard. Get back into learning Spanish
+    with a quick lesson!'' | Current streak: 0 | Sa No lesson, Su Streak extended, Mo Tu Streak frozen,
+    We Th No lesson, Fr Future day
+
+    6 Sun, 20 Dec 2026 01:28:55 +0000 WeeklyUpdate ''<account-name>, your streak has… gaps'' | ''Take
+    a look at your stats.'' | ''Practice more next week?'' | CONTINUE LEARNING | ''Your weekly progress''
+    Su checkmark-day, Mo Tu checkmark-freeze, We-Sa checkmark-empty | ''Restart your streak with a lesson!''
+    | 15 XP, 8 minutes, 1 lesson | alt ''Duo lying on the ground with a flower'' | ''Start a streak to
+    make Duo proud!'' | DO A LESSON | 5900 Penn Avenue, Pittsburgh PA 15206, USA
+
+    7 Mon, 21 Dec 2026 02:43:49 +0000 passive_aggressive ''Your last reminder from me'' | ''At least for
+    now'' | START A LESSON | ''I’ll stop sending reminders'' | ''Let me know when you’re ready to keep
+    learning, okay?'' | Current streak: 0 | Mo Tu Streak frozen, We-Sa No lesson, Su Future day | ''You
+    are receiving these emails because you are subscribed to Duolingo practice reminders.''
+
+    From the lesson''s end 2026-12-14T03:43:47Z (Mac clock): +23h0m2s, +46h45m3s, +118h0m2s, +141h45m8s,
+    +167h0m2s = -4, -5, -8, -9, -4 quarter-hours from 22:43:47 EST, +2, +3, +2, +8, +2 s.
+
+    MIME of the saved sources: multipart/alternative with text/html only (mail 6: no parsable part); no
+    text/plain.'
+  collected_by: claim-auditor
+  sha256: 85e7e838c17b3d9158a5c4055f650547e61dbb9aef777bad8c0410aaeeb361e7
+- id: EV-0313
+  kind: email
+  title: 'Test inbox of the project''s web test account to 2026-12-25 03:53Z: 7-day retentionDate, an
+    unseen span 12-17 01:34Z to 12-18 03:15Z, no mail held after mail 7'
+  collected: '2026-12-24'
+  source: workspace/mail/q084/pulls.log frozen 2026-12-25T04:08:51Z, the mail service's account state
+    read 03:59:24Z and each saved mail's size; the saved mails' createdAt and retentionDate fields read
+    by the claim auditor; frozen as read-20261224/ev-inbox-to-20261225.txt (Q-084)
+  summary: 'What the inbox of the project''s one web test account (a disposable-mail service) shows and
+    does not show. 24 pulls logged; the last before 12-25 at 2026-12-17T01:34:28Z (20:34:28 EST on 12-16:
+    4 held, 0 new, 4 saved), then none for 8 d 1 h 41 min 14 s, until 2026-12-25T03:15:42Z (3 held, 3
+    new, 7 saved) and 03:53:30Z (3 held, 0 new). Each saved mail''s retentionDate, as the service gave
+    it, is its createdAt plus 7 days (+0 to 2 s); at 03:15:42Z mails 1 to 4 were gone (mail 4 at the age
+    of 9 d 0 h 46 min 52 s) and mails 5 to 7 held (mail 5 still held at 03:53:30Z, age 6 d 2 h 9 min 41
+    s). So, if the service deleted at retentionDate, a mail received between 01:34:28Z on 12-17 and 03:15:42Z
+    on 12-18 (20:34 EST Wed 12-16 to 22:15 EST Thu 12-17, days 3 and 4 after the lesson) could have come
+    and gone unseen, and from 03:15:42Z on 12-18 to 03:53:30Z on 12-25 mails 5, 6 and 7 are all it held.
+    Saturday 12-19 EST: the only mail received is the WeeklyUpdate mail 6 (20:28:55 EST); by UTC dates
+    that Saturday holds practice_reminder mail 5 (01:43:49Z). No mail dated after mail 7 (02:43:49Z on
+    12-21) was held at 03:53:30Z on 12-25, 4 d 1 h 9 min 41 s later (the evenings of 12-21 to 12-24 EST).
+    At both pulls of 12-25 the tool printed that the mailbox''s domain is no longer on the service''s
+    list (last seen on it at 01:34:28Z on 12-17); at 03:59:24Z the service listed 0 domains and the mailbox
+    read isDisabled False, isDeleted False, used 324389 bytes, the sum of mails 5, 6, 7 (89457 + 145516
+    + 89416). Cannot show: whether any mail was sent; whether the service still took in mail for the address
+    after its domain left the list, or when it left; mails of the unseen span; that deletion happened
+    exactly at retentionDate; mails refused or filtered before the inbox.'
+  platform: web
+  artifact: workspace/web/q084/read-20261224/ev-inbox-to-20261225.txt
+  sha256: 52ec503d7d134699f9415a4d630ad8d8c92fb8c30dfea40942ce6d8448aae7c8
+  excerpt: 'pulls.log (frozen 2026-12-25T04:08:51Z), last four lines:
+
+    2026-12-16T21:45:48Z pull: the service holds 4 message(s), 1 new; 4 saved in all; the domain is still
+    on the service''s list
+
+    2026-12-17T01:34:28Z pull: the service holds 4 message(s), 0 new; 4 saved in all; the domain is still
+    on the service''s list
+
+    2026-12-25T03:15:42Z pull: the service holds 3 message(s), 3 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-25T03:53:30Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    service state at 2026-12-25T03:59:24Z: domains on the service''s list: 0; mailbox isDisabled False,
+    isDeleted False, quota 40000000, used 324389
+
+    saved mails: createdAt -> retentionDate (the service''s fields), size
+
+    1 2026-12-14T03:49:02Z -> 2026-12-21T03:49:03Z 23724
+
+    2 2026-12-14T03:49:18Z -> 2026-12-21T03:49:18Z 44723
+
+    3 2026-12-15T02:43:49Z -> 2026-12-22T02:43:50Z 89384
+
+    4 2026-12-16T02:28:50Z -> 2026-12-23T02:28:51Z 89412
+
+    5 2026-12-19T01:43:49Z -> 2026-12-26T01:43:51Z 89457
+
+    6 2026-12-20T01:28:55Z -> 2026-12-27T01:28:56Z 145516
+
+    7 2026-12-21T02:43:49Z -> 2026-12-28T02:43:50Z 89416'
+  collected_by: claim-auditor
+- id: EV-0314
+  kind: web-runtime
+  title: Web pushes received 2026-12-15 by trial users onb1 ('I’m begging you', 22:03:37Z, slot 2) and
+    q024b ('Lily', 22:34:42Z), each received once
+  collected: '2026-12-24'
+  source: 'Chrome''s push and notification log through scripts/webpush-watch.mjs: reads read-20261215-1705
+    and read-20261215-1736, rig-20261215 raw files (through scripts/webpush-events.py), q024b''s History
+    visits, pmset logs read-20261215-1705 and read-20261216-1647/pmset-states.txt; frozen as read-20261224/ev-pushes-20261215.txt
+    (Q-084)'
+  summary: 'Two practice pushes received on 2026-12-15 by two project trial users'' headless Chrome profiles,
+    from Chrome''s log. (1) onb1, the trial user of 11-30: ''Push message received'' 22:03:37.107Z (17:03:37
+    EST, msg-9084, encrypted, success), ''Notification displayed'' .282 (0.175 s later; title ''I’m begging
+    you'', body ''Don’t abandon your French progress''), ''Push event completed'' Success .283, ''Notification
+    closed'' 22:04:02.492Z; payload type practice, num_streak_freezes 0, track notification_send_time
+    2026-12-15T22:03:35Z, day_offset 6, slot_index 2, is_notification_managed_by_slot true, retry_count
+    0, learning_language fr. Its send time is 24 h 0 min 0 s after that of onb1''s push of 12-14 (22:03:35Z,
+    EV-0289; both the sender''s stamps; day_offset 5 then 6, slot_index 2 both). (2) q024b, the trial
+    user of 12-09: ''Push message received'' 22:34:42.419Z (17:34:42 EST, msg-8856), displayed .587, completed
+    Success .588, closed 22:35:07.801Z; title ''Lily'', body ''Aren’t you supposed to do your Duolingo
+    every day?''; notification_send_time 2026-12-15T22:34:40Z, day_offset 6, is_notification_managed_by_slot
+    false, no slot_index, retry_count 0, learning_language es. On two clocks its send time is 6 d 0 h
+    0 min 2 s after the profile''s History visit of /welcome (2026-12-09 22:34:38Z) and 6 d 0 h 0 min
+    56 s after its first visit of the site (22:33:44Z). The Mac was in a full wake from 16:32:26 to an
+    Idle Sleep at 17:43:49 EST on 12-15 by its power log. In rig-20261215''s raw files to their last line
+    (23:20:45 EST on 12-16), and in Chrome''s stored log read back on 12-24, onb1 has msg-9070, msg-9243
+    and msg-9084 only and q024b msg-8856 only: msg-9084 was received once, where onb1''s push of 12-14
+    was received again 30 min later with retry_count 1 (EV-0290). The title ''I’m begging you'' is one
+    the Android install received on 12-07 (EV-0243); the registry holds no body for that push. Cannot
+    show: why each was sent at its second; that no retry was sent (only that none was received, with the
+    Mac asleep at times on 12-16); q024b''s pushes before Chrome''s recording began; any rule for other
+    users.'
+  platform: web
+  app_version: Chrome 158.0.8127.108 (the binary of e1/NOTES.md, 12-13)
+  artifact: workspace/web/q084/read-20261224/ev-pushes-20261215.txt
+  sha256: 684711ece34cb2f92552d544c70c4b95196acf7a2b207d0c642fd7b9bbf825b1
+  excerpt: "onb1 (trial user of 11-30), Chrome's log:\n2026-12-15T22:03:37.107Z pushMessaging 'Push message\
+    \ received' msg-9084 Was Encrypted: \"Yes\", Success: \"Yes\"\n2026-12-15T22:03:37.282Z notifications\
+    \ 'Notification displayed' Title: \"I’m begging you\", Body: \"Don’t abandon your French progress\"\
+    \n2026-12-15T22:03:37.283Z pushMessaging 'Push event completed' msg-9084 Status: \"Success\"\n2026-12-15T22:04:02.492Z\
+    \ notifications 'Notification closed'\n  type practice; notification_send_time 2026-12-15T22:03:35Z;\
+    \ day_offset 6; slot_index 2; is_notification_managed_by_slot true; retry_count 0; num_streak_freezes\
+    \ 0; learning_language fr\nq024b (trial user of 12-09), Chrome's log:\n2026-12-15T22:34:42.419Z pushMessaging\
+    \ 'Push message received' msg-8856 Was Encrypted: \"Yes\", Success: \"Yes\"\n2026-12-15T22:34:42.587Z\
+    \ notifications 'Notification displayed' Title: \"Lily\", Body: \"Aren’t you supposed to do your Duolingo\
+    \ every day?\"\n2026-12-15T22:35:07.801Z notifications 'Notification closed'\n  type practice; notification_send_time\
+    \ 2026-12-15T22:34:40Z; day_offset 6; is_notification_managed_by_slot false; no slot_index; retry_count\
+    \ 0; learning_language es\nq024b History: 2026-12-09 22:33:44 https://www.duolingo.com/ ; 22:34:38\
+    \ /welcome\npmset (read-20261216-1647): 2026-12-15 16:32:26 Wake ... next state line 17:43:49 Sleep\
+    \ (Idle Sleep)\ndistinct receipts in rig-20261215 raw files: onb1 msg-9070 (12-14 22:03:36.961Z),\
+    \ msg-9243 (12-14 22:33:37.651Z), msg-9084; q024b msg-8856"
+  collected_by: claim-auditor
+- id: EV-0315
+  kind: web-runtime
+  title: '12-15/12-16 evenings, web test account and two trial users: Mac asleep at the expected seconds;
+    watcher attached 18:07:55-23:20:45 EST 12-16, no push received'
+  collected: '2026-12-24'
+  source: 'rig-20261215: watcher marks (ts and kind only), heartbeat.log, rig.log; pmset logs read-20261216-1647/pmset-states.txt,
+    read-20261216-1705/pmset-1630-on-states.txt, read-20261216-1736/pmset-1700-on-states.txt, read-20261216-2035/pmset-1800-on-states.txt;
+    Chrome''s stored log read back 2026-12-24; frozen as read-20261224/ev-watch-20261216.txt (Q-084)'
+  summary: 'The project''s one web test account (profile q084e) and the trial users of 11-30 (onb1) and
+    12-09 (q024b), evenings of 12-15 and 12-16 EST, the Mac''s clock. 12-15: the test account''s mail
+    4 is dated 21:28:50 EST (sender''s clock); the power log has the Mac in Sleep from 21:19:52 to a DarkWake
+    at 21:36:41 and from 21:36:43 to a DarkWake at 21:45:25, so asleep at 21:28:47 to 21:28:50 and at
+    21:43:47 (its 12-14 push''s send second, EV-0295, a day on). 12-16: 17:03:35 (onb1) and 17:34:40 (q024b),
+    24 h after their 12-15 send times, fell in logged sleeps (16:58:34 to 17:09:14, 17:30:14 to 17:36:36).
+    Watchers of all three profiles attached 17:09:28-17:29:14, 17:29:49-18:01:14, 18:07:55-20:25:33, 20:26:16-20:28:05,
+    20:28:17-20:45:52 (onb1 from 20:28:16), 20:46:21-23:20:45. Of the six ends, three (18:01:14, 20:25:33,
+    20:28:05) are at the second of a pmset ''Entering DarkWake state'' line, 17:29:14 is 5 s before ''Entering
+    Sleep'' (17:29:19), and the saved power log does not reach 20:45:52 or 23:20:45 (it ends 20:33:32;
+    the Mac''s own log now begins 23:15:27 on 12-17). A watcher stays attached through sleeps: none ended
+    at the Sleep entries of 17:09:59 (to a Wake at 17:25:14) or 18:08:20, 18:12:39, 18:16:47, 18:19:14,
+    18:20:13 and 18:22:57. The 21 quarter-hour slots 18:13:47 to 23:13:47 lie in the span 18:07:55-23:20:45,
+    none in a break. The heartbeat read each push connection READY and CONNECTED every 10 min to 20:45:19;
+    its last line is 20:51:21. Chrome''s log, read back at each watcher start and on 12-24, holds no push
+    or notification event for any of the three after 22:35:07.801Z on 12-15 (q084e''s last receipt msg-8849,
+    02:43:50Z on 12-15). Reboot at 15:55 on 12-17. Cannot show: that the Mac was awake at any second after
+    20:33:32 on 12-16 (an attached watcher does not mean awake); the push connection after 20:45:19; whether
+    a push was sent on 12-16; why the watchers ended at 23:20:45; what the browsers did on 12-17.'
+  platform: web
+  app_version: Chrome 158.0.8127.108 (the binary of e1/NOTES.md, 12-13)
+  artifact: workspace/web/q084/read-20261224/ev-watch-20261216.txt
+  sha256: cefce06958e5a6125ecba09595d5afc23ccd5623a3d8e8437ce772b0c76d8183
+  excerpt: 'watcher marks, rig-20261215, q084e (onb1 and q024b the same to the second, onb1 restart 20:28:16):
+
+    watch-start 17:09:28 | gone 17:29:14 | start 17:29:49 | gone 18:01:14 | start 18:07:55 | gone 20:25:33
+    | start 20:26:16 | gone 20:28:05 | start 20:28:17 | gone 20:45:52 | start 20:46:21 | gone 23:20:45
+    (EST, 12-16)
+
+    pmset 12-16 (Sleep/DarkWake/Wake):
+
+    16:58:34 Sleep (Idle) | 17:09:14 DarkWake | 17:09:59 Sleep (Maintenance) | 17:25:14 Wake | 17:29:19
+    Sleep (Idle) | 17:29:29 DarkWake | 17:30:14 Sleep | 17:36:36 DarkWake
+
+    18:00:43 DarkWake | 18:00:44 Wake | 18:01:14 Entering DarkWake | 18:01:28 Sleep | 18:07:35 DarkWake
+    | 18:08:20 Sleep | 18:11:54 DarkWake | 18:12:39 Sleep | 18:16:02 DarkWake | 18:16:47 Sleep | 18:18:29
+    DarkWake | 18:19:14 Sleep | 18:19:28 DarkWake | 18:20:13 Sleep | 18:22:12 DarkWake | 18:22:57 Sleep
+    | 18:23:06 Wake | 20:25:33 Entering DarkWake (Idle Sleep, AC) | 20:27:37 Wake | 20:28:05 Entering
+    DarkWake | 20:33:32 Wake (end of the saved log)
+
+    pmset 12-15: 21:19:52 Sleep (1009 secs) | 21:36:41 DarkWake | 21:36:43 Sleep (522 secs) | 21:45:25
+    DarkWake
+
+    heartbeat 12-16 20:45:19 EST gcm q084e: READY | CONNECTED | registered for push: https://www.duolingo.com
+    ; last heartbeat line 20:51:21 EST
+
+    last reboot: Thu Dec 17 15:55 ; first line of pmset -g log: 2026-12-17 23:15:27'
+  collected_by: claim-auditor
+- id: EV-0316
+  kind: web-runtime
+  title: 'Queue read 2026-12-24 at Chrome 159, three project profiles: held starts, then online 23:05
+    EST; no push received in 10 min, Chrome''s stored log ends on 12-15'
+  collected: '2026-12-24'
+  source: 'rig-20261224 and the held legs of 2026-12-24 (scripts/webpush-chrome.sh, webpush-rig.sh, webpush-watch.mjs):
+    profiles-before.txt, held-*.txt, rig-start.txt, gcm-230543.txt, ten-minute-read.txt, events-*-ten.txt,
+    pmset since 22:30 EST; frozen as read-20261224/ev-queue-read-20261224.txt (Q-084)'
+  summary: 'The project''s one web test account (profile q084e) and the trial users of 11-30 (onb1) and
+    12-09 (q024b), started on 12-24 at Chrome 159.0.8154.113, the Mac''s clock. Before any start their
+    Preferences were last written 09:39:56 (q084e), 10:47:23 (onb1) and 11:13:15 (q024b) EST on 12-17,
+    after the watchers'' end (23:20:45 on 12-16) and before the reboot (15:55 on 12-17). Held legs, headless,
+    network held: onb1 23:03:31-23:04:04, q024b 23:04:10-23:04:39, q084e 23:04:39-23:05:08 EST; in each
+    the guard read ''own message center: no banner (mean 0.0)'' twice, the site''s setting allow (source
+    preference), push and notification recording switched on, the push connection WAITING FOR BACKOFF
+    and registered for https://www.duolingo.com at two reads 20.6 s apart (last check-in 12-13), the stop
+    with exit type Normal and no lock file, last version 159.0.8154.113; frontmost app the same before
+    and after. Online (rig-20261224): started 23:05:21, 23:05:25 and 23:05:29 EST, the same guard line;
+    each connection CONNECTED, check-in renewed (23:05:23, :27, :31), read by Chrome at 23:05:44.5, 45.1
+    and 45.7 (23.5, 20.1 and 16.7 s after the starts), 8 d 2 h 20 min after the connections were last
+    read CONNECTED (20:45:19 EST on 12-16). Ten-minute read 23:15:46: ''logged since this start: 0'' and
+    ''requests by a worker: 0'' for each (still 0 at 23:18:23); Chrome''s stored log read back holds only
+    msg-9070, msg-9243, msg-9084 (onb1), msg-8856 (q024b) and msg-8849 (q084e), its last event 22:35:07.801Z
+    on 12-15; connections CONNECTED at 23:15:35 and 23:15:47 reads; heartbeat with no gap from 23:05:32;
+    AC power; no Sleep, DarkWake or Wake line since 22:30. So none of the three received a push in its
+    first 10 minutes online. Cannot show: whether a push was sent from 12-16 to 12-24 (not sent, sent
+    and expired, dropped by the push service, or delivered later than ten minutes are not parted); that
+    Chrome''s recording was still on after 12-16 (its span was not checked), so a push received on 12-17
+    is not excluded with certainty; when the browsers stopped on 12-17; a queue of days (the rehearsal
+    stored one push for 11.5 s).'
+  platform: web
+  app_version: Chrome 159.0.8154.113
+  artifact: workspace/web/q084/read-20261224/ev-queue-read-20261224.txt
+  sha256: 391ac1914caaead17d846a8919f5232490e501044d1831cbda0808a84b033736
+  excerpt: 'Preferences written before any start: onb1 2026-12-17 10:47:23 | q024b 11:13:15 | q084e 09:39:56
+    (EST)
+
+    held leg q084e 23:04:39-23:05:08 EST (onb1 23:03:31-23:04:04, q024b 23:04:10-23:04:39 alike):
+
+    2026-12-25T04:04:43.276Z Chrome keeps its notifications in its own message center: no banner (mean
+    0.0)
+
+    2026-12-25T04:04:45.958Z recording pushMessaging true | recording notifications true
+
+    setting allow, source preference
+
+    2026-12-25T04:04:47.835Z gcm READY | WAITING FOR BACKOFF | Last Checkin: Sunday, December 13, 2026
+    | registered for push: https://www.duolingo.com
+
+    2026-12-25T04:05:08.469Z gcm the same
+
+    last version: 159.0.8154.113 | exit type: Normal | lock files: []
+
+    online (rig-20261224): started 23:05:21 onb1, 23:05:25 q024b, 23:05:29 q084e EST; guard: own message
+    center, mean 0.0
+
+    2026-12-25T04:05:44.518Z / 45.124Z / 45.727Z gcm READY | CONNECTED | Last Checkin: Thursday, December
+    24, 2026 at 11:05:23 / :27 / :31 PM
+
+    ten-minute read 2026-12-24 23:15:46 EST: each ''logged since this start: 0; requests by a worker:
+    0''; heartbeat 23:05:32-23:15:35 no gap, AC
+
+    distinct push receipts in Chrome''s log: onb1 msg-9070, msg-9243, msg-9084; q024b msg-8856; q084e
+    msg-8849
+
+    power states since 22:30 EST, read 23:16:05: none'
+  collected_by: claim-auditor
+- id: EV-0317
+  kind: web-runtime
+  title: 'Rehearsal at Chrome 159.0.8154.113, scratch profile, pushes of our own: held-start guard reads
+    message center; stored push received 2.327 s after attach'
+  collected: '2026-12-24'
+  source: workspace/web/q084/rehearsal-20261224/ (NOTES.md, step0 to step6 files, run1 and run2 timelines
+    and watch.out), scratch profile on port 9240, our own page and push sender; numbers re-checked against
+    the files by the claim auditor (Q-084)
+  summary: 'A web analyst''s rehearsal of the read order (NOTES.md is an agent''s report; the numbers
+    below were re-checked against its files), on workspace/web/q084/scratch-profile, port 9240, Google
+    Chrome 159.0.8154.113 (the profile''s last version before: 158.0.8127.108), 03:55:57Z to 04:00:39Z
+    on 12-25 (22:55 to 23:00 EST on 12-24), with pushes of our own to a page of our own through Chrome''s
+    push service; nothing went to Duolingo. Two held headless starts (steps 1 and 6) and one online start
+    (step 3): on the held starts the guard line ''own message center: no banner (mean 0.0)'' was read
+    three times (launcher and by hand at step 1, launcher at step 6), exit 0; setting allow; recording
+    on; connection WAITING FOR BACKOFF. One push with TTL 3600, sent while the browser was closed (201
+    at 03:56:49.238Z), was received at 03:57:00.754Z, 2.327 s after the watcher attached (03:56:58.427Z)
+    and 11.516 s after it was sent, and displayed 0.045 s later; on that online start the launcher''s
+    guard line came at 03:57:02.027Z, 1.228 s after the display. Online, a TTL 60 push (sent 03:57:36.907Z,
+    received .912) and a TTL 0 push (sent 03:57:45.159Z, received .168) were received and displayed. After
+    a stop and a new held start a new watcher got Chrome''s stored log back at 04:00:09Z: 14 events of
+    the rehearsal (9 pushMessaging, 5 notifications) and 34 lines stamped 12-14 from the run at Chrome
+    158. On that held start ''Connection failed With network error -130'' was logged at 23:00:32 EST,
+    22.8 s after the read-back (1 s resolution, one start). The analyst''s verdict line ''ORDER HOLDS
+    AT 159.0.8154.113'' holds for the held start; on the online start the guard spoke only after the stored
+    push was shown. Cannot show: that nothing reached the screen (no screen was seen; Chrome''s histogram
+    and 0 Alerts helpers only); Duolingo''s worker or payloads; pushes stored for days or many at once;
+    a real subscribed profile''s move from 158; a TTL 0 push sent while the browser is closed.'
+  platform: web
+  app_version: Chrome 159.0.8154.113
+  artifact: workspace/web/q084/rehearsal-20261224/NOTES.md
+  sha256: 99dd25b041f514540b2a7aaf5cc05bc2499c28ab965740af2f45f18d646302c2
+  excerpt: 'step0-record.txt: binary: Google Chrome 159.0.8154.113 ; date -u 2026-12-25T03:55:57Z
+
+    step2-send-stored.txt: browser closed; 2026-12-25T03:56:49.238Z push service answered 201
+
+    run1-watch.out: 2026-12-25T03:56:58.427Z attached to the browser on port 9240
+
+    run1-timeline-step3.txt: 2026-12-25T03:57:00.754Z pushMessaging ''Push message received'' msg-8908
+    | 03:57:00.799Z notifications ''Notification displayed'' Title: "rehearsal..."
+
+    step3-start-online.txt: 2026-12-25T03:57:02.027Z Chrome keeps its notifications in its own message
+    center: no banner (mean 0.0)
+
+    step3-durations.txt: watcher attached -> stored push received: 2.327 s | received -> displayed: 0.045
+    s | displayed -> launcher guard verdict: 1.228 s | sent (closed) -> received: 11.516 s
+
+    step4: TTL 60 sent 03:57:36.907Z (201); TTL 0 sent 03:57:45.159Z (201); both received and displayed
+    online
+
+    run2-timeline.txt (read back after a stop, watch-start 04:00:09.205Z): 9 pushMessaging + 5 notifications
+    lines of 12-25, 34 lines stamped 12-14
+
+    step6-durations.txt: held start -> ''Connection failed -130'' (23:00:32 EST, 1 s resolution): 22.8
+    s
+
+    NOTES.md first line: ORDER HOLDS AT 159.0.8154.113'
+  collected_by: claim-auditor

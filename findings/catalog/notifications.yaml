@@ -86,7 +86,17 @@ notifications:
     after the push's send time at face value, each on its sender's clock (EV-0296). Against the
     email rule (inferred from EV-0052, EV-0053) the day held, as the mail's own strip of days
     counts them (inferred), and the placeholder hour, 17:00 (EV-0047, EV-0049), did not: the mail
-    is dated with the push. That is one mail, not a rule (EV-0296).
+    is dated with the push. That is one mail, not a rule (EV-0296). By the pull of 2026-12-24 the
+    same account's inbox had received practice_reminder mails on days 1, 2 and 5 after its lesson;
+    day 3 after 20:34 EST and day 4 are not known, since the inbox keeps a mail for seven days and
+    was not pulled in between (EV-0312, EV-0313). The three are dated 4, 5 and 8 quarter-hours
+    before the lesson's time of day (22:43:47 EST), plus 2 or 3 seconds, on two clocks, and the
+    account's weekly and stop mails lie on the same grid; what moves the hour from one evening to
+    the next is not shown (EV-0312; the grid's meaning inferred). On the web, on 2026-12-15, the
+    trial user of 11-30 received a second practice push with a send time exactly 24 hours after the
+    first one's (day_offset 6, slot_index 2), once, and the trial user of 12-09 received the only
+    push in its browser's log, with a send time 6 days 0 hours 0 minutes 2 seconds after its
+    profile's load of /welcome, on two clocks (EV-0314).
   conditions:
   - Practice reminders are switched on. On iOS the row has separate push and email switches (Dec 2024). A new web user starts with both on, and with smart scheduling on (2026-11-30).
   - 'Each copy template has its own eligibility rule. Published examples (2020): a streak of 3 or more days, a streak wager, travel as the stated motivation, Mondays only.'
@@ -106,6 +116,8 @@ notifications:
   - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser on 2026-12-14, sent five days and one second after its last recorded walk began, in whole seconds on two clocks; corrected on 2026-12-15, Q-084: this gave about five days, 4 days 23 hours and 40 to 56 minutes, from the walk as 22:08 to 22:23 UTC, the span of its capture; what day_offset counts is not shown; EV-0289, EV-0298)"
   - "Your daily nudge / Time for Spanish (web push received by the test account's browser on 2026-12-14, the first reminder after its one lesson; EV-0295)"
   - "Your Spanish lesson is waiting ⏰ (email subject; in the text START A LESSON, Come back and keep learning, Each lesson improves your Spanish! and a strip of seven days; received by the test account's inbox on 2026-12-14, dated with its web push; EV-0296)"
+  - "🥹 I’m not that upset! It’s allergies… (email subject; in it Practice your Spanish! and When you skip your lesson, I spiral.; received by the project's one web test account's inbox, dated 21:28:50 EST on 2026-12-15, the second day after its lesson; EV-0312)"
+  - "👀 Did you misplace the Duolingo app? (email subject; in it Catch you later? and You’ve worked so hard. Get back into learning Spanish with a quick lesson!; received by the same inbox, dated 20:43:49 EST on 2026-12-18, the fifth day after its lesson; EV-0312)"
   - "(눈_눈) / I see you. Do your lesson. · I’m not above begging / Please, please, please do a Spanish lesson · Lily / You still doing this? (the three practice pushes of the fourth day, the day after the streak's last evening; the last one is shaped as a message from the character Lily, 2026-12-06; EV-0134, EV-0135)"
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
@@ -118,15 +130,16 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309]
-  open_questions: [Q-050, Q-054, Q-059, Q-084]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314]
+  open_questions: [Q-050, Q-054, Q-059, Q-084, Q-086]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
     the notification service marks eligible. Delivery is server_push because that paper describes a
     server-side notification service. A local fallback is not ruled out (H-06, Q-033). The email
     surface rests on the email switch in EV-0022, on the emailEnabled field in EV-0047, and, since
-    2026-12-14, on one reminder mail received by the test account's inbox, of the campaign
-    practice_reminder (EV-0296; changed on 2026-12-15, Q-084). With a
+    2026-12-14, on reminder mails received by the test account's inbox, of the campaign
+    practice_reminder: one on 2026-12-14 (EV-0296; changed on 2026-12-15, Q-084), and on days 2 and
+    5 after its lesson two more (EV-0312; changed on 2026-12-24, Q-084: this said one mail). With a
     delay of 23.5 hours the reminder lands half an hour before the time of yesterday's practice, and
     a user who practices earlier than that gets none that day, because the next one is counted from
     the new session (EV-0042). Inferred, not published: that the fixed-time reminder is skipped once
@@ -153,9 +166,10 @@ notifications:
     hour after the phone reported the reminder as received, a silent push made the phone take the
     showing reminder down and post it again, with an alert (EV-0129). The label observed covers the
     android_push surface: that the reminder exists as a server push to Android, how it was shown,
-    and its daily sends on one install from 12-03 to 12-06 (EV-0126, EV-0127, EV-0134); and one
-    reminder mail, received by the test account's inbox on 2026-12-14 (EV-0296; corrected on
-    2026-12-15, Q-084: this said the android_push surface only). The ios_push surface is published,
+    and its daily sends on one install from 12-03 to 12-06 (EV-0126, EV-0127, EV-0134); and the
+    reminder mails received by the test account's inbox on days 1, 2 and 5 after its lesson
+    (EV-0296, EV-0312; corrected on 2026-12-15, Q-084: this said the android_push surface only;
+    changed on 2026-12-24, Q-084: this said one mail, of 2026-12-14). The ios_push surface is published,
     not observed (EV-0022), and the email surface's rules rest on the published records
     (EV-0047, EV-0052, EV-0053; corrected on 2026-12-15, Q-084: this said the email surface was
     published, not observed), and the email is sent as email, whatever the delivery field says for
@@ -206,22 +220,32 @@ notifications:
     the signup in the 2026 archive and from the log's first mail in 2024, whose author does not say
     when the account was made. Neither log shows a user who practices: the 2026 archive describes
     its mails as reminders to a recipient who "has not practiced English yet", and the 2024 log
-    does not say whether a lesson was done (EV-0052, EV-0053).
+    does not say whether a lesson was done (EV-0052, EV-0053). Our one web test account, which
+    finished one lesson and was never opened again, received a stop mail dated on the seventh
+    evening after that lesson, 167 hours 0 minutes 2 seconds after its end on two clocks, one hour
+    before the lesson's time of day, with the subject and preheader the 2026 archive has on its day
+    7 (EV-0312, EV-0052). passive_aggressive is the campaign name in that mail's own links and
+    unsubscribe header, and the type of the Android install's stop push, which was first sent on
+    that install's eighth calendar day without a lesson (EV-0312, EV-0259). These are two users on
+    two surfaces, one each, so whether one user's stop push and stop mail come a day apart is not
+    shown (inferred from EV-0312, EV-0259).
   suppression:
   - It is described as the last reminder "for now". What restarts the push reminders is not stated.
   - On our install, opened once without a lesson after four days and eight hours of the pause, a practice push was first sent 24 hours and one second after the app's write of its user copy at that open (EV-0304, EV-0309). That the open brought the reminders back is a reading of one install after one open (inferred), since no install left unopened was read on those days, so a pause that ends by itself on the sixth day is not excluded.
   - On our install the deliveries of the fourth day, which the server had learned of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). Nor did those of the seventh day, which are a second test only if the server registered them, and that is not shown (EV-0211).
   - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
+  - In our one web test account's inbox no mail dated after the stop mail was held at 03:53 UTC on 2026-12-25, 4 days 1 hour after it, so none was received by then; at that pull the mailbox's domain had left the mail service's list, with the mailbox itself still reading as live, and whether the mailbox still took in mail is not shown (EV-0313).
   copy_examples:
   - "Fine. I get it. / You’re over Spanish. I’ll pause the reminders. (Android push of the type passive_aggressive received by our install, sent 2026-12-10)"
   - "Hey, these reminders don't seem to be working. We'll stop sending them for now. (as spoken by the CEO, 2023)"
   - "Hey, these notifications don't seem to be working, and we're going to stop sending them for now. (as spoken by the CEO, 2022)"
   - "🔇 These reminders don't seem to be working (the line a third-party email log quotes for the stop email, 2024; EV-0053)"
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
+  - "Your last reminder from me / I’ll stop sending reminders / Let me know when you’re ready to keep learning, okay? (subject, headline and line of the stop mail of the campaign passive_aggressive, with the preheader At least for now and one button, START A LESSON; received by our one web test account's inbox, dated 21:43:49 EST on 2026-12-20, the seventh evening after its lesson; EV-0312)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302, EV-0304, EV-0309]
-  open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302, EV-0304, EV-0309, EV-0312, EV-0313]
+  open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082, Q-086]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
     they feel bad" (EV-0020). Both of his quotes are spoken, so the live push string may differ. The
@@ -265,8 +289,10 @@ notifications:
     reminders back is a reading of one install after one open (inferred, EV-0309); this install
     can no longer show the pause of a user who does nothing (Q-083, answered in part). The label observed covers the Android push on one
     install of 6.106.7 (2508); that this push is the notice Duolingo describes is read from its
-    words and from what followed it. The trigger and the days are published, the email surface is
-    published (EV-0052, EV-0053), and the iOS push surface is inferred: the server sends the
+    words and from what followed it. The trigger and the days are published, the email surface
+    rests on the two public logs (EV-0052, EV-0053) and on one stop mail received by our one web
+    test account (EV-0312; changed on 2026-12-24, Q-084: this said the email surface is published),
+    and the iOS push surface is inferred: the server sends the
     notice, and the public accounts speak of a phone and of push notifications without naming iOS
     or Android (EV-0004, EV-0020, EV-0029).
 - id: N-STREAK-SAVER
@@ -461,24 +487,36 @@ notifications:
   trigger: >-
     Weekly. Duolingo's retention lead describes a "progress report type email" that compares this
     week with the last, and that keeps going in the first few weeks after a user is lost (2025). The
-    day of the week is not stated.
+    day of the week is not stated. The one such mail we received was dated on a Saturday evening in
+    the account's zone (notes; EV-0312).
   copy_examples:
   - 'Hey, have you taken a break? Come back and jump in. (a tested variant, as spoken by the retention lead, 2025)'
   - "Hey, man, it seems like a slow week. How much are you going to learn this week? (a tested variant, as spoken, 2025)"
+  - "The account's name, then ', your streak has… gaps' / Take a look at your stats. / Practice more next week? (subject, preheader and headline of the one WeeklyUpdate mail received by our one web test account's inbox, dated 20:28:55 EST on Saturday 2026-12-19; EV-0312)"
+  - "Your weekly progress · Restart your streak with a lesson! · 15 XP, 8 minutes, 1 lesson · Start a streak to make Duo proud! (lines of the same mail, over the seven days Sunday to Saturday; EV-0312)"
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): a Weekly progress row with an email switch only. Web settings
     page: a "Weekly progress" email switch. Fields named emailWeeklyProgressReport and emailWeeklyReport
     are true for a new user (2026-11-30).
   psych_levers: [persona_humor_guilt, goal_gradient]
   confidence: confirmed
-  evidence: [EV-0022, EV-0002, EV-0047, EV-0049, EV-0050]
-  open_questions: [Q-021, Q-052]
+  evidence: [EV-0022, EV-0002, EV-0047, EV-0049, EV-0050, EV-0052, EV-0312, EV-0313]
+  open_questions: [Q-021, Q-052, Q-086]
   notes: >-
     The privacy policy lists "progress reports" among the messages sent to "the email address or phone
     number you provide" (EV-0002). The retention lead gives the reason for the channel: an email has
     room for a report, and it reaches a user who may have uninstalled the app (EV-0050). He says the
-    copy is tested in passive-aggressive, hopeful and challenging variants. No such email has been
-    seen by us, and no archive we found holds one.
+    copy is tested in passive-aggressive, hopeful and challenging variants. No archive we found
+    holds one. One mail has been received by us (corrected on 2026-12-24, Q-084: this said none had
+    been seen by us): by the project's one web test account's inbox, of the campaign WeeklyUpdate
+    by its links, dated Saturday 2026-12-19 at 20:28:55 EST (Sunday 01:28:55 UTC), on the sixth day
+    after the sign-up, and the only mail received that evening, with no reminder mail (EV-0312,
+    EV-0313). It reports "Your weekly progress" over the seven days Sunday to Saturday, with the
+    week's counts 15 XP, 8 minutes and 1 lesson (EV-0312). That it takes the Saturday reminder's
+    place is a reading of two Saturdays in two inboxes: the 2026 archive's one day without a
+    nudge was a Saturday, and that archive lists no weekly mail and gives no zone for its dates,
+    and ours is a Saturday only in the account's zone (inferred from EV-0052, EV-0312). Whether it
+    comes on every Saturday, and whether it goes on after the stop mail, is open (Q-086).
 - id: N-PRODUCT-ANNOUNCEMENT-EMAIL
   name: Product announcement email
   surfaces: [email]
@@ -602,8 +640,15 @@ notifications:
     lesson's end, in whole seconds on two clocks (EV-0295). No second delivery and no other push
     reached any of the three browsers in the 1 hour 47 minutes after it, with the Mac fully awake
     from 21:07:34 EST to the stop at 23:31; why one push had a second delivery and the other not
-    is not shown (EV-0297, EV-0290). Which other notification
-    types are sent this way, and to whom, is not known (Q-084).
+    is not shown (EV-0297, EV-0290). On 2026-12-15 the trial user of 11-30 received a second
+    practice push, "I’m begging you", with a send time exactly 24 hours after the first one's
+    (day_offset 6, slot_index 2), once, and the trial user of 12-09 received the only push in its
+    browser's log, with a send time 6 days 0 hours 0 minutes 2 seconds after its profile's load of
+    /welcome, on two clocks (EV-0314). No watcher ran from 23:20:45 EST on 12-16 to 12-24, and at
+    the read of 12-24 none of the three browsers received a push in ten minutes online, which does
+    not part a push not sent from one sent and expired, dropped by the push service or delivered
+    later than ten minutes (EV-0315, EV-0316). Which other notification
+    types are sent this way, and to whom, is not known (Q-084, Q-086).
   conditions:
   - The browser has granted the Notification permission.
   - The client has subscribed, which it does on its own only with a session token present.
@@ -621,8 +666,8 @@ notifications:
     subscription removed (EV-0272). The user object also carries a push switch for the practice
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   confidence: confirmed
-  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297]
-  open_questions: [Q-084]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297, EV-0314, EV-0315, EV-0316]
+  open_questions: [Q-084, Q-086]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
     both, a new push replaces the previous one and alerts again; that consequence is inferred, and
@@ -808,10 +853,16 @@ notifications:
   copy_examples:
   - Welcome to Duolingo! Here are 2 important tips. (subject, third-party archive, Sep 2026)
   - Verify your email (subject of the verification email, Sep 2026)
-  confidence: published
-  evidence: [EV-0052]
+  - "💚👋 Welcome to Duolingo! Ready to learn? (subject; in it Get to a 7 day streak, Do a lesson a day to build a learning habit! and a LEARN NOW button; campaign D0_Welcome_Experiment by its links; received by the project's one web test account's inbox, dated 03:49:18 UTC on 2026-12-14, 16 seconds after its sign-up was answered; EV-0281)"
+  confidence: observed
+  evidence: [EV-0052, EV-0281]
   open_questions: [Q-052]
-  notes: One archived signup. The verification email is transactional and is not counted as a type of its own.
+  notes: >-
+    One archived signup (EV-0052), and the project's one web test account, whose inbox received a
+    verification mail dated the second its sign-up was answered and the welcome mail 16 seconds
+    later, on the evening of 2026-12-13 EST (EV-0281; changed on 2026-12-24, Q-084: this named the
+    archived signup only). The verification email is transactional and is not counted as a type
+    of its own.
 - id: N-FRIEND-ACTIVITY-EMAIL
   name: Friend activity email
   surfaces: [email]
