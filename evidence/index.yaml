@@ -54,3 +54,45 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/state/logcat-masked-follow-up.txt
   sha256: d338e9626b8f010af1f4d8c65c5cad0d549976cb5f4048fb686153cf5a2059c8
   collected_by: claim-auditor
+- id: EV-0326
+  kind: device-observation
+  title: Practice push words received in two weeks on one install, checked; 6 of 13 week-one templates
+    came again in week two, 3 template ids on both kinds (Q-088)
+  collected: '2026-12-25'
+  source: the yes install of Q-040 run A on duo-root (Android 13), run folders q043-harvest-20261203a,
+    q055-reconnect-20261206, q058-reconnect-20261209, q059-reconnect-20261212, q083-read2-20261216 and
+    q087-reconnect-20261225 (queue tables and the masked payload timelines of scripts/harvest-events.py);
+    finder table workspace/audit/s56/words.md, checker report words-check.md
+  summary: ONE install (the yes install of Q-040 run A, a trial user, Duolingo 6.106.7 (2508)) on an emulator
+    (duo-root, Android 13), read on the real clock in five reconnects; times US Eastern. Every row of
+    the artifact is a push RECEIVED, not what was sent; first sent is Firebase's google.sent_time of the
+    copy with retry_count 0. 32 rows, the 30 practice pushes with words first sent 12-03 to 12-21 and
+    the two stop notices; all 32 held against the payload-derived files on date, first sent, the flag
+    is_churn_prevention_extra, title, body (exact code points) and notification_template; the 12-16 pair
+    (Miss youuu, Your daily nudge) rests on payload lines of its run, not only on the chief's note. Counted
+    by title and body together. (a) 13 distinct in week one (12-03 to 12-09), 9 in week two (12-16 to
+    12-21), 6 in both, 7 week one only, 3 week two only; by template id 16, 9, 6 in both (08329bb0, 4a88bde8,
+    5d27ed52, 0a5a3d43, 9448589e, f03b9957), 10 and 3 (c29d1285, d104ec08, 6b688121). No template of 12-03
+    to 12-05 came again in week two. (b) Week one unflagged 7 received, 6 templates, 6 ids; flagged 11
+    received, 9 templates, 10 ids. Week two unflagged 6, 6, 6; flagged 6, 6, 6. (c) Week one, no template
+    id on both kinds, but the same words on both kinds twice under two ids each (I miss you! on 12-05,
+    130b92c5 flagged and a12b4ddc not; I'm begging you, c89569c4 flagged on 12-07 and 12-09, 4a88bde8
+    not on 12-07). Week two, three ids on both kinds, c29d1285 (not flagged 12-16, flagged 12-17), 08329bb0
+    (flagged 12-18, not 12-21), f03b9957 (not flagged 12-19, flagged 12-21); within 12-17 to 12-21 alone
+    (EV-0321) it is the last two. Across the weeks 9448589e went from flagged to not, 4a88bde8 from not
+    to flagged. (d) The 6 shared templates give 14 pairings of a week-one with a week-two receipt; 2 share
+    a day number by US Eastern calendar day (08329bb0 on day 6, 12-08 and 12-21; the I'm-not-above-begging
+    words on day 4, 12-06 and 12-19, under two ids and both kinds), 1 by template id, and 1 by GMT calendar
+    day; no order by day number is shown. (e) The last flagged push received before each stop notice has
+    the same id, f03b9957 (12-09 18:32:26 and 12-21 16:56:43); the last push of any kind before each differs;
+    one pair. The notices, b6aa9001 'Fine. I get it.' first sent 12-10 19:01:35, and 9dc64b63 'Goodbye,
+    I guess' first sent 12-22 02:11:40, share no words with any practice push. findings/android/copy-templates.md
+    names none of the week-two words (grep). Not verifiable, nothing among the 32 rows; whether the server
+    counts days in GMT or US Eastern is not read. Limits, one install, one trial user, one account; a
+    push with a lifetime shorter than its wait would have expired unseen. Checked by the claim-auditor
+    against EV-0126, EV-0134, EV-0243, EV-0259, EV-0309, EV-0321, EV-0322.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/audit/s56/words-checked.md
+  sha256: 350f04f02b022046a753de7f8e6185aea8a96f77cd155a85dbba7014a9fecc3e
+  collected_by: claim-auditor

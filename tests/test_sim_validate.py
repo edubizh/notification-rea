@@ -165,6 +165,27 @@ def test_a_count_of_days_must_be_whole(repo: RepoPaths) -> None:
     assert any(e.startswith("sim rules:") for e in validate(repo).errors)
 
 
+def test_a_count_of_days_may_also_run_from_contacts(repo: RepoPaths) -> None:
+    switch = param(value=True, note="Whether a contact starts the count again.")
+    counted = {"days": 6, "contacts": "$contact_moves_stop"}
+    params = {"streak_saver_time": param(), "contact_moves_stop": switch}
+    write_rules(repo, [rule(when={"inactive_days_max": counted})], params)
+    report = validate(repo)
+    assert report.ok, report.errors
+
+
+def test_a_count_of_days_from_contacts_needs_its_days(repo: RepoPaths) -> None:
+    params = {"streak_saver_time": param()}
+    write_rules(repo, [rule(when={"inactive_days_max": {"contacts": True}})], params)
+    assert any(e.startswith("sim rules:") for e in validate(repo).errors)
+
+
+def test_a_count_of_days_takes_no_other_key(repo: RepoPaths) -> None:
+    params = {"streak_saver_time": param()}
+    write_rules(repo, [rule(when={"inactive_days_max": {"days": 6, "since": "x"}})], params)
+    assert any(e.startswith("sim rules:") for e in validate(repo).errors)
+
+
 def test_a_scenario_that_breaks_its_schema_fails(repo: RepoPaths) -> None:
     write_rules(repo, [rule()], {"streak_saver_time": param()})
     scenario(repo, platform="blackberry")
