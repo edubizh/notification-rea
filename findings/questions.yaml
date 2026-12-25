@@ -2761,7 +2761,10 @@ questions:
     reminders. One short reconnect, nothing opened, under the proxy as on 12-25, not before
     05:00 EST on 2026-12-28, so that a push of 03:11 that morning has made its six sends, and
     by 2027-01-03, since a queue that fills at 12 messages a day passes 100 on about the eighth
-    day (EV-0133). It comes before Q-041''s walk, which opens the app and ends the case. Write
+    day (EV-0133). Changed on 2026-12-25: this said the read comes before Q-041''s walk, which
+    opens the app and ends the case; that walk ran the same day on a second emulator, duo-root2,
+    and did not touch this install (EV-0327). What is left for this install after the read, in
+    the same boot: one tap on a notification with the network on, and the request it sends. Write
     the expectation first, each branch whole. Registered on 2026-12-25, after Q-087''s handoff,
     when the order of the next slices was set.'
   phase: P5
