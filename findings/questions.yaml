@@ -610,18 +610,104 @@ questions:
   phase: P4
   deliverable: findings/catalog/asks.yaml
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 2
+  answer: >-
+    Answered in two slices, on 2026-12-02 and 2026-12-25, from three walks of the sign-up on fresh
+    installs of 6.106.7 on two emulators (Android 13), each by a user without a profile. Every
+    statement is of those walks. (1) No reminder time is asked for. None of the three walks met a
+    screen with a time of day. The server gave the new user 17:00 with smart scheduling on and the
+    practice reminder on by push and by email, in the first answer that held settings, 18.6 s after
+    the user was made and before any ask (EV-0112, EV-0116, EV-0118, EV-0334). (2) The order. The
+    primer is the 12th screen, about two minutes after the first launch (1 min 57 s, 2 min 22 s and
+    2 min 2.5 s), two screens after the daily goal and before the widget ask, the first lesson and
+    the profile (EV-0112, EV-0116, EV-0327). Android's own dialog came only after a yes on a screen
+    of the app's own: it was on top 0.6 s at most after the primer's main button in one walk, and
+    in focus 0.23 s after the touch in another (EV-0116, EV-0328). A second ask, "Protect your 1
+    day streak with daily reminders!", came at the first lesson's end in the two walks whose
+    notifications were off: 5 min 12 s after a no on the primer's card, and 5 min 39 s after a no
+    on Android's dialog; the walk that had said yes did not meet it (EV-0112, EV-0116, EV-0327).
+    Its yes opened Android's dialog a second time, 0.18 s after the touch, and not the settings
+    page (EV-0328). The streak goal, a second widget ask and the profile ask followed, and Home
+    came 8.5 to 11 minutes after the first launch (EV-0112, EV-0116, EV-0327). (3) On decline. A
+    no on the app's own card, or NOT NOW on the second ask, left Android's dialog unused, with the
+    permission's flags as at install (EV-0112). A no on Android's dialog changed nothing on screen:
+    the flow went on, and the flags gained USER_SET. The second no, 6 min 2 s after the first,
+    was given on a dialog whose deny button is the don't-ask-again one, and the flags gained
+    USER_FIXED (EV-0328). So in the one walk that said yes on both of the app's screens, the
+    system's dialog was used twice within 8 min 26 s of the first launch, before the first Home
+    screen. That the app's screens stand before the dialog so that a no leaves it unused is our
+    reading (inferred from EV-0112, EV-0328). In the 13 minutes the walk went on after the second
+    no, no screen of the app asked again, and no banner on the four settings pages that were
+    opened named the permission; the notification settings opened without a profile and showed
+    the reminder switches on (EV-0329, EV-0330). On the wire each no left within seconds as a
+    tracker event, permission_result with denied and then denied_forever, and in no patch of the
+    user; from Home on the app sent the user property notifications_enabled_os 0; and the phone
+    had been registered for push 74 s before the primer, a registration that neither no took back
+    (EV-0335, EV-0336). On the phone the app made no channel and posted nothing, and armed the
+    same six app-icon alarms as the other two installs (EV-0113, EV-0117, EV-0331). Read in the
+    code and not seen on a device: the asks at later lessons' ends, the home message, which has
+    day gates and is not for a user without a username, and the primer's variant after a denial
+    for good (EV-0109, EV-0153, EV-0158, EV-0212, EV-0214). (4) Not answered. What the server sends
+    to an install that said no: Q-090 reads the third walk's install after some days. The cadence
+    of the later asks on a device: on the third walk's install a second lesson was not to be had
+    without a profile (EV-0329), so a later lesson's end needs an account and real days, and no
+    question is open for it. A tap on Allow on the primer's card, and what a request does once the
+    flags hold USER_FIXED, were not tried. The label is for what the walks showed; the code
+    readings keep their own labels in their entries.
+  confidence: observed
+  evidence: [EV-0112, EV-0113, EV-0116, EV-0117, EV-0118, EV-0109, EV-0153, EV-0158, EV-0212, EV-0214,
+    EV-0327, EV-0328, EV-0329, EV-0330, EV-0331, EV-0332, EV-0334, EV-0335, EV-0336]
 - id: Q-041
   question: Which API calls register the device for push (token upload endpoint and fields) and change
     notification settings?
   phase: P4
   deliverable: findings/traffic/README.md
   priority: must
-  status: in_progress
+  status: answered
   budget_slices: 3
   spent_slices: 3
+  answer: >-
+    Answered in three slices: the code reading of 2026-12-09, a reconnect read on the wire on
+    2026-12-25, and a sign-up read on the wire the same day. Each wire statement is from one
+    capture of one install. (1) Registering the device. The app sends PUT
+    /2017-06-30/users/{id}/devices/{token} to android-api-cf.duolingo.com with four body fields
+    (platform ANDROID, os_version, version, manufacturer), under the user's authorization; the
+    answer was 200 with an empty object (EV-0210 for the code, EV-0335 on the wire). In the one
+    sign-up it left once, 1.5 s after the request that made the user and 74 s before the
+    notification primer, so before any ask; not again at Home or at two starts in the next 22
+    minutes, and no DELETE followed the two denials (EV-0335). By the code its callers are a token
+    change, the welcome flow and Home, gated to about once a day, and the DELETE is the logout's
+    (EV-0210); the day gate was not tested over a day. That the token in the path is Firebase's
+    rests on a step read in jadx only (EV-0210), and Firebase's own hosts were passed through
+    unread (EV-0333). (2) Changing notification settings. One PATCH /2023-05-23/users/{id} with
+    only the changed keys, inside POST /2017-06-30/batch, sent once when the settings screen was
+    left and not at each tap (EV-0224 for the code, EV-0337 on the wire). The keys:
+    universalPracticeNotifyTime, minutes for a fixed time and, by the code, null for smart
+    scheduling, and one key a switch, push and email by category; the one new user's answers held
+    sixteen push keys and nine email keys (EV-0224, EV-0334). In the one save seen, a visit that
+    ended with smart scheduling on sent 1080 minutes, and the server answered with
+    useUniversalSmartReminderTime false: that save left smart scheduling off on the server
+    (EV-0337, EV-0330, EV-0332). The form null was not seen. The zone uses the same route: a PATCH with timezone at
+    the next start of the app after the phone's zone changed, seen twice, while other requests
+    carried the new zone 17 to 40 seconds after the change (EV-0125, EV-0338). (3) What else
+    reports the notification state. A receipt for every delivery and for every post, POST
+    /users/{id}/notification-received/{type} and /notification-shown/{type}, each with three
+    statements that notifications are on (EV-0211, EV-0319). The tracker's batches to
+    android-api.duolingo.com/api/1/sync/batch, whose events carry notifications_enabled, and which
+    carried permission_result for both answers to Android's dialog (EV-0320, EV-0336, EV-0339).
+    And, from Home on, POST /analytics/user-property with notifications_enabled_os (EV-0336). No
+    patch of the user carried the permission answer (EV-0336). (4) TLS. With the proxy's CA over
+    the system store, seven Duolingo hosts were read and no handshake was refused in either
+    capture (EV-0318, EV-0333). (5) Not answered: whether the server acts on any of these reports,
+    or sends to the token of a phone that said no (Q-090); the DELETE at a logout and the form
+    null on the wire; what the hosts passed through unread carry; the retry rules; and which of
+    the receipt and the tracker's event ends the server's repeats (EV-0211). The label is for the
+    two captures; the code readings keep their own labels in their entries.
+  confidence: observed
+  evidence: [EV-0125, EV-0210, EV-0211, EV-0224, EV-0227, EV-0228, EV-0318, EV-0319, EV-0320, EV-0330,
+    EV-0332, EV-0333, EV-0334, EV-0335, EV-0336, EV-0337, EV-0338, EV-0339]
 - id: Q-042
   question: 'Clock-run pilot on duo-root, offline and from a snapshot: which mechanism makes each local
     schedule fire (a clock advance for wall-clock alarms, a forced run for WorkManager jobs), and does the
@@ -2678,6 +2764,29 @@ questions:
     day (EV-0133). It comes before Q-041''s walk, which opens the app and ends the case. Write
     the expectation first, each branch whole. Registered on 2026-12-25, after Q-087''s handoff,
     when the order of the next slices was set.'
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-090
+  question: >-
+    What does Duolingo's server send to an install that said no? The third walk's install on
+    duo-root2 (a user without a profile; one lesson, from 15:11 to 15:15 EST on 2026-12-25; a
+    reminder time of 18:00 with smart scheduling off; zone America/New_York) is registered for push
+    (EV-0335) and its permission is denied for good (EV-0328). The server was told so by the
+    tracker and by a user property (EV-0336). One short reconnect of duo-root2 under the proxy and
+    the hooks, with nothing opened, parts three outcomes. (a) Nothing is queued: the server does
+    not send to a phone that reported notifications off. (b) The practice pushes of an install
+    that said yes, at this user's hour: the server sends whatever the phone reported, and the
+    phone drops them; whether the phone then sends receipts is part of the read. (c) Silent kinds
+    only. Not before 20:00 EST on 2026-12-26, so that a first evening's push has made its sends,
+    and by 2026-12-30, since a queue that fills at up to 18 messages a day passes 100 on the sixth
+    day (EV-0133). It is a step 0 item of a kickoff that falls in that window, on AC power, never
+    with duo-root up at the same time; if no session falls in it, it is parked as an unknown.
+    Write the expectation first, each branch whole. Registered on 2026-12-25, when Q-040 was
+    answered.
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should

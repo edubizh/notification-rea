@@ -984,7 +984,8 @@ rules:
     alarm is not set yet (EV-0097, EV-0109). These are the checks found, so they are necessary, not
     proven sufficient, and the code checks no streak length and no limit on how often the slide
     shows (EV-0110). The simulator shows it once: a user who accepts has the alarm set, which ends
-    the offer, and whether and when it comes back for a user who declines is open (Q-040).
+    the offer, and whether and when it comes back for a user who declines is not known: Q-040 was
+    answered on 2026-12-25 without it, and no question is open for it.
 - id: R-ANDROID-STREAK-ALARM
   emits: N-STREAK-ALARM
   surface: local

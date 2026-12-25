@@ -16,6 +16,10 @@
 # On 2026-12-13 one web walk read Chrome's own dialog (EV-0279), finished the first lesson and signed
 # up by email (EV-0280): its streak goal and its profile offer are A-WEB-STREAK-GOAL and
 # A-WEB-CREATE-PROFILE, each seen once.
+# On 2026-12-25 the Android sign-up was walked a third time, on a second emulator, with yes on the
+# app's two notification screens and Don't allow on Android's own dialog both times (EV-0327,
+# EV-0328). Seven Android entries carry it: the primer, Android's dialog, the first-lesson ask, the
+# two widget asks, the profile ask and the home reminder. One walk of one install.
 version: 1
 asks:
 - id: A-IOS-MOTIVATION-QUESTION
@@ -435,7 +439,9 @@ asks:
     57 s and 2 min 22 s), right after the daily goal (A-ANDROID-DAILY-GOAL) and its "That's 25 words in
     your first week!" screen, and before the widget ask (A-ANDROID-ONBOARDING-WIDGET) and the first
     lesson. No profile existed yet at that point, though a trial user with notification settings on the
-    server already did (EV-0118). A returning user meets the same machinery in the resurrection
+    server already did (EV-0118). A third walk, on 2026-12-25 with the same answers on a second
+    emulator, met it as the 12th screen again, 2 min 2.5 s after the first launch by the app's own log
+    (EV-0327). A returning user meets the same machinery in the resurrection
     onboarding (code only, EV-0109). The screen seen first after a 31-day absence, "Am I dreaming? You
     came back!" (EV-0147), is in the code the variant with no flag and no full name of the resurrection
     welcome (OnboardingResurrectWelcomeFragment) [confirmed: EV-0214]. That it opens the resurrection
@@ -452,8 +458,9 @@ asks:
   on_accept: >-
     Observed in the one yes walk (EV-0116): after a tap on the main button, Android's own dialog
     (A-ANDROID-OS-NOTIF-PERMISSION) was on top at the first poll that showed it, 0.6 seconds after the
-    tap. In the code the primer asks through the activity-level permission launcher (EV-0109). The
-    card's Allow was not tapped in either walk; in the code it requests the same dialog.
+    tap. In the walk of 2026-12-25 the dialog was in focus 0.23 seconds after the touch, by Android's own
+    log (EV-0328). In the code the primer asks through the activity-level permission launcher (EV-0109).
+    The card's Allow was not tapped in any of the three walks; in the code it requests the same dialog.
   on_decline: >-
     Observed in the one no walk (EV-0112): Don't allow on the card moved straight to the widget ask.
     Android's dialog never came to the top, and one second later the permission's flags were as they
@@ -461,22 +468,27 @@ asks:
     from the missing USER_SET; the app did not ask again through the system dialog in that walk.
   reask_policy: >-
     The next ask came 5 minutes 12 seconds after the no, at the end of the first lesson
-    (A-ANDROID-FIRST-LESSON-NOTIF-ASK). After that, while notifications stay off, the code holds asks at
+    (A-ANDROID-FIRST-LESSON-NOTIF-ASK). In the walk of 2026-12-25, where the primer's yes was followed by
+    a no on Android's own dialog, the same ask came 5 minutes 39 seconds after that no (EV-0327,
+    EV-0328). After that, while notifications stay off, the code holds asks at
     the end of later lessons and on the home screen: A-ANDROID-SESSION-END-TURN-ON,
     A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
   leads_to: [A-ANDROID-OS-NOTIF-PERMISSION, A-ANDROID-FIRST-LESSON-NOTIF-ASK]
   psych_levers: [habit framing, a mock of the system dialog that comes before the real one on the yes path on Android 13 or later (confirmed in EV-0109 and observed once in EV-0116), an arrow at Allow and a grey Don't allow, the full-width button is the yes and no button of equal weight exists, the ask follows a commitment the user has just made (the daily goal), a decline on the mock does not use up the system dialog]
   confidence: confirmed
-  evidence: [EV-0081, EV-0083, EV-0109, EV-0112, EV-0116, EV-0214, EV-0147, EV-0040, EV-0022]
+  evidence: [EV-0081, EV-0083, EV-0109, EV-0112, EV-0116, EV-0214, EV-0147, EV-0040, EV-0022, EV-0327, EV-0328, EV-0329]
   open_questions: [Q-040]
   notes: >-
     Read in the code of 6.106.7 (2508), then seen in two walks on 2026-12-02, each on a fresh install of
-    that build on one emulator (Android 13), logged out. The two installs showed the same primer. Its
+    that build on one emulator (Android 13), logged out, and in a third on 2026-12-25 on a second
+    emulator of the same image (EV-0327). The three installs showed the same primer. Its
     Duo sentence, read in the code [confirmed: EV-0083], is the one the web primer showed in one walk
     [observed: EV-0040] and the one in Duolingo's 2024 walkthrough, iOS by its look [published:
     EV-0022]. The
-    entry's label holds for what is read in the code; what the walks showed is observed. Still
-    open for Q-040's second slice: a no on Android's own dialog, and the denied-for-good variant.
+    entry's label holds for what is read in the code; what the walks showed is observed. Seen
+    since, in the one walk of 2026-12-25: a no on Android's own dialog (A-ANDROID-OS-NOTIF-PERMISSION).
+    The denied-for-good variant was not seen in that walk, which went on for 13 minutes after the
+    second no (EV-0329).
     Tracking: custom_notification_dialog_tap with the button, notification_primer_tap (continue or
     dismiss) in onboarding, and resurrection_onboarding_tap (remind_me_to_practice or maybe_later) for a
     returning user (EV-0109).
@@ -487,11 +499,15 @@ asks:
     Android's POST_NOTIFICATIONS dialog on Android 13 or later, requested through the app's
     activity-level permission launcher (EV-0109). In the one yes walk (EV-0116) it was on top
     at the first poll that showed it, 0.6 seconds after the tap on the primer's main button and 2 min
-    29 s after the first launch, drawn over the primer.
+    29 s after the first launch, drawn over the primer. In the one walk of 2026-12-25 (EV-0328) it came
+    twice, each time after a yes on a screen of the app's own: 0.23 seconds after the touch on the
+    primer's main button, 2 min 14 s after the first launch, and 0.18 seconds after the touch on TURN ON
+    REMINDERS at the first lesson's end (A-ANDROID-FIRST-LESSON-NOTIF-ASK), 8 min 15 s after the launch.
   preconditions:
   - 'Android 13 or later, notifications off, and the permission not denied for good. Before the first-lesson ask at the end of the onboarding lesson (A-ANDROID-FIRST-LESSON-NOTIF-ASK), the code tests these three as one flag, in which a check that gives no value counts as off [confirmed: EV-0214, EV-0115]; whether the primer''s path before the lesson tests the same flag was not read.'
   ui_copy:
   - "Allow Duolingo to send you notifications? / Allow / Don't allow (Android's wording; the primer's card copies it)"
+  - "The second showing in the walk of 2026-12-25 read the same; its deny button's resource id was permission_deny_and_dont_ask_again_button, where the first showing's was permission_deny_button (EV-0328)"
   on_accept: >-
     Observed in the one yes walk (EV-0116, EV-0117): Allow set the permission to granted with the flag
     USER_SET, and the flow went on to the widget ask. About 3 seconds later, and still at the end of the
@@ -499,7 +515,13 @@ asks:
     consistent with the code, which creates each channel when the first notification of its kind is
     built (EV-0072); nothing was posted, so the walk does not test it.
   on_decline: >-
-    Not seen yet (Q-040, second slice). In the code the result is logged as denied or denied for good,
+    Observed in the one walk of 2026-12-25, twice (EV-0327, EV-0328). The first Don't allow: the flow
+    went on to the widget ask, as it had after Allow; the permission's flags gained USER_SET and not
+    USER_FIXED; and the app's second ask came at the first lesson's end. The second Don't allow, 6 min
+    2 s after the first: the flow went on to the streak goal, and the flags gained USER_FIXED. In the
+    13 minutes of the walk after it no screen of the app asked again: none in eleven captures of Home,
+    and no banner on the four settings pages that were opened (EV-0329, EV-0330). What a later request
+    does was not tested. In the code the result is logged as denied or denied for good,
     with a flag permission_denied_without_rationale (EV-0090). After a denial for good the code no longer
     uses the system dialog (EV-0081). The app's contextual re-asks always open the system's
     notification settings, whatever the permission's state (EV-0109); after a denial for good that is
@@ -509,13 +531,25 @@ asks:
     A-ANDROID-SESSION-END-TURN-ON, A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
   leads_to: [N-PRACTICE-REMINDER]
   confidence: confirmed
-  evidence: [EV-0072, EV-0081, EV-0090, EV-0109, EV-0116, EV-0117, EV-0214, EV-0115]
-  open_questions: [Q-040]
+  evidence: [EV-0072, EV-0081, EV-0090, EV-0109, EV-0116, EV-0117, EV-0214, EV-0115, EV-0327, EV-0328, EV-0329, EV-0330, EV-0335, EV-0336]
+  open_questions: [Q-040, Q-090]
   notes: >-
-    Seen once, in the yes walk of 2026-12-02 (one fresh install, one emulator, Android 13; EV-0116). The
-    entry's label holds for what is read in the code; what the walk showed is observed. The 0.6 seconds
-    are an upper bound from polls of the top activity: the poll 35 ms after the tap showed none, the next
-    showed the dialog. The app logs permission_result after the dialog (EV-0090).
+    Seen three times in two walks: once in the yes walk of 2026-12-02 (one fresh install, one emulator,
+    Android 13; EV-0116), and twice in the walk of 2026-12-25 (one fresh install on a second emulator of
+    the same image; EV-0328). The entry's label holds for what is read in the code; what the walks
+    showed is observed. The 0.6 seconds of the first walk are an upper bound from polls of the top
+    activity: the poll 35 ms after the tap showed none, the next showed the dialog. The 0.23 and 0.18
+    seconds of the second walk are from Android's log, the touch to the dialog's focus; that walk's
+    polls bound both dialogs under 0.42 seconds after the tap (EV-0328). Android's permission controller
+    logged the two answers of that walk with result codes 6 and 7; that these stand for denied and
+    denied for good is read from Android's open-source numbering, not from the walk's material
+    [inferred from EV-0328]. The app logs permission_result after the dialog (EV-0090). On the wire, in
+    the walk of 2026-12-25, the first answer left as a tracker event with the result denied 0.45 s
+    after the click and the second as two events with denied_forever 13.6 s after it; no patch of the
+    user carried either, and from Home on a user property notifications_enabled_os 0 was sent (EV-0336).
+    The phone had been registered for push 74 s before the primer, and neither no was followed by a
+    request that removed the registration (EV-0335). Whether the server sends pushes to it is not known
+    (Q-090).
 - id: A-ANDROID-DAILY-GOAL
   platform: android
   asks_for: daily_goal
@@ -562,11 +596,13 @@ asks:
   leads_to: [N-WIDGET-STREAK, A-ANDROID-SESSION-END-WIDGET]
   psych_levers: [a second reminder surface asked for right after the first, a screen with a yes and no visible no, the widget is presented as keeping the streak safe]
   confidence: observed
-  evidence: [EV-0112, EV-0116, EV-0118]
+  evidence: [EV-0112, EV-0116, EV-0118, EV-0327, EV-0331]
   notes: >-
     Two walks on 2026-12-02. The two button texts match two arms of an experiment named
     reng_android_widget_primary_cta_commitment_v2 in the stored assignments (control with I'M IN, arm_2
-    with GIVE DUO A HOME); that the experiment causes the text is our reading of the name. The primer's
+    with GIVE DUO A HOME); that the experiment causes the text is our reading of the name. A third
+    walk, on 2026-12-25, met the screen in the same place after a no on Android's own dialog, with GIVE
+    DUO A HOME and the arm arm_2, and cancelled in the launcher's dialog (EV-0327, EV-0331). The primer's
     sentence and this one read as one: "I'll remind you to practice so it becomes a habit!" "And I'll
     cheer you on from your home screen!".
 - id: A-ANDROID-FIRST-LESSON-NOTIF-ASK
@@ -576,18 +612,28 @@ asks:
     The end of the onboarding lesson, for a user whose notifications are off: after "A streak is born!"
     and before the streak goal; in the code it is added just before the streak goal picker (EV-0115).
     Observed in the one no walk (EV-0112): it came 5 min 12 s after the no on the primer. In the one
-    yes walk it did not come (EV-0116).
+    yes walk it did not come (EV-0116). In the walk of 2026-12-25 it came after one no on Android's own
+    dialog, with the permission's flags at USER_SET and not USER_FIXED: 5 min 39 s after that no and
+    53.5 s after the lesson's last answer, 8 min 2.5 s after the first launch (EV-0327, EV-0328). In
+    that walk the streak screen before it read "Can you practice every day?", and before the lesson's
+    end screens the app logged their list, with NATIVE_NOTIFICATION_OPT_IN between STREAK_EXTENDED and
+    EARLY_STREAK_MILESTONE_PROMPT (EV-0327).
   preconditions:
   - The lesson was started from onboarding (the code's flag for the first lesson).
   - No other notification opt-in screen is already queued for this lesson's end.
   - 'A value named canShowNativeNotificationPermissionsModal is true. The code computes it from three terms: Android 13 or later, notifications not enabled (a check that gives no value counts as not enabled), and the permission not denied for good [confirmed: EV-0214]. The name is tied to that computation in jadx only (EV-0214).'
   ui_copy:
-  - "Protect your 1 day streak with daily reminders! (the streak's length in orange; as seen in the no walk, EV-0112)"
+  - "Protect your 1 day streak with daily reminders! (the streak's length in orange; as seen in the no walk, EV-0112, and with the same words in the walk of 2026-12-25, EV-0327)"
   - "Allow Duolingo to send you notifications? / Allow / Don't allow (the primer's imitation card again)"
   - TURN ON REMINDERS / NOT NOW (on screen in the no walk; the code's four tap targets are ALLOW, DONT_ALLOW, NOT_NOW and TURN_ON, EV-0115)
   on_accept: >-
-    Not tapped. In the code, Allow and TURN ON REMINDERS share one branch that splits in two on a stored
-    value; the system dialog and the system settings page are the candidates, and which was not traced.
+    Observed in the one walk of 2026-12-25 (EV-0328): TURN ON REMINDERS opened Android's dialog
+    (A-ANDROID-OS-NOTIF-PERMISSION), in focus 0.18 seconds after the touch, and not the settings page.
+    The permission had been denied once before, and the dialog came in the form whose deny button's id
+    is permission_deny_and_dont_ask_again_button. The card's Allow was not tapped. In the code, Allow
+    and TURN ON REMINDERS share one branch that splits in two on a stored value; the system dialog and
+    the system settings page are the candidates (EV-0115), and which value sent this walk to the dialog
+    was not traced.
   on_decline: >-
     Observed in the one no walk (EV-0112): NOT NOW moved on to the streak goal. Android's dialog did
     not come and the permission's flags did not change.
@@ -600,16 +646,18 @@ asks:
     whose screens were not read (EV-0213), so the count is still not tied to this screen. If so, the no
     install has one such ask left.
   leads_to: [A-ANDROID-OS-NOTIF-PERMISSION]
-  psych_levers: [loss framing (protect the streak that is one minute old), the ask is repeated minutes after a no with a new reason, the same imitation card, the yes is the filled button]
+  psych_levers: [loss framing (protect the streak that is one minute old), the ask is repeated minutes after a no with a new reason, 'in one walk it was repeated after a no on the system''s own dialog, and its yes used the dialog''s second showing', the same imitation card, the yes is the filled button]
   confidence: confirmed
-  evidence: [EV-0112, EV-0115, EV-0116, EV-0118, EV-0153, EV-0214, EV-0213]
+  evidence: [EV-0112, EV-0115, EV-0116, EV-0118, EV-0153, EV-0214, EV-0213, EV-0327, EV-0328]
   open_questions: [Q-040]
   notes: >-
-    Seen once, in the no walk of 2026-12-02; its absence in the yes walk is one observation too. The
+    Seen twice: in the no walk of 2026-12-02 and, after a no on Android's own dialog, in the walk of
+    2026-12-25 (EV-0327); its absence in the yes walk is one observation too. The
     entry's label holds for what is read in the code; what the walks showed is observed. The static
     sweep had missed this screen (NativeNotificationOptIn); the walk found it and the code was read
-    afterwards (EV-0115). The class was matched to the screen by its headline and its tap targets, not
-    seen at runtime. No experiment name appears at the call site (EV-0115), and the three terms of its
+    afterwards (EV-0115). The class was matched to the screen by its headline and its tap targets; in
+    the walk of 2026-12-25 the app's own log named NativeNotificationOptInFragment as resumed 3.7 s
+    before the screen was captured (EV-0327). No experiment name appears at the call site (EV-0115), and the three terms of its
     flag are device and permission state (EV-0214), so no experiment sits in this flag; whether one
     gates the session-end path elsewhere was not read [inferred from EV-0115, EV-0214].
 - id: A-ANDROID-STREAK-GOAL
@@ -646,26 +694,41 @@ asks:
   leads_to: [N-WIDGET-STREAK]
   psych_levers: [the second ask for the same surface within six minutes, this time with a way to say no]
   confidence: observed
-  evidence: [EV-0112, EV-0116]
-  notes: Seen once, on 2026-12-02. ADD WIDGET was not tapped.
+  evidence: [EV-0112, EV-0116, EV-0327, EV-0331]
+  notes: >-
+    Seen twice: on 2026-12-02 and, in the same place after a cancel in onboarding, on 2026-12-25, where
+    its decline read NOT NOW (EV-0327). The app's log named the screen WIDGET_PROMO_STREAK_DAY_1_TO_3 in
+    its list of the lesson's end screens (EV-0327). The two decline texts follow two arms of an
+    experiment named reng_android_replace_d1_3_widget_continue_cta over the installs; that the arm gives
+    the text is read from the name (EV-0331). ADD WIDGET was not tapped in either walk.
 - id: A-ANDROID-CREATE-PROFILE
   platform: android
   asks_for: other
   moment: >-
     The last screen before the home screen in both walks, about 8 to 11 minutes after the first launch:
-    after the first lesson and its end screens.
+    after the first lesson and its end screens. So too in the walk of 2026-12-25, where the app's log
+    listed CREATE_PROFILE last among the first lesson's end screens (EV-0327). In that walk it also
+    stood at the second lesson: the path's next node ("Lesson 2 of 3", "Continue +20 XP") opened it on
+    both tries, 9 min 45 s after the first launch and 26 s later, and no second lesson was started
+    without a profile (EV-0329).
   ui_copy:
   - "Let's create a profile so you can keep learning! / CREATE PROFILE / an X at the top left"
   on_decline: >-
     The X led to the home screen in both walks. The app went on working without a profile: the lesson,
     the streak, the settings on the server and, in the yes walk, the granted permission all belong to a
-    trial user that the server already knew, without a profile (EV-0118).
-  psych_levers: [the profile is asked for after the first lesson and the first streak (something to lose), in both walks every notification ask came before the profile was offered]
+    trial user that the server already knew, without a profile (EV-0118). In the walk of 2026-12-25 the
+    X at the second lesson led back to the home screen, with the lesson not started (EV-0329); the
+    settings, the notification settings among them, stayed open to that user (EV-0330).
+  psych_levers: [the profile is asked for after the first lesson and the first streak (something to lose), in all three walks every notification ask of the sign-up came before the profile was offered, on one install the second lesson was not to be had without it]
   confidence: observed
-  evidence: [EV-0112, EV-0116, EV-0118, EV-0150, EV-0214, EV-0304, EV-0147, EV-0019]
+  evidence: [EV-0112, EV-0116, EV-0118, EV-0150, EV-0214, EV-0304, EV-0147, EV-0019, EV-0327, EV-0329, EV-0330, EV-0339]
   notes: >-
-    Two walks on 2026-12-02; neither created a profile, so an email address was never asked for and no
-    email opt-in was seen. The web's counterpart is the sign-up that follows its onboarding
+    Two walks on 2026-12-02 and one on 2026-12-25; none created a profile, so an email address was never
+    asked for and no email opt-in was seen. Why the ask stands at the second lesson in the walk of
+    2026-12-25 was not read, and one install does not show it for every user without a profile
+    (EV-0329); the two installs of 2026-12-02 never tried a second lesson online. The tracker named the
+    two showings at the second lesson registration_wall_show with the type hard, via session_start, and
+    the one at the sign-up's end with the type soft, via onboarding (EV-0339). The web's counterpart is the sign-up that follows its onboarding
     (findings/web/README.md). The same screen came again once, in a clock run of the no install with the
     network off (EV-0150): at an open 14.7 days after its asks, with the clock moved 8 days ahead of real
     time since the open before it, right after a full screen "Welcome back! It's so good to see you
@@ -784,7 +847,7 @@ asks:
   reask_policy: At least 5 days apart while notifications stay off. Its eligibility check has no count cap.
   psych_levers: [help framing (so you don't forget), loss framing (you're missing out)]
   confidence: confirmed
-  evidence: [EV-0072, EV-0084, EV-0109, EV-0150, EV-0158, EV-0212, EV-0214]
+  evidence: [EV-0072, EV-0084, EV-0109, EV-0150, EV-0158, EV-0212, EV-0214, EV-0329, EV-0332]
   open_questions: [Q-044]
   notes: >-
     Read in the code of 6.106.7 (2508), not seen on a device. The web's counterpart is
@@ -793,7 +856,12 @@ asks:
     install, 6.7 days after its two asks on the real clock and 14.7 days after with the clock moved 8
     days ahead, showed neither the sheet nor the banner; the first open was watched for 14 s. This does
     not test eligibility: offline, a message that needs the server could not show, and at the second
-    open the welcome-back and profile screens came first.
+    open the welcome-back and profile screens came first. Online, in the one walk of 2026-12-25: with
+    the permission denied for good minutes before, neither the sheet nor the banner was in any of eleven
+    captures of Home over 13 minutes, two of them after a cold and a warm start; the path was not
+    scrolled (EV-0329). That walk's user had no profile, and the phone's saved copy of the user held no
+    username key (EV-0332); by the conditions above a user without a username is excluded (EV-0212), so
+    the walk does not test the other conditions either [inferred from EV-0212, EV-0329, EV-0332].
 - id: A-ANDROID-STREAK-ALARM-PROMO
   platform: android
   asks_for: exact_alarm_or_battery

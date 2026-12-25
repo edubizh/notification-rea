@@ -96,3 +96,492 @@ evidence:
   artifact: workspace/audit/s56/words-checked.md
   sha256: 350f04f02b022046a753de7f8e6185aea8a96f77cd155a85dbba7014a9fecc3e
   collected_by: claim-auditor
+- id: EV-0327
+  kind: device-observation
+  title: Android sign-up walk 3, primer yes then Android's dialog no twice, primer 2 min in, second ask
+    after one system denial, Home 9 min in (Q-040)
+  collected: '2026-12-25'
+  source: duo-root2 emulator (Android 13 / API 33), fresh install of 6.106.7 (2508); run folder workspace/android/6.106.7-2508/q040-walk3-20261225
+    (observation.md, screens.log, ui dumps, masked/logcat.txt); times and wording re-read and corrected
+    in state/walk3-check.md
+  summary: ONE walk, ONE fresh install, one emulator (duo-root2, Android 13), 2026-12-25, a user without
+    a profile, online under a proxy, real clock, zone America/New_York; times device EST unless stated.
+    A capture stamp is when the capture ran, not when the screen appeared. First launch by a tap on the
+    icon in the app drawer at 15:07:52.722 (Android logged START LoginActivity at 15:07:52.761). Eleven
+    welcome-flow screens (course, source, level, motivation, routine, daily goal 3 min / day Casual with
+    I'M COMMITTED), then the primer as the 12th app screen, logged by the app as NotificationOptInFragment
+    resumed at 15:09:55.217 (122.495 s after the tap) and captured at 15:09:58.229. It read 'I'll remind
+    you to practice so it becomes a habit!' over an imitation card 'Allow Duolingo to send you notifications?'
+    Allow / Don't allow, with one button REMIND ME TO PRACTICE, a Back arrow and no MAYBE LATER. REMIND
+    ME TO PRACTICE opened Android's dialog, answered Don't allow. Then the widget screen 'And I'll cheer
+    you on from your home screen!' with one button GIVE DUO A HOME (and Back), the launcher's add-widget
+    dialog (Cancel), two more screens and the first lesson of 12 exercises (first captured 15:11:07.407,
+    last answered 15:15:01.780). After it, in this order, 'You're a learner!' with CLAIM XP, 'Nice job!
+    Now let's build a habit of practicing every day.', a streak screen 'Can you practice every day?' with
+    only I'M COMMITTED, then the second ask, shown after one system denial (NativeNotificationOptInFragment
+    resumed 15:15:55.251, captured 15:15:58.986), reading 'Protect your 1 day streak with daily reminders!'
+    over the same card with TURN ON REMINDERS and NOT NOW. TURN ON REMINDERS opened Android's dialog again,
+    answered Don't allow. Then the streak goal (7 days chosen, no decline), the widget re-ask 'See your
+    streak right on your home screen!' ADD WIDGET / NOT NOW (NOT NOW), the profile ask 'Let's create a
+    profile so you can keep learning!' (X), and Home (HomeFragment resumed 15:16:52.634, captured 15:16:57.478).
+    At 15:15:09.299, after the first denial, the app logged its session-end list as SESSION_COMPLETE,
+    FRAME_FIRST_LESSON, STREAK_EXTENDED, NATIVE_NOTIFICATION_OPT_IN, EARLY_STREAK_MILESTONE_PROMPT, WIDGET_PROMO_STREAK_DAY_1_TO_3,
+    CREATE_PROFILE, the order in which the screens came. Against the walks of 2026-12-02 the widget button
+    and the goal labels read as in run A (EV-0116), not as in run B (EV-0112, I'M IN and Curious / Casual
+    / Consistent / Dedicated); the streak line differs from both (run B 'A streak is born! Practice every
+    day to build a habit.', run A '...to help it grow.'); the widget re-ask's decline read MAYBE LATER
+    in run B (run A had no re-ask); the 'How did you hear' list came in a third order.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/observation.md
+  sha256: a6b22376bb7a5a4ecb2d27494aa13b51c3519ca841f77159a515017449f54857
+  collected_by: claim-auditor
+- id: EV-0328
+  kind: device-observation
+  title: Android 13 POST_NOTIFICATIONS dialog twice in walk 3, in focus 0.23 s and 0.18 s after the touch,
+    second deny button dont_ask_again, USER_FIXED after (Q-040)
+  collected: '2026-12-25'
+  source: duo-root2 emulator (Android 13 / API 33), 6.106.7 (2508); workspace/android/6.106.7-2508/q040-walk3-20261225,
+    files state/12-primer-yes-polls.txt, state/second-ask-yes-polls.txt, screens.log flags lines, ui/13-android-dialog.xml
+    and ui/38-after-turn-on.xml, masked/logcat.txt (ActivityTaskManager, input_focus, GrantPermissionsViewModel);
+    frozen in state/walk3-dialogs.txt
+  summary: ONE walk, ONE fresh install, one emulator (duo-root2, Android 13), 2026-12-25, a user without
+    a profile, online under a proxy, real clock, zone America/New_York; times device EST unless stated.
+    Before launch the flags line was 'granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]'.
+    First dialog, after REMIND ME TO PRACTICE on the primer (host tap 15:10:06.708). The focus polls bound
+    it between 15:10:06.752 (last poll without it, +0.044 s) and 15:10:07.122 (first with it, +0.414 s).
+    Android's log reads the touch at 15:10:06.726, the app's REQUEST_PERMISSIONS start at 15:10:06.743,
+    'Displayed ... GrantPermissionsActivity +202ms' at 15:10:06.950 and focus on the dialog at 15:10:06.951,
+    0.225 s after the touch. It read 'Allow Duolingo to send you notifications?' with Allow (permission_allow_button)
+    and Don't allow (permission_deny_button). Don't allow was logged at 15:10:16.609 (presentedButtons=9,
+    clickedButton=8, result=6), and at 15:10:17.663 the flags line was 'granted=false, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]'.
+    The second ask came after this one system denial, with the flags line still USER_SET and no USER_FIXED
+    when it was captured at 15:15:58.986. Second dialog, after TURN ON REMINDERS (host tap 15:16:07.471),
+    bounded by the polls between 15:16:07.509 (+0.038 s) and 15:16:07.879 (+0.408 s); the log reads the
+    touch at 15:16:07.490, REQUEST_PERMISSIONS at 15:16:07.514, Displayed +146ms at 15:16:07.663 and focus
+    at 15:16:07.668, 0.178 s after the touch. The visible words and buttons were the same as the first,
+    but the deny button's resource id was permission_deny_and_dont_ask_again_button. Don't allow was logged
+    at 15:16:18.827 (presentedButtons=17, clickedButton=16, result=7), and at 15:16:19.883 the flags line
+    was 'granted=false, flags=[ USER_SET|USER_FIXED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]'.
+    Reading 8 and 16 as Android's deny and deny-and-don't-ask-again buttons and 6 and 7 as denied and
+    denied for good is inferred from AOSP numbering, not read in this material.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/walk3-dialogs.txt
+  sha256: 98176725128c90513fe62d8f9f44c96ea4bd82845819236499415f0e2d34a8bf
+  collected_by: claim-auditor
+- id: EV-0329
+  kind: device-observation
+  title: Android walk 3 Home, no notification ask, an update sheet, and the profile ask on both tries
+    of the second lesson (Q-040)
+  collected: '2026-12-25'
+  source: duo-root2 emulator (Android 13 / API 33), 6.106.7 (2508); workspace/android/6.106.7-2508/q040-walk3-20261225,
+    files screens.log (windows), ui/42-home.xml, ui/43-home-clean.xml, ui/44-B-node-popup.xml, ui/45-B-ex1.xml,
+    ui/47-B-retry.xml and the later Home dumps 63 to 71; masked/logcat.txt (ActivityTaskManager); checked
+    in state/walk3-check.md
+  summary: ONE walk, ONE fresh install, one emulator (duo-root2, Android 13), 2026-12-25, a user without
+    a profile, online under a proxy, real clock, zone America/New_York; times device EST unless stated.
+    Home was captured at 15:16:57.478 with a bottom sheet 'Update your app to unlock new features!' with
+    UPDATE, NOT NOW and a Close sheet control (NOT NOW tapped); the walks of 2026-12-02 recorded no sheet
+    on Home. No notification or reminder ask, banner or message was in any Home capture (15:16:57 to 15:29:44,
+    eleven captures, including after a cold start at 14:25:43.742 CST and a warm start at 15:28:32.066
+    EST); the path was not scrolled and only the Learn and Goals tabs were opened. The Home node popup
+    read 'Order at a café', 'Lesson 2 of 3', 'Continue +20 XP'; tapping it opened SignupActivity with
+    'Let's create a profile so you can keep learning!' (CREATE PROFILE, X) at 15:17:38.047, and again
+    on the retry at 15:18:04.096, so on this install no second lesson was started. Why the profile ask
+    comes there is not read; it is not established for other users without a profile.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/screens.log
+  sha256: 3a70943a0076acc5f7b858134a852728b3197990c1a7873a78baade016c6018c
+  collected_by: claim-auditor
+- id: EV-0330
+  kind: device-observation
+  title: Android notification settings for a user without a profile, permission denied for good, no banner,
+    five changes, smart scheduling read back off (Q-040)
+  collected: '2026-12-25'
+  source: duo-root2 emulator (Android 13 / API 33), 6.106.7 (2508); workspace/android/6.106.7-2508/q040-walk3-20261225,
+    files ui/48 to ui/62, screens/51, 57, 61, 62 (icon states), state/settings-changes.txt, masked/logcat.txt
+    (SettingsNotificationsFragment, num_notifs_off); frozen in state/walk3-settings-frozen.txt
+  summary: ONE walk, ONE fresh install, one emulator (duo-root2, Android 13), 2026-12-25, a user without
+    a profile, online under a proxy, real clock, zone America/New_York; times device EST unless stated.
+    The flags line throughout was 'granted=false, flags=[ USER_SET|USER_FIXED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]'.
+    The settings were reached without a profile by the Home avatar, the Profile page ('You need a profile
+    to connect with friends', CREATE PROFILE / SIGN IN), the Settings gear, then Notifications. That page
+    showed five rows with chevrons and no switch (Reminders, Friends, Leaderboards, Friend Nudges, Announcements).
+    On the four pages captured (Settings list, Notifications, Reminders, Announcements) no banner said
+    the permission was off and nothing led to Android's settings; Friends, Leaderboards and Friend Nudges
+    were not opened. Reminders read (icons from the screenshot) Practice reminder push on and email on,
+    Smart scheduling on, Reminder time 5:00 PM greyed and not clickable, Streak Freeze Used push on and
+    email on, Streak Saver push on, Weekly progress email on. Announcements read News + promotions push
+    on and email on, Product updates + learning tips push on and email on, Research invitations email
+    on. Taps, to the second, smart scheduling off 15:19:26; reminder time 6:00 PM with OK at 15:20:07;
+    smart scheduling on 15:20:34; Weekly progress email off 15:21:01; News + promotions push off 15:21:51.
+    No dialog or prompt came with any of them. The switch read on in the captures at 15:20:54.794 and
+    15:21:21.640 (47.6 s after the tap). After leaving Settings for the Profile page and coming back,
+    at 15:23:16.792 it read off, with Reminder time 6:00 PM in blue and clickable, Weekly progress email
+    off, and at 15:23:40.479 News + promotions push off with its email on; everything else unchanged.
+    Why smart scheduling read off is not in this material. From 15:21:32 the app logged a string variable
+    num_notifs_off each time the Notifications page was shown; that page was not captured after a change.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/walk3-settings-frozen.txt
+  sha256: 0eb4408aed238c0273bdcbff245dfbbfeb849762e3f874bb1ea1b0d090f40493
+  collected_by: claim-auditor
+- id: EV-0331
+  kind: device-observation
+  title: Android walk 3 end state offline, no channel, nothing posted, 6 app-icon alarms, no reminder
+    alarm, 6 WorkManager jobs, arms by copy difference (Q-040, Q-044)
+  collected: '2026-12-25'
+  source: duo-root2 emulator (Android 13 / API 33), 6.106.7 (2508); workspace/android/6.106.7-2508/q040-walk3-20261225,
+    files 01-baseline-offline and 02-end-offline (dumpsys alarm, jobscheduler, notification, package;
+    work.txt), fields-end-offline.txt, appdata-arms.md, against workspace/android/6.106.7-2508/q044-arms-both-installs-20261202.md;
+    frozen in state/walk3-end-state.txt
+  summary: ONE walk, ONE fresh install, one emulator (duo-root2, Android 13), 2026-12-25, a user without
+    a profile, online under a proxy, real clock, zone America/New_York; times device EST unless stated.
+    Baseline dump 15:04 (before the first launch) and end dump 15:31, both offline, no force-stop. Alarms
+    of com.duolingo, none at baseline. At the end 5 RTC_WAKEUP UNHINGED_APP_ICON_UPDATE (due 12-26 00:00:30,
+    12-26 15:08:40, 12-27 00:00:30, 12-28 15:08:40, 2027-01-01 15:08:40) and 1 UNEXTENDED_STREAK_APP_ICON_UPDATE
+    (12-26 00:26:30), no reminder alarm, the same names and counts as EV-0113 and EV-0117 (run A also
+    held a widget alarm; here no widget was added). Jobs, none at baseline. At the end 6 WorkManager jobs,
+    OldFilesCleanup (id 1), LearnerSpeechUploadPeriodic (4, 24 h), SessionResourcesCleanup (22, 7 d),
+    CalendarEventOTAPeriodic (23, 1 h), RecommendationHintsUpload (39, 12 h), DefaultPrefetching (42),
+    plus Google datatransport; no notification worker named. Notification manager AppSettings com.duolingo
+    importance=NONE, userSet false at baseline and true at the end; no channel entry and no posted notification;
+    no notification_enqueue line for the app in the walk's log. Saved user at the end pushStreakFreezeUsed,
+    emailStreakFreezeUsed, pushStreakSaver, pushFriendStreakInvites, emailFriendStreakInvites and pushFriendStreakNudge
+    true (as the screens showed), timezone America/New_York, 2 streak freezes, streak 1; the reminder
+    time, practice push and email, smart scheduling, Weekly progress and News + promotions keys are not
+    among the extracted fields, so their agreement with the last screen is not verified. Arms (condition,
+    eligible, treated) walk 3 / run A / run B. android_onboarding_goal_labels control F F / control T
+    T / experiment T T. reng_android_widget_primary_cta_commitment_v2 arm_2 F F / arm_2 T T / control
+    T T. reng_android_replace_d1_3_widget_continue_cta change_both / change_secondary / change_primary.
+    The goal labels, the widget button and the re-ask decline each follow these arms over the three installs;
+    that an arm causes a text is inferred from its name. No listed arm fits the streak line or the update
+    sheet (the 12-02 lists hold 64 of 554 entries, so not listed is not absent). Re-ask arms, notif_android_contextual_se_opt_in_v2
+    control on all three (not eligible); resurrect_android_sub_nonnative_notif_optin_reonboarding experiment
+    with destiny control / the same / destiny experiment; momentum_android_calendar_ykaens_opt_in_copy_change
+    control / control / choose_a_time; notif_android_notification_preferences_link experiment on all three.
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/walk3-end-state.txt
+  sha256: b8559a7cda0ca0f591af57fba83c6e560e3aab93a4bb1ebb15625a2af089e186
+  collected_by: claim-auditor
+- id: EV-0332
+  kind: device-observation
+  title: 'Walk 3 install, the phone''s saved copy of the user after the walk: no username key, reminder
+    1080 with smart off, two switches false (Q-040, Q-041)'
+  collected: '2026-12-25'
+  source: duo-root2 (Android 13), the install of the third sign-up walk of 2026-12-25, a user without
+    a profile; the app's file files/res/v2/rest/2017-06-30/users/<uid>.json, written on the device at
+    15:28:32 EST and pulled offline at 15:30:57 EST by scripts/saved-fields.sh into the run folder q040-walk3-20261225;
+    key names and the notification keys' values frozen in state/saved-user-frozen.txt (no id)
+  summary: 'ONE install, ONE read, offline, after the one walk of 2026-12-25 (EV-0327); the file is the
+    app''s own copy of the user, last written at 15:28:32 EST, the second of the walk''s last start of
+    the app. It holds 72 top-level keys. There is no key named username, name or email in it; the user
+    had no profile. Its notification keys read: universalPracticeNotifyTime 1080 and useUniversalSmartReminderTime
+    false; emailWeeklyProgressReport false and every other email key true (emailAnnouncement, emailFollow,
+    emailFriendStreakInvites, emailPass, emailPromotion, emailResearch, emailStreakFreezeUsed, emailUniversalPractice);
+    pushPromotion, pushEarlyBird, pushNightOwl and pushEnergyFull false and every other push key true
+    (pushAnnouncement, pushFamilyPlanNudge, pushFollow, pushFriendStreakInvites, pushFriendStreakNudge,
+    pushFriendsQuestNudge, pushLeaderboards, pushPassed, pushSchoolsAssignment, pushStreakFreezeUsed,
+    pushStreakSaver, pushUniversalPractice); smsAll true; timezone America/New_York. This agrees with
+    the settings screen as last read in the walk (EV-0330): a reminder time of 6:00 PM (1080 minutes),
+    smart scheduling off, the Weekly progress email off, the News + promotions push off. That emailWeeklyProgressReport
+    and pushPromotion are the keys behind those two switches is inferred from the names and from their
+    being the two keys that read false after the two switches were turned off; which of the three push
+    keys that are false by default belongs to which screen row was not read. The file says what the phone
+    holds, not what the server holds.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/saved-user-frozen.txt
+  sha256: 389f36d848559ea663195eb7e373dbf7874be59514197901beb44d2f14e9317c
+  collected_by: chief
+- id: EV-0333
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: seven Duolingo hosts read by the proxy, 22 of 22 handshakes
+    accepted, none refused; Google and others unread (Q-041)'
+  collected: '2026-12-25'
+  source: duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    scripts/mitm.sh hosts q040-walk3-20261225 (reads q040-walk3-20261225.tls.jsonl); HAR hosts and HTTP
+    versions
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. TLS log: 203 rows from 15:05:51.626 to 15:25:56.408; 22 connects to read hosts, 22 client-ok,
+    0 client-failed, 0 server-failed: android-api-cf.duolingo.com 10 tunnels, android-api.duolingo.com
+    5, zombie.duolingo.com 3, simg-ssl, www, duolingo-dynamic-messaging and localization-duostrings 1
+    each. The last four are new against the reconnect of the same day (EV-0318). Passed through unread,
+    by design: android.googleapis.com 8 tunnels, firebaseinstallations 7, firebaselogging 2, www.google.com
+    20, www.gstatic.com 31, geller-pa 14, app-measurement.com 2, graph.facebook.com 4, the Sentry ingest
+    host 4, s3.amazonaws.com 9, tenor (c., media., tenor.googleapis.com), an RCS jibe host, and the CloudFront
+    names d1vq87e9lcf771 (14), d2pur3iezf4d1j (3), d1btvuu4dwu627 (1). The HAR (470 entries to 15:30:45.128)
+    is HTTP/2 on the Duolingo hosts; connectivitycheck.gstatic.com was read in plain HTTP/1.1 (15 GETs,
+    204). Limits: the TLS log has no row after 15:25:56.408, so handshakes in the capture''s last 4 min
+    49 s are not covered (later requests on connections already open is a reading, the HAR has no connection
+    ids); nothing is known of what the unread hosts carried, including any FCM token exchange or Firebase
+    or Facebook event about notifications.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/01-tls-hosts.txt
+  sha256: 19671cba51183ca988a29e0077f757732fe6c6aa25220a90a74c6fdb13af6f18
+  collected_by: claim-auditor
+- id: EV-0334
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: trial user created by POST /2023-05-23/users 46.7 s after
+    launch with the phone''s zone; notification defaults (Q-041)'
+  collected: '2026-12-25'
+  source: 'duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    HAR: POST android-api-cf /2023-05-23/users 15:08:39.412; GET /2023-05-23/users/{id} 15:08:40.680-.913;
+    POST /2017-06-30/batch inner PATCH /2023-05-23/users/{id} 15:08:57.991 and four more to 15:09:55.514;
+    screens.log 04b, 05'
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. POST https://android-api-cf.duolingo.com/2023-05-23/users?fields=... started 15:08:39.412,
+    46.690 s after the icon tap (15:07:52.722), after the course was chosen (screen 04b captured 15:08:33.456;
+    the CONTINUE tap is not stamped) and before the next screen was captured (15:08:42.106); 200 in 1201
+    ms. No authorization header (one of five api-cf requests without one; the others are two /config and
+    two /attribution/survey/custom); header names accept, accept-encoding, baggage, content-length, content-type,
+    sentry-trace, user-agent, x-amzn-trace-id; the answer carries response headers jwt and x-uid (values
+    not read). Body, five keys: currentCourseId DUOLINGO_ES_EN, distinctId (a 36-character string), fromLanguage
+    en, timezone America/New_York, zhTw false; no notification, device or permission key. Answer: only
+    the asked fields (id, creationDate, fromLanguage, courses, currentCourseId, username, zhTw, hasPlus,
+    joinedClassroomIds, observedClassroomIds, roles). The four GET /users/{id} answers at 15:08:40.680-.913
+    hold no notification key. The notification keys first appear in the inner answer of the first onboarding
+    PATCH (/2017-06-30/batch at 15:08:57.991, body acquisitionSurveyReason tv): universalPracticeNotifyTime
+    1020, useUniversalSmartReminderTime true; push true for UniversalPractice, StreakSaver, StreakFreezeUsed,
+    Leaderboards, Follow, Passed, Promotion, Announcement, FriendStreakInvites, FriendStreakNudge, FriendsQuestNudge,
+    FamilyPlanNudge, SchoolsAssignment; push false for EarlyBird, NightOwl, EnergyFull; email true for
+    UniversalPractice, WeeklyProgressReport, StreakFreezeUsed, Follow, Pass, Promotion, Announcement,
+    Research, FriendStreakInvites; smsAll true; persistentNotifications an empty list; timezone and streakData.updatedTimeZone
+    America/New_York. The four later onboarding PATCHes (motivation family x2, xpGoal 10 x2, to 15:09:55.514)
+    carry no notification key and change none. That these are server defaults for a new trial user is
+    a reading of one install.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/02-user-creation.txt
+  sha256: 7f077160525e4257f01ea5fb8356d38e3923413b173135695fc9202f3130488b
+  collected_by: claim-auditor
+- id: EV-0335
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: one PUT /2017-06-30/users/{id}/devices/{token}, 1.5 s after
+    the user''s creation, 74 s before the primer; none later (Q-041)'
+  collected: '2026-12-25'
+  source: 'duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    HAR: PUT android-api-cf /2017-06-30/users/{id}/devices/{token} 15:08:40.943; every entry with /devices/
+    in its URL; tracker events app_register_device in /api/1/sync/batch 15:08:15.530 and 15:08:41.121;
+    TLS log rows 15:07:53-15:08:42; walk3-check.md for the log line 15:07:55.002'
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. One entry in the capture has /devices/ in its URL, on any host and with any method: PUT https://android-api-cf.duolingo.com/2017-06-30/users/{id}/devices/{token}
+    (API version 2017-06-30, not the 2023-05-23 of the user routes), started 15:08:40.943: 1.531 s after
+    the creation request''s start (15:08:39.412) and 0.330 s after its answer ended (15:08:40.613), 48.221
+    s after the icon tap, 74.274 s before the primer''s fragment resumed (15:09:55.217) and 95.666 s before
+    the first Don''t allow was logged (15:10:16.609). 200 in 86 ms, application/json, body {}. Request
+    header names: accept, accept-encoding, authorization, baggage, content-length, content-type, sentry-trace,
+    user-agent (Duodroid/6.106.7), x-amzn-trace-id; no cookie. Body: platform ANDROID, os_version "33"
+    (a string), version 6.106.7, manufacturer Google. In the 1.5 s between creation and PUT, 21 requests
+    (user, courses, friends, shop, quests, energy and others), none naming a device. Before the user existed
+    (15:07:54.617-15:08:15.582): 9 requests on read hosts (zombie, 4 tracker batches, 2 /config, 1 survey),
+    none to /devices/. No PUT or DELETE of /devices/ at Home (15:16:52 on), after the cold start (15:25:43.742)
+    or after the warm start (15:28:32.066), in the capture to 15:30:45.128. The tracker logged app_register_device
+    twice: successful false, event second 15:07:55 (the second of the device log''s "Device Registration
+    failed" at 15:07:55.002), sent 15:08:15.530, with no registration request in the capture; successful
+    true, event second 15:08:40, sent 15:08:41.121 with $create_alias and welcome. No body key of any
+    other request on the read hosts names a push token or device (only appInstanceId in POST /attribution/users/{id}/app-instance-id
+    15:25:46.282). Firebase Installations (connects 15:07:54.228 and 15:08:41.360) and FCM were passed
+    through unread. That the welcome flow''s call made this PUT and the day gate kept Home and the starts
+    from repeating it fits EV-0210 and was not read here (inferred); that the early failure was for want
+    of a user is inferred.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/03-device-registration.txt
+  sha256: d8141d809710bace9a4ed2a044588bef54cbc05aaa8dfa7879f97216ab284342
+  collected_by: claim-auditor
+- id: EV-0336
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: both Don''t allow answers in tracker permission_result events,
+    no user PATCH; OS state in user-property (Q-041, Q-040)'
+  collected: '2026-12-25'
+  source: 'duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    HAR: POST android-api /api/1/sync/batch 15:10:17.061 and 15:16:32.413 (and every request in the 30
+    s after each denial); POST android-api-cf /analytics/user-property 15:17:03.840 and 15:25:56.425;
+    walk3-check.md for the clicks and fragment resumes'
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. The two system denials (clicks logged 15:10:16.609 and 15:16:18.827) left in the tracker''s
+    batches (POST https://android-api.duolingo.com/api/1/sync/batch). First: batch started 15:10:17.061,
+    0.452 s after the click line, holds permission_result {permission android.permission.POST_NOTIFICATIONS,
+    result denied, permission_denied_without_rationale false}, event second 15:10:16. Second: batch started
+    15:16:32.413, 13.586 s after the click line, holds two permission_result {POST_NOTIFICATIONS, denied_forever,
+    false} with the same event second 15:16:18 and the same event-specific properties; they differ only
+    in event_unique_id, creation_age and memory fields, so two events were logged, not one sent twice.
+    All five permission_* events in the capture name POST_NOTIFICATIONS. Ask events, event second and
+    batch: custom_notification_dialog_load {via turn_on_push_visual_alert} and notification_primer_show
+    {via onboarding} 15:09:55 (the second the primer''s fragment resumed, 15:09:55.217); notification_primer_tap
+    {target continue}, custom_notification_dialog_tap {target continue}, permission_request 15:10:06 (all
+    in the 15:10:17.061 batch); session_end_message_cta_clicked {message_name nativeNotificationOptIn},
+    native_notif_opt_in_session_end_tap {target turn_on}, permission_request 15:16:07; session_end_screen_shown
+    {message_name nativeNotificationOptIn, type lesson} 15:16:19, after the denial (the fragment re-resumed
+    15:16:18.966); no event has the second 15:15:55 at which the second ask''s fragment first resumed.
+    In the 30 s after each denial: 6 and 7 requests (tracker batches, energy-info, rewards consume, GET
+    user, ack-messages), no PATCH of the user; no request body outside the tracker names a permission
+    or an answer except /analytics/user-property. That request (POST https://android-api-cf.duolingo.com/analytics/user-property,
+    okhttp client, gzipped, with an authorization header, which the tracker batches lack) started 15:17:03.840
+    (11.206 s after HomeFragment resumed at 15:16:52.634; its property stamps 15:16:52.951-.984) and 15:25:56.425
+    (12.683 s after the cold-start tap; stamps 15:25:46.018-.045), body distinct_id and five properties
+    {property_name, property_value, timestamp_millis}: notifications_enabled_os 0, streak_saver_alarm_enabled_os
+    1, streak_saver_alarm_active 0, is_calendar_permission_enabled 0, has_opted_in_to_calendar 0, the
+    same both times; answer empty, 200. Not in the capture before Home. Whether the server acts on any
+    of these is not shown; the unread hosts are not covered.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/04-permission-answer.txt
+  sha256: 1453fc99c1a51046f2c8e3b6189b8e426a778af1936c4451b62d1737941b9d6d
+  collected_by: claim-auditor
+- id: EV-0337
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: five settings changes saved by one PATCH in /batch on leaving
+    Settings, 1080 and two switches; answer smart off (Q-041)'
+  collected: '2026-12-25'
+  source: 'duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    HAR: every request 15:19:00-15:23:30; POST android-api-cf /2017-06-30/batch 15:22:33.547 with inner
+    PATCH /2023-05-23/users/{id}; user answers after it; tracker batch 15:22:54.218; state/settings-changes.txt;
+    state/saved-user-notification-keys.txt; screens.log 58, 59'
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. The five changes were tapped at 15:19:26 (smart scheduling off), 15:20:07 (time 5 PM to 6
+    PM), 15:20:34 (smart on), 15:21:01 (Weekly progress email off), 15:21:51 (News + promotions push off),
+    stamps to the second. In the capture from 15:19:00 to 15:23:30: 4 zombie polls, GET friends feed 15:21:44.161,
+    then POST https://android-api-cf.duolingo.com/2017-06-30/batch?fields=responses{body,status,headers}
+    started 15:22:33.547 (42.5 s after the last tap, between screen captures 58 at 15:22:11.193 in SettingsActivity
+    and 59 at 15:22:37.236 back in LoginActivity), 200 in 512 ms, holding ONE inner request: PATCH /2023-05-23/users/{id},
+    inner 200. Its body: distinctId, emailWeeklyProgressReport false, pushPromotion false, universalPracticeNotifyTime
+    1080 (integer); no null and no useUniversalSmartReminderTime, which the asked fields include. No request
+    carried a setting at the time of any tap. The answer: universalPracticeNotifyTime 1080, useUniversalSmartReminderTime
+    false, pushPromotion false, emailWeeklyProgressReport false, every other push, email and sms key as
+    in the defaults (EV-0334); every later user answer (15:25:45.457, 15:25:45.474, 15:28:32.525, 15:28:32.768)
+    holds 1080 and smart false. The phone''s saved copy of the user, written 15:28:32, agrees key for
+    key (1080, smart false, the two switches false, the other 25 keys as the answer, zone America/New_York).
+    Tracker: three events for the five taps, all with event second 15:22:33 (the save''s second, not the
+    taps''), sent 15:22:54.218, after no batch since 15:18:54.213: settings_change {setting_type weekly_progress_report,
+    channel email, notification_name weekly_progress_report, new_value false, is_enabled false, settings_change_source
+    settings}; settings_change {promotion, push, promotion, false, false, settings}; notification_time_change
+    {practice_reminder_setting smart, origin settings}, with no time value. No event for smart off or
+    smart on. That the client logged smart while sending a fixed time, and that the server set smart false
+    because a fixed time was sent, are readings (inferred, fits EV-0224); whether a visit that only turns
+    smart on sends null is not tested.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/05-settings-save.txt
+  sha256: 70a4dee264cddc30b402a3972c0eee3aded718b3a10b080cbbeca3c99a55e8b0
+  collected_by: claim-auditor
+- id: EV-0338
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: zone PATCH only at the next start (cold, then warm); GET
+    queries carried the new zone within 21 s (Q-041)'
+  collected: '2026-12-25'
+  source: 'duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    HAR: every request with a zone in its query or body; tracker events'' timezone and utc_offset; device_timezone_change;
+    /batch PATCH 15:25:45.474 and 15:28:32.768; all requests 15:25:43-15:25:46 and 15:28:31.5-15:28:34;
+    state/zone-changes.txt'
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. Phone zone set to America/Chicago at 15:24:15 with the app in front, Home key and am kill
+    at about 15:25:32, cold start tap 15:25:43.742; back to America/New_York at 15:27:05, three am kill
+    that left the process, warm start tap 15:28:32.066. No user PATCH between a change and the next start.
+    PATCH /2023-05-23/users/{id} inside /2017-06-30/batch, body distinctId and timezone: America/Chicago
+    at 15:25:45.474 (90.474 s after the change, 1.732 s after the cold-start tap); America/New_York at
+    15:28:32.768 (87.768 s after the change, 0.702 s after the warm-start tap); each answer moved timezone
+    and streakData.updatedTimeZone together. While the app was in front the new zone left in GET query
+    values: timezone America/Chicago in GET /users/{id}/quests and three GET /users/{id}/progress at 15:24:36.151-.359
+    (21.151 s after the change), America/New_York in GETs and the POST /users/{id}/quest/batch body at
+    15:27:21.541-.702 (16.541 s after). The zombie.duolingo.com poll''s tzoffset was -6.0 at 15:24:54.371
+    and -5.0 at 15:27:45.122, the first polls after each change. The tracker logged device_timezone_change
+    {timezone_change_trigger while_running, previous and new zone, new_utc_offset_minutes -360 then -300,
+    new_timezone_country US; seconds_since_previous_timezone_change 170 the second time} with the change''s
+    own second (15:24:15, 15:27:05), sent 39.219 s and 39.915 s later in the minute flush. Its standing
+    timezone stayed America/New_York on the 4 events from 15:24:15 to 15:24:55 and first read America/Chicago
+    at 15:25:30 (75 s); after the second change the change event itself read New York. utc_offset was
+    -5 on every event that has it, Chicago included. At the warm start the PATCH came within a burst of
+    GETs from 15:28:32.460, in the second of the third am kill, after a GET /users/{id} answer holding
+    Chicago had ended (15:28:32.645); at the cold start it began before any user answer of that start
+    had ended. Whether a start or a refresh of the user triggers the PATCH is not separable here; EV-0125''s
+    start-up handler fits (inferred). Why utc_offset never moved is not established.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/06-zone.txt
+  sha256: 4211db7c865fd26cd7f56afad432d24831c5b97e7bf6673d7adf4423390038b2
+  collected_by: claim-auditor
+- id: EV-0339
+  kind: device-observation
+  title: 'Android sign-up walk 3 on the wire: tracker 90 batches, 433 events, notifications_enabled false;
+    no push receipts; home messages (Q-041)'
+  collected: '2026-12-25'
+  source: 'duo-root2 (Android 13), fresh install of 6.106.7 (2508), run folder workspace/android/6.106.7-2508/q040-walk3-20261225;
+    sanitized mitmproxy capture workspace/traffic/q040-walk3-20261225.sanitized.har (470 entries, 15:05:51.621-15:30:45.128);
+    analysis workspace/traffic/q040-walk3-20261225-analysis.md checked in workspace/traffic/q040-walk3-20261225-check.md;
+    HAR: POST android-api /api/1/sync/batch (90); POST android-api-cf /2023-05-23/messaging/get-messages/
+    15:16:52.996 and 15:25:46.020, ack-message 15:17:09.081; POST /v1/features x4; whole capture for notification-received
+    and notification-shown'
+  summary: 'ONE walk of ONE fresh install of Duolingo 6.106.7 (2508), signed up as a trial user without
+    a profile, on one emulator (duo-root2, Android 13), 2026-12-25, real clock, times EST, request starts
+    as the proxy recorded them; the proxy read the TLS of seven Duolingo hosts (android-api-cf, android-api,
+    zombie, simg-ssl, www, duolingo-dynamic-messaging, localization-duostrings) and passed Google (FCM,
+    Firebase Installations, app-measurement, tenor), Facebook, Sentry, S3 and three CloudFront hosts through
+    unread. Inventory: 470 entries, 87 before the first Don''t allow, 277 from it to Home (15:16:57.478;
+    142 of them promo videos), 18 at Home and in Settings, 88 from the zone change (15:24:15); GET 323,
+    POST 140, PATCH 4 (all /users/{id}/experiments/{name}), PUT 3. Tracker: POST https://android-api.duolingo.com/api/1/sync/batch,
+    90 requests, all 200, okhttp/5.4.0, gzipped, no authorization and no cookie; 433 events in batches
+    of 1 to 10 (33 of 1, 28 of 10), 128 distinct names; the answer counts one event fewer than sent in
+    3 batches (15:08:41.121, 15:08:41.532, 15:25:45.438). From Home on, 12 sends: 15:17:54, 15:18:54,
+    15:22:54, 15:24:54, four at the cold start, 15:26:44, 15:27:44, 15:28:44, 15:30:44: on a minute tick
+    but skipping minutes (that it skips when nothing waits is inferred). notifications_enabled and notifications_enabled_compat
+    are false on 432 of 433 events and absent on $create_alias; no event has them true. No notification-received
+    and no notification-shown request in the capture (15:05:51.621-15:30:45.128); FCM was passed through
+    unread. get-messages at Home and after the cold start: 54 candidate ids each, among them turningNotificationsOn
+    and smartPracticeReminder; the answer''s messageDisplayInfo listed 23, then 22, and neither of the
+    two (what the list means, eligible or ranked, is a reading). The first holds dynamic with trackingId
+    UPDATE-APP-SOFTWALL-ANDROID and title Update your app to unlock new features! (Update / Not now),
+    logged as home_message_shown 15:16:53; ack-message {messageId.dynamic.id} 15:17:09.081; it is absent
+    from the second answer. The profile wall: registration_wall_show {type hard, via session_start} at
+    15:17:33 and 15:17:59 (one soft via onboarding at 15:16:42); the only request in 15:17:20-15:17:40
+    and 15:17:55-15:18:12 is an experiment PATCH (15:17:24.506); that the gate is decided on the phone
+    is inferred. POST /v1/features 4 times at the cold start (15:25:45.456-15:25:46.553), all 404 User
+    not found in DynamoDB: one asked six *_sf_app_open features (latest and previous record_date, predicted_d7_lift_0,
+    predicted_d7_lift_1), three asked latest and previous tomorrow_prob and record_date. Reading those
+    names as return predictions is inferred.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q040-walk3-evidence/07-tracker-messages.txt
+  sha256: da15b2fec5439cbbc0babbb99f02f75a0c7ec216efbf9dd15909644c753404a4
+  collected_by: claim-auditor
