@@ -4,8 +4,12 @@
 #   duo-root : API 33, Google APIs image  -> rootable + GMS (FCM works), writable system for the CA,
 #              Frida, clock experiments. API 33 = Android 13 (POST_NOTIFICATIONS exists) and the CA
 #              store is still under /system (API 34+ moved it into an APEX).
-# Usage: scripts/emulator.sh create [duo-root|duo-play] | start <avd> | ca-mount | install-ca | proxy on|off
-#        | net on|off | clock +<n>[h|d]|reset | pull-apk [serial] | serial <avd>
+#   duo-root2: the same image as duo-root -> a second rooted phone with a device identity of its
+#              own, for a fresh install while duo-root's install must stay as it is. Never both up.
+# Usage: scripts/emulator.sh create [duo-root|duo-root2|duo-play] | start <avd> | ca-mount | install-ca
+#        | proxy on|off | net on|off | clock +<n>[h|d]|reset | pull-apk [serial] | serial <avd>
+# ca-mount, install-ca, proxy, net and clock address duo-root unless EMU_AVD names another AVD
+# (EMU_AVD=duo-root2 scripts/emulator.sh net on).
 # The device runs in the Mac's timezone unless EMU_TZ names another one (e.g. EMU_TZ=Europe/Paris).
 # EMU_HOLD_NET=1 with `start` boots with the network held back (nothing leaves the device, then
 # airplane mode), so that hooks can be attached before Firebase delivers what it queued; `net on` connects.
@@ -18,6 +22,7 @@ sdkm() { if command -v sdkmanager >/dev/null; then sdkmanager --sdk_root="$ANDRO
 avdm() { if command -v avdmanager >/dev/null; then avdmanager "$@"; else "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" "$@"; fi; }
 IMG_PLAY="system-images;android-35;google_apis_playstore;arm64-v8a"
 IMG_ROOT="system-images;android-33;google_apis;arm64-v8a"
+AVD="${EMU_AVD:-duo-root}"  # the AVD that ca-mount, install-ca, proxy, net and clock address
 
 serial_of() { # first running emulator whose avd name matches $1
   for s in $(adb devices | awk '/^emulator-/{print $1}'); do
@@ -39,13 +44,20 @@ case "${1:-}" in
   create)  # one AVD per call, because each image and AVD costs several GB. Default: duo-root.
     avd="${2:-duo-root}"
     case "$avd" in
-      duo-root) img="$IMG_ROOT";;
+      duo-root|duo-root2) img="$IMG_ROOT";;
       duo-play) img="$IMG_PLAY";;
-      *) echo "unknown avd: $avd (use duo-root or duo-play)"; exit 1;;
+      *) echo "unknown avd: $avd (use duo-root, duo-root2 or duo-play)"; exit 1;;
     esac
     mkdir -p "$ANDROID_HOME"
-    yes | sdkm --licenses >/dev/null || true
-    sdkm "platform-tools" "emulator" "$img"
+    # Nothing is downloaded when the tools and the image are on disk: sdkmanager would also move
+    # an installed emulator to a newer revision, and the saved snapshots belong to this one.
+    if [ -x "$ANDROID_HOME/platform-tools/adb" ] && [ -x "$ANDROID_HOME/emulator/emulator" ] &&
+       [ -d "$ANDROID_HOME/$(echo "$img" | tr ';' '/')" ]; then
+      echo "the tools and $img are on disk: nothing to download"
+    else
+      yes | sdkm --licenses >/dev/null || true
+      sdkm "platform-tools" "emulator" "$img"
+    fi
     avdm list avd | grep -q "Name: $avd" || echo no | avdm create avd -n "$avd" -k "$img" -d pixel_7
     echo "created $avd. start with: scripts/emulator.sh start $avd";;
   start)
@@ -78,7 +90,7 @@ case "${1:-}" in
     fi
     echo "booted (device timezone: $(adb shell getprop persist.sys.timezone | tr -d '\r'))";;
   net)  # net off | net on: airplane mode, the way a phone leaves and joins the network
-    s="$(serial_of duo-root)"
+    s="$(serial_of "$AVD")"
     case "${2:-}" in
       off) adb -s "$s" shell cmd connectivity airplane-mode enable;;
       on) adb -s "$s" shell cmd connectivity airplane-mode disable;;
@@ -87,7 +99,7 @@ case "${1:-}" in
     echo "airplane mode: $(adb -s "$s" shell cmd connectivity airplane-mode | tr -d '\r')";;
   serial) serial_of "${2:?avd}";;
   install-ca)
-    s="$(serial_of duo-root)"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"
+    s="$(serial_of "$AVD")"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"
     [ -f "$ca" ] || { echo "run mitmdump once to generate $ca"; exit 1; }
     h="$(openssl x509 -inform PEM -subject_hash_old -in "$ca" | head -n1)"
     cp "$ca" "workspace/$h.0"
@@ -104,7 +116,7 @@ case "${1:-}" in
     # Works on API 33 (from Android 14 the store is in an APEX, which this does not reach). The
     # mount is made in the root mount namespace and reaches running apps; the last lines show it
     # in the namespace of each process named in EMU_CA_CHECK.
-    s="$(serial_of duo-root)"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"
+    s="$(serial_of "$AVD")"; ca="$HOME/.mitmproxy/mitmproxy-ca-cert.pem"
     [ -f "$ca" ] || { echo "run mitmdump once to generate $ca"; exit 1; }
     h="$(openssl x509 -inform PEM -subject_hash_old -in "$ca" | head -n1)"
     cat >workspace/ca-mount.device.sh <<'EOS'
@@ -133,7 +145,7 @@ EOS
       done
     done;;
   proxy)
-    s="$(serial_of duo-root)"
+    s="$(serial_of "$AVD")"
     if [ "${2:-}" = on ]; then adb -s "$s" shell settings put global http_proxy 10.0.2.2:8080
     else adb -s "$s" shell settings put global http_proxy :0; fi
     adb -s "$s" shell settings get global http_proxy;;
@@ -141,7 +153,7 @@ EOS
     # The device clock is set by Unix time, so the Mac's and the device's timezones cannot skew it.
     # Setting the clock needs adb root. adb stays root until `clock reset`, and while it is root
     # `cmd notification post` from the shell fails silently.
-    s="$(serial_of duo-root)"; adb -s "$s" root >/dev/null; sleep 1
+    s="$(serial_of "$AVD")"; adb -s "$s" root >/dev/null; sleep 1
     if [ "${2:-}" = reset ]; then
       adb -s "$s" shell "date @$(date +%s)" >/dev/null
       adb -s "$s" shell settings put global auto_time 1

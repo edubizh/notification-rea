@@ -612,7 +612,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 2
-  spent_slices: 1
+  spent_slices: 2
 - id: Q-041
   question: Which API calls register the device for push (token upload endpoint and fields) and change
     notification settings?
@@ -621,7 +621,7 @@ questions:
   priority: must
   status: in_progress
   budget_slices: 3
-  spent_slices: 2
+  spent_slices: 3
 - id: Q-042
   question: 'Clock-run pilot on duo-root, offline and from a snapshot: which mechanism makes each local
     schedule fire (a clock advance for wall-clock alarms, a forced run for WorkManager jobs), and does the

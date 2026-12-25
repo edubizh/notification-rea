@@ -1,50 +1,54 @@
 # Current slice
 
-(no slice in progress)
+**Q-040, slice 2 of 2, with Q-041, slice 3 of 3** (the fifty-seventh session, kicked off at
+14:58 EST on 2026-12-25; AC power, lid open, 12 GiB free; the web watch `rig-20261224` up).
 
-**Last finished: Q-088, slice 1 of 2** (the fifty-sixth session, kicked off at 13:53 EST on
-2026-12-25; commits `c48ed35` and the handoff's). **Q-088 is built and carried, not audited.**
+One walk of the sign-up under the proxy, on a second rooted emulator, `duo-root2`, with a fresh
+install. `duo-root` (the yes install) stays powered off and is not touched.
 
-## Review of that slice
+**Deliverables:** `findings/catalog/asks.yaml` (Q-040), `findings/traffic/README.md` (Q-041), and
+the sign-up section of `findings/android/README.md`.
 
-- **What landed.** One switch in the simulator, `contact_moves_stop`: the count of days that ends
-  the practice pushes and places the stop notice runs from the last lesson or from a later
-  contact that a scenario lists. With it the published 7 days give both stop notices of our
-  install, and its three scenarios state no stop day of 8. The install's scenario runs to
-  2026-12-25 against 54 pushes, 223 messages: 37 within the allowed distance, ten named
-  disagreements, seven without a rule. D3 and the transcripts are regenerated; the matrix did
-  not move. D4, D7, D8, D9, the catalog, the Android, traffic and prior-art notes and ten answers
-  carry the second week, the capture and the switch. The two weeks' words are set side by side
-  (EV-0326).
-- **The decision, and what it leaves open.** The switch is the first of at least two readings of
-  one install, as a mechanism; both give the same sends in the one scenario where it fires after
-  a stop. Not built: the notice's hour, the flagged push's hour, a pause that ends by itself.
-  The second flagged push's rule fires in the second week, where the install received none: the
-  six are listed as not seen.
-- **How.** Tests first. Then six read-only mappers, one rulings file, six appliers with logs
-  (`workspace/audit/s56/`), a finder and a checker for the words.
-- **What went wrong.** Two runs of `make check` lost to a lint line and a blank line.
-- **Not audited.** Everything this slice wrote, Q-087's section, the traffic section, and the
-  answers of Q-005 and Q-087.
-- **Left running:** the web watch `rig-20261224`, on AC power only. The emulator is off.
+**Agents:** one `device-analyst` for the walk (the only user of the emulator), one
+`traffic-analyst` on the sanitized HAR, one checker (`claim-auditor`) that re-reads both records
+and registers the evidence. All Opus. No workflow.
 
-## Next
+## Steps
 
-**Nothing below waits for a date or for another slice** (STATUS, Now / Next, "The order", changed
-at 14:50 EST on 2026-12-25).
+- [x] Step 0 (counts no slice): `last reboot`, the web watch's status, the inbox pull, one line
+      in `workspace/web/q084/watch.log`. Q-089's window is not open (from 05:00 EST on 12-28).
+- [ ] `scripts/emulator.sh` takes a third name, `duo-root2`, and `EMU_AVD` for the commands that
+      address a device; no SDK download when the image is on disk. Create the AVD. **20 minutes
+      at most; the fallback is the yes install with a snapshot first, and Q-089 parked.**
+- [ ] Boot `duo-root2` with the network held and the zone named; read its log for FATAL; install
+      the split set offline; frida-server and the rig; `ca-mount`, shown on a process started
+      after it; the proxy; a baseline dump.
+- [ ] The expectation, each branch whole, in a command of its own; a minute later `net on`.
+- [ ] The walk, at human pace: first launch; the sign-up as a trial user; **yes on the primer,
+      then "Don't allow" on Android's own dialog**; the first lesson; the second ask at its end:
+      **"TURN ON REMINDERS", and "Don't allow" again if the dialog comes** (denied for good);
+      Home; one lesson from Home; the notification settings if a trial user reaches them (one
+      reminder-time change, smart scheduling, one push switch, one email switch); the phone's
+      zone changed while online; one restart of the app.
+- [ ] End: `net off`, `proxy off`, `mitm.sh stop` with the new user's id and name as literals,
+      a dump, the saved fields (permission flags, arms), a snapshot in airplane mode if the disk
+      allows, power off. Masked log made at the end.
+- [ ] The HAR against the checklist of `findings/traffic/README.md`; a checker registers what
+      both records say.
+- [ ] Write: the traffic notes, the Android notes' sign-up section, the ask catalog, the
+      report's unknowns 7, 10 and 17, the answers of Q-040 and Q-041. `make check`. `/handoff`.
 
-**Step 0 of the next kickoff, whatever its question** (counts no slice): `last reboot`,
-`scripts/webpush-rig.sh status`, `scripts/inbox.py pull` (by 2026-12-31 at the latest), each with
-a line in `workspace/web/q084/watch.log`. **And, only if the kickoff falls from 05:00 EST on
-2026-12-28 to 2027-01-03 and the Mac is on AC power: Q-089's read**, 15 minutes of the unopened
-yes install on `duo-root` under the proxy, the expectation written first, before anything opens
-the app there. Outside that window it is skipped; after it, Q-089 is parked.
+## Done when
 
-**Q-088, slice 2 of 2** (no device, any hour): the audit. By the lines the two commits of
-2026-12-25 own, at most two files a run; single auditors for the rule notes, D3's generator text,
-the catalog's stop notice, the changed answers and EV-0318 to EV-0326. Apply under rulings, then
-answer Q-088. What the appliers left open is in STATUS, Handoff.
+The capture holds the device registration and the request that carries the permission answer,
+or says with the proxy's own log why not; a no on Android's own dialog, the second ask after it
+and the state after a second no are seen on screen and in the permission's flags; each checklist
+item of the traffic notes is ticked or says what the walk did instead; the evidence is registered
+by a checker; Q-040 and Q-041 are answered with their labels, and `make check` is green.
 
-**Q-040, slice 2 of 2, with Q-041, slice 3 of 3** (AC power, any hour): one walk under the proxy
-on a second rooted emulator, `duo-root2`, with a fresh install, so that the yes install on
-`duo-root` stays untouched. The steps are in STATUS, Next slices, item 2.
+## Not in this slice
+
+A tap on a notification with the request it sends (the yes install, in the boot of Q-089's
+read). The cadence of the re-asks, which needs three real days on an install that is online.
+What the server sends to this new install over the next days: a later reconnect of `duo-root2`
+reads it, and nothing waits for it.
