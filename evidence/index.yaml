@@ -1837,27 +1837,25 @@ evidence:
     show at 21:46:03 EST on 12-14), frozen as workspace/web/q084/read-20261214-evening/mail-3-show-214603.txt
     and mail-list-214603.txt; the pulls from workspace/mail/q084/pulls.log, frozen as pulls-log-to-20261215-0432Z.txt;
     the push from events-214412.txt; checked by the claim auditor on 2026-12-15 (Q-084)
-  summary: 'The third mail in the test account''s mailbox, the first after the two sign-up mails of EV-0281.
-    Date header Tue, 15 Dec 2026 02:43:49 +0000 (21:43:49 EST on 12-14), From ''duolingo'' (sender address
-    hello at duolingo.com), subject ''Your Spanish lesson is waiting'' with an alarm-clock sign, 89384
-    bytes; its header names include List-Unsubscribe, List-Unsubscribe-Post (List-Unsubscribe=One-Click),
-    List-Id, Feedback-ID and X-SES-Outgoing. The reader tags the List-Unsubscribe link, the HTML part''s
-    three course links and its unsubscribe link with campaign practice_reminder; the four social links
-    (Instagram, X, Facebook, TikTok) carry no campaign; 15 images. The mail service''s own text rendering
-    of the mail (not a part of it: no saved mail has a plain-text part, EV-0312) - START A LESSON with
-    a course link, ''Come back and keep learning'', ''Each lesson improves your Spanish!'', a strip of
-    seven days Tu, We, Th, Fr, Sa, Su, Mo with a check on Su and a cross on the six others, an unsubscribe
-    line and Duolingo''s postal address in Pittsburgh. Its Date is 2 s after the test account''s push''s
-    notification_send_time 02:43:47Z (EV-0295), 22 h 54 min 47 s after the sign-up''s 03:49:02Z and 23
-    h 0 min 2 s after the lesson''s end at 03:43:47Z. Pulls - seven from 23:13:56Z on 12-14 to 02:30:29Z
-    on 12-15 each found 2 messages, the last 13 min 20 s before the Date; the pull at 02:45:45Z, 1 min
-    56 s after it, found 3 messages, 1 new; pulls at 03:15:45Z, 03:45:50Z, 04:15:56Z and 04:31:17Z found
-    3, 0 new. Limits - one account, one mail, one evening; the Date header is the sender''s clock and
-    the send time the push server''s, both whole seconds, so the 2 s is face value and no order of sending
-    is shown; a pull counts messages, it does not show when the mail reached the mailbox; the strip''s
-    days are not dated, and that Su is 12-13 in the account''s zone (the lesson''s local day) and Mo is
-    12-14 is a reading (inferred); the test mailbox''s address is masked; the mail was read through the
-    tool, not in a mail client.'
+  summary: The third mail in the test account's mailbox, the first after the two sign-up mails of EV-0281.
+    Date header Tue, 15 Dec 2026 02:43:49 +0000 (21:43:49 EST on 12-14), From 'duolingo' (sender address
+    hello at duolingo.com), subject 'Your Spanish lesson is waiting' with an alarm-clock sign, 89384 bytes;
+    its header names include List-Unsubscribe, List-Unsubscribe-Post (List-Unsubscribe=One-Click), List-Id,
+    Feedback-ID and X-SES-Outgoing. The reader tags the List-Unsubscribe link, the HTML part's three course
+    links and its unsubscribe link with campaign practice_reminder; the four social links (Instagram,
+    X, Facebook, TikTok) carry no campaign; 15 images. The text part - START A LESSON with a course link,
+    'Come back and keep learning', 'Each lesson improves your Spanish!', a strip of seven days Tu, We,
+    Th, Fr, Sa, Su, Mo with a check on Su and a cross on the six others, an unsubscribe line and Duolingo's
+    postal address in Pittsburgh. Its Date is 2 s after the test account's push's notification_send_time
+    02:43:47Z (EV-0295), 22 h 54 min 47 s after the sign-up's 03:49:02Z and 23 h 0 min 2 s after the lesson's
+    end at 03:43:47Z. Pulls - seven from 23:13:56Z on 12-14 to 02:30:29Z on 12-15 each found 2 messages,
+    the last 13 min 20 s before the Date; the pull at 02:45:45Z, 1 min 56 s after it, found 3 messages,
+    1 new; pulls at 03:15:45Z, 03:45:50Z, 04:15:56Z and 04:31:17Z found 3, 0 new. Limits - one account,
+    one mail, one evening; the Date header is the sender's clock and the send time the push server's,
+    both whole seconds, so the 2 s is face value and no order of sending is shown; a pull counts messages,
+    it does not show when the mail reached the mailbox; the strip's days are not dated, and that Su is
+    12-13 in the account's zone (the lesson's local day) and Mo is 12-14 is a reading (inferred); the
+    test mailbox's address is masked; the mail was read through the tool, not in a mail client.
   platform: email
   artifact: workspace/web/q084/read-20261214-evening/mail-3-show-214603.txt
   sha256: 5e60f4e494ffd4a51214d8d1f4e6ef046d0b1c974e6e317cff6f5fb7dbfe50ac
@@ -2427,11 +2425,17 @@ evidence:
     name, then '', your streak has… gaps'') a weekly strip Su day, Mo and Tu freeze, We to Sa empty, ''15
     XP'', ''8 minutes'', ''1 lesson'', postal line 5900 Penn Avenue as in mails 1 and 2, where mails 3
     to 5 and 7 have 141 S St Clair St, Suite 501; mail 7 the stop mail ''Your last reminder from me'',
-    preheader ''At least for now''. The saved sources hold no text/plain part: the masked ''text part''
-    is the mail service''s own text field (empty for mail 6), and its cross, check and ice marks are not
-    in the HTML. Cannot show: when a mail was sent or how long it took to arrive (the Date is the sender''s
-    stamp); why the Dates fall on the grid; how the freezes were spent; whether other accounts get the
-    same mails or offsets; mails of 12-16 and 12-17 or after mail 7 (see the inbox entry).'
+    preheader ''At least for now''. Mails 3, 4, 5 and 7 each have a text/plain part, base64-encoded; in
+    the saved source its Content-Type header sits on the boundary line, where a standard MIME parser does
+    not find it, and the mail service''s text field equals it with whitespace collapsed (mail-text-parts.txt
+    in the artifact). That part shows the strip as marks (cross, check, ice cube: 6, 1, 0 in mail 3; 5,
+    1, 1 in mail 4; 4, 1, 2 in mail 5; 5, 0, 2 in mail 7) and puts a cross on the mail''s own day, where
+    the HTML part has the image ''Future day''. Mail 6 has no text part, and the service''s text field
+    for it is empty. (Corrected on 2026-12-24 after an audit: this said that the saved sources hold no
+    text/plain part and that the marks were the mail service''s own.) Cannot show: when a mail was sent
+    or how long it took to arrive (the Date is the sender''s stamp); why the Dates fall on the grid; how
+    the freezes were spent; whether other accounts get the same mails or offsets; mails of 12-16 and 12-17
+    or after mail 7 (see the inbox entry).'
   platform: web
   artifact: workspace/web/q084/read-20261224/ev-mails-3-to-7-masked.txt
   excerpt: 'Mails 3-7 of the project''s web test account, masked views; Date = the sender''s stamp; campaign
@@ -2466,7 +2470,7 @@ evidence:
     MIME of the saved sources: multipart/alternative with text/html only (mail 6: no parsable part); no
     text/plain.'
   collected_by: claim-auditor
-  sha256: 85e7e838c17b3d9158a5c4055f650547e61dbb9aef777bad8c0410aaeeb361e7
+  sha256: 44ec76571472427d475fddc879c15d348b06f795e9bd02e6aa853421221daaa7
 - id: EV-0313
   kind: email
   title: 'Test inbox of the project''s web test account to 2026-12-25 03:53Z: 7-day retentionDate, an

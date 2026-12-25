@@ -5,11 +5,10 @@
     scripts/inbox.py pull       save every message not yet saved, and print one line for each
     scripts/inbox.py list       the saved messages, one numbered line each (no network)
     scripts/inbox.py show N     message N: header names, a few header values (decoded, then
-                                masked), its links by host, and the text the mail service made
-                                of it, with the address replaced and every link cut short
+                                masked), its links by host, and its text part, with the address
+                                replaced and every link cut short
     scripts/inbox.py show N --html   the same with the mail's HTML part as text, each image by
-                                its alt text and file name (the saved mails have no text/plain
-                                part, and the service's text can be empty)
+                                its alt text and file name (a mail can have no text part)
 
 The mailbox is at mail.tm (https://mail.tm), a public throwaway-mail service with a documented API
 (https://docs.mail.tm). It keeps the address until it is deleted and EACH MESSAGE FOR 7 DAYS ONLY,
@@ -292,8 +291,10 @@ def show(number: int, lines: int, as_html: bool = False) -> int:
         print("HTML part as text:")
         kept = [LINK.sub(short_link, scrub(row)) for row in html_text(html)]
     else:
-        # No saved mail has a text/plain part: this is the text the mail service itself made.
-        print("text as the mail service renders it (not a part of the mail):")
+        # The service's `text` field. For the reminder mails it equals the mail's own text/plain
+        # part, whose header sits on the boundary line in the saved source, where a standard
+        # MIME parser does not find it; the weekly mail has no text part and the field is empty.
+        print("text part:")
         text = LINK.sub(short_link, scrub(str(message.get("text", ""))))
         kept = [row.rstrip() for row in text.splitlines() if row.strip()]
     for row in kept[:lines]:

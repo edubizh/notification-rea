@@ -2329,17 +2329,19 @@ questions:
     day of the mails, and they differ in their hours; the web pushes of 2026-12-17 to 12-24 were
     not watched, so how the web reminders end is not known. (1) Web push. Chrome''s own
     permission dialog was read and its Allow pressed through Chrome''s interface port (EV-0279).
-    The project''s three subscribed browsers (two trial users for whom our walks record no
-    finished lesson, and one test account with one finished lesson) received five messages in
-    all, each of the type practice. The trial user of 11-30: one on 12-14 with day_offset 5,
+    Chrome''s stored logs of the project''s three subscribed browsers (two trial users for whom
+    our walks record no finished lesson, and one test account with one finished lesson) hold five
+    received messages in all, each of the type practice. The trial user of 11-30: one on 12-14 with day_offset 5,
     received again 30 minutes later with retry_count 1, and one on 12-15 with a send time exactly
     24 hours after the first one''s and day_offset 6, received once (EV-0289, EV-0290, EV-0314).
     The trial user of 12-09: one on 12-15 with day_offset 6 (EV-0314). The account: one on 12-14,
     with a send time 23 hours after its lesson''s end to the second (EV-0295). So the rule set''s
-    practice reminder exists on the web. Its hour is neither the published 23.5 hours nor a set
-    reminder time: 23 hours after the lesson for the account, and for the two trial users the
-    time of day of a page load in their last recorded walk, within two seconds (inferred from
-    EV-0295, EV-0298, EV-0314). No streak saver and no stop notice were received on the web. On
+    practice reminder exists on the web. Its hour is not the published 23.5 hours: it is 23 hours
+    after the lesson for the account, and for the two trial users most simply the time of day of
+    a page load in their last recorded walk, within two seconds; for the trial user of 11-30 the
+    reminder setting of 17:00 plus 3 minutes 35 seconds is the other reading (inferred from
+    EV-0295, EV-0298, EV-0314). No streak saver and no stop notice is in those logs, which end on
+    12-15; whether Chrome''s recording was still on after 12-16 was not checked (EV-0316). On
     the evenings of 12-15 and 12-16 each expected second fell into a sleep of the Mac or into
     time whose power state is not recorded, so those evenings do not show that nothing was sent
     (EV-0297, EV-0315). No watcher ran from 23:20:45 EST on 12-16 to 12-24: the Mac was restarted
@@ -2358,9 +2360,10 @@ questions:
     known: the service gives a mail a retention date seven days on, and the inbox was not pulled
     from 12-17 to 12-25 (EV-0313). Against the rules. The stop day, 7, holds, with the subject and
     the preview of the 2026 public archive (EV-0052). The reminder''s hour does not: the rule has
-    a placeholder of 17:00, and the five mails are dated between 20:28:55 and 21:43:49 EST, each
-    a whole number of quarter-hours (4, 5, 8, 9 and 4) before the lesson''s time of day, plus 2
-    to 8 seconds on two clocks (EV-0312). The weekly mail''s placeholders do not: Monday at noon
+    a placeholder of 17:00, and the three reminder mails and the stop mail are dated between
+    20:43:49 and 21:43:49 EST, the weekly mail at 20:28:55, each a whole number of quarter-hours
+    before the lesson''s time of day (4, 5, 8 and 4, and 9 for the weekly mail), plus 2 to 8
+    seconds on two clocks (EV-0312). The weekly mail''s placeholders do not: Monday at noon
     from the seventh day, where the one received is dated on a Saturday evening, the sixth day
     after the sign-up. The rule sends a reminder on every day before the stop, and the sixth
     evening had none. The stop mail''s campaign name is also the type of the Android install''s
@@ -2374,12 +2377,17 @@ questions:
     from the account''s week, together with the reads that cost no slice (later pulls of the
     inbox, and the detached watch started on 12-24, which a restart of the Mac ends). (4) Checks.
     Each slice''s record went through a checker that registered its evidence; the sections of
-    slices 1, 3 and 4 were audited in the sessions after them. For slice 6 the checker held 14 of
-    the record''s 39 statements, corrected 23 and could not verify 2
-    (workspace/web/q084/read-20261224-check.md), all applied before the section was written:
-    among them that a watcher attached to a browser does not show an awake Mac, which took back
-    a reading of the account''s third evening, and that what slice 5 had read as a mail''s text
-    part is the mail service''s own rendering. The budget went from 2 slices to 6, re-budgeted
+    slices 1, 3 and 4 were audited in the sessions after them, and those of slices 5 and 6 on
+    2026-12-24. For slice 6 the checker held 14 of the record''s 39 statements, corrected 23 and
+    could not verify 2 (workspace/web/q084/read-20261224-check.md): among them that a watcher
+    attached to a browser does not show an awake Mac, which took back a reading of the account''s
+    third evening. Three audits then read the text (workspace/audit/s54). Of the 50 claims drawn
+    from the sections of slices 5 and 6, each with three votes, 32 were upheld, 14 went to fix
+    and 4 to review; of the 53 changes in the copies 40 held, with 11 points to fix and 8 to
+    review. One skeptic overturned a correction of the checker that the chief had accepted: the
+    reminder mails do have a text part, whose header sits on the boundary line of the saved
+    source, where the checker''s parser had not found it (EV-0312 amended, EV-0296 restored).
+    What these audits corrected is itself not audited (the P8 gate). The budget went from 2 slices to 6, re-budgeted
     three times with the reason in STATUS each time: two kickoffs came hours before anything
     could have been sent, and the account''s first evening needed its own read.'
   confidence: observed
@@ -2472,14 +2480,17 @@ questions:
   - EV-0311
 - id: Q-086
   question: 'What does the simulator take from the web test account''s week by mail, and what do
-    the test inbox and the three web profiles receive after their stop day? (1) The email rules''
-    placeholders against the one account''s chain (Q-084, slice 6): reminder mails dated on a
-    quarter-hour grid at the lesson''s time of day, 60 to 120 minutes before it, where the rule
-    has 17:00; a weekly mail on a Saturday evening, on the sixth day after the sign-up and in the
-    reminder''s place, where the rule has Monday at noon from the seventh day; the stop mail on
-    the seventh day, which the rule has. Decide what becomes a value labelled as observed on one
-    account and what stays a placeholder that a test names; then regenerate the transcripts, the
-    matrix and the lifecycle model and carry the numbers to the prose. (2) The reads that cost no
+    the test inbox and the three web profiles receive after their seventh day? (1) The email
+    rules'' placeholders against the one account''s chain (Q-084, slice 6): reminder mails dated
+    on a quarter-hour grid at the lesson''s time of day, 60 to 120 minutes before it, where the
+    rule has 17:00; a weekly mail on a Saturday evening in the account''s zone, on the sixth day
+    after the sign-up, with no reminder received that evening, where the rule has Monday at noon
+    from the seventh day; the stop mail on the seventh day, which the rule has. Decide what
+    becomes a value labelled as observed on one account and what stays a placeholder that a test
+    names; then regenerate the transcripts, the matrix and the lifecycle model and carry the
+    numbers to the prose. The note of email_reminder_time in findings/sim/rules.yaml still says
+    "the one reminder mail received": it was left for this slice, since a rule note''s edit means
+    a regeneration. (2) The reads that cost no
     slice until then, taken at each kickoff: the inbox pull (a second weekly mail on Saturday
     2026-12-26? reminders again after the stop mail, as in the 2024 log, EV-0053?) and the
     detached web watch started on 2026-12-24, while it runs (a practice push at a known second to

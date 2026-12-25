@@ -225,7 +225,7 @@ What the transcripts show for the server's rules alone:
 
 ## 4. What is sent
 
-The catalog (`catalog/notifications.yaml`) has 25 types: 13 confirmed in code or settings, 6 published, and 6 observed: five on Android (the practice reminder, the streak saver, the widget, the year-in-review push and, since the read of 2026-12-12, the stop notice: N-PRACTICE-REMINDER, N-STREAK-SAVER, N-WIDGET-STREAK, N-YEAR-IN-REVIEW, N-REMINDER-STOP-NOTICE) and one by mail, the welcome email, which the one web test account's inbox received at its sign-up on 2026-12-13 (N-WELCOME-EMAIL [observed: EV-0281]; its label was changed from published on 2026-12-24, Q-084).
+The catalog (`catalog/notifications.yaml`) has 25 types: 13 confirmed in code or settings, 6 published, and 6 observed: five on Android (the practice reminder, the streak saver, the widget, the year-in-review push and, since the read of 2026-12-12, the stop notice: N-PRACTICE-REMINDER, N-STREAK-SAVER, N-WIDGET-STREAK, N-YEAR-IN-REVIEW, N-REMINDER-STOP-NOTICE) and one by mail, the welcome email, which the one web test account's inbox received at its sign-up on the evening of 2026-12-13 EST (N-WELCOME-EMAIL [observed: EV-0281]; its label was changed from published on 2026-12-24, Q-084).
 
 **The Android build knows 65 kinds of push** [confirmed: EV-0069, EV-0080; the six names of the lapse group: EV-0237]. The grouping is ours, from the names:
 

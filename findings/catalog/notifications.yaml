@@ -513,9 +513,11 @@ notifications:
     after the sign-up, and the only mail received that evening, with no reminder mail (EV-0312,
     EV-0313). It reports "Your weekly progress" over the seven days Sunday to Saturday, with the
     week's counts 15 XP, 8 minutes and 1 lesson (EV-0312). That it takes the Saturday reminder's
-    place is a reading of two Saturdays in two inboxes: the 2026 archive's one day without a
-    nudge was a Saturday, and that archive lists no weekly mail and gives no zone for its dates,
-    and ours is a Saturday only in the account's zone (inferred from EV-0052, EV-0312). Whether it
+    place is a reading of a coincidence of weekdays in two inboxes: the 2026 archive's one day
+    without a nudge was a Saturday, and that archive lists no weekly mail, and gives its dates
+    beside a typical arrival around 9 PM UTC; its account, the account's zone and whether it got a
+    weekly mail are not known, and ours is a Saturday only in the account's zone (inferred from
+    EV-0052, EV-0312). Whether it
     comes on every Saturday, and whether it goes on after the stop mail, is open (Q-086).
 - id: N-PRODUCT-ANNOUNCEMENT-EMAIL
   name: Product announcement email

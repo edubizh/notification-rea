@@ -30,9 +30,21 @@ on 2026-12-24 with `/kickoff Q-084`; AC power, lid open, 18 GiB free; no emulato
       of the Mac ends it.
 - [x] 6. A checker (`claim-auditor`, Opus) holds the records of steps 1, 3 and 4 against the saved
       files and registers the evidence. Then the findings: one new section, and the copies.
-- [ ] 7. The audit of what Q-084's slices 5 and 6 wrote and no audit has read (`claim-audit` by
-      `scriptPath`, at most two files a run), applied.
-- [ ] 8. The answer of Q-084, saying plainly that 12-17 to 12-24 was not watched. `/handoff`.
+- [x] 7. The audit of what Q-084's slices 5 and 6 wrote and no audit has read (two `claim-audit`
+      runs on the notes, one auditor on the copies), applied by a second applier.
+- [x] 8. The answer of Q-084, saying plainly that 12-17 to 12-24 was not watched. `/handoff`.
+
+## Review (written at the handoff, after midnight on 2026-12-25)
+
+- **Answered, in part.** The account's mail chain to its stop mail on the seventh evening is
+  evidence (EV-0312, EV-0313); the web pushes of 12-17 to 12-24 were not watched, and the read
+  after eight days received nothing (EV-0316). Q-086 holds the simulator's side.
+- **What the checks changed.** The checker: 39 statements, 14 held, 23 corrected, 2 not
+  verifiable. The audits: 50 claims in the notes (32 upheld, 14 to fix, 4 to review) and 53
+  changes in the copies (40 held, 11 points to fix, 8 to review). One skeptic overturned a
+  correction the chief had taken from the checker (the mails do have a text part).
+- **Left running:** the web watch, on AC power only (`scripts/webpush-rig.sh status`).
+- **Left for the P8 gate:** STATUS, Handoff, "Left for that gate".
 
 **Agents:** one `web-analyst` (the rehearsal), one `claim-auditor` as the registering checker, the
 `claim-audit` workflow, appliers if the verdicts repeat. All Opus.
