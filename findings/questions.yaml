@@ -88,9 +88,31 @@ questions:
   phase: P0
   deliverable: findings/traffic/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 2
   spent_slices: 1
+  answer: 'Answered in one slice of two, on 2026-12-25. Yes, for the hosts that were tried. With
+    the proxy''s CA placed over the system certificate store of the rooted API 33 emulator as a
+    tmpfs (nothing written to the system image, no reboot), the app''s API client and its
+    tracker''s client accepted the proxy''s certificate in all six handshakes with the three
+    Duolingo hosts they asked for in 15 minutes of background traffic (android-api-cf.duolingo.com,
+    android-api.duolingo.com, zombie.duolingo.com); none was refused, and their 117 requests were
+    read in the clear (EV-0318). So no pinning was seen on those hosts, as the code reading had
+    it (EV-0227). Not tested: three CloudFront hosts and Google''s hosts, which the proxy passed
+    through unread by design, and the hosts that an open, a sign-up or a purchase adds; the walk
+    of Q-041 will show those. The fallback of ADR 0002 was not called on. Its routes had each
+    worked before: the client code (EV-0210, EV-0211) and observe-only hooks on the phone, which
+    read a push end to end (EV-0126). The expectation written before the network had this
+    outcome as its likely branch (EV-0324). The method is in docs/03-environment.md, "Traffic
+    capture"; the tools are scripts/emulator.sh ca-mount, scripts/mitm.sh and
+    scripts/mitm-tls-log.py. Written up in findings/traffic/README.md, "The first capture" and
+    "TLS". The record was held against the run''s files by one checker; the findings text is not
+    audited.'
+  confidence: observed
+  evidence:
+  - EV-0318
+  - EV-0324
+  - EV-0126
 - id: Q-010
   question: What has Duolingo publicly said about its notification strategy (engineering blog, KDD 2020
     recovering-bandit paper, talks, patents, earnings calls, investor letters)?
@@ -598,8 +620,8 @@ questions:
   deliverable: findings/traffic/README.md
   priority: must
   status: in_progress
-  budget_slices: 2
-  spent_slices: 1
+  budget_slices: 3
+  spent_slices: 2
 - id: Q-042
   question: 'Clock-run pilot on duo-root, offline and from a snapshot: which mechanism makes each local
     schedule fire (a clock advance for wall-clock alarms, a forced run for WorkManager jobs), and does the
@@ -2518,6 +2540,63 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: 'Answered in one slice, on 2026-12-25. One reconnect, from 12:01:53 to 12:16:53, with
+    nothing opened, brought 66 messages and no dropped-queue signal (EV-0321). (1) The practice
+    pushes went on. On each of 12-17 to 12-21 one push without the churn-prevention flag was
+    first sent within five seconds of 03:11:40, the second of the app''s write of its user copy
+    at the open of 12-15, and one flagged push in the afternoon; each was received six times
+    (EV-0321). With the pair of 12-16 (EV-0309) that is six days. (2) A second stop notice came:
+    type passive_aggressive, "Goodbye, I guess", first sent at 02:11:40 on 12-22, 6 days and 23
+    hours after that write, which is the first notice''s distance from the write of 2026-12-03
+    to within about a second (EV-0322). Two readings fit every date in hand and are not parted
+    (inferred, EV-0322): the stop count runs from the last write of the user copy, seven days
+    less an hour; or the open only moved the reminders'' second, and the stop is due six days
+    less an hour after the first reminder at it. A count from the last lesson fails. (3) The
+    queue was not dropped: 66 is under 100. Nothing received has a send time after the notice''s
+    last send, 03:31:45 on 12-22, and no silent_tracking_push was received at all (EV-0321). The
+    phone posted 11 of the 66, alerted three times and showed the notice as a heads-up (EV-0323).
+    The expectation written before the network held in kind, a second week and a second stop,
+    and failed in the notice''s day, in the count and in the silent pushes; a dropped queue,
+    which we had put first, did not occur (EV-0324). Under the proxy of Q-005 the app''s report
+    of each delivery was read on the wire (EV-0319, EV-0320; findings/traffic/README.md). Not
+    answered: how long the second pause lasts, what the server did with 66 receipts that
+    arrived nine days late, and which of the two readings holds. The install''s line of real
+    sends ends here. The simulator and the deliverables carry none of this yet: Q-088. Written
+    up in findings/longitudinal/README.md, "The fifteenth to twentieth day". Both records were
+    held against the run''s files by one checker (159 statements: 133 held, 20 corrected, 6 not
+    verifiable); the findings text is not audited.'
+  confidence: observed
+  evidence:
+  - EV-0321
+  - EV-0322
+  - EV-0323
+  - EV-0324
+  - EV-0319
+  - EV-0320
+- id: Q-088
+  question: 'What do the simulator and the deliverables take from the yes install''s second week
+    (Q-087)? (1) A rule for a return without a lesson. On this one install the reminder''s second
+    moved to the app''s write of its user copy at the open, a pair of practice pushes a day was
+    received for six days (one without the churn-prevention flag at that second, one flagged in
+    the afternoon), and a second stop notice was first sent 6 days 23 hours after that write, as
+    the first had been after the write of 2026-12-03. Decide, as Q-085 did, what becomes a value
+    labelled as observed on one install and what stays out: Q-085 left every practice push
+    without a lesson out of the rules, by decision. Two readings of the stop''s distance stay
+    open (seven days less an hour from the last write of the user copy; six days less an hour
+    from the first reminder at the current second), and a rule must not choose between them
+    where they agree. (2) Then the transcripts, the matrix and the lifecycle model regenerated,
+    and the change carried to D3, D4, D7, D8 and D9: the report''s unknowns on what the stop
+    count runs from and on a second notice, the two wordings of the stop notice, the second
+    week''s words by day against the first week''s (not compared in Q-087), and the receipts on
+    the wire (Q-041). (3) An audit of what the slices write, and of Q-087''s section, which no
+    audit has read. No device is needed. Registered on 2026-12-25 at the end of Q-087, as Q-082
+    followed Q-059 and Q-085 followed Q-083.'
+  phase: P5
+  deliverable: findings/sim/README.md
+  priority: should
+  status: open
+  budget_slices: 2
+  spent_slices: 0

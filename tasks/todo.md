@@ -26,16 +26,18 @@ One device leg serves both: the yes install's reconnect, made under the proxy.
 
 - [x] Step 0 (no slice): `last reboot`, the web watch's status, the inbox pull, each in the watch log
 - [x] Q-087 registered; Q-005 in progress
-- [ ] The jadx tree rebuilt into `jadx-rebuilt`, before the boot
-- [ ] Tools: `scripts/mitm-tls-log.py` (hosts and TLS outcomes, no paths or bodies),
+- [x] The jadx tree rebuilt into `jadx-rebuilt`, before the boot (763 MB)
+- [x] Tools: `scripts/mitm-tls-log.py` (hosts and TLS outcomes, no paths or bodies),
       `scripts/emulator.sh ca-mount`, `scripts/mitm.sh` detached; rehearsed on the Mac against a
-      neutral host, with a client that trusts the CA and one that does not
-- [ ] The read: cold boot with the network held; the live state proven; hooks; the CA mounted and
-      seen in the app's own mount namespace; proxy on; the expectation, each branch whole; a
-      minute later the network on, 15 minutes, nothing opened; network off, proxy off, a dump, the
-      snapshot `q087-day23-offline`, power off
-- [ ] The sanitized capture and the TLS log to a `traffic-analyst`; a checker holds the record
-      against the run's files and registers
+      neutral host, with a client that trusts the CA and one that does not (commit `12f11a2`)
+- [x] The read: cold boot with the network held (a second one, in the install's zone); hooks; the
+      CA mounted and seen in the app's own mount namespace; proxy on; the expectation at 12:00:51;
+      the network on from 12:01:53 to 12:16:53, nothing opened; proxy off, a dump, the snapshot
+      `q087-day23-offline`
+- [ ] The phone up, offline, until the two follow-up alarms of 13:02 have fired; then the masked
+      copy again, the rig stopped, power off
+- [x] The sanitized capture and the host log to a `traffic-analyst`, the queue to a second finder
+- [ ] One checker holds both records against the run's frozen files and registers
 - [ ] Write-up: the TLS section and the capture's first requests; the read's section; both answers
 - [ ] `/handoff`
 
