@@ -30,16 +30,21 @@
 
 ## Next
 
+**Nothing below waits for a date or for another slice** (STATUS, Now / Next, "The order", changed
+at 14:50 EST on 2026-12-25).
+
 **Step 0 of the next kickoff, whatever its question** (counts no slice): `last reboot`,
 `scripts/webpush-rig.sh status`, `scripts/inbox.py pull` (by 2026-12-31 at the latest), each with
-a line in `workspace/web/q084/watch.log`.
+a line in `workspace/web/q084/watch.log`. **And, only if the kickoff falls from 05:00 EST on
+2026-12-28 to 2027-01-03 and the Mac is on AC power: Q-089's read**, 15 minutes of the unopened
+yes install on `duo-root` under the proxy, the expectation written first, before anything opens
+the app there. Outside that window it is skipped; after it, Q-089 is parked.
 
-**Then Q-088, slice 2 of 2** (no device, any hour): the audit. By the lines the two commits of
+**Q-088, slice 2 of 2** (no device, any hour): the audit. By the lines the two commits of
 2026-12-25 own, at most two files a run; single auditors for the rule notes, D3's generator text,
 the catalog's stop notice, the changed answers and EV-0318 to EV-0326. Apply under rulings, then
 answer Q-088. What the appliers left open is in STATUS, Handoff.
 
-**The phone is not started before 05:00 EST on 2026-12-28.** From then, and by 2027-01-03:
-**Q-089**, one short read of the yes install, unopened since its second stop notice, to see
-whether the reminders came back by themselves. Only after it **Q-041, slice 3 of 3**, the walk
-under the proxy, which opens the app (STATUS, Now / Next, "The order").
+**Q-040, slice 2 of 2, with Q-041, slice 3 of 3** (AC power, any hour): one walk under the proxy
+on a second rooted emulator, `duo-root2`, with a fresh install, so that the yes install on
+`duo-root` stays untouched. The steps are in STATUS, Next slices, item 2.
