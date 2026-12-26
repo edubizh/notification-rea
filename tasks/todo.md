@@ -1,48 +1,42 @@
 # Current slice
 
-**Q-086** (P5, a could, slice 1 of 1): what the simulator takes from the web test account's week
-by mail, and what the inbox and the three web profiles received after their seventh day.
-The sixty-first session, started at 22:06 EST on 2026-12-25 with `/kickoff Q-086`; no device.
+(no slice in progress)
 
-Deliverable: `findings/sim/README.md` (with `findings/sim/rules.yaml`, a new observed file, the
-regenerated transcripts, matrix and lifecycle model).
+**Last finished: Q-086** (the sixty-first session, started at 22:06 EST on 2026-12-25 with
+`/kickoff Q-086`; no device; the checkpoint `9fcb336` and the handoff's commit). **Answered.
+None of it is audited: that is the P8 gate.**
 
-## Step 0 (done at the kickoff)
+## Review of that slice
 
-- [x] No restart since 12-17; the web watch up on AC power, three profiles connected, no push
-      logged; the inbox pulled at 22:07 EST, nothing new, seven saved, the service holds two.
-- [x] Both device reads are outside their windows (Q-090 from 20:00 EST on 12-26, Q-089 from 05:00
-      EST on 12-28). 3.3 GiB free; no boot in this slice.
-- [x] One process that is not the project's: `night.sh` under `caffeinate`, in another session's
-      scratchpad. Left alone.
+- [x] Step 0 at 22:06 EST: no restart since 12-17; the web watch up on AC power, three profiles
+      connected, no push logged; the inbox pulled, nothing new, seven saved; both device reads
+      outside their windows; 3.3 GiB free. One process of another session (`night.sh`) left alone.
+- [x] The record of the reads written by the chief and checked by one `claim-auditor`, who held 6
+      of its 14 statements, corrected 8 and registered EV-0355 (the watch's first day), EV-0356
+      (the inbox pulls) and EV-0357 (the public archive read again).
+- [x] Tests first, seen to fail: `findings/sim/observed/web-account-mails.yaml`,
+      `tests/test_sim_mail_replay.py`, three tests for the condition `weekday_not`.
+- [x] The rules: five email rules where there were three, all inferred. The reminder mail and the
+      stop mail on the reminder's two paths, no reminder mail on the weekly mail's weekday, the
+      weekly mail on Saturday at 20:28 from the sixth day, the stop day labelled observed.
+- [x] Transcripts, matrix and lifecycle model regenerated; the tests that pinned the old days
+      rewritten; `make check` green; the checkpoint `9fcb336`.
+- [x] The carry under seven rulings (`workspace/audit/s61/`) by three appliers on disjoint files:
+      62 passages mapped, 55 changed, 7 narrowed. The chief wrote the simulator's notes, the rule
+      notes, the lifecycle generator's passages, the report's five transition rows, the answer of
+      Q-086 and the dated corrections in the answers of Q-070 and Q-084.
+- [x] The board cut to what a kickoff can read: the session log to 2026-12-16 and the gate rows of
+      P5 to P7 moved to `docs/status-archive.md`.
 
-## Steps
+## What the slice did not do
 
-- [ ] 1. The record of the reads (the watch's first day, the pulls since EV-0313, the Mac's state
-      at each expected second from `pmset -g log`) written by the chief, then checked and
-      registered by one `claim-auditor`; the same checker re-reads the saved copies of the 2026
-      public archive for the dates of its mails (its one day without a nudge is a Saturday).
-- [ ] 2. Tests first, seen to fail: the account's seven mails as `findings/sim/observed/` data and
-      a replay test that sets each beside the rules (matched, a named disagreement, not seen, not
-      known); a condition `weekday_not` in the engine.
-- [ ] 3. The rules: the reminder mail on the reminder's own two paths (hours after the last
-      session with smart scheduling on, the reminder time with it off), not on the weekly mail's
-      weekday; the stop mail the same; the weekly mail on Saturday, from the sixth day, at the one
-      mail's clock time. Each value's note says what one account shows and what stays a stand-in.
-- [ ] 4. Regenerate the transcripts, the matrix and the lifecycle model; fix the tests that pin
-      the old days; `make check` green; a checkpoint commit.
-- [ ] 5. The carry: one mapper agent lists every sentence in `findings/` that states the old
-      email values or a number that moved; rulings; one or two appliers on disjoint files; the
-      chief writes `findings/sim/README.md`, the rule notes and the answer, and reads the logs.
-- [ ] 6. `/handoff`: `make check`, STATUS, the answer of Q-086 and the dated correction in
-      Q-084's, lessons, commit, push, the note with the next command.
+- The pull of Saturday 2026-12-26: whether the weekly mail goes on after the stop mail.
+- An account with smart scheduling off, a learner who practices on a later day, a second account.
+- An audit of any of it.
 
-Agents: one `claim-auditor` (step 1), one mapper and up to two appliers (step 5), all Opus.
+## Next
 
-## Done when
-
-The replay test holds the rules against the account's seven mails with every disagreement
-named; the generated files are regenerated and `make check` is green; the simulator's notes say
-which email value is observed on one account and which is a stand-in; Q-086 is answered with the
-reads' evidence registered. Not in this slice: an audit of what it writes (the P8 gate), and the
-pull of Saturday 2026-12-26, which is a step 0 item of the next kickoffs (by 2026-12-31).
+`/phase-gate P8` (no device, any hour). Step 0 at that kickoff: `scripts/webpush-rig.sh status`,
+one frozen read of the watch, `scripts/inbox.py pull` (by 2026-12-31). The device reads by their
+windows: `duo-root2` (Q-090) from 20:00 EST on 2026-12-26, by 12-29; `duo-root` (Q-089) from 05:00
+EST on 2026-12-28.

@@ -417,7 +417,7 @@ asks:
   - consent by default (the address is asked for and consent to mail is not)
   - a wall that can be put off (inferred from the LATER button and the name soft_wall; LATER was not pressed)
   confidence: observed
-  evidence: [EV-0280, EV-0281, EV-0282]
+  evidence: [EV-0280, EV-0281, EV-0282, EV-0312, EV-0356]
   open_questions: [Q-084]
   notes: >-
     One walk, one new account, 2026-12-13, build app-5dda4998.js. Filed as the email opt-in because
@@ -428,8 +428,12 @@ asks:
     the sign-up, so "all on" for the account rests on the one read of the settings page (EV-0282).
     Not seen: LATER, the Google and Apple options, another language or region, what another age is shown, and whether an
     address that is not verified changes what is sent. The Android counterpart is
-    A-ANDROID-CREATE-PROFILE, where neither walk made a profile. What the account receives by mail
-    is Q-084's read.
+    A-ANDROID-CREATE-PROFILE, where neither walk made a profile. What the account received by mail
+    was read in Q-084 and Q-086: seven mails, the last its stop mail on the seventh evening after
+    its lesson, and no message beyond them at the pulls to 22:07 EST on 2026-12-25, which does not
+    show that nothing was sent (EV-0281, EV-0312, EV-0356; N-PRACTICE-REMINDER,
+    N-WEEKLY-PROGRESS-EMAIL, N-REMINDER-STOP-NOTICE; changed on 2026-12-25, Q-086: this said it is
+    Q-084's read).
 - id: A-ANDROID-NOTIF-PRIMER
   platform: android
   asks_for: pre_permission_primer

@@ -319,7 +319,7 @@ def test_a_user_without_an_email_address_gets_no_email() -> None:
     assert emails("clock-run") == []
 
 
-def test_a_return_after_35_days_brings_nothing_that_day_and_the_whole_chain_the_next() -> None:
+def test_a_return_after_35_days_brings_only_the_weekly_email_and_the_chain_the_next_day() -> None:
     # The numbers of "A return after 35 days" in findings/longitudinal/README.md.
     _, _, events = files.simulate_scenario(PATHS, "resurrected")
     sent = [e for e in events if e.kind != "user"]

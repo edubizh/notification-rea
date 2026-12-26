@@ -1950,8 +1950,9 @@ questions:
   status: answered
   budget_slices: 3
   spent_slices: 3
-  answer: 'The model is findings/flows/lifecycle.md (D3). It is generated from the simulator''s 46
-    rules and 15 scenarios, so it cannot drift from the transcripts; every event in its tables is
+  answer: 'The model is findings/flows/lifecycle.md (D3). It is generated from the simulator''s 48
+    rules and 15 scenarios (changed on 2026-12-25, Q-086: this said 46 rules, before the email
+    rules went from three to five), so it cannot drift from the transcripts; every event in its tables is
     simulated and carries the label and the evidence of its rule, and its last section reports
     findings with their own labels. (1) States: Duolingo''s seven growth-model states. The day
     boundaries are our choice between two published accounts that differ by a day: the inactive
@@ -1977,14 +1978,19 @@ questions:
     scenarios of our own install, seven days after the contact they list on their first day
     (changed on 2026-12-25, Q-088: this said the scenario states that day), and, in q055-install
     after its open on the thirteenth day, practice pushes on days 14 to 19 and a second notice on
-    day 20; the icon''s week after an open and a weekly email on placeholder days; nothing on the day of
-    a return, and, in the one scenario that misses the day after its return, the chain of a first
-    missed day again. (4) Surfaces and platforms: every row of the table of states names its
+    day 20; the icon''s week after an open and a weekly email on Saturdays, the weekday of the one
+    such mail an inbox of ours received (inferred from EV-0312); nothing about a return on the day
+    of one, and nothing at all but that weekly email where the day is a Saturday, as it is in the
+    one scenario that reaches the state resurrected (changed on 2026-12-25, Q-086: this said a
+    weekly email on placeholder days, and nothing on the day of a return), and, in the one
+    scenario that misses the day after its return, the chain of a first missed day again. (4) Surfaces and platforms: every row of the table of states names its
     surface, who decides and the platforms of its scenarios. Android
     is the wide column (the code, two installs, the real sends to one); iOS has one scenario, from
     public sources; the web has one, which declined the primer. (5) What the model does not place is
-    listed in the file: 30 of the 50 catalog entries (27 have no rule, 3 have rules that no scenario
-    meets), 11 rules that no scenario exercises, and, by platform, what the findings hold where no
+    listed in the file: 47 of the 67 catalog entries (44 have no rule, 3 have rules that no scenario
+    meets), 13 rules that no scenario exercises (changed on 2026-12-25, Q-086, from a count over
+    the model as it stands: this said 30 of the 50 entries, 27 of them without a rule, from before
+    the catalogs grew, and 11 rules), and, by platform, what the findings hold where no
     rule fires: on Android two welcome-back screens seen at opens with no lesson, six push kinds for
     a return that the phone showed from our own payloads and that we never saw the server send, and
     the widget''s count of days away; on iOS the settings screen''s list of reminders, the widget
@@ -2732,14 +2738,16 @@ questions:
     and on the seventh evening a mail of the campaign passive_aggressive, "Your last reminder
     from me" (EV-0296, EV-0312, EV-0313). The third day after 20:34 EST and the fourth are not
     known: the service gives a mail a retention date seven days on, and the inbox was not pulled
-    from 12-17 to 12-25 (EV-0313). Against the rules. The stop day, 7, holds, with the subject and
-    the preview of the 2026 public archive (EV-0052). The reminder''s hour does not: the rule has
+    from 12-17 to 12-25 (EV-0313). Against the rules as they stood until 2026-12-25, when Q-086
+    rewrote the email rules from this week (changed that day: this read "Against the rules", in
+    the present). The stop day, 7, holds, with the subject and
+    the preview of the 2026 public archive (EV-0052). The reminder''s hour does not: the rule had
     a placeholder of 17:00, and the three reminder mails and the stop mail are dated between
     20:43:49 and 21:43:49 EST, the weekly mail at 20:28:55, each a whole number of quarter-hours
     before the lesson''s time of day (4, 5, 8 and 4, and 9 for the weekly mail), plus 2 to 8
-    seconds on two clocks (EV-0312). The weekly mail''s placeholders do not: Monday at noon
+    seconds on two clocks (EV-0312). The weekly mail''s placeholders did not: Monday at noon
     from the seventh day, where the one received is dated on a Saturday evening, the sixth day
-    after the sign-up. The rule sends a reminder on every day before the stop, and the sixth
+    after the sign-up. The rule sent a reminder on every day before the stop, and the sixth
     evening had none. The stop mail''s campaign name is also the type of the Android install''s
     stop push (EV-0259); the mail is dated on the seventh evening after the lesson, the push was
     first sent on the eighth calendar day, each on one user of its own, so a day''s difference
@@ -2747,9 +2755,12 @@ questions:
     four days and one hour later, and by then the mailbox''s domain had left the service''s list,
     so "nothing was sent" does not follow; in the 2024 log the reminders came back after three
     days (EV-0053). (3) Not done. The web profiles'' week; the inbox''s two unknown days; any
-    rule change: the simulator''s email values stand as they were, and Q-086 holds what it takes
-    from the account''s week, together with the reads that cost no slice (later pulls of the
-    inbox, and the detached watch started on 12-24, which a restart of the Mac ends). (4) Checks.
+    rule change in this question: the simulator''s email values stood as they were until Q-086
+    rewrote them from the account''s week on 2026-12-25, and its answer has what they took and
+    the first reads that cost no slice (seven later pulls of the inbox, with nothing new, and the
+    first day of the detached watch started on 12-24, with no push logged; EV-0355, EV-0356)
+    (changed on 2026-12-25, Q-086: this said the values stand as they were and that Q-086 holds
+    what the simulator takes). (4) Checks.
     Each slice''s record went through a checker that registered its evidence; the sections of
     slices 1, 3 and 4 were audited in the sessions after them, and those of slices 5 and 6 on
     2026-12-24. For slice 6 the checker held 14 of the record''s 39 statements, corrected 23 and
@@ -2886,9 +2897,76 @@ questions:
   phase: P5
   deliverable: findings/sim/README.md
   priority: could
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: 'Answered in one slice, on 2026-12-25, with no device. Nothing of it is audited. (1)
+    What the simulator took. The email rules went from three to five, all labelled inferred
+    (findings/sim/rules.yaml; findings/sim/README.md, "What the email rules model"). The reminder
+    mail and the stop mail run on the reminder''s own two paths: with smart scheduling on at the
+    push reminder''s delay after the last session (the rule set''s published 23.5 hours), and with
+    it off at the reminder time, which is the old placeholder of 17:00 under a new condition and
+    was not observed. The reminder mail is not sent on the weekly mail''s weekday. The weekly mail
+    moved from Monday at noon from the seventh day to Saturday at 20:28 from the sixth. A
+    condition weekday_not was added to the engine, tests first. It rests on two records. One
+    account of ours, with smart scheduling on and a reminder time of 17:00 (EV-0282): seven mails,
+    the first reminder dated 23 hours and 2 seconds after the one lesson''s end, 2 seconds after
+    the send time its first web push names (EV-0295, EV-0296), reminders for the first, second
+    and fifth evening, a weekly mail and no reminder for the sixth, a Saturday, the stop mail for
+    the seventh, and the third and fourth evening not seen (EV-0312, EV-0313). And the 2026 public
+    archive, whose one date without a practice mail between its welcome and its stop mail,
+    2026-10-03, is a Saturday too (EV-0052, EV-0357). (2) What is observed on one account and what
+    stays a stand-in. Observed and so labelled: the stop mail''s day, 7; and the account''s own
+    delay of 23 hours, which the replay states for that account alone. Named disagreements in
+    findings/sim/observed/web-account-mails.yaml: the second and the fifth evening''s reminders,
+    dated 15 and 60 minutes before the simulated time, each a whole number of quarter-hours before
+    the lesson''s time of day; what picks the quarter-hour is not known. Stand-ins that a test or a
+    note names: the weekly mail''s weekday, minute and first day (an account that signed up on a
+    Sunday cannot part a fixed Saturday from its sixth day; with any first day from 0 to 6 the
+    rules give it the same mails); the Saturday without a reminder (at least two readings; the
+    archive states no zone for its dates and lists no weekly mail, and the account''s Saturday
+    evening is a Sunday in UTC); the delay for any other account. The rules were written from
+    these two records, so the replay is a fit and tests none of them
+    (tests/test_sim_mail_replay.py: of the seven mails two have no rule, three are matched to
+    within a minute and two are the named disagreements; two simulated mails lie in the span the
+    inbox did not see; fed the archive''s first date the rules give the archive''s days). (3) What
+    moved. The transcripts of the four scenarios with email, the matrix (3,000, 11,760 and 7,056
+    transcripts where it had 2,960, 11,680 and 7,008) and the lifecycle model: 48 rules, 13 of
+    which fire in no scenario. By the rules a learner who practices every day at a steady hour
+    gets a reminder mail on most days shortly before it (the scenario active: ten of fourteen
+    days, where it had one), as the account''s first evening brought one a day after its lesson;
+    no record of ours covers such a learner. In the one scenario that reaches the state
+    resurrected the day of the return is a Saturday, so the rules now give that day the weekly
+    mail, where the model read that no rule fires: under the old Monday the empty row was as
+    much the weekday''s doing. In the same scenario the stop mail and the weekly mail fall on
+    one Saturday; what Duolingo does then is not known. (4) The reads after the seventh day, each
+    registered by a checker that held 6 of the record''s 14 statements and corrected 8
+    (workspace/web/q084/read-20261225-2225/CHECK.md). The inbox held no message beyond the seven
+    at any of seven more pulls to 22:07 EST on 2026-12-25, five days after the stop mail; by then
+    the mailbox''s domain had left the mail service''s list, so that does not show that nothing
+    was sent (EV-0356). In the 2024 log the reminders came back three days after the stop mail
+    (EV-0053). The three subscribed browsers logged no push in the watch''s first day, from 23:05
+    EST on 12-24 to 22:14 EST on 12-25, twelve days after the account''s lesson: the Mac was fully
+    awake and on AC power at one trial user''s expected second and through the account''s evening,
+    and in a dark wake at the other trial user''s second (EV-0355). That fits reminders that have
+    stopped and does not show it: whether Duolingo''s server still holds the three subscriptions
+    was not read. (5) Not done. The second Saturday, 2026-12-26, lies after the last pull, so
+    whether the weekly mail goes on after the stop is not read: a pull at any kickoff to
+    2026-12-31 would show it, costs no slice, and nothing waits on it. No account with smart
+    scheduling off, no learner who practices on a later day, no second account. An audit of what
+    the slice wrote, which is the P8 gate''s. (6) The carry. Three appliers on disjoint files,
+    under seven rulings (workspace/audit/s61/rulings.md, with each applier''s log): by their own
+    counts 62 stale passages mapped, 55 changed, 7 narrowed and none left, in the longitudinal
+    notes and D4, the report, and the catalogs, the playbook, the prior-art notes and the web
+    notes; none reported a ruling that its source contradicts. One of them recounted the matrix
+    with the server''s two rules pinned off, and the chief ran the count again: with email the
+    distinct transcripts go from 2,000 to 4,080 on four timelines, from 1,200 to 2,448 and from
+    520 to 1,080, a little more than double where it was an exact doubling, because smart
+    scheduling now changes an email where it changed nothing else (the last clause is our
+    reading of the 80, 48 and 40 more).'
+  confidence: inferred
+  evidence: [EV-0047, EV-0049, EV-0050, EV-0052, EV-0053, EV-0282, EV-0295, EV-0296, EV-0312,
+    EV-0313, EV-0355, EV-0356, EV-0357]
 - id: Q-087
   question: 'What did Firebase keep for the yes install between 18:49 EST on 2026-12-16, when the
     phone left the network after the read of that day, and one more reconnect on 2026-12-25,

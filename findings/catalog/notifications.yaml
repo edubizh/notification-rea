@@ -99,9 +99,15 @@ notifications:
     slept, is not covered (EV-0297). The same evening the account's inbox received its first
     reminder mail, of the campaign practice_reminder, dated 02:43:49 UTC on 12-15: two seconds
     after the push's send time at face value, each on its sender's clock (EV-0296). Against the
-    email rule (inferred from EV-0052, EV-0053) the day held, as the mail's own strip of days
-    counts them (inferred), and the placeholder hour, 17:00 (EV-0047, EV-0049), did not: the mail
-    is dated with the push. That is one mail, not a rule (EV-0296). By the pull of 2026-12-24 the
+    email rule as it stood then (inferred from EV-0052, EV-0053) the day held, as the mail's own
+    strip of days counts them (inferred), and the placeholder hour, 17:00 (EV-0047, EV-0049), did
+    not: the mail is dated with the push. That is one mail, not a rule (EV-0296). (Since
+    2026-12-25, Q-086: the simulator's reminder mail with smart scheduling on is due at the push
+    reminder's delay after the last session, 23.5 hours, where the one account's was 23, and
+    17:00 is left only as the reminder time of the path with smart scheduling off, which no
+    account of ours had; the rules were written from this account's week, so they fit it and it
+    tests none of them, inferred from EV-0282, EV-0295, EV-0296, EV-0312, EV-0049;
+    findings/sim/README.md.) By the pull of 2026-12-24 the
     same account's inbox had received practice_reminder mails on days 1, 2 and 5 after its lesson;
     day 3 after 20:34 EST and day 4 are not known, since the inbox keeps a mail for seven days and
     was not pulled in between (EV-0312, EV-0313). The three are dated 4, 5 and 8 quarter-hours
@@ -148,7 +154,7 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314, EV-0319, EV-0321, EV-0322, EV-0259, EV-0302, EV-0326, EV-0351]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314, EV-0319, EV-0321, EV-0322, EV-0259, EV-0302, EV-0326, EV-0351, EV-0282, EV-0357]
   open_questions: [Q-050, Q-054, Q-059, Q-084, Q-086, Q-088, Q-089]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
@@ -195,8 +201,11 @@ notifications:
     (EV-0296, EV-0312; corrected on 2026-12-15, Q-084: this said the android_push surface only;
     changed on 2026-12-24, Q-084: this said one mail, of 2026-12-14). The ios_push surface is published,
     not observed (EV-0022), and the email surface's rules rest on the published records
-    (EV-0047, EV-0052, EV-0053; corrected on 2026-12-15, Q-084: this said the email surface was
-    published, not observed), and the email is sent as email, whatever the delivery field says for
+    (EV-0047, EV-0052, EV-0053, EV-0357; corrected on 2026-12-15, Q-084: this said the email surface was
+    published, not observed) and on the one account's week, from which the simulator's email
+    rules were written, so that they fit it, each labelled inferred (EV-0282, EV-0295, EV-0296,
+    EV-0312, EV-0313; changed on 2026-12-25, Q-086: this said they rest on the published records
+    alone), and the email is sent as email, whatever the delivery field says for
     the pushes. The delay rule still rests on the published sources. The stop was seen twice on
     one install, each time after a stop notice: no practice push was received with a send time in
     the 5 days and 8 hours after the first notice, up to the one a day after the open, nor in the 3
@@ -284,7 +293,7 @@ notifications:
   - On the same install a second stop notice followed. After the open, a practice push was first sent within five seconds after 03:11:40, the second of the app's write at the open, on each of six days, 12-16 to 12-21, with a flagged one received for each afternoon, and the notice was first sent at 02:11:40 on 12-22 (EV-0309, EV-0321, EV-0322; changed on 2026-12-25, Q-088 audit; this said at the open's own second). That is 6 days and 23 hours after the app's write of its user copy at the open, and the first notice lies the same distance from the write of 12-03, to within a second (EV-0322). No other push received was first sent after it, and nothing received had a send time after its own last send, 03:31:45 on 12-22, 3 days and 8 hours before the read (EV-0321; changed on 2026-12-25, Q-088 audit; this said nothing received was sent after it). At least two readings fit both notices, a count from the last write, or fetch, of the user copy and a count from the first reminder at the current second (inferred from EV-0322); a count of seven days from the last lesson does not give the second notice.
   - On our install the deliveries of the fourth day, which the server had learned of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). Nor did those of the seventh day, which are a second test only if the server registered them, and that is not shown (EV-0211).
   - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
-  - In our one web test account's inbox no mail dated after the stop mail was held at 03:53 UTC on 2026-12-25, 4 days 1 hour after it, so none was received by then; at that pull the mailbox's domain had left the mail service's list, with the mailbox itself still reading as live, and whether the mailbox still took in mail is not shown (EV-0313).
+  - In our one web test account's inbox no mail dated after the stop mail was held at 03:53 UTC on 2026-12-25, 4 days 1 hour after it, so none was received by then; at that pull the mailbox's domain had left the mail service's list, with the mailbox itself still reading as live, and whether the mailbox still took in mail is not shown (EV-0313). Seven more pulls to 22:07 EST on 2026-12-25, five days after the stop mail, found no message beyond the seven; by then the mailbox's domain had left the mail service's list, so that does not show that nothing was sent (EV-0356; added on 2026-12-25, Q-086).
   copy_examples:
   - "Fine. I get it. / You’re over Spanish. I’ll pause the reminders. (the first Android push of the type passive_aggressive to our install, first sent 2026-12-10 and received 2026-12-12; EV-0259)"
   - "Goodbye, I guess / You’re over it, I can tell. I’ll stop bothering you. (the second Android push of that type to the same install, first sent 2026-12-22 and received 2026-12-25; EV-0322)"
@@ -295,7 +304,7 @@ notifications:
   - "Your last reminder from me / I’ll stop sending reminders / Let me know when you’re ready to keep learning, okay? (subject, headline and line of the stop mail of the campaign passive_aggressive, with the preheader At least for now and one button, START A LESSON; received by our one web test account's inbox, dated 21:43:49 EST on 2026-12-20, the seventh evening after its lesson; EV-0312)"
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
-  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302, EV-0304, EV-0309, EV-0312, EV-0313, EV-0321, EV-0322, EV-0323, EV-0325, EV-0319, EV-0320]
+  evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302, EV-0304, EV-0309, EV-0312, EV-0313, EV-0321, EV-0322, EV-0323, EV-0325, EV-0319, EV-0320, EV-0356]
   open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082, Q-086, Q-088, Q-089]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
@@ -650,7 +659,7 @@ notifications:
     are true for a new user (2026-11-30).
   psych_levers: [persona_humor_guilt, goal_gradient]
   confidence: confirmed
-  evidence: [EV-0022, EV-0002, EV-0047, EV-0049, EV-0050, EV-0052, EV-0312, EV-0313]
+  evidence: [EV-0022, EV-0002, EV-0047, EV-0049, EV-0050, EV-0052, EV-0312, EV-0313, EV-0356, EV-0357]
   open_questions: [Q-021, Q-052, Q-086]
   notes: >-
     The privacy policy lists "progress reports" among the messages sent to "the email address or phone
@@ -663,12 +672,23 @@ notifications:
     after the sign-up, and the only mail received that evening, with no reminder mail (EV-0312,
     EV-0313). It reports "Your weekly progress" over the seven days Sunday to Saturday, with the
     week's counts 15 XP, 8 minutes and 1 lesson (EV-0312). That it takes the Saturday reminder's
-    place is a reading of a coincidence of weekdays in two inboxes: the 2026 archive's one day
-    without a nudge was a Saturday, and that archive lists no weekly mail, and gives its dates
-    beside a typical arrival around 9 PM UTC; its account, the account's zone and whether it got a
-    weekly mail are not known, and ours is a Saturday only in the account's zone (inferred from
-    EV-0052, EV-0312). Whether it
-    comes on every Saturday, and whether it goes on after the stop mail, is open (Q-086).
+    place is one of at least two readings of a coincidence of weekdays in two inboxes, the other
+    being no reminder mail on a Saturday: the 2026 archive's one day without a nudge was a
+    Saturday, and that archive lists no weekly mail, and gives its dates, which state no zone,
+    beside a typical arrival around 9 PM UTC, which it gives as an aggregate and not as any one
+    mail's time; its account, the
+    account's zone and whether it got a weekly mail are not known, and ours is a Saturday only in
+    the account's zone, so the two Saturdays match only if the archive's dates are its
+    recipient's own (inferred from EV-0052, EV-0357, EV-0312; changed on 2026-12-25, Q-086: this
+    gave the one reading). Whether it comes on every Saturday, and whether it goes on after the
+    stop mail, is not read: the inbox held no message beyond the seven at seven more pulls to
+    22:07 EST on 2026-12-25, five days after the stop mail, which does not show that nothing was
+    sent, since the mailbox's domain had by then left the mail service's list, and the second
+    Saturday, 2026-12-26, lies after the last pull (EV-0356; Q-086; changed on 2026-12-25, Q-086:
+    this said it is open). Since 2026-12-25 the simulator's weekly mail is on Saturday at 20:28
+    from the sixth day after the install, each the one mail's value and a stand-in, since one mail
+    on an account that signed up on a Sunday cannot part a fixed weekday from the sixth day after
+    the sign-up (inferred from EV-0312; findings/sim/README.md; changed on 2026-12-25, Q-086).
 - id: N-PRODUCT-ANNOUNCEMENT-EMAIL
   name: Product announcement email
   surfaces: [email]
@@ -799,7 +819,12 @@ notifications:
     /welcome, on two clocks (EV-0314). No watcher ran from 23:20:45 EST on 12-16 to 12-24, and at
     the read of 12-24 none of the three browsers received a push in ten minutes online, which does
     not part a push not sent from one sent and expired, dropped by the push service or delivered
-    later than ten minutes (EV-0315, EV-0316). Which other notification
+    later than ten minutes (EV-0315, EV-0316). Watched from 23:05 EST on 12-24 to 22:14 EST on
+    12-25, none of the three browsers logged a push; the Mac was fully awake and on AC power at
+    17:03:35, the second of the day at which the trial user of 11-30's last push was sent, and
+    through the account's evening, 20:28 to 21:44, and in a dark wake at 17:34:40, the other
+    trial user's. That does not show that nothing was sent: whether Duolingo's server still holds
+    the three subscriptions was not read (EV-0355, EV-0314; added on 2026-12-25, Q-086). Which other notification
     types are sent this way, and to whom, is not known (Q-084, Q-086).
   conditions:
   - The browser has granted the Notification permission.
@@ -818,7 +843,7 @@ notifications:
     subscription removed (EV-0272). The user object also carries a push switch for the practice
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   confidence: confirmed
-  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297, EV-0314, EV-0315, EV-0316]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297, EV-0314, EV-0315, EV-0316, EV-0355]
   open_questions: [Q-084, Q-086]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
