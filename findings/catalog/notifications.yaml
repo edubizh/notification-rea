@@ -11,7 +11,10 @@
 # entry's confidence and EV ids say what rests on which (changed on 2026-12-25, Q-088: this said
 # no notification has been received on any surface yet).
 # Types that public sources name without a surface (leaderboard, friend milestone, Friend Streak
-# nudges) are listed in findings/prior-art.md section 1.9 and get entries once the app is read (P3).
+# nudges) are listed in findings/prior-art.md section 1.9. Since 2026-12-25 (Q-091) each of the 65
+# kinds of push in the Android code has an entry here, named under android_push_kinds, the league
+# and Friend Streak kinds among them (N-LEAGUE-PUSHES, N-FRIEND-STREAK-PUSHES); that an Android
+# kind is the type a public source speaks of is a reading of names.
 version: 1
 notifications:
 - id: N-PRACTICE-REMINDER
@@ -509,12 +512,13 @@ notifications:
     not seen: neither kind was among the 223 deliveries our install received [observed: EV-0352],
     while the count of freezes in the server's payloads to it ran from 2 to 0 (EV-0146). The
     surface in_app, added that day, is the
-    home message for a used freeze (StreakFreezeUsedDialogMessage, EV-0216): it is offered when
-    the user's record holds the flag STREAK_FREEZE_USED among its persistentNotifications; no
-    compiled code that names the flag adds it, and the phone removes it locally and by a request
-    (DELETE /users/{user}/persistent-notifications/{type}) [confirmed: EV-0343]. That the server
-    sets the flag is inferred, and the message's own conditions and words were read in the
-    decompiled tree only [inferred from EV-0343]. The email key the user's record also holds for
+    home message for a used freeze (StreakFreezeUsedDialogMessage, EV-0216): one input of its
+    test is whether the user's record holds the flag STREAK_FREEZE_USED among its
+    persistentNotifications; no compiled code that names the flag adds it, and the phone removes
+    it locally and by a request (DELETE /users/{user}/persistent-notifications/{type})
+    [confirmed: EV-0343]. That the server sets the flag is inferred; the message's other
+    conditions were read in the decompiled tree only, and its words were not read [inferred from
+    EV-0343]. The email key the user's record also holds for
     a used freeze (EV-0224) is not listed as a surface: no such mail was seen.
 - id: N-FREE-STREAK-FREEZE
   name: A free streak freeze at app open
@@ -1178,8 +1182,11 @@ notifications:
     screen's stored time; from a second caller, whose screen was not identified, it is the current
     hour and minute in one call, made when a flag of that caller (it30.f) is set, and the hour
     picked, on the hour, in the other
-    [confirmed: EV-0269]. The stored time's default and the roll to a later date were not read
-    (EV-0269).
+    [confirmed: EV-0269]. For the lesson-end screen both were read on 2026-12-25 (Q-092): its
+    picker starts at the current hour with the minute rounded down to 0 or 30, and the event
+    starts today at the picked time when that is still ahead and tomorrow when it is not
+    [confirmed: EV-0347] (changed that day: this said the stored time's default and the roll to a
+    later date were not read). The screen itself is A-ANDROID-CALENDAR-PROMO.
   conditions:
   - 'The code inserts an event only when both calendar permissions, READ_CALENDAR and WRITE_CALENDAR, are granted [confirmed: EV-0269]; where the app asks for them is not in the registered evidence.'
   - 'Every event row the code writes is marked as having alarms and carries the location www.duolingo.com [confirmed: EV-0215].'
@@ -1198,7 +1205,7 @@ notifications:
   experiments: [momentum_android_calendar_did_my_duolingo]
   psych_levers: [habit_cue_timing]
   confidence: confirmed
-  evidence: [EV-0215, EV-0269, EV-0264, EV-0117, EV-0118, EV-0271, EV-0262]
+  evidence: [EV-0215, EV-0269, EV-0264, EV-0117, EV-0118, EV-0271, EV-0262, EV-0347, EV-0354]
   open_questions: [Q-047]
   notes: >-
     Read in the Android code of 6.106.7 (2508) by one analyst and checked by a second reader in smali.
@@ -1214,8 +1221,9 @@ notifications:
     includes a trial user without a profile, is our reading [inferred from EV-0117, EV-0215,
     EV-0262]. That install's calendar was not read; neither calendar permission was granted in its
     saved dumps [observed: EV-0271]. Unread: the six one-time
-    triggers of the retitle job and any in-app removal path (EV-0215); the stored time's default, one
-    check that runs before the insert and can stop it, and two other callers (EV-0269).
+    triggers of the retitle job and any in-app removal path (EV-0215); one
+    check that runs before the insert and can stop it, and two other callers (EV-0269; of one,
+    only its holder was read since, EV-0354).
 - id: N-APP-ICON-STREAK
   name: App icon and name that change with the streak
   surfaces: [app_icon]

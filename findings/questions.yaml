@@ -3177,9 +3177,71 @@ questions:
   phase: P8
   deliverable: findings/catalog/notifications.yaml
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: >-
+    Answered in one slice, on 2026-12-25, from static reads of 6.106.7 (2508), each made by one
+    analyst and read again in smali by a second reader, who registered it (EV-0341 to EV-0344,
+    EV-0348 to EV-0351, EV-0353), and from one count of our own (EV-0352). No device.
+    (1) Who posts first. The build calls NotificationManager.notify 13 times. Eight calls are in
+    six methods of the app: the common display, the re-post on a remove_and_resend_silent push, a
+    post in the service of the follow buttons, the worker behind "Remind me later", the streak
+    alarm and the local practice reminder; no class of the app posts a foreground-service
+    notification (EV-0348). The common display is built in one place, reached from the push
+    service, from the follow-up worker's stored payload, from a Wi-Fi worker that only a debug
+    view model enqueues, from a debug screen's samples, and from a delayed path that has no sender
+    in the build (EV-0349). So in code that ships one of the 65 kinds has a first poster on the
+    phone: practice, by the local reminder behind flags, which no run saw fire. For the other 64
+    the phone posts only from a payload that names the kind. The lists are confirmed and the
+    conclusion is ours; the second reader checked 12 kinds one by one, early_bird, night_owl,
+    streak_freeze_used and duo_streak_freeze_used among them (EV-0350), and took the others from
+    the lists. Two things were refuted on the way: a delayed display that the finder described
+    (nothing sends to it), and the earlier spec that "Remind me later" re-posts type practice (it
+    re-posts the tapped notification's own type, outside the common display; EV-0351).
+    (2) The catalog. Every one of the 65 kinds now has a type: 20 entries name them under
+    android_push_kinds, 14 of them new (twelve groups of kinds, the phone's own practice
+    reminder, the phone's second posts), and a test holds the list against the notes' table
+    (tests/test_catalog_kinds.py). The catalog has 39 types, and delivery is unknown for one, the
+    Live Activity on iOS. N-EARLY-BIRD-REWARD and N-NIGHT-OWL-REWARD are server_push by the code,
+    and N-STREAK-FREEZE-USED keeps that value, now borne out for the phone's side; no push of the
+    three was received.
+    (3) The friend win-back prompt is, on Android, a sheet on the app's Home whose words and list
+    are the server's kudos drawer. Its button posts a nudge to every listed user, and a second
+    button puts a listed user on a deny list (EV-0341); its delivery is in_app_ui. That the push
+    kind friends_resurrection is what a nudged user receives is inferred (EV-0342;
+    N-FRIEND-WINBACK-NUDGE).
+    (4) The targeted re-send set has 15 kinds; the sixteenth name in the decompiled tree is the
+    class's companion object (EV-0350).
+    (5) The items without a type. The local practice reminder and the phone's second posts have
+    entries of their own, and the "Remind me later" re-post is in the second. The home message
+    for a used freeze is a surface of N-STREAK-FREEZE-USED: one input of its test is a flag of
+    the user's record that no compiled code naming it adds (EV-0343). silent_tracking_push is in
+    N-TECHNICAL-PUSHES.
+    Found on the way: the app holds a lesson-end screen for the Early Bird and Night Owl chests
+    that asks "Turn on reminders so you don’t miss it!" and writes the user's push switch for
+    the reward on either answer (EV-0344, EV-0353). It is the 28th ask,
+    A-ANDROID-SESSION-END-CHEST-REMINDER; no path that shows it to a user was found.
+    What was received: 223 deliveries of six types on one install, four of them among the
+    build's 65 kinds (EV-0352).
+    Limits. One build, read statically; native and reflective code are not covered. The second
+    reader did not read again the re-post branch, the follow service's block or the streak
+    alarm's tag. Not read: what gates the debug screen, the used-freeze message's conditions in
+    smali, and who is shown the chest screen. For the 61 kinds that were not received the code
+    says that a push would be the first post, not that the server sends one. None of this is
+    audited: that is the P8 gate.
+  confidence: inferred
+  evidence:
+  - EV-0341
+  - EV-0342
+  - EV-0343
+  - EV-0344
+  - EV-0348
+  - EV-0349
+  - EV-0350
+  - EV-0351
+  - EV-0352
+  - EV-0353
 - id: Q-092
   question: >-
     What is the calendar promotion on Android: its screens and their copy, who is offered it, and
@@ -3197,6 +3259,52 @@ questions:
   phase: P8
   deliverable: findings/catalog/asks.yaml
   priority: could
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: >-
+    Answered in one slice, on 2026-12-25 (the slice of Q-091), from one static read of 6.106.7
+    (2508) that a second reader read again in smali and registered (EV-0345, EV-0346, EV-0347),
+    and one more read of a second writer (EV-0354). No device: the promotion was not seen on one.
+    The screens: a slide among the lesson-end screens with five steps, an intro, a time picker, a
+    step of the app's own that tells the user to choose "Allow", and a success or a fail step;
+    the gate's checker had listed four, without the intro (EV-0345). The copy: the intro reads
+    "Stay consistent! Set a time to learn each day." with ADD TO CALENDAR in the control arm, and
+    "Make time for learning on your calendar!" with one of four buttons in the other arms of
+    momentum_android_calendar_ykaens_opt_in_copy_change, the test that both installs of
+    2026-12-02 hold (EV-0345, EV-0118).
+    Who is offered it: the phone's own test says yes for an account created at least 7 days
+    before, whose two calendar permissions are not both granted, with the app's requested-flag
+    unset, on a phone where an app takes a calendar insert, and not on an OPPO or realme phone
+    with Android 14 or later; no call of the test, each resolved one hop, reads the notification
+    permission. A second way shows the slide on an interstitial's origin without that test, and
+    the phone posts its answer, a show count, the hours since the last show and the streak's
+    length to a decision route of the server; what the server decides is not in the build
+    (EV-0346).
+    The app's own step: its tracking calls it a fake permission, and "Don't allow" on it goes to
+    the fail step and asks Android for nothing (EV-0345, EV-0347).
+    The call to the writer: the primary button of that step, or its Allow, starts the write,
+    which asks Android for both calendar permissions together and builds the request from the
+    picked time, today if that is still ahead and tomorrow if not; the picker starts at the
+    current hour with the minute rounded down to 0 or 30 (EV-0345, EV-0347). From there the
+    writer is the one already read (EV-0269). No cap and no cool-down is on the phone (EV-0346).
+    So A-ANDROID-CALENDAR-PROMO is confirmed for the code, and all 15 Android asks of the catalog
+    are now observed or confirmed.
+    Corrected on the way by the second reader: "a user asked once is never offered it again"
+    (the requested-flag is written only by a general permission helper that the promotion does
+    not call) and "each show is counted" (the count is written by a view model of a Plus video).
+    What EV-0269 listed as not read, he4.a, is a field and not a method (EV-0345).
+    Still not identified: the titles of the success and the fail step, the order among the
+    lesson-end screens, the server's decision, the second screen that builds the same request
+    (held by a view model beside types named for the notification settings; EV-0354), and who
+    builds a third writer. Not audited: that is the P8 gate.
+  confidence: confirmed
+  evidence:
+  - EV-0116
+  - EV-0118
+  - EV-0215
+  - EV-0269
+  - EV-0345
+  - EV-0346
+  - EV-0347
+  - EV-0354

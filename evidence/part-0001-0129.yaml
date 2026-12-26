@@ -3344,18 +3344,19 @@ evidence:
     pulled as root at 03:11, after the walk, and compared with run B (the install that declined both asks,
     EV-0150). Run A''s experiments.json has 554 entries, 189 eligible, 12 treated. Arms differ between
     the two installs on widget CTA (A arm_2 ''GIVE DUO A HOME'', treated; B control, also treated, ''I''M
-    IN''), onboarding goal labels, streak-alarm sub-tests, calendar opt-in copy, notif_android_notification_preferences_link
-    (A experiment, treated; B not treated), the D1-3 widget continue CTA, and four notif resend/copy tests
-    (A control, B experiment for notif_android_crying_duo_practice_reminder_v2, notif_remove_and_resend_streak_saver_window_android_v2
-    and notif_resend_expire_past_midnight_v2; A backend, B backend_targeted for notif_port_android_remove_resend_to_backend_v2).
-    Server notification settings in the cached user JSON are identical in A and B, practice reminder push
-    and email on, notify time 1020 (17:00), smart reminder time on, streak saver and streak freeze used
-    push on, leaderboards push on, early bird, night owl and energy full push off, xpGoal 10. Prefs differ,
-    notifications_enabled true in A and false in B, and notification_session_end_num_shows absent in A
-    and 1 in B (the key is the session-end ask counter, EV-0153; what wrote B''s 1 was not traced). A
-    has POST_NOTIFICATIONS requested. Amended 2026-12-09 (Q-080): the pull time, run A''s counts, the
-    full experiment keys and the prefs that differ were only in the notes and are added; B''s decline
-    is cited to EV-0150.'
+    IN''), onboarding goal labels, streak-alarm sub-tests, calendar opt-in copy (momentum_android_calendar_ykaens_opt_in_copy_change:
+    A control, B choose_a_time; the name and the two arms added on 2026-12-25 from this entry''s artifact,
+    Q-092), notif_android_notification_preferences_link (A experiment, treated; B not treated), the D1-3
+    widget continue CTA, and four notif resend/copy tests (A control, B experiment for notif_android_crying_duo_practice_reminder_v2,
+    notif_remove_and_resend_streak_saver_window_android_v2 and notif_resend_expire_past_midnight_v2; A
+    backend, B backend_targeted for notif_port_android_remove_resend_to_backend_v2). Server notification
+    settings in the cached user JSON are identical in A and B, practice reminder push and email on, notify
+    time 1020 (17:00), smart reminder time on, streak saver and streak freeze used push on, leaderboards
+    push on, early bird, night owl and energy full push off, xpGoal 10. Prefs differ, notifications_enabled
+    true in A and false in B, and notification_session_end_num_shows absent in A and 1 in B (the key is
+    the session-end ask counter, EV-0153; what wrote B''s 1 was not traced). A has POST_NOTIFICATIONS
+    requested. Amended 2026-12-09 (Q-080): the pull time, run A''s counts, the full experiment keys and
+    the prefs that differ were only in the notes and are added; B''s decline is cited to EV-0150.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q040-runA-accept-20261202/appdata-notes.md
