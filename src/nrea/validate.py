@@ -275,8 +275,16 @@ def validate(paths: RepoPaths, *, check_artifacts: bool = True) -> Report:
     ):
         items = notif_doc["notifications"]
         _dupes(report, "notifications", (n["id"] for n in items))
+        owner: dict[str, str] = {}
         for n in items:
             _check_citations(report, "notifications", n, evidence_kinds, question_ids)
+            for kind in n.get("android_push_kinds", []):
+                if kind in owner:
+                    report.error(
+                        f"notifications: android push kind {kind} is named by "
+                        f"{owner[kind]} and {n['id']}"
+                    )
+                owner.setdefault(kind, n["id"])
 
     if asks_doc is not None and _check_schema(report, "asks", _schema(paths, "prompts"), asks_doc):
         items = asks_doc["asks"]

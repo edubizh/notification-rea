@@ -162,7 +162,7 @@ What the findings hold for a cell that reads "no rule fires" or "no scenario" is
 
 ## What the catalogs hold that the model does not place
 
-The notification catalog (D1) has 25 entries and the ask catalog (D2) has 27. The tables above place 7 and 13 of them. The other 32 are listed here, so that every entry is either placed or named. "no rule" means that the simulator has no rule for the entry. A rule id means that the rule exists and fires in no scenario. Neither says that the product does not send or show the entry. The stages are the catalog's own, where an entry gives them, and the label is the catalog's label for the entry as a whole.
+The notification catalog (D1) has 39 entries and the ask catalog (D2) has 28. The tables above place 7 and 13 of them. The other 47 are listed here, so that every entry is either placed or named. "no rule" means that the simulator has no rule for the entry. A rule id means that the rule exists and fires in no scenario. Neither says that the product does not send or show the entry. The stages are the catalog's own, where an entry gives them, and the label is the catalog's label for the entry as a whole.
 
 | Entry | Catalog | Surfaces or platform | The catalog's stages | The catalog's label | Rules |
 |---|---|---|---|---|---|
@@ -175,7 +175,7 @@ The notification catalog (D1) has 25 entries and the ask catalog (D2) has 27. Th
 | N-WEB-STREAK-NUDGE Streak nudge on the web | D1 | in_app | new_user | confirmed | no rule |
 | N-APP-ICON-BADGE Red dot on the app icon | D1 | badge | not given | confirmed | no rule |
 | N-NEW-FOLLOWER New follower | D1 | email | not given | confirmed | no rule |
-| N-FRIEND-WINBACK-PROMPT Prompt to bring a lapsed friend back | D1 | in_app | churned | published | no rule |
+| N-FRIEND-WINBACK-PROMPT Prompt to bring a lapsed friend back | D1 | in_app | churned | confirmed | no rule |
 | N-YEAR-IN-REVIEW Year in Review | D1 | in_app, email, android_push | any | observed | no rule |
 | N-WELCOME-EMAIL Welcome email | D1 | email | onboarding | observed | no rule |
 | N-FRIEND-ACTIVITY-EMAIL Friend activity email | D1 | email | not given | confirmed | no rule |
@@ -184,6 +184,20 @@ The notification catalog (D1) has 25 entries and the ask catalog (D2) has 27. Th
 | N-SCHOOLS-EMAIL Schools emails | D1 | email | not given | confirmed | no rule |
 | N-CALENDAR-EVENT Duolingo event in the phone's calendar, with alerts, repeating daily by the code (titled "Do my Duolingo" when no title is given) | D1 | local_android | not given | confirmed | no rule |
 | N-IOS-LIVE-ACTIVITY-OFFER Live Activity with a subscription offer (iOS, as reported) | D1 | live_activity | any | published | no rule |
+| N-FRIEND-WINBACK-NUDGE A friend's "come back" nudge to a user who is away (by our reading of the Android code) | D1 | android_push | churned | confirmed | no rule |
+| N-STREAK-EARNBACK Streak earn-back push (Android kind streak_earnback) | D1 | android_push | not given | confirmed | no rule |
+| N-STREAK-GIFT-PUSHES Streak freeze and streak repair gifts between friends (four Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds) | D1 | android_push | lapsed, churned, resurrected | confirmed | no rule |
+| N-FOLLOW-PUSHES Follower and contact pushes (four Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-FRIEND-ACTIVITY-PUSHES Feed, kudos, gift and chess-invite pushes (seven Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-FRIEND-STREAK-PUSHES Friend Streak pushes (five Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-QUEST-EVENT-PUSHES Friends Quest, family quest and weekend event pushes (thirteen Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-LEAGUE-PUSHES League and leaderboard pushes (five Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-SALES-PUSHES Subscription and promotion pushes (six Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-ENERGY-FULL-PUSHES Energy or hearts full again (two Android kinds) | D1 | android_push | not given | confirmed | no rule |
+| N-TECHNICAL-PUSHES Pushes that carry no message of their own (three Android kinds and one type outside the build) | D1 | android_push | any | observed | no rule |
+| N-ANDROID-LOCAL-PRACTICE-REMINDER The phone's own practice reminder (Android, behind local flags) | D1 | local_android | active, streak_at_risk | confirmed | no rule |
+| N-ANDROID-FOLLOW-UP-COPIES The phone's own second post of a push (Android; one hour later, 23:50, and "Remind me later") | D1 | local_android | any | observed | no rule |
 | A-WEB-OS-NOTIF-PERMISSION | D2 | web | not given | confirmed | R-WEB-OS-NOTIF-PERMISSION |
 | A-WEB-HOME-TURN-ON-NOTIFICATIONS | D2 | web | not given | confirmed | no rule |
 | A-WEB-STREAK-GOAL | D2 | web | not given | observed | no rule |
@@ -197,7 +211,8 @@ The notification catalog (D1) has 25 entries and the ask catalog (D2) has 27. Th
 | A-ANDROID-SESSION-END-TURN-ON | D2 | android | not given | confirmed | R-ANDROID-REASK-CONTROL |
 | A-ANDROID-HOME-NOTIF-REMINDER | D2 | android | not given | confirmed | no rule |
 | A-ANDROID-WIDGET-PROMO-NOTIF-OFF | D2 | android | not given | confirmed | no rule |
-| A-ANDROID-CALENDAR-PROMO | D2 | android | not given | inferred | no rule |
+| A-ANDROID-CALENDAR-PROMO | D2 | android | not given | confirmed | no rule |
+| A-ANDROID-SESSION-END-CHEST-REMINDER | D2 | android | not given | confirmed | no rule |
 
 ### Rules that no scenario exercises
 

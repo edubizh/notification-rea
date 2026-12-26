@@ -826,3 +826,376 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/state/key-counts-66.txt
   collected_by: chief
   sha256: 4e19bc22d02baec970d7053508559e70849408e5e40cf5fdc7cc6f3137f38d0b
+- id: EV-0341
+  kind: apk-static
+  title: 'Android 6.106.7: the friend win-back Home sheet draws the kudos drawer''s server strings and
+    nudges every listed user via POST /nudge (smali)'
+  collected: '2026-12-25'
+  source: cu6.<init>, dzg.invoke pswitch_3, KudosDrawer.toString, y0m, beb0, sdb0, mfb0.o/i/p, my60.l/m,
+    y060, lta0.invokeSuspend case 6, feed/c.t/a/r, data/feed/m serializer; strings.xml + public.xml; apktool
+    tree smali-20261225 of base.apk 6.106.7 (2508)
+  summary: 'Read in smali: cu6 binds KudosTrigger FRIENDS_RESURRECTION to HomeMessageType NUDGE_RESURRECTION_OFFER
+    (byte 1; any other byte: the chess pair) and opens UniversalKudosBottomSheet. It is eligible only
+    if the drawer''s events list is non-empty, notificationType == NUDGE_OFFER, triggerType equals the
+    trigger and one boolean from ox1.h(x1g(15)) (unresolved) is true. The drawer comes from GET /kudos/%d/drawer/v2.
+    The sheet''s title (drawer.title), subtitle (drawer.subtitle) and button labels (primaryButtonLabel,
+    kudosSentButtonLabel, secondaryButtonLabel) are the response''s strings, passed to the sheet''s TextViews/JuicyButton
+    (beb0, sdb0, my60). The sheet''s classes reference only 3 string resources: dont_show_name_again,
+    we_wont_show_name_again, undo. The send button tracks SEND_NUDGE on HOME, collects KudosUser ids of
+    every drawer entry and calls FeedRepository.t: POST /nudge with SendNudgeRequest keys userId, nudgeType
+    (hi_come_back, or chess_hi_come_back), targetUserIds (those ids), source friends_resurrection, via,
+    data. DON''T SHOW posts /users/%d/friends-resurrection-nudge/deny-list with the listed user''s id;
+    UNDO sends DELETE .../deny-list/%d. Inferred: the body''s userId is the logged-in user (ox1.e unresolved);
+    that listed users are lapsed friends is a reading of names (resurrection, hi_come_back); the server
+    makes the list. strings.xml: 44 lines match come back/comeback/resurrect, 12 nudge, 40 miss, none
+    tied to the sheet. Read in the code of one build; no device run. Not read: UniversalKudosBottomSheet.J,
+    ox1.h, ox1.e.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/inapp-checked-1-winback-sheet.md
+  sha256: 86793cb1a48a4d5ad752595300240be42727c3d661e5a38b9d454db6bdf4586a
+  collected_by: claim-auditor
+- id: EV-0342
+  kind: apk-static
+  title: 'Android 6.106.7: the friends_resurrection push handler stores a ReceivedChessNudge with the
+    sender''s name for subtype chess_hi_come_back (smali)'
+  collected: '2026-12-25'
+  source: bfs.invokeSuspend ~3470-3560, aht.toString, cat.toString, vsy, xsy, com/duolingo/onboarding/e.invokeSuspend;
+    rg of FRIENDS_RESURRECTION and subtype literals; apktool tree smali-20261225 of base.apk 6.106.7 (2508)
+  summary: 'Read in smali: in bfs, if the payload''s notificationType is FRIENDS_RESURRECTION, the track
+    map''s notification_subtype equals chess_hi_come_back and the payload userId is present, the handler
+    stores vsy = ReceivedChessNudge(receivedAt = now, senderName = payload communication.name) under that
+    userId (keys received_at, sender_name). No other subtype is compared there. com/duolingo/onboarding/e
+    reads the record: present and a flag true -> ChessLearnerStatus CURRENT_COURSE_IS_CHESS, RETURNING_TO_CHESS
+    or NEW_TO_CHESS. Outside the enum, NotificationType.FRIENDS_RESURRECTION is referenced in 2 files
+    only (tjt.<clinit>, bfs); literal friends_resurrection: 3 sites (KudosTrigger, NotificationType, NudgeSource);
+    chess_hi_come_back: bfs and lta0; hi_come_back: lta0 only. Inferred: that this push is what the user
+    named in a /nudge targetUserIds receives (matching literals and the class name; the server''s side
+    is not in this build); that onboarding/e is a returning user''s course picker (class name). Read in
+    the code of one build; no device run. Not read: other readers mky, ory, pgs; the tap route; the flag
+    of onboarding/e.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/inapp-checked-2-winback-push.md
+  sha256: 95a35b17c17e44ebbf6f6b5470a3b0a49fdd3e03d486c97aeccc325dc25e04af
+  collected_by: claim-auditor
+- id: EV-0343
+  kind: apk-static
+  title: 'Android 6.106.7: the used-freeze persistentNotifications flag is only read or removed on the
+    phone; no compiled code that names it adds it (smali)'
+  collected: '2026-12-25'
+  source: PersistentNotification, omv, on70, kq70 (7 sites), brj.a, rnb0.a and recreateQueuedRequestFromDiskVersionless,
+    aaa0 pswitch_3, User constructors, rg of the constant, the type and User.L; apktool tree smali-20261225
+    of base.apk 6.106.7 (2508)
+  summary: 'Read in smali: PersistentNotification has NEW_TREE_CHANGE_V2 and STREAK_FREEZE_USED (StringEnumSerializer
+    omv); the user key is persistentNotifications. on70 passes User.L.contains(STREAK_FREEZE_USED) to
+    kq70.b with other inputs. All 7 kq70 references are followed by brj.a, which removes: rnb0 sends DELETE
+    /users/%d/persistent-notifications/%s (path params userId, notificationType), also on queue replay;
+    aaa0 drops it locally with User.L.minus. Searches: the constant 9 sites in 3 files (enum, kq70 7,
+    on70 1); the type in 12 files; User.L written only in User''s 2 constructors; read in 5 files (2 serializers,
+    User, aaa0 minus, on70 contains); no add found. So: no compiled code that names the constant adds
+    it; it can arrive in the user JSON decoded at run time; that the server sets it is inferred. Inferred
+    from jadx only, not read in smali: kq70.b''s conditions (streak 0 or 5 freezes -> removal; freezes,
+    gems, experiment -> show) and the home message opening StreakFreezeDialogFragment under 2 freezes.
+    Read in the code of one build; no device run. Not read: User constructor callers, h7b0, data/user/h,
+    the dialog''s copy.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/inapp-checked-3-freeze-used-message.md
+  sha256: edd7b988ee5558b169f6c5455be01da05f1252ca5265941d53e7739e74635d66
+  collected_by: claim-auditor
+- id: EV-0344
+  kind: apk-static
+  title: 'Android 6.106.7: the session-end early bird screen writes the user options'' pushEarlyBird or
+    pushNightOwl switch, true on confirm, false on decline (smali)'
+  collected: '2026-12-25'
+  source: hs20 (SessionEndEarlyBirdViewModel handler), UserOptions.x/A/c/toString, serializers jkb0/enb0/data/user/i;
+    strings.xml + public.xml id map; apktool tree smali-20261225 of base.apk 6.106.7 (2508)
+  summary: 'Read in smali: hs20 tracks the click (target, notif_settings) and returns on CONTINUE; CONFIRMED
+    gives true, any other click false. By an EarlyBirdType switch value it builds UserOptions and calls
+    x (value 1) or A (value 2), then launches jer case 0x1a with the options. UserOptions.x fills argument
+    42 of copy method c (mask bit 12), which is field S, labelled pushEarlyBird in toString; A fills argument
+    48 (bit 18), field Y, labelled pushNightOwl. So the screen sets the user options'' push switch for
+    early bird or night owl. No NotificationManager, AlarmManager, WorkManager, enqueue or notify reference
+    in hs20 (rg count 0). Inferred: that the JSON key sent equals the toString label (keys pushEarlyBird/pushNightOwl
+    exist in the serializers, not tied by index); that value 1 is early bird (names). Strings: 19 names
+    contain early_bird or night_owl (10 debug, chest, reward, shop copy: 6:00am-noon, 6:00pm-midnight);
+    the screen''s fragment, hs20 and ClickedSetting reference 0 string ids, so none is tied to the screen.
+    Read in the code of one build; no device run. Not read: jer case 0x1a (route and method of the write),
+    the screen''s own copy, where and when the screen is queued, EarlyBirdType values.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/inapp-checked-4-earlybird-optin.md
+  sha256: 2082a4b8b9edbb39f8631d5b59f03807f7db8ee1db597fbde8f75f28d905fdaf
+  collected_by: claim-auditor
+- id: EV-0345
+  kind: apk-static
+  title: 'Android calendar promotion screens: five steps, copy test copy, the app''s own Allow step before
+    Android''s calendar request, outcomes'
+  collected: '2026-12-25'
+  source: 'smali: Step.<clinit>; mg4.m(eg4), mg4.l; x82.y; jg4.<clinit>; lg4.invokeSuspend ~280-445; vl8.e
+    ~6255-6290, ~6590; kg4 200-341, 446; c42 1994; jf4.a; ia2.v 3520 (he4.a); R public.xml and strings.xml;
+    apktool tree smali-20261225 of base.apk 6.106.7 (2508)'
+  summary: 'Read in the code of one build; no device run. Read in smali: Step has five values, CALENDAR_INTRO,
+    TIME_PICKER, PERMISSION_PROMPT, SUCCESS, FAIL. The view model''s step machine (mg4.m) moves INTRO
+    -> TIME_PICKER -> PERMISSION_PROMPT (the app''s own ''Choose Allow'' step) and launches the write,
+    which requests READ_CALENDAR and WRITE_CALENDAR together (c42 -> jf4), only from the primary button
+    on PERMISSION_PROMPT or the app''s own Allow event. The app''s own Don''t allow sets reason fake_permission_denied,
+    goes to FAIL and requests nothing from Android; it touches no stored permission state (0 references
+    in 13 calendar files). On FAIL, TRY AGAIN returns to the intro; MAYBE LATER (intro and FAIL only)
+    exits. Write outcomes: SUCCESS, or FAIL with os_permission_denied, no_writable_calendar, invalid_request
+    or the error. Copy, ids tied in public.xml: intro title ''Stay consistent! Set a time to learn each
+    day.'' (control or no arm) or ''Make time for learning on your calendar!''; intro button ADD TO CALENDAR,
+    SET IT UP, SIGN ME UP, CHOOSE A TIME or I’M IN by arm of momentum_android_calendar_ykaens_opt_in_copy_change;
+    CONTINUE, TRY AGAIN; the permission step shows ''We will only access and manage calendar events created
+    by Duolingo.'' he4.a is a field holding com.duolingo.data.calendar.event.c, not a method. Inferred:
+    which step gets which speech bubble (array not traced); that the UI emits Allow only on the permission
+    step. Not read: SUCCESS/FAIL titles (only in two static maps of ny0), the picker, he4.c''s grant check,
+    c.b.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/calendar-checked-1-screens.md
+  sha256: 4405124d2b69c125947f54870e30affa12a33b9f127374279500447db49fefe4
+  collected_by: claim-auditor
+- id: EV-0346
+  kind: apk-static
+  title: 'Android calendar promotion gate: ia2.v tests, 7-day account age, has_requested flag not set
+    by the promo, mw2 and server-chosen paths, no client cap'
+  collected: '2026-12-25'
+  source: 'smali: ia2.v 3513-3791; User.J and K0; c.k, c.l, fp00.u; ve4.a, bbb.b, v980.k0; skv, flv, gpn
+    4040-4126, ff3, wjt case 1, zkv.b; jf4, wt.onActivityResult; mw2.a/b case 1; c5.a; i730 ~280-300;
+    chc.a; ec20; mf4; bf4.a/b; cf4; df4 2400; hcw; apktool tree smali-20261225 of base.apk 6.106.7 (2508)'
+  summary: 'Read in the code of one build; no device run. Read in smali: ia2.v returns FALSE if both calendar
+    permissions are granted; if the stored flag has_requested_<permission> is true for either; if no activity
+    resolves ACTION_INSERT on CalendarContract.Events; if Build.MANUFACTURER is OPPO or realme (ignoring
+    case) and SDK_INT >= 34; otherwise it returns NOT User.J(7): TRUE only when the account''s creationDate
+    is at least 7 x 86,400,000 ms before the clock''s now (3 days old: FALSE; 10 days: TRUE). The has_requested
+    flag is written only by zkv.b, the generic permission helper; the promotion''s own request (jf4, c42,
+    kg4, mg4) never calls it, so this test does not exclude a user because the promotion asked before.
+    No call in ia2.v reads the notification permission (calls resolved one hop). Two ways onto the pager:
+    provider mw2 shows the slide when ia2.v is TRUE, with no other test, unless the Plus interstitial
+    is the calendar one; i730 shows it when the Plus interstitial''s backend origin is INTERSTITIAL_CALENDAR_PROMO,
+    without running ia2.v. The client POSTs /plus-promotions/ml-predictions/centralized-decision with
+    isEligibleForCalendarPromo, lifetimeShowCount, hoursSinceLastShow, streakLength. The count and time
+    are written by bf4.b from a Plus video view model (kcw), not by the calendar classes; no reader compares
+    them with a constant: no client cap or cool-down. Inferred: the clock is the device clock (wv7; binding
+    not read). Not read: screens that call zkv.b with calendar permissions, provider ordering, the server''s
+    decision.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/calendar-checked-2-gate.md
+  sha256: 3dc5533dcfd21ee555f0fe88945a85822c647435b70228e4585912fa8ff42dab
+  collected_by: claim-auditor
+- id: EV-0347
+  kind: apk-static
+  title: 'Android calendar promotion writer and telemetry: picker default, start today or tomorrow, buildEventRequest
+    call, calendar_* event names'
+  collected: '2026-12-25'
+  source: 'smali: tg4.b, tg4.c; kotlinx DatePeriod.<init>()V; kg4 case 2 200-245, 536-546; rb4 1143-1196;
+    ug4 50-120; ue4 strings; mg4.m dg4 case; lt30 598, 902; s8w 1123; gj case 5 2149-2188; StreakAlarmRingActivity
+    478-480; apktool tree smali-20261225 of base.apk 6.106.7 (2508)'
+  summary: 'Read in the code of one build; no device run. Read in smali: the picker''s default is now''s
+    hour with the minute rounded down to 0 or 30; the start of the event is today at the chosen time if
+    that is after now, else tomorrow (DatePeriod() is months 0, days 1). kg4 case 2 calls buildEventRequest(tg4.c(chosen
+    time), null) and hands the request to rb4 with a Long of 3000 and the requester kg4 case 1, which
+    reaches he4.c. kg4 logs calendar_os_permission_result with result allow when every value of Android''s
+    answer is true, else deny. Event names read in ug4: calendar_time_picker_shown, calendar_time_picker_tap,
+    calendar_fake_permission_shown, calendar_fake_permission_tap, calendar_os_permission_shown, calendar_os_permission_result,
+    calendar_set_up_exit, calendar_set_up_complete_shown, calendar_failure_screen_shown; ue4 holds the
+    keys default_time, selected_time, target, reason (back, complete, error, promo_skipped), error_reason,
+    via, session_end_screen_name. The finder''s calendar_promo_shown and calendar_promo_tap were not re-read.
+    Inferred: selected_time is the second key of calendar_time_picker_tap. Other writers: lt30 calls buildEventRequest
+    twice and is built only by a DI factory (s8w); its screen is not identified. gj case 5 calls he4.c
+    with a request built directly, yc4(127, null, null, null); StreakAlarmRingActivity builds gj case
+    22, a different case, so no read shows the streak alarm screen writing a calendar event. Not read:
+    c.b, the picker''s range, the tracker''s transport.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/calendar-checked-3-writer-telemetry.md
+  sha256: d76818d6d0b0509c43494216dcfb262d01382ce396dd01dc4689f9b4a618a143
+  collected_by: claim-auditor
+- id: EV-0348
+  kind: apk-static
+  title: 'Android 6.106.7: the 13 NotificationManager.notify invokes by owner; 8 in 6 app methods; no
+    app ForegroundInfo; Xiaomi badger unreferenced'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): djt.invoke, ojt.invokeSuspend, NotificationIntentService.onHandleIntent,
+    DelayedReminderWorker.doWork, StreakAlarmReceiver.c, lfo.e, qma.i, dyi.f, s990.e, XiaomiHomeBadger.b,
+    zzemc.zzj, SystemForegroundService, gdg, h250'
+  summary: 'Read in smali of one build; no device run. rg over all ten smali folders: 13 invokes of NotificationManager.notify
+    in 11 files (3 of notify(int,Notification), 10 of notify(String,int,Notification)); notifyAsUser 0;
+    Service.startForeground 2, both in androidx SystemForegroundService. App sites: 8 invokes in 6 methods:
+    djt.invoke (2, the common display), ojt.invokeSuspend, NotificationIntentService.onHandleIntent, DelayedReminderWorker.doWork
+    (2), StreakAlarmReceiver.c, lfo.e. Library sites: Firebase Messaging qma.i, Play services dyi.f, androidx
+    WorkManager s990.e, XiaomiHomeBadger.b, Google ads zzemc.zzj. WorkManager ForegroundInfo (gdg) is
+    constructed only in androidx s990 (2); setForegroundAsync only inside androidx CoroutineWorker/RxWorker,
+    with 0 app callers: no app class posts a foreground notification. XiaomiHomeBadger builds its own
+    notification (only when the manufacturer is Xiaomi) and no other class names it (0). None of the 13
+    sits in a wrapper that takes a caller''s Notification except s990, fed only by ForegroundInfo. Not
+    re-read: ojt''s branch, the FOLLOWERS block, StreakAlarmReceiver''s tag and channel, the callers of
+    dyi.f and zzemc.zzj. Native and reflective code not covered.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/posters-checked-1-post-sites.md
+  sha256: f1d219af7251ea572d6f2ea12e5cf38b4919663215038f265bb01f9b0ae707aa
+  collected_by: claim-auditor
+- id: EV-0349
+  kind: apk-static
+  title: 'Android 6.106.7: ways to the common display; the Wifi worker posts its own practice payload
+    (debug enqueue only); the delayed receiver has no sender'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): tjt.s, tjt.t (7445, 7605), djt, gra0.a,
+    FcmIntentService.c, FollowUpNotificationWorker, TriggeredNotificationWifiWorker.<clinit>/doWork, yqa0.invoke,
+    rm10, lga.invoke, both TriggeredNotificationDelayedBroadcastReceiver classes, DuoApp.onCreate; jadx-rebuilt
+    AndroidManifest.xml'
+  summary: 'Read in smali of one build; no device run. djt (the common display) is constructed once, in
+    tjt.t (tjt.smali:7445). tjt.t has 2 callers: tjt.s and gra0.a (gra0.smali:870). tjt.s has 6: FcmIntentService.c
+    (the FCM data map), FollowUpNotificationWorker, TriggeredNotificationWifiWorker, and rm10 (3 branches
+    of the TriggerNotificationDebugActivity view model cra0; branch 0 passes eht''s sample map). TriggeredNotificationWifiWorker
+    builds its own static payload {type: practice, should_drop_notification: true, notification_show_trigger:
+    WIFI} and passes it to tjt.s when on wifi and a y3e check passes; its only compiled enqueuer is yqa0,
+    a lambda of cra0 (input min_connected 0, UNMETERED, expedited). TriggerNotificationDebugActivity is
+    declared with no exported attribute and no intent-filter; its one launcher is lga :pswitch_7, a branch
+    of the debug router com.duolingo.debug.r0; the gate to that router was not read. TriggeredNotificationDelayedWorker
+    is enqueued only by TriggeredNotificationDelayedBroadcastReceiver, and no code in this build sends
+    to it: its action and extra names occur only in the receiver; the one outside reference is a legacy
+    forwarder class. The finder''s ''tjt.smali:7605 stores serialized_message for the receiver'' is refuted:
+    7605 copies notification_show_trigger into a SHOWN tracking event. Inferred: the delayed path only
+    runs on intents an earlier build placed. Not read: tjt.t''s handling of should_drop_notification,
+    gra0''s drops, the debug-menu gate.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/posters-checked-2-display-callers.md
+  sha256: d804484b7b9391c33683306bf92e93d63c673d841ab5c9e92bd27058608dac4f
+  collected_by: claim-auditor
+- id: EV-0350
+  kind: apk-static
+  title: 'Android 6.106.7: 192 refs to NotificationType constants, 5 kinds unreferenced, yg90 has 15,
+    string-to-type lookups, four named kinds by role'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): NotificationType, cjt.a and its 4 callers
+    (dkt.b, tjt.t, aht.<init>, yg90.a), fjt/mjt/z9t values(), yg90.<clinit>, eem.p, ijm.Z, z9t, eht.<clinit>;
+    posters-refs.tsv'
+  summary: 'Read in smali of one build; no device run. The enum has 66 constants (65 kinds and DEFAULT).
+    Outside the enum, 192 sget-object references in 23 files (the finder''s refs file matches; 10 sampled
+    rows match the smali). COMEBACK_BOOST, ENERGY_FULL, HEALTH_FULL, NYP_LIVE_ACTIVITY and REMOVE_AND_RESEND_NOTIFICATION
+    have 0. The re-send set yg90 has 15 members (a 16th match is NotificationType.Companion). Strings
+    become types through cjt.a (4 callers: dkt.b, tjt.t, aht.<init> on the payload''s type, yg90.a; unknown
+    gives DEFAULT); values() in fjt, mjt, z9t; valueOf 0. early_bird and night_owl are referenced only
+    in eem.p and ijm.Z (routing compares); duo_streak_freeze_used only in yg90 and the z9t channel map;
+    streak_freeze_used in eem.p, ijm.Z, yg90, z9t. As const-string, early_bird occurs once elsewhere (RewardContext),
+    night_owl and duo_streak_freeze_used 0, streak_freeze_used in eht (debug sample payloads), GemsIapPlacement
+    and NotificationSetting. So no compiled code builds early_bird, night_owl or duo_streak_freeze_used
+    except from a payload naming them; streak_freeze_used also from eht''s debug sample, posted by the
+    debug view model. Inferred: unreferenced kinds are shown through the generic path (aht -> cjt.a ->
+    tjt.t -> djt); tjt.t''s default branch was not read. Unchecked rows of the 65-row table are listed
+    in the artifact.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/posters-checked-3-kind-references.md
+  sha256: 99bd75c88db06ac5de0f83d34fc0d46a65709de3fddc1fbc5238b2c1cf574718
+  collected_by: claim-auditor
+- id: EV-0351
+  kind: apk-static
+  title: 'Android 6.106.7: remind-me-later re-posts the tapped type itself, outside the common display;
+    lfo.e posts tag practice; resurrection worker only stores'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): kym.N, tjt.b (1059), rpp.p, f0n.H, dyr.e,
+    NotificationIntentService.onHandleIntent (REMIND_LATER, PRACTICE_ALARM), DelayedReminderWorker.doWork,
+    lfo.e, kfo, k7o, x89.invokeSuspend :pswitch_6'
+  summary: 'Read in smali of one build; no device run. The remind-later button intent (kym.N) carries
+    the tapped payload''s own type (aht.a). PRACTICE_REMIND_ME_LATER is used once (tjt.b): its backend
+    id becomes the notification_type extra of the NotificationIntentServiceProxy wrapper around that intent
+    (via rpp.p, f0n.H, dyr.e), not the type of any posted notification. On REMIND_LATER, NotificationIntentService
+    enqueues DelayedReminderWorker with Duration.ofHours(1) (the only enqueuer). The worker posts the
+    input type (default practice) under the input tag (default practice), id 0, then a summary with id
+    -1, with NotificationManager.notify itself; it never calls tjt.s or tjt.t, so it does not pass the
+    common display. lfo.e builds a PRACTICE payload and posts it under tag practice (read in smali); the
+    id is jadx''s 0 (inferred: register not resolved); it re-arms an alarm at +86,400,000 ms. lfo.e has
+    2 callers (kfo, k7o); the PRACTICE_ALARM route was not closed in smali. This fits EV-0080 and EV-0085.
+    ContinuousResurrectionWorker''s branch x89 :pswitch_6 makes 0 calls to AlarmManager, NotificationManager,
+    WorkManager or tjt; it writes an Instant and a string to a per-user store. Not read: ojt (remove_and_resend),
+    tjt.q, the channels, the store readers.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/posters-checked-4-local-reposts.md
+  sha256: 44354a6bbd0812fa310645b23959a71ee488a24ab083e9a80a59f9ca1ad6bc1b
+  collected_by: claim-auditor
+- id: EV-0352
+  kind: device-observation
+  title: 'Push types over the 223 deliveries of seven reads of real sends on one install: six types, four
+    of them among the build''s 65 kinds (Q-091)'
+  collected: '2026-12-25'
+  source: duo-root (Android 13), the yes install of Q-040 run A; the hook files of the run folders q043-harvest-20261203a,
+    q055-reconnect-20261206, q058-reconnect-20261209, q059-reconnect-20261212, q083-reconnect-20261215,
+    q083-read2-20261216 and q087-reconnect-20261225, read with scripts/harvest-events.py and counted from
+    its DELIVERY lines by the chief on 2026-12-25
+  summary: 'A count, not a new observation: the type of every delivery that ONE Android install (a trial
+    user who did one lesson on 2026-12-02 and one open without a lesson on 2026-12-15) received from Duolingo''s
+    server in the seven reads of real sends, 223 deliveries in all (16, 53, 64, 7, 3, 14 and 66 by run,
+    the same runs and totals as EV-0340). By type over all seven: practice 179, streak_saver 13, passive_aggressive
+    12, remove_and_resend_silent 12, silent_tracking_push 5, year_in_review 2. So six type strings were
+    received. Four are among the 65 kinds the build names (practice, streak_saver, passive_aggressive,
+    remove_and_resend_silent; the list of kinds is EV-0069) and two are not in the build (year_in_review,
+    silent_tracking_push). None of the build''s other 61 kinds is the type of any of the 223 deliveries.
+    A delivery is one message handed over by Firebase, so a push received six times counts six. Limits:
+    one install of one user who stayed away, so nothing here bears on what a user who practices, has friends,
+    or pays is sent; what was received, not what was sent; a message whose lifetime is shorter than a
+    gap between reads can have expired unseen; the offline runs that delivered payloads of our own are
+    not in these seven; the reader replaces ids and the count reads its printed lines.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/types-over-seven-reads.txt
+  sha256: 1600349a4c0d4b70e05d1c7aaf10ec73e83af4d5981249040b5916c36edc7753
+  collected_by: chief
+- id: EV-0353
+  kind: apk-static
+  title: 'Android 6.106.7: the session-end early bird / night owl screen''s copy, variants, buttons and
+    settings redirect; p730.M does not queue it (smali)'
+  collected: '2026-12-25'
+  source: p730.M and its 3 calls in p730.m; ko10 0xd; ujt; p220 apply pswitch_8; ln20 sswitch_8; am20;
+    kow i/k; es20; fs20; oi20 0x13; tjt.r; qqc.a; jer.m; grc.c; arc; aqa 9/0xa; wqc; maps ds20 gs20 rqc
+    brc pqc; public.xml, strings.xml, plurals.xml; apktool tree smali-20261225 of base.apk 6.106.7 (2508)
+  summary: 'Read in smali. Screen (hs20): title Early Bird Chest / Night Owl Chest, pill {num}h, body
+    by one stored flag per type (has_set_early_bird_notifications / has_set_night_owl_notifications):
+    false -> ''Your chest unlocks in {num} hours, and must be claimed before midnight [night owl: before
+    noon tomorrow]. Turn on reminders so you don''t miss it!'' with primary ''Turn on reminders'' (CONFIRMED)
+    and secondary ''Continue without reminders'' (DECLINED); true -> ''... Claim it in the shop before
+    midnight! [noon tomorrow!]'' and one CONTINUE. The push switch does not pick the variant. Both answers
+    write pushEarlyBird/pushNightOwl (EV-0344) and set the has_set key true (grc.c -> arc -> aqa 9/0xa),
+    so the opt-in is not built again after a decline. Chest unlock (qqc.a): early bird 18:00 same day,
+    night owl 06:00 next day. p730.M: needs y2u.c >= 12; early bird if 6<=hour<=11, night owl if 18<=hour<=23,
+    and that type''s stored shown date before the session-end date; redirect = flag false AND areNotificationsEnabled
+    false. With redirect, CONFIRMED still writes the switch, then starts android.settings.APP_NOTIFICATION_SETTINGS
+    (fallback APPLICATION_DETAILS_SETTINGS) and ends the session-end flow. M builds the slide but passes
+    it only to a coroutine that records the shown date (grc.e, inferred); it adds it to no list; 5 constructions
+    in the tree (a2y debug 4, p730 1): no production path that queues the screen was found. Inferred:
+    what y2u.c counts, button-to-view binding. Not read: ntb0.b route, EarlyBirdType, dj1, the ZonedDateTime
+    source. Read in the code of one build; no device run.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/gaps-checked-1-earlybird-screen.md
+  sha256: d6486856bc07398df53cbbd302e343a2d62d48bbcc74341bd65fba7e6a324c01
+  collected_by: claim-auditor
+- id: EV-0354
+  kind: apk-static
+  title: 'Android 6.106.7: lt30 (holds a CalendarEventRequestBuilder) is held by a040, a settings view
+    model; streak_saver_alarm_toggle is tracking (smali)'
+  collected: '2026-12-25'
+  source: a040 fields and argument_screen; lt30 fields and d; mz30 182-233; ht30 48; rg counts; apktool
+    tree smali-20261225 of base.apk 6.106.7 (2508)
+  summary: 'Read in smali: a040 holds lt30 (field d), ExperimentsRepository, i740 (field k) and a SettingsNotificationsScreen
+    (field n) and reads argument_screen. lt30 holds Context, a clock, a CalendarEventRequestBuilder and
+    a mutex; lt30.d(boolean) takes the mutex and calls lt30.e (not read). In mz30 one branch calls i740.d(''streak_saver_alarm_toggle'',
+    value, map, SettingsChangeSource.SETTINGS); another case calls lt30.d(value): the string is a tracked
+    settings-change name, not an argument of lt30. Counts: Llt30;->d( 2 sites (mz30, ht30); the string
+    1 site (mz30); CalendarContract|content://com.android.calendar|ACTION_INSERT in lt30.smali 0. Inferred
+    from type names only: a040 is a notifications-settings screen with a streak-saver alarm toggle, and
+    lt30 writes a calendar event. Not identified: the screen class, its copy, how it is reached, whether
+    it is Q-092''s calendar promotion. Not re-read: sg4, rk3, c10. Read in the code of one build; no device
+    run.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/gaps-checked-2-calendar-second-writer.md
+  sha256: 853e638ba185d1460e0bbb5c3ec02a85f9c99623e288d287bf50e9819d632aae
+  collected_by: claim-auditor

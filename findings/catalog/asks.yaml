@@ -982,31 +982,135 @@ asks:
   platform: android
   asks_for: other
   moment: >-
-    Not read. By the code, every new event request the app builds repeats daily, with alerts
-    (N-CALENDAR-EVENT); the one built through buildEventRequest, whose callers are the screen at a
-    lesson's end (kg4, with a time from that screen's state) and a second caller whose screen was not
-    identified, lasts 15 minutes with an alert 30 minutes before, and the writer inserts a new event
-    only when READ_CALENDAR and WRITE_CALENDAR are both granted [confirmed: EV-0269, EV-0215]; two other
-    callers were not identified (EV-0269), and whether this ask is one of those screens was not read.
-    Both installs walked on 2026-12-02 hold a calendar opt-in copy test in their stored experiments, in
-    different arms [observed: EV-0118]; that this build therefore carries a calendar opt-in, and that
-    the test is this ask's, is inferred [inferred from EV-0118]. The onboarding walk that accepted
-    every ask met no calendar ask [observed: EV-0116].
+    By the code of 6.106.7 (2508), a slide among the screens at a lesson's end (CalendarEventPromotion)
+    with five steps of its own: an intro, a time picker, a step of the app's own that tells the user
+    to choose "Allow", and then a success or a fail step [confirmed: EV-0345]. The code shows the
+    slide in two ways. A provider on the phone shows it when the phone's own test finds the user
+    eligible (the preconditions below), with no other test in that provider, unless the interstitial
+    the code calls a Plus promotion is already the calendar one. And the lesson-end code shows it
+    when that interstitial has the origin INTERSTITIAL_CALENDAR_PROMO, in a class the code names
+    Backend, and the condition of another promotion that it checks first does not hold, without
+    running the phone's test [confirmed: EV-0346]. The phone posts its test's answer,
+    a show count, the hours since the last show and the streak's length to a decision route of
+    Duolingo's server (/plus-promotions/ml-predictions/centralized-decision) [confirmed: EV-0346];
+    that the origin is the server's answer to that request is our reading, what the server decides is
+    not in the build, and the order among the lesson-end screens was not read [inferred from
+    EV-0346]. No install of the project met the slide. The one walk that accepted every ask was a
+    new account's first lessons, and it met no calendar ask [observed: EV-0116], which fits the
+    seven days of the phone's test [inferred from EV-0116, EV-0346].
   preconditions:
-  - 'The code inserts the event only when both calendar permissions are granted [confirmed: EV-0269], so an ask for them is expected before the first event [inferred from EV-0269]; where the app asks was not read.'
+  - 'The phone''s test answers no when both calendar permissions are already granted, when the app''s stored flag that a permission was requested is set for either of the two, when no app on the phone takes a calendar insert, and on an OPPO or realme phone with Android 14 or later [confirmed: EV-0346].'
+  - 'Otherwise it answers yes only when the account was created at least 7 days (7 times 86,400,000 ms) before the clock''s now: no for an account 3 days old, yes for one 10 days old [confirmed: EV-0346]. That the clock is the device''s is inferred [inferred from EV-0346].'
+  - 'No call of the test, each resolved one hop, reads the notification permission: by the code read the slide is offered whether notifications are on or off [confirmed: EV-0346].'
+  - 'The requested-flag is written only by the app''s general permission helper, which the promotion''s own request never calls, so the test does not exclude a user because this promotion asked before [confirmed: EV-0346]. Which screens call that helper with the calendar permissions was not read (EV-0346).'
+  - 'The code inserts the event only when both calendar permissions are granted [confirmed: EV-0269].'
+  ui_copy:
+  - 'Intro, in the control arm or with no arm: "Stay consistent! Set a time to learn each day." / ADD TO CALENDAR / MAYBE LATER [confirmed: EV-0345]'
+  - 'Intro, in the four other arms of momentum_android_calendar_ykaens_opt_in_copy_change: "Make time for learning on your calendar!" with the button SET IT UP, SIGN ME UP, CHOOSE A TIME or I’M IN [confirmed: EV-0345]'
+  - 'Time picker: "Pick a time for your daily lesson." / CONTINUE (the strings are confirmed; which step shows which speech bubble is inferred) [EV-0345]'
+  - 'The app''s own permission step: "Got it! Choose “Allow” and I’ll set that up for you." and "We will only access and manage calendar events created by Duolingo." / CONTINUE (the same split) [EV-0345]'
+  - 'Fail: TRY AGAIN / MAYBE LATER [confirmed: EV-0345]. The titles of the success and the fail step were not read (EV-0345).'
   on_accept: >-
-    By our reading, the event of N-CALENDAR-EVENT is written, titled "Do my Duolingo" when no title is
-    given [inferred from EV-0215]. The link from this ask to the writer was not traced. That a
-    calendar app which receives the broadcast, and not Duolingo, posts the event's alerts is our reading [inferred from EV-0264,
-    EV-0269].
+    The primary button of the app's own permission step, or that step's Allow, starts the write: the
+    code asks Android for READ_CALENDAR and WRITE_CALENDAR together and builds the event request from
+    the picked time, starting today when that time is still ahead and tomorrow when it is not
+    [confirmed: EV-0345, EV-0347]. The picker starts at the current hour with the minute rounded down
+    to 0 or 30, so not at the reminder time of the notification settings [confirmed: EV-0347]. The
+    request repeats daily, lasts 15 minutes and carries an alert 30 minutes before, and the writer
+    inserts it only when both permissions are granted (N-CALENDAR-EVENT) [confirmed: EV-0269]; with
+    no title given the event is titled "Do my Duolingo" [confirmed: EV-0215]. A write that succeeds
+    leads to the success step, and any other outcome to the fail step with a reason the code logs:
+    os_permission_denied, no_writable_calendar, invalid_request or the error's text [confirmed:
+    EV-0345]. That a calendar app which receives the reminder broadcast, and not Duolingo, posts the
+    event's alerts is our reading [inferred from EV-0264, EV-0269].
+  on_decline: >-
+    MAYBE LATER, on the intro and on the fail step, leaves the slide. "Don't allow" on the app's own
+    permission step goes to the fail step with the reason fake_permission_denied, asks Android for
+    nothing and touches no stored permission state, and TRY AGAIN on the fail step returns to the
+    intro [confirmed: EV-0345]. An answer of Android's dialog in which not every permission is
+    granted is logged as deny [confirmed: EV-0347], and one outcome of the write leads to the fail
+    step with the reason os_permission_denied [confirmed: EV-0345]; that this outcome is the denied
+    dialog is read from the reason's name [inferred from EV-0345].
+  reask_policy: >-
+    No cap and no cool-down on the phone, by the code read. The show count and the time of the last
+    show that the phone sends to the server are written by a view model of a Plus video, not by the
+    calendar classes, and no code that reads them compares them with a constant [confirmed:
+    EV-0346]. A no on the app's own step asks Android for nothing, so it leaves the phone's test as
+    it was; and the requested-flag that the test reads is not set by this promotion's own request, so
+    by the lines read a denial in Android's dialog leaves it as it was too [confirmed: EV-0345,
+    EV-0346]. Whether Duolingo's server limits how often the slide comes is not in the build.
   leads_to: [N-CALENDAR-EVENT]
-  psych_levers: [a reminder surface outside the app's notification settings, a daily time cue in the user's own calendar]
-  confidence: inferred
-  evidence: [EV-0215, EV-0269, EV-0264, EV-0116, EV-0118]
+  psych_levers: [a reminder surface outside the app's notification settings, a daily time cue in the user's own calendar, a step of the app's own before Android's dialog where a no costs no system ask, commitment to a self-chosen time]
+  confidence: confirmed
+  evidence: [EV-0345, EV-0346, EV-0347, EV-0354, EV-0215, EV-0269, EV-0264, EV-0116, EV-0118]
   open_questions: [Q-047, Q-092]
   notes: >-
-    A placeholder: the promotion's screen and its steps are not registered, and Q-092, registered
-    at the P4 gate on 2026-12-25, takes them. Until then the entry says what the code builds and writes [confirmed:
-    EV-0269, EV-0215] and that the two installs of 2026-12-02 hold a calendar opt-in copy test
-    [observed: EV-0118]; that the test and the code's request belong to this ask is inferred [inferred
-    from EV-0118, EV-0269].
+    Read in the code of 6.106.7 (2508) by one analyst and read again in smali by a second reader, who
+    registered it (Q-092, 2026-12-25). It was not seen on a device, so the label confirmed covers the
+    code; until that read this entry was a placeholder labelled inferred. The code's own tracking
+    calls the app's permission step a fake permission (calendar_fake_permission_shown,
+    calendar_fake_permission_tap) and Android's dialog the OS permission
+    (calendar_os_permission_shown, calendar_os_permission_result) [confirmed: EV-0347]; what the
+    app's step looks like on screen was not read. The copy test is
+    momentum_android_calendar_ykaens_opt_in_copy_change, whose arms change the intro's title and
+    button [confirmed: EV-0345]. The stored experiments of both installs walked on 2026-12-02 hold
+    that test, one in control and one in choose_a_time [observed: EV-0118]. By the code read the
+    slide is offered whether notifications are on or off, to accounts a week old or older [confirmed:
+    EV-0346], and what it sets up is a daily alert in the user's own calendar, which the app's
+    notification settings do not govern [inferred from EV-0215, EV-0264, EV-0269]. Still not read:
+    the titles of the success and the fail step; the second screen that builds the same request
+    (lt30, built only by a factory); who builds a third writer (gj, case 5; the streak alarm's screen
+    builds another case of that class, so no read shows that screen writing an event) [confirmed:
+    EV-0347 for what was read]; the order among the lesson-end screens; and which screens call the
+    general permission helper with the calendar permissions (EV-0346). Of lt30 one more thing was
+    read: it is held by a view model that also holds a type named for the notification settings
+    screen and tracks a setting named streak_saver_alarm_toggle [confirmed: EV-0354]; that this is
+    a settings screen is read from those names, and the screen itself is not identified.
+- id: A-ANDROID-SESSION-END-CHEST-REMINDER
+  platform: android
+  asks_for: other
+  moment: >-
+    By the code of 6.106.7 (2508), a screen at a lesson's end for the Early Bird or the Night Owl
+    chest. The method that builds it needs a count of at least 12 (what is counted was not read), a
+    lesson's end between 6:00 and 11:59 for the early bird or between 18:00 and 23:59 for the night
+    owl, and a stored shown date of that type that is before that day [confirmed: EV-0353]. How the
+    built screen gets among the lesson-end screens was not found: the method hands it only to a
+    routine that, by our reading, records the shown date, and the four other places that build it
+    are in a debug class [confirmed: EV-0353 for the constructions; the reading inferred]. So who sees
+    it, and whether anyone does in this build, is not known. It was not seen on a device; no
+    install of the project did more than one lesson (the walks of Q-040).
+  preconditions:
+  - 'The form that asks is built while a stored flag of the type (has_set_early_bird_notifications or has_set_night_owl_notifications) is false. The user''s push switch does not pick the form [confirmed: EV-0353].'
+  ui_copy:
+  - 'Title: "Early Bird Chest" or "Night Owl Chest", above a pill "{num}h" [confirmed: EV-0353]'
+  - 'The form that asks: "Your chest unlocks in {num} hours, and must be claimed before midnight. Turn on reminders so you don’t miss it!" (night owl: "before noon tomorrow") / Turn on reminders / Continue without reminders [confirmed: EV-0353]'
+  - 'After an answer: "... Claim it in the shop before midnight!" (night owl: "noon tomorrow!") / CONTINUE [confirmed: EV-0353]'
+  on_accept: >-
+    "Turn on reminders" writes true to the user's push switch for the type, pushEarlyBird or
+    pushNightOwl, and sets the stored flag [confirmed: EV-0344, EV-0353; that the two names are the
+    keys sent is inferred from EV-0344]. When the phone's notifications are off and the flag was
+    false, the code still writes the switch, then opens Android's notification settings for the
+    app and ends the lesson-end flow [confirmed: EV-0353]. By the code the early bird's chest
+    opens at 18:00 the same day and the night owl's at 06:00 the next day [confirmed: EV-0353].
+    What reminder then comes, and when, is not in the build: the screen names no hour, and by the
+    code a notification of these kinds is posted only from a push (N-EARLY-BIRD-REWARD,
+    N-NIGHT-OWL-REWARD) [confirmed: EV-0350].
+  on_decline: >-
+    "Continue without reminders" writes false to the same switch and sets the same stored flag, so
+    the form that asks is not built again after a no [confirmed: EV-0344, EV-0353].
+  reask_policy: 'Asked once for each type, by the stored flag: after either answer the screen has one CONTINUE and no question [confirmed: EV-0353].'
+  leads_to: [N-EARLY-BIRD-REWARD, N-NIGHT-OWL-REWARD]
+  psych_levers: [a reward that can only be claimed in a second session at the other end of the day, loss framing (so you don't miss it), an opt-in asked at the moment the reward is earned, a second daily cue beside the practice reminder]
+  confidence: confirmed
+  evidence: [EV-0344, EV-0353, EV-0350, EV-0118]
+  open_questions: [Q-091]
+  notes: >-
+    Added on 2026-12-25 (Q-091), from two reads of the code of 6.106.7 (2508), each read again in
+    smali by a second reader. The label confirmed covers the screen's code and its words; it was
+    not seen on a device, and no path that shows it to a user was found, so the entry says what
+    the app can ask, not that it asks. It is the one place found where the app's own screen sets
+    a push switch of the user's record for a single kind: the switches for the two rewards read
+    off in the server's record of both users walked on 2026-12-02 [observed: EV-0118], which fits
+    a push that is opt-in through this screen [inferred from EV-0118, EV-0344]. Not read: the
+    route of the write, what the count of 12 counts, and one class that may put the screen among
+    the lesson-end screens (EV-0353).

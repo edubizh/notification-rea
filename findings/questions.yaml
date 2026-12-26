@@ -3177,9 +3177,9 @@ questions:
   phase: P8
   deliverable: findings/catalog/notifications.yaml
   priority: should
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-092
   question: >-
     What is the calendar promotion on Android: its screens and their copy, who is offered it, and
@@ -3197,6 +3197,6 @@ questions:
   phase: P8
   deliverable: findings/catalog/asks.yaml
   priority: could
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1

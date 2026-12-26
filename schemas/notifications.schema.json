@@ -54,6 +54,13 @@
         "suppression": { "type": "array", "items": { "type": "string" }, "description": "What stops or caps it." },
         "payload_fields": { "type": "array", "items": { "type": "string" } },
         "android_channel": { "type": "string" },
+        "android_push_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "The Android push type strings (the payload's `type`) that belong to this entry. A kind is named by one entry only."
+        },
         "copy_examples": { "type": "array", "items": { "type": "string" } },
         "deep_link": { "type": "string" },
         "user_controls": { "type": "string" },
