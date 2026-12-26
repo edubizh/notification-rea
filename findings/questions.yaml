@@ -3564,3 +3564,51 @@ questions:
     the Definition of Done does not ask for, each named here and in the report's unknowns so
     that it is marked and not guessed. One slice of static reading and one sampled audit would
     close most of it if the project is taken up again.
+- id: Q-094
+  question: >-
+    Does `nrea sanitize-har` leave a capture that rea loads as written, and does it keep what
+    holds no identifier? A tooling question, registered on 2026-12-26 so that the fix has a
+    budget; the next captures are the reads of Q-090 and Q-089. On the third walk's capture of
+    2026-12-25 the tool did three things wrong: each of 144 media bodies kept its base64
+    encoding mark beside a placeholder that is not base64, and rea refused the file until an
+    agent emptied those bodies in a copy; the user's id inside the inner JSON of /batch answers
+    became a bare placeholder where a number had stood, so that the inner JSON no longer
+    parsed; and booleans under keys whose names hold "email" or "session" were redacted, the
+    user's email switches in plain GET answers among them.
+  phase: P0
+  deliverable: src/nrea/sanitize.py
+  priority: should
+  status: answered
+  budget_slices: 1
+  spent_slices: 1
+  answer: >-
+    Answered in its one slice, on 2026-12-26. Yes, after a fix, on the one capture it was checked
+    on. The three faults were first reproduced on the third walk's capture, by counts: the old
+    output held 144 response bodies that declared base64 beside the placeholder, 10 of its 28
+    inner JSON strings no longer parsed, and 1,419 booleans were redacted, under keys whose names
+    hold "session" (534), "phone" (446, which is what the microphone keys match) and "email"
+    (439); rea's own message for the old file is that a content declares base64 and its text is
+    not (EV-0362). The fix, with four tests written first and seen to fail
+    (tests/test_sanitize.py): a base64 body is dropped together with its encoding mark, and a
+    comment says so; a string that is itself a JSON object or array is sanitized as JSON and
+    written back as a string; a boolean is kept under any key; an object's keys go through the
+    same replacement as its values. On the capture sanitized again from its raw file into a new
+    file, rea read the file as the tool wrote it, 470 of 470 records; all 24 inner JSON strings
+    parse; no boolean is redacted by itself, and 461 lie under an object or a list that is
+    redacted whole for its key, which is the tool's rule; body by body against the old output,
+    1,419 placeholders are booleans and no other value that the old output redacted is shown;
+    neither of the account's two private values occurs plain, URL-encoded or in base64, in this
+    file or in the reconnect's capture sanitized again the same way (EV-0362, registered by a
+    checker who tested seven statements of the chief's and held all seven). What the fix costs,
+    found by the checker: the key test now runs inside inner JSON, so 60 values that the old
+    output showed inside the ten formerly broken inner answers are redacted by their key's name
+    (num_sessions_completed, authorId, and four objects whose names begin with SESSION_). A
+    by-product, which says nothing new about Duolingo: five plain GET answers about the user now
+    show 25 switches as booleans, 9 for email and 16 for push, and each agrees with the latest
+    /batch answer before it on all 25 keys, so what EV-0337 read from the /batch answers stands.
+    Not checked: a capture with a base64 request body, and a third party's body, which the fix
+    does not touch. The old sanitized files stay as they are, because entries name them, and rea
+    reads the walk's old file only through the copy with emptied bodies.
+  confidence: observed
+  evidence:
+  - EV-0362

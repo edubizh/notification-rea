@@ -205,6 +205,7 @@ inspect_analysis_view {kind:"api-surface", include_query_parameter_names:true, i
 compare_static_and_observed_endpoints {application:<JS evidence>, capture:<HAR evidence>, origin:"https://www.duolingo.com"}
 ```
 - HAR 1.2 only. Inputs are capped at 32 MiB; raise the cap per call with `max_input_bytes`.
+- **rea refuses a whole HAR for one body that declares base64 and is not.** Its message: `invalid_request` at `/response/content/text`, "HAR content declares base64 but its text is not valid canonical base64". Until 2026-12-26 `nrea sanitize-har` wrote such bodies (a placeholder beside the encoding mark); a file sanitized since then loads as written (EV-0362, Q-094). For a file sanitized before, sanitize the raw capture again into a new file, and leave the old one where entries name it.
 - rea doesn't handle native `.mitm` files on macOS. Export HAR from mitmproxy instead.
 - **rea has no live MITM proxy.** mitmproxy is the capture tool (see `docs/03-environment.md`).
 

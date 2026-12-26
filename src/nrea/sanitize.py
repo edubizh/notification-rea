@@ -76,6 +76,21 @@ def is_sensitive_key(name: str) -> bool:
     return lowered in SENSITIVE_HEADER_NAMES or any(p in lowered for p in SENSITIVE_KEY_PARTS)
 
 
+def _embedded_json(text: str) -> dict[str, Any] | list[Any] | None:
+    """The value of a string that is itself a JSON object or array, else None.
+
+    A ``/batch`` answer carries each inner answer that way. Replaced as plain text, a numeric id
+    leaves a bare placeholder where a number stood, and the inner JSON no longer parses.
+    """
+    if text.lstrip()[:1] not in ("{", "["):
+        return None
+    try:
+        parsed = json.loads(text)
+    except ValueError:
+        return None
+    return parsed if isinstance(parsed, dict | list) else None
+
+
 class Sanitizer:
     """Stateful redactor; ``literals`` are exact values (user id, username) replaced everywhere."""
 
@@ -96,14 +111,19 @@ class Sanitizer:
         return out
 
     def json_value(self, value: Any, key: str | None = None) -> Any:
+        if isinstance(value, bool):
+            return value  # a switch holds no identifier, whatever its key is called
         if key is not None and is_sensitive_key(key) and value not in (None, "", [], {}):
             self.count += 1
             return REDACTED
         if isinstance(value, dict):
-            return {k: self.json_value(v, k) for k, v in value.items()}
+            return {self.text(k): self.json_value(v, k) for k, v in value.items()}
         if isinstance(value, list):
             return [self.json_value(v) for v in value]
         if isinstance(value, str):
+            embedded = _embedded_json(value)
+            if embedded is not None:
+                return json.dumps(self.json_value(embedded), ensure_ascii=False)
             return self.text(value)
         if isinstance(value, int | float) and not isinstance(value, bool):
             as_text = str(value)
@@ -199,7 +219,11 @@ class Sanitizer:
             if isinstance(res.get("content"), dict) and isinstance(res["content"].get("text"), str):
                 content = dict(res["content"])
                 if content.get("encoding") == "base64":
-                    content["text"] = REDACTED
+                    # Media, or bytes that no pattern can read: the body goes, and with it the
+                    # claim that the text is base64, which a placeholder is not.
+                    del content["encoding"]
+                    content["text"] = ""
+                    content["comment"] = "body removed by nrea sanitize-har (it was base64)"
                     self.count += 1
                 else:
                     content["text"] = body(content["text"])

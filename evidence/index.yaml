@@ -1771,3 +1771,43 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q091/gate-checked-4-okhttp-agent.md
   sha256: eccce0553a89bb47f8b3887559ea4442ac50aff941248901fa0147a5a1f71046
   collected_by: amender-a
+- id: EV-0362
+  kind: traffic
+  title: 'Check of the fixed sanitize-har on walk 3: rea reads the re-sanitized HAR, base64 and inner
+    JSON fixed, only booleans newly shown; email switches in GET (Q-094)'
+  collected: '2026-12-26'
+  source: duo-root2 (Android 13), fresh install of 6.106.7 (2508), sign-up walk 3 of 2026-12-25; re-sanitized
+    capture workspace/traffic/q094/q040-walk3-20261225.resanitized.har (470 entries, written 2026-12-26
+    by the working-tree src/nrea/sanitize.py) against the earlier output workspace/traffic/q040-walk3-20261225.sanitized.har;
+    second capture workspace/traffic/q094/q087-reconnect-20261225.resanitized.har (literals only); rea
+    inspect_web_network_capture and api-surface (bundle workspace/rea-bundles/q094-check-walk3-resanitized-20261226.json);
+    checker scripts workspace/traffic/q094/checker-*.py; workspace/audit/tools/chief-harcheck.py
+  summary: 'ONE capture, the third Android sign-up walk of 2026-12-25 on one emulator, sanitized twice:
+    by the old sanitize-har on 2026-12-25 and by the fixed one on 2026-12-26. rea read the new file as
+    written, 470 of 470 records, and refused the old one: HAR content declares base64 but its text is
+    not valid canonical base64. In the new file no response content declares base64, and 144 contents
+    (143 video/mp4, 1 octet-stream in the raw) have an empty text and the removal comment. The new file
+    holds 24 inner JSON strings in first-party JSON bodies and all of them parse; 14 parsed already in
+    the old file with equal values, and the 10 that did not parse there compare cleanly once their bare
+    placeholders are quoted. Body by body over the 470 entry pairs, 1,419 values that were the placeholder
+    in the old file are booleans in the new one (under keys holding session 534, phone 446, email 439),
+    and 0 non-boolean values that the old file redacted are shown; URLs, headers, query strings, cookies,
+    statuses and dict keys do not differ. In the other direction the new file redacts 60 values that the
+    old file showed inside the 10 formerly broken inner answers, because the key test now runs inside
+    inner JSON: num_sessions_completed 10, authorId 10, and four dicts named SESSION_END_NATIVE, SESSION_QUIT_NATIVE,
+    SESSION_END_NATIVE_GAM and SESSION_QUIT_NATIVE_GAM 10 each; these are over-redactions by name. The
+    new file holds 50,282 booleans in first-party JSON, which with the 461 under containers redacted whole
+    makes the raw''s 50,743 by the chief''s counter. Neither private literal of the walk account occurs
+    in the new file or in the re-sanitized reconnect capture, plain, URL-encoded or base64, nor do the
+    reconnect account''s literals. In the new file 5 plain GET answers for the user hold 25 boolean switches
+    at the top level, 9 email and 16 push; in the old file the 9 email ones were redacted there. Each
+    of those GET answers agrees with the latest /batch answer before it on all 25 keys, 125 of 125 values;
+    EV-0337, which reads the email switches from the /batch answers because the GET answers were redacted,
+    was right about the old file. Limits: the raw capture was read only through the chief''s counter;
+    the reconnect capture was checked for literals only; the tool was not re-run and the tests were not
+    run; this is a check of our own tool''s output and says nothing new about Duolingo.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q094/check-20261226.md
+  sha256: ee1fe018495f57920befa0ac580283a4a00efdcd319dce188c80939486107e52
+  collected_by: traffic-analyst
