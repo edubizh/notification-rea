@@ -45,25 +45,25 @@ Notifications shown counts the events on the push and local surfaces that one us
 
 | Timeline | Days | Distinct transcripts | Dimensions that change it | Notifications shown |
 |---|---|---|---|---|
-| [active](#active) | 14 | 2,960 | 20 of 21 | 0 to 17 |
-| [at-risk](#at-risk) | 12 | 11,680 | 20 of 21 | 0 to 68 |
-| [android-everything-on](#android-everything-on) | 16 | 11,680 | 20 of 21 | 0 to 66 |
-| [lapsed](#lapsed) | 40 | 7,008 | 20 of 21 | 0 to 66 |
-| [returning](#returning) | 30 | 11,680 | 20 of 21 | 0 to 97 |
-| [android-notifications-off](#android-notifications-off) | 61 | 11,680 | 20 of 21 | 0 to 316 |
+| [active](#active) | 14 | 3,000 | 20 of 21 | 0 to 17 |
+| [at-risk](#at-risk) | 12 | 11,760 | 20 of 21 | 0 to 68 |
+| [android-everything-on](#android-everything-on) | 16 | 11,760 | 20 of 21 | 0 to 66 |
+| [lapsed](#lapsed) | 40 | 7,056 | 20 of 21 | 0 to 66 |
+| [returning](#returning) | 30 | 11,760 | 20 of 21 | 0 to 97 |
+| [android-notifications-off](#android-notifications-off) | 61 | 11,760 | 20 of 21 | 0 to 316 |
 
 ## active
 
 A steady morning learner, with one lesson at 21:00 on day 5 and no day missed. Install on day 0 at 08:00, 14 days. Lessons: 08:10 on day 0; 08:00 on days 1-4, 6-13; 21:00 on day 5.
 
-The combinations that can exist get 2,960 different transcripts. Depending on the combination, a user is shown from 0 to 17 notifications over the 14 days.
+The combinations that can exist get 3,000 different transcripts. Depending on the combination, a user is shown from 0 to 17 notifications over the 14 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
 | push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-CHURN-PREVENTION-PUSH, R-SERVER-REPOST-PRACTICE, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -89,7 +89,7 @@ Nothing on this timeline changes with streak_saver_window_resend.
 
 Each row is one list of events that a rule gives, and the combinations that get it. A rule gives nothing to the combinations its rows leave out.
 
-No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-STREAK-SAVER, R-EMAIL-LAST-REMINDER, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-LATE-STREAK-SAVER, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN or R-ANDROID-ICON-LOST-STREAK.
+No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-STREAK-SAVER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-LATE-STREAK-SAVER, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN or R-ANDROID-ICON-LOST-STREAK.
 
 | Rule | Surface | Events | Times and days | When |
 |---|---|---|---|---|
@@ -103,8 +103,8 @@ No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE
 | R-SERVER-REPOST-PRACTICE | push | 1 | 08:30 on day 5 | push_permission on; smart_scheduling on; server_repost on; churn_prevention off |
 | R-SERVER-REPOST-PRACTICE | push | 2 | 18:00 on day 5 | push_permission on; smart_scheduling off; server_repost on; churn_prevention on |
 | R-SERVER-REPOST-PRACTICE | push | 1 | 18:00 on day 5 | push_permission on; smart_scheduling off; server_repost on; churn_prevention off |
-| R-EMAIL-PRACTICE-REMINDER | email | 1 | 17:00 on day 5 | email on |
-| R-EMAIL-WEEKLY-PROGRESS | email | 1 | 12:00 on day 7 | email on |
+| R-EMAIL-PRACTICE-REMINDER | email | 10 | 07:40 on day 1; 07:30 on days 2-4, 7-11, 13 | smart_scheduling on; email on |
+| R-EMAIL-WEEKLY-PROGRESS | email | 1 | 20:28 on day 12 | email on |
 | R-ANDROID-NOTIF-PRIMER | in_app | 1 | 08:02 on day 0 | every combination |
 | R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 08:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 1 | 17:00 on day 5 | push_permission on; local_practice_reminder on |
@@ -135,14 +135,14 @@ No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE
 
 A late-evening learner who misses day 6, practices early on day 7, then stops after day 9. Install on day 0 at 21:00, 12 days. Lessons: 21:15 on day 0; 21:30 on days 1-5, 8-9; 07:10 on day 7.
 
-The combinations that can exist get 11,680 different transcripts. Depending on the combination, a user is shown from 0 to 68 notifications over the 12 days.
+The combinations that can exist get 11,760 different transcripts. Depending on the combination, a user is shown from 0 to 68 notifications over the 12 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
 | push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -158,7 +158,7 @@ The combinations that can exist get 11,680 different transcripts. Depending on t
 | free_freeze_arm | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
 | return_probability | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN |
 | freeze_lift | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
-| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-WEEKLY-PROGRESS |
+| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED |
 | server_repost | R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER |
 | churn_prevention | R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
 
@@ -168,7 +168,7 @@ Nothing on this timeline changes with streak_saver_window_resend.
 
 Each row is one list of events that a rule gives, and the combinations that get it. A rule gives nothing to the combinations its rows leave out.
 
-No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-EMAIL-LAST-REMINDER, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER-TARGETED or R-ANDROID-LATE-STREAK-SAVER.
+No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER-TARGETED or R-ANDROID-LATE-STREAK-SAVER.
 
 | Rule | Surface | Events | Times and days | When |
 |---|---|---|---|---|
@@ -191,8 +191,8 @@ No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE
 | R-SERVER-REPOST-PRACTICE | push | 10 | 18:00 on days 1-6, 8-11 | push_permission on; smart_scheduling off; server_repost on; churn_prevention off |
 | R-SERVER-REPOST-STREAK-SAVER | push | 2 | 23:00 on days 6, 10 | push_permission on; streak_freezes 0; free_freeze_arm CONTROL; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 3 | 23:00 on days 6, 10-11 | push_permission on; streak_freezes 2; server_repost on<br>or push_permission on; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; server_repost on<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005; server_repost on<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on |
-| R-EMAIL-PRACTICE-REMINDER | email | 10 | 17:00 on days 1-6, 8-11 | email on |
-| R-EMAIL-WEEKLY-PROGRESS | email | 1 | 12:00 on day 7 | email on |
+| R-EMAIL-PRACTICE-REMINDER | email | 9 | 20:45 on day 1; 21:00 on days 2-4, 6, 9-11; 06:40 on day 8 | smart_scheduling on; email on |
+| R-EMAIL-PRACTICE-REMINDER-FIXED | email | 9 | 17:00 on days 1-4, 6, 8-11 | smart_scheduling off; email on |
 | R-ANDROID-NOTIF-PRIMER | in_app | 1 | 21:02 on day 0 | every combination |
 | R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 21:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 10 | 17:00 on days 1-6, 8-11 | push_permission on; local_practice_reminder on |
@@ -242,14 +242,14 @@ No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE
 
 A morning learner who misses day 5, practices once at 20:00 on day 6, then stops. Install on day 0 at 08:00, 16 days. Lessons: 08:10 on day 0; 08:30 on days 1-4; 20:00 on day 6.
 
-The combinations that can exist get 11,680 different transcripts. Depending on the combination, a user is shown from 0 to 66 notifications over the 16 days.
+The combinations that can exist get 11,760 different transcripts. Depending on the combination, a user is shown from 0 to 66 notifications over the 16 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
 | push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -265,7 +265,7 @@ The combinations that can exist get 11,680 different transcripts. Depending on t
 | free_freeze_arm | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
 | return_probability | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN |
 | freeze_lift | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
-| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-LAST-REMINDER, R-EMAIL-WEEKLY-PROGRESS |
+| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS |
 | server_repost | R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER |
 | churn_prevention | R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
 
@@ -317,9 +317,11 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 | R-SERVER-REPOST-STREAK-SAVER | push | 2 | 23:00 on days 5, 7 | push_permission on; streak_freezes 0; free_freeze_arm CONTROL, MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL; server_repost on<br>or push_permission on; streak_freezes 0; return_probability 0.7; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 3 | 23:00 on days 5, 7-8 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm COOLDOWN; return_probability 0.3; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 4 | 23:00 on days 5, 7-9 | push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on |
-| R-EMAIL-PRACTICE-REMINDER | email | 8 | 17:00 on days 5-12 | email on |
-| R-EMAIL-LAST-REMINDER | email | 1 | 17:00 on day 13 | email on |
-| R-EMAIL-WEEKLY-PROGRESS | email | 2 | 12:00 on days 7, 14 | email on |
+| R-EMAIL-PRACTICE-REMINDER | email | 10 | 07:40 on day 1; 08:00 on days 2-4, 6; 19:30 on days 7-11 | smart_scheduling on; email on |
+| R-EMAIL-PRACTICE-REMINDER-FIXED | email | 6 | 17:00 on days 6-11 | smart_scheduling off; email on |
+| R-EMAIL-LAST-REMINDER | email | 1 | 19:30 on day 13 | smart_scheduling on; email on |
+| R-EMAIL-LAST-REMINDER-FIXED | email | 1 | 17:00 on day 13 | smart_scheduling off; email on |
+| R-EMAIL-WEEKLY-PROGRESS | email | 1 | 20:28 on day 12 | email on |
 | R-ANDROID-NOTIF-PRIMER | in_app | 1 | 08:02 on day 0 | every combination |
 | R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 08:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 8 | 17:00 on days 5-12 | push_permission on; local_practice_reminder on |
@@ -382,14 +384,14 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 
 An evening learner who stops after day 6 and does not come back. Install on day 0 at 18:00, 40 days. Lessons: 18:10 on day 0; 18:00 on days 1-6.
 
-The combinations that can exist get 7,008 different transcripts. Depending on the combination, a user is shown from 0 to 66 notifications over the 40 days.
+The combinations that can exist get 7,056 different transcripts. Depending on the combination, a user is shown from 0 to 66 notifications over the 40 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
 | push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -405,7 +407,7 @@ The combinations that can exist get 7,008 different transcripts. Depending on th
 | free_freeze_arm | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
 | return_probability | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN |
 | freeze_lift | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
-| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-LAST-REMINDER, R-EMAIL-WEEKLY-PROGRESS |
+| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS |
 | server_repost | R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER |
 | churn_prevention | R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE |
 
@@ -452,9 +454,11 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 | R-SERVER-REPOST-STREAK-SAVER | push | 1 | 23:00 on day 7 | push_permission on; streak_freezes 0; free_freeze_arm CONTROL; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 3 | 23:00 on days 7-9 | push_permission on; streak_freezes 2; server_repost on<br>or push_permission on; free_freeze_arm COOLDOWN; return_probability 0.3; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 2 | 23:00 on days 7-8 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL; return_probability 0.3; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on |
-| R-EMAIL-PRACTICE-REMINDER | email | 12 | 17:00 on days 1-12 | email on |
-| R-EMAIL-LAST-REMINDER | email | 1 | 17:00 on day 13 | email on |
-| R-EMAIL-WEEKLY-PROGRESS | email | 3 | 12:00 on days 7, 14, 21 | email on |
+| R-EMAIL-PRACTICE-REMINDER | email | 10 | 17:40 on day 1; 17:30 on days 2-4, 6-11 | smart_scheduling on; email on |
+| R-EMAIL-PRACTICE-REMINDER-FIXED | email | 10 | 17:00 on days 1-4, 6-11 | smart_scheduling off; email on |
+| R-EMAIL-LAST-REMINDER | email | 1 | 17:30 on day 13 | smart_scheduling on; email on |
+| R-EMAIL-LAST-REMINDER-FIXED | email | 1 | 17:00 on day 13 | smart_scheduling off; email on |
+| R-EMAIL-WEEKLY-PROGRESS | email | 3 | 20:28 on days 12, 19, 26 | email on |
 | R-ANDROID-NOTIF-PRIMER | in_app | 1 | 18:02 on day 0 | every combination |
 | R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 18:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 12 | 17:00 on days 1-12 | push_permission on; local_practice_reminder on |
@@ -512,14 +516,14 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 
 A midday learner who stops after day 3 and comes back in the mornings of days 20 to 22. Install on day 0 at 12:00, 30 days. Lessons: 12:10 on day 0; 12:30 on days 1-3; 09:00 on day 20; 09:15 on days 21-22.
 
-The combinations that can exist get 11,680 different transcripts. Depending on the combination, a user is shown from 0 to 97 notifications over the 30 days.
+The combinations that can exist get 11,760 different transcripts. Depending on the combination, a user is shown from 0 to 97 notifications over the 30 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
 | push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -535,7 +539,7 @@ The combinations that can exist get 11,680 different transcripts. Depending on t
 | free_freeze_arm | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
 | return_probability | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN |
 | freeze_lift | R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
-| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-LAST-REMINDER, R-EMAIL-WEEKLY-PROGRESS |
+| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS |
 | server_repost | R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED |
 | churn_prevention | R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
 
@@ -589,9 +593,11 @@ No combination gets anything from R-ANDROID-LATE-STREAK-SAVER.
 | R-SERVER-REPOST-STREAK-SAVER | push | 4 | 23:00 on days 4-6, 23 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 4 | 23:00 on days 4-5, 23-24 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005; server_repost on<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 5 | 23:00 on days 4-6, 23-24 | push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on |
-| R-EMAIL-PRACTICE-REMINDER | email | 12 | 17:00 on days 4-9, 23-28 | email on |
-| R-EMAIL-LAST-REMINDER | email | 2 | 17:00 on days 10, 29 | email on |
-| R-EMAIL-WEEKLY-PROGRESS | email | 4 | 12:00 on days 7, 14, 21, 28 | email on |
+| R-EMAIL-PRACTICE-REMINDER | email | 15 | 11:40 on day 1; 12:00 on days 2-4, 6-9; 08:30 on day 21; 08:45 on days 22-25, 27-28 | smart_scheduling on; email on |
+| R-EMAIL-PRACTICE-REMINDER-FIXED | email | 10 | 17:00 on days 4, 6-9, 23-25, 27-28 | smart_scheduling off; email on |
+| R-EMAIL-LAST-REMINDER | email | 2 | 12:00 on day 10; 08:45 on day 29 | smart_scheduling on; email on |
+| R-EMAIL-LAST-REMINDER-FIXED | email | 2 | 17:00 on days 10, 29 | smart_scheduling off; email on |
+| R-EMAIL-WEEKLY-PROGRESS | email | 3 | 20:28 on days 12, 19, 26 | email on |
 | R-ANDROID-NOTIF-PRIMER | in_app | 1 | 12:02 on day 0 | every combination |
 | R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 12:03 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 10 | 17:00 on days 4-8, 23-27 | push_permission on; local_practice_reminder on |
@@ -671,14 +677,14 @@ No combination gets anything from R-ANDROID-LATE-STREAK-SAVER.
 
 An evening learner in five runs over two months, with gaps of 4 to 9 days. Install on day 0 at 18:50, 61 days. Lessons: 19:00 on days 0-13, 18-22, 30-35, 45-50, 60.
 
-The combinations that can exist get 11,680 different transcripts. Depending on the combination, a user is shown from 0 to 316 notifications over the 61 days.
+The combinations that can exist get 11,760 different transcripts. Depending on the combination, a user is shown from 0 to 316 notifications over the 61 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
 | push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -694,7 +700,7 @@ The combinations that can exist get 11,680 different transcripts. Depending on t
 | free_freeze_arm | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
 | return_probability | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-RETURN, R-ANDROID-FREE-FREEZE-COOLDOWN |
 | freeze_lift | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN, R-ANDROID-ICON-LOST-STREAK, R-ANDROID-FREE-FREEZE-MODEL-0, R-ANDROID-FREE-FREEZE-MODEL-1 |
-| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-LAST-REMINDER, R-EMAIL-WEEKLY-PROGRESS |
+| email | R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS |
 | server_repost | R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED |
 | churn_prevention | R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
 
@@ -751,9 +757,11 @@ No combination gets anything from R-ANDROID-LATE-STREAK-SAVER.
 | R-SERVER-REPOST-STREAK-SAVER | push | 6 | 23:00 on days 14-16, 23, 36, 51 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01; server_repost on<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 9 | 23:00 on days 14-16, 23-24, 36-37, 51-52 | push_permission on; free_freeze_arm OLD_CONTROL; return_probability 0.3; server_repost on<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005; server_repost on<br>or push_permission on; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on |
 | R-SERVER-REPOST-STREAK-SAVER | push | 11 | 23:00 on days 14-16, 23-24, 36-38, 51-53 | push_permission on; free_freeze_arm COOLDOWN; return_probability 0.3; server_repost on |
-| R-EMAIL-PRACTICE-REMINDER | email | 50 | 17:00 on days 1-28, 31-41, 46-56 | email on |
-| R-EMAIL-LAST-REMINDER | email | 3 | 17:00 on days 29, 42, 57 | email on |
-| R-EMAIL-WEEKLY-PROGRESS | email | 8 | 12:00 on days 7, 14, 21, 28, 35, 42, 49, 56 | email on |
+| R-EMAIL-PRACTICE-REMINDER | email | 42 | 18:30 on days 1-4, 6-11, 13-18, 20-25, 27-28, 31-32, 34-39, 41, 46, 48-53, 55-56 | smart_scheduling on; email on |
+| R-EMAIL-PRACTICE-REMINDER-FIXED | email | 42 | 17:00 on days 1-4, 6-11, 13-18, 20-25, 27-28, 31-32, 34-39, 41, 46, 48-53, 55-56 | smart_scheduling off; email on |
+| R-EMAIL-LAST-REMINDER | email | 3 | 18:30 on days 29, 42, 57 | smart_scheduling on; email on |
+| R-EMAIL-LAST-REMINDER-FIXED | email | 3 | 17:00 on days 29, 42, 57 | smart_scheduling off; email on |
+| R-EMAIL-WEEKLY-PROGRESS | email | 7 | 20:28 on days 12, 19, 26, 33, 40, 47, 54 | email on |
 | R-ANDROID-NOTIF-PRIMER | in_app | 1 | 18:52 on day 0 | every combination |
 | R-ANDROID-OS-NOTIF-PERMISSION | os_dialog | 1 | 18:53 on day 0 | primer_answer accept; android_13_plus on |
 | R-ANDROID-LOCAL-PRACTICE-REMINDER | local | 50 | 17:00 on days 1-28, 31-41, 46-56 | push_permission on; local_practice_reminder on |

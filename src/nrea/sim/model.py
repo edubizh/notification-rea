@@ -57,6 +57,7 @@ CONDITIONS = (
     "streak_frozen",
     "freezes_max",
     "weekday",
+    "weekday_not",
     "days_since_install_min",
     "opened_within_days",
     "streak_lost",
@@ -293,9 +294,10 @@ def _conditions(owner: str, doc: Mapping[str, Any]) -> dict[str, Any]:
     for name in when:
         if name not in CONDITIONS:
             raise ValueError(f"{owner}: unknown condition {name!r}")
-    weekday = when.get("weekday")
-    if isinstance(weekday, int) and not 0 <= weekday <= 6:
-        raise ValueError(f"{owner}: weekday is 0 (Monday) to 6 (Sunday), not {weekday}")
+    for name in ("weekday", "weekday_not"):
+        weekday = when.get(name)
+        if isinstance(weekday, int) and not 0 <= weekday <= 6:
+            raise ValueError(f"{owner}: {name} is 0 (Monday) to 6 (Sunday), not {weekday}")
     return when
 
 

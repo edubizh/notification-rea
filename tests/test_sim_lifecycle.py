@@ -284,8 +284,9 @@ def test_the_lifecycle_file_has_the_platform_table_and_says_what_each_column_res
     rows = {line.split(" | ")[0]: line for line in table.splitlines() if line.startswith("| ")}
     # The one web scenario declined the permission and stops practicing: no push, no rule.
     assert rows["| at_risk_wau"].rstrip(" |").endswith("no rule fires")
-    # One Android scenario practices again after 30 days or more, and gets nothing that day.
-    assert rows["| resurrected"].startswith("| resurrected | no rule fires |")
+    # One Android scenario practices again after 30 days or more. Its day of return is a
+    # Saturday, so it gets the weekly email that day and nothing else.
+    assert rows["| resurrected"].startswith("| resurrected | email: N-WEEKLY-PROGRESS-EMAIL |")
     assert rows["| resurrected"].count("no scenario") == 2
 
 
@@ -340,9 +341,12 @@ def test_the_diagram_numbers_its_transitions_and_a_table_says_what_fires_at_each
     )
     assert "| resurrected |" in rows[f"| T{missed}"]
     assert "push: N-PRACTICE-REMINDER, N-STREAK-SAVER" in rows[f"| T{missed}"]
-    # A transition that a scenario makes and that brings nothing, and one that none makes.
+    # A transition that a scenario makes and that brings nothing, one that brings only the
+    # weekly email of the Saturday it falls on, and one that no scenario makes.
+    home = next(n for n, t in enumerate(TRANSITIONS, 1) if t[1] == "reactivated")
+    assert rows[f"| T{home}"].rstrip(" |").endswith("no rule fires")
     back = next(n for n, t in enumerate(TRANSITIONS, 1) if t[:2] == ("dormant", "resurrected"))
-    assert rows[f"| T{back}"].rstrip(" |").endswith("no rule fires")
+    assert rows[f"| T{back}"].rstrip(" |").endswith("email: N-WEEKLY-PROGRESS-EMAIL")
     # The scenarios make 11 of the 13 transitions (findings/longitudinal/README.md). Until
     # 2026-12-13 the list had a fourteenth, from at-risk WAU straight to reactivated, which
     # Duolingo's formulas do not have (EV-0263).
@@ -390,11 +394,17 @@ def test_what_the_model_leaves_out_agrees_with_the_tables() -> None:
     # The one it says has a rule that no scenario exercises, and the ones it says have none.
     assert absent["A-WEB-OS-NOTIF-PERMISSION"].rules
     assert all(not absent[i].rules for i in named - {"A-WEB-OS-NOTIF-PERMISSION"})
-    # "No rule fires on the day a user comes back."
+    # "The one into `reactivated` brings nothing. The one into `resurrected` brings the weekly
+    # progress email and nothing else, because ... the day of the return is a Saturday."
     made = crossings(runs)
-    back = [key for key in made if key[1] in ("reactivated", "resurrected")]
-    assert {key[1] for key in back} == {"reactivated", "resurrected"}
-    assert all(made[key].by_surface == {} for key in back)
+    back = {key[1]: made[key] for key in made if key[1] in ("reactivated", "resurrected")}
+    assert set(back) == {"reactivated", "resurrected"}
+    assert back["reactivated"].by_surface == {}
+    assert back["resurrected"].by_surface == {"email": ("N-WEEKLY-PROGRESS-EMAIL",)}
+    (returner,) = [s for s, _ in runs if s.id == "resurrected"]
+    returns = next(b for a, b in pairwise(returner.lessons) if (b - a).days > 30)
+    assert f"{returns:%A}" == "Saturday"
+    assert ruleset.params["weekly_email_weekday"].value == returns.weekday()
     # "its rules ... are among the rules that no scenario exercises", "no resurrection time".
     silent = {rule.id for rule in unexercised(ruleset, runs)}
     assert {r.id for r in ruleset.rules if r.emits == "N-FREE-STREAK-FREEZE"} <= silent

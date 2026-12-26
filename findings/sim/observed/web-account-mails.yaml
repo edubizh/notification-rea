@@ -1,0 +1,78 @@
+# What the inbox of the project's one web test account received in the thirteen days after its
+# sign-up, each mail with its Date header (Q-084, Q-086). This file is observation apart from the
+# mapping to rules (`rule`, `within_seconds`), the prose (`gap`, `why`) and the fields the legend
+# below names as the simulator's (`simulated`, and the `not_known` entries): every other value is
+# read from the saved mails and cites its evidence. All times are in the account's zone (EST,
+# UTC-5). A Date header is the sender's clock, in whole seconds: it says when the mail was
+# stamped, not when it arrived.
+#
+# One account, one lesson, one week. It had the reminder time of a new user, 17:00, and smart
+# scheduling on, read 20 minutes before the sign-up in the same walk (EV-0282).
+#
+# No scenario of this account is in scenarios/, by decision: the lifecycle model's web column
+# follows the trial user of the walk, and the rules for pushes are not scoped to a platform, so a
+# web scenario with an account would print a phone's pushes for it (`LEFT_OUT` in
+# src/nrea/sim/lifecycle.py). tests/test_sim_mail_replay.py builds the user from the lines below
+# and sets the simulator's emails, and only its emails, beside the mails, entry by entry:
+#   rule            the simulator's rule that stands for the mail; null when it has none
+#   within_seconds  how far the simulated email may lie from the mail's Date (60 if left out)
+#   simulated       a disagreement: the time the simulator has instead, with the reason in `gap`
+#   not_known       an email the simulator sends in the span the inbox did not see
+# A rule change that removes a disagreement fails the test until this file is brought along.
+platform: web
+start: '2026-12-13'
+days: 14
+# The walk's first registered read of its trial user is at 22:28:54 (EV-0282). The minute only
+# places the install before the lesson: the reminder counts from the lesson.
+install_at: '22:28'
+# The one lesson ended at 22:43:47 by the Mac's clock (EV-0312); the sign-up's request was
+# answered at 22:49:02 (EV-0281).
+lessons:
+- {day: 0, at: '22:43:47'}
+profile:
+  push_permission: true
+  smart_scheduling: true
+  email: true
+  # This account's own delay: its first web push names a send time 23 hours after the lesson's end
+  # to the second, and its first reminder mail is dated two seconds after that, each on its
+  # sender's clock (EV-0295, EV-0296). The rule set's value is the published 23.5.
+  reminder_delay_hours: 23
+# The last pull of the inbox that this file rests on: 03:07:10Z on 2026-12-26 (EV-0356). No
+# message beyond the seven was held at any pull to then, five days after the stop mail; by then
+# the mailbox's domain had left the mail service's list, so that does not show that nothing was
+# sent (EV-0313, EV-0356).
+read_until: {day: 12, at: '22:07'}
+# The inbox was not pulled from 20:34:28 on 12-16 to 22:15:42 on 12-24, and the service gives a
+# mail a retention date seven days after it came. A mail that came between 20:34 on 12-16 and
+# 22:15 on 12-17 could have come and gone unseen (EV-0313).
+unseen: {from: {day: 3, at: '20:34'}, to: {day: 4, at: '22:15'}, evidence: [EV-0313]}
+mails:
+- {day: 0, at: '22:49:02', campaign: verify_email, rule: null, evidence: [EV-0281],
+   why: 'The mail that asks to verify the address, dated in the second of the sign-up. No rule: the simulator has no sign-up mails.'}
+- {day: 0, at: '22:49:18', campaign: D0_Welcome_Experiment, rule: null, evidence: [EV-0281],
+   why: 'The welcome mail, 16 seconds after the sign-up. No rule: the simulator has no sign-up mails.'}
+- {day: 1, at: '21:43:49', campaign: practice_reminder, rule: R-EMAIL-PRACTICE-REMINDER, evidence: [EV-0296, EV-0312]}
+- {day: 2, at: '21:28:50', campaign: practice_reminder, rule: R-EMAIL-PRACTICE-REMINDER, simulated: '21:43:47', evidence: [EV-0312],
+   gap: 'Dated 15 minutes before the simulated time. The simulator repeats the first evening''s time of day; this mail is one quarter-hour earlier, and what picks the quarter-hour is not known.'}
+- {day: 5, at: '20:43:49', campaign: practice_reminder, rule: R-EMAIL-PRACTICE-REMINDER, simulated: '21:43:47', evidence: [EV-0312],
+   gap: 'Dated 60 minutes before the simulated time: four quarter-hours earlier than the first evening''s mail. What picks the quarter-hour is not known.'}
+- {day: 6, at: '20:28:55', campaign: WeeklyUpdate, rule: R-EMAIL-WEEKLY-PROGRESS, evidence: [EV-0312, EV-0313]}
+- {day: 7, at: '21:43:49', campaign: passive_aggressive, rule: R-EMAIL-LAST-REMINDER, evidence: [EV-0312]}
+# The simulator sends a reminder mail on each of these two evenings. Both lie in the span the
+# inbox did not see, so the mails are neither seen nor not seen.
+not_known:
+- {day: 3, at: '21:43:47', rule: R-EMAIL-PRACTICE-REMINDER, evidence: [EV-0313]}
+- {day: 4, at: '21:43:47', rule: R-EMAIL-PRACTICE-REMINDER, evidence: [EV-0313]}
+# A second record, a public one: the 2026 archive of the eight mails one other address received
+# (EV-0052, read again in EV-0357). It gives dates and no time of day: a verification and a
+# welcome mail dated 2026-09-29, which is taken as the sign-up's day here (the archive does not
+# state it), a practice mail on the first, second, third, fifth and sixth day after it, none on
+# the fourth, and the stop mail on the seventh. The fourth day, 2026-10-03, is a Saturday. The
+# archive states no zone for its dates, lists no weekly mail, and describes its mails as
+# reminders to a recipient who "has not practiced English yet"; it does not say what the account
+# did.
+archive:
+  start: '2026-09-29'
+  reminder_days: [1, 2, 3, 5, 6]
+  stop_day: 7
+  evidence: [EV-0052, EV-0357]

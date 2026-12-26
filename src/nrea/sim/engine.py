@@ -392,8 +392,8 @@ def _holds(
             ok = days >= limit if name == "inactive_days_min" else days <= limit
         elif name == "last_lesson_within_hours":
             ok = bool(past_lessons) and at - max(past_lessons) <= timedelta(hours=want)
-        elif name == "weekday":
-            ok = today.weekday() == want  # Monday is 0
+        elif name in ("weekday", "weekday_not"):
+            ok = (today.weekday() == want) == (name == "weekday")  # Monday is 0
         elif name == "days_since_install_min":
             ok = (today - scenario.installed_at.date()).days >= want
         elif name == "opened_within_days":

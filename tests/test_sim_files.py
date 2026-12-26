@@ -126,12 +126,15 @@ def test_a_user_with_a_steady_hour_is_reminded_half_an_hour_before_it() -> None:
     assert len(reminders) == 12
 
 
-def test_a_steady_morning_learner_gets_a_reminder_email_only_on_the_day_of_the_late_lesson() -> (
-    None
-):
-    # The email comes at 17:00 on a day without a lesson by then. Only day 5's lesson is later.
-    assert [(d, r) for d, r in emails("active") if r == "R-EMAIL-PRACTICE-REMINDER"] == [
-        (5, "R-EMAIL-PRACTICE-REMINDER")
+def test_a_steady_morning_learner_gets_a_reminder_email_before_each_mornings_lesson() -> None:
+    # The email comes 23.5 hours after the last lesson, half an hour before the next morning's.
+    # None on a Saturday (days 5 and 12), and none on day 6: its lesson at 08:00 comes before the
+    # email that the late lesson of day 5 would bring at 20:30.
+    assert [(d, r) for d, r in emails("active") if r != "R-EMAIL-WEEKLY-PROGRESS"] == [
+        (day, "R-EMAIL-PRACTICE-REMINDER") for day in (1, 2, 3, 4, 7, 8, 9, 10, 11, 13)
+    ]
+    assert [(d, r) for d, r in emails("active") if r == "R-EMAIL-WEEKLY-PROGRESS"] == [
+        (12, "R-EMAIL-WEEKLY-PROGRESS")
     ]
 
 
@@ -282,20 +285,24 @@ def emails(scenario_id: str) -> list[tuple[int, str]]:
     return [(e.day, e.rule) for e in events if e.surface == "email"]
 
 
-def test_a_learner_who_stops_gets_reminder_emails_for_six_days_and_then_a_last_one() -> None:
-    # Lessons at 18:00 through day 6. The email comes at 17:00 on a day without a lesson by then.
+def test_a_learner_who_stops_gets_a_reminder_email_a_day_but_on_saturdays_and_a_last_one() -> None:
+    # Lessons at 18:00 through day 6. The email comes 23.5 hours after the last lesson, on a day
+    # without a lesson by then: half an hour before each lesson of the active week, and then on
+    # each day until the stop. None on a Saturday (days 5 and 12).
     reminders = [(d, r) for d, r in emails("lapsed") if r != "R-EMAIL-WEEKLY-PROGRESS"]
-    assert reminders == [(day, "R-EMAIL-PRACTICE-REMINDER") for day in range(1, 13)] + [
+    days = (1, 2, 3, 4, 6, 7, 8, 9, 10, 11)
+    assert reminders == [(day, "R-EMAIL-PRACTICE-REMINDER") for day in days] + [
         (13, "R-EMAIL-LAST-REMINDER")
     ]
 
 
 def test_the_weekly_progress_email_goes_on_for_three_weeks_after_the_last_lesson() -> None:
-    # The scenario starts on a Monday at 18:00, after that day's noon.
+    # The scenario starts on a Monday. Its first Saturday is day 5, before the sixth day from
+    # which the rule sends; the last lesson is on day 6, and day 33 is past the three weeks.
     assert sent_at("lapsed", "N-WEEKLY-PROGRESS-EMAIL") == [
-        (7, "12:00"),
-        (14, "12:00"),
-        (21, "12:00"),
+        (12, "20:28"),
+        (19, "20:28"),
+        (26, "20:28"),
     ]
 
 
@@ -304,7 +311,7 @@ def test_email_outlasts_the_push_reminders_after_a_stop() -> None:
     (stop,) = [e.day for e in events if e.emits == "N-REMINDER-STOP-NOTICE" and e.surface == "push"]
     last_push = max(e.day for e in events if e.surface in ("push", "local"))
     last_email = max(e.day for e in events if e.surface == "email")
-    assert (stop, last_push, last_email) == (13, 13, 21)
+    assert (stop, last_push, last_email) == (13, 13, 26)
 
 
 def test_a_user_without_an_email_address_gets_no_email() -> None:
@@ -316,26 +323,34 @@ def test_a_return_after_35_days_brings_nothing_that_day_and_the_whole_chain_the_
     # The numbers of "A return after 35 days" in findings/longitudinal/README.md.
     _, _, events = files.simulate_scenario(PATHS, "resurrected")
     sent = [e for e in events if e.kind != "user"]
-    # The stop notice on the seventh day without a lesson, then two weekly emails, then nothing.
+    # The stop notice on the seventh day without a lesson, by push and by mail. That day is a
+    # Saturday, so the weekly email comes on it too, and on the two Saturdays after; then nothing.
     stop = [e.day for e in sent if e.emits == "N-REMINDER-STOP-NOTICE"]
     assert stop == [12, 12]
-    assert [(e.day, e.rule) for e in sent if 12 < e.day < 40] == [
-        (14, "R-EMAIL-WEEKLY-PROGRESS"),
-        (21, "R-EMAIL-WEEKLY-PROGRESS"),
+    assert [e.rule for e in sent if e.day == 12 and e.surface == "email"] == [
+        "R-EMAIL-LAST-REMINDER",
+        "R-EMAIL-WEEKLY-PROGRESS",
     ]
-    # The lesson of day 40 comes 35 days after the last one, and the rules give nothing that day.
-    assert rules_on_day("resurrected", 40) == []
+    assert [(e.day, e.rule) for e in sent if 12 < e.day < 40] == [
+        (19, "R-EMAIL-WEEKLY-PROGRESS"),
+        (26, "R-EMAIL-WEEKLY-PROGRESS"),
+    ]
+    # The lesson of day 40 comes 35 days after the last one. Day 40 is a Saturday, and the rules
+    # give that day the weekly email and nothing else.
+    assert rules_on_day("resurrected", 40) == [("20:28", "R-EMAIL-WEEKLY-PROGRESS")]
     # The missed day after it: the chain of any first missed day, from 23.5 hours after the lesson.
+    # The reminder comes by push and by mail at the same minute.
     assert rules_on_day("resurrected", 41) == [
         ("08:30", "R-PRACTICE-REMINDER"),
+        ("08:30", "R-EMAIL-PRACTICE-REMINDER"),
         ("12:00", "R-ANDROID-ICON-NOON"),
-        ("17:00", "R-EMAIL-PRACTICE-REMINDER"),
         ("18:00", "R-ANDROID-ICON-EVENING"),
         ("21:00", "R-ANDROID-ICON-NIGHT"),
         ("22:00", "R-STREAK-SAVER"),
     ]
+    reminders = ("R-PRACTICE-REMINDER", "R-EMAIL-PRACTICE-REMINDER")
     assert rules_on_day("resurrected", 41) == [
-        (at, rule) if rule != "R-PRACTICE-REMINDER" else ("08:30", rule)
+        (at, rule) if rule not in reminders else ("08:30", rule)
         for at, rule in rules_on_day("resurrected", 6)
     ]
     # Both freezes went in the first lapse, so the second lost streak has no freeze push, and

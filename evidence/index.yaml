@@ -1199,3 +1199,173 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q091/gaps-checked-2-calendar-second-writer.md
   sha256: 853e638ba185d1460e0bbb5c3ec02a85f9c99623e288d287bf50e9819d632aae
   collected_by: claim-auditor
+- id: EV-0355
+  kind: web-runtime
+  title: 'Web watch 23:05 EST 12-24 to 22:14 EST 12-25, three profiles: nothing new logged; Mac awake
+    at 17:03:35 and 20:28-21:44, in dark wake at 17:34:40'
+  collected: '2026-12-25'
+  source: rig-20261224 frozen at 22:14:24 EST on 12-25 into workspace/web/q084/read-20261225-2225/ (events
+    files, rig-to-read.log, heartbeat-to-read.log, pmset-sleep-wake.txt, watch-log-to-read.txt); recomputed
+    and checked by the claim auditor in CHECK.md (Q-086)
+  summary: 'The web watch rig-20261224 on one Mac, three Chrome 159 profiles (onb1 and q024b, the two
+    trial users; q084e, the project''s one web test account), online and headless from 23:05:21 EST on
+    12-24 to the frozen read at 22:14:24 EST on 12-25 (23 h 9 min 3 s). Each profile''s events file (scripts/webpush-events.py,
+    ids replaced) held only Chrome''s stored log, handed over again after each of 7 watch starts: onb1
+    msg-9070 (22:03:36Z on 12-14), msg-9243 (22:33:37Z on 12-14, a second delivery of that push, retry_count
+    1) and msg-9084 (22:03:37Z on 12-15); q024b msg-8856 (22:34:42Z on 12-15); q084e msg-8849 (02:43:50Z
+    on 12-15), each 7 times. No pushMessaging or notifications line was stamped after 2026-12-15T22:35:07.801Z.
+    One unexplained ''response 200'' line (q024b, 04:05:28Z on 12-25) was not a push event. The watchers
+    were restarted six times for all three (00:34:19, 02:55:04, 04:55:39, 13:25:29, 13:37:32, 17:11:34
+    EST), each restart after a browser-gone that matched a pmset sleep or dark-wake entry to within 5
+    s. By pmset (domain Sleep, Wake, DarkWake) on 12-25: sleeps and dark wakes to the full wake at 11:49:01,
+    dark wakes 13:25:22 to 13:26:22 and 13:36:33 to 13:42:31, full wake 13:42:31 to 17:11:26, dark wake
+    17:11:26 to 19:39:42, full wake 19:39:42 to the listing''s end at 22:14:52. At onb1''s expected second
+    17:03:35 the Mac was fully awake and on AC (heartbeat AC from 16:35:21), its push connection CONNECTED
+    at 17:00:30; nothing came. q024b''s expected second 17:34:40, and onb1''s retry time of day 17:33:37,
+    fell inside the dark wake; the heartbeat, the gcm reads and the watcher restart of 17:11:34 kept running
+    through it, which does not show an awake Mac; nothing came then or after. Through the account''s window
+    20:28:00 to 21:44:00 EST (the span of its mails'' times of day, EV-0312) the Mac was fully awake,
+    on AC in all 76 heartbeat lines (no gap over 90 s), all 24 gcm lines CONNECTED with https://www.duolingo.com
+    registered; nothing came to 22:14:24. Chrome''s check-in: last 11:05 PM (23:05) on Thu 12-24, next
+    11:05 PM on Sat 12-26, not overdue. Other frozen files: events-chrome-profile-*.txt, rig-to-read.log,
+    heartbeat-to-read.log, heartbeat-windows.txt (recomputed), pmset-sleep-wake.txt, watch-log-to-read.txt
+    (expectation of 23:02:56 EST on 12-24), CHECK.md. Cannot show: that nothing was sent (Duolingo''s
+    server may no longer hold or target the three subscriptions, or a push with a short lifetime sent
+    during a sleep or dark wake would leave the same silence); pushes at other times of day or of other
+    kinds during the sleeps and dark wakes; that the day-12 sends keep the earlier times of day; anything
+    on the screen; whether any page of the site was loaded.'
+  platform: web
+  app_version: Chrome 159.0.8154.113
+  artifact: workspace/web/q084/read-20261225-2225/watch-events-summary.txt
+  sha256: 0f31bd44720729a910a5148379af1169be3646b4523e7ec5f2b7ef20d6f8c417
+  excerpt: "pmset-sleep-wake.txt (state lines of 12-25 from 11:49):\n2026-12-25 11:49:01 -0500 Wake  \
+    \              \tWake from Deep Idle [CDNVA] : due to smc.70070000 lid MTP.DOCK.\n2026-12-25 13:25:22\
+    \ -0500 Sleep               \tEntering DarkWake state due to 'Idle Sleep':TCPKeepAlive=active\n2026-12-25\
+    \ 13:26:22 -0500 Wake                \tDarkWake to FullWake from Deep Idle [CDNVA] : due to HID Activi\n\
+    2026-12-25 13:36:33 -0500 Sleep               \tEntering DarkWake state due to 'Idle Sleep':TCPKeepAlive=active\n\
+    2026-12-25 13:42:31 -0500 Wake                \tDarkWake to FullWake from Deep Idle [CDNVA] : due\
+    \ to HID Activi\n2026-12-25 17:11:26 -0500 Sleep               \tEntering DarkWake state due to 'Idle\
+    \ Sleep':TCPKeepAlive=active\n2026-12-25 19:39:42 -0500 Wake                \tDarkWake to FullWake\
+    \ from Deep Idle [CDNVA] : due to HID Activi\nheartbeat-to-read.log, the account's window recomputed:\
+    \ 76 power lines 20:28:24..21:43:51, no gap over 90 s, power AC, 24 gcm lines CONNECTED\nlast gcm\
+    \ line (22:11:57 EST):\n1798254717 2026-12-25 22:11:57 EST gcm chrome-profile-q084e-20261213: 2026-12-26T03:11:59.945Z\
+    \ gcm GCM Client State: READY | Connection State: CONNECTED | Last Checkin: Thursday, December 24,\
+    \ 2026 at 11:05:31 PM | Next Checkin: Saturday, December 26, 2026 at 11:05:31 PM | registered for\
+    \ push: https://www.duolingo.com\nevents files: last pushMessaging/notifications stamp 2026-12-15T22:35:07.801Z;\
+    \ last watch-start 2026-12-25T22:11:34.775Z (onb1)\n"
+  collected_by: claim-auditor
+- id: EV-0356
+  kind: email
+  title: 'Test inbox, seven pulls 16:49Z 12-25 to 03:07Z 12-26: 0 new each, no mail after mail 7; held
+    count 3 to 2 across mail 5''s retentionDate 01:43:51Z'
+  collected: '2026-12-25'
+  source: workspace/mail/q084/pulls.log frozen by the chief into workspace/web/q084/read-20261225-2225/pulls-to-read.log;
+    mail 5's createdAt and retentionDate from read-20261224/check-excerpt-B.txt; checked by the claim
+    auditor in CHECK.md (Q-086)
+  summary: 'The test inbox of the project''s one web test account (a disposable-mail service), read through
+    scripts/inbox.py: seven pulls after the last pull of EV-0313 (03:53:30Z on 12-25), at 16:49:44Z, 18:53:36Z,
+    19:58:39Z and 21:26:49Z on 12-25 and 00:40:35Z, 01:37:02Z and 03:07:10Z on 12-26 (the longest gap
+    12 h 56 min 14 s). Each found 0 new messages, 7 saved in all, and printed that the mailbox''s domain
+    is no longer on the service''s list. The service held 3 messages at each pull to 01:37:02Z and 2 at
+    03:07:10Z on 12-26. The service''s own fields for mail 5 (EV-0312) read createdAt 2026-12-19T01:43:49Z
+    and retentionDate 2026-12-26T01:43:51Z (read-20261224/check-excerpt-B.txt); the pull of 01:37:02Z
+    came 6 min 49 s before that retentionDate and the pull of 03:07:10Z 1 h 23 min 19 s after it. That
+    the message which left is mail 5 is inferred: a pull counts messages and does not name them, and mail
+    5 has the earliest retentionDate of the three held (mail 6 2026-12-27T01:28:56Z, mail 7 2026-12-28T02:43:50Z).
+    With the 7-day retention (EV-0313), a mail the service took in after mail 7 (createdAt 02:43:49Z on
+    12-21) would still have been held at these pulls; none was, to 03:07:10Z on 12-26 (22:07:10 EST on
+    12-25), 5 d 0 h 23 min 21 s after mail 7. That covers the rest of the evening of 12-20 EST, the evenings
+    of 12-21 to 12-24 EST and the account''s window of 20:28 to 21:44 EST on 12-25 (which ends 23 min
+    10 s before the last pull). The service took in mails 5 to 7 (12-19 to 12-21) after the domain was
+    last seen on its list (01:34:28Z on 12-17). Cannot show: whether any mail was sent; whether the service
+    still took in mail for the address after 02:43:49Z on 12-21; when a mail arrived (a pull counts messages);
+    which message left between 01:37:02Z and 03:07:10Z; that deletion happens exactly at retentionDate;
+    mails refused or filtered before the inbox; anything after 03:07:10Z on 12-26.'
+  platform: web
+  artifact: workspace/web/q084/read-20261225-2225/pulls-to-read.log
+  sha256: ca43ced97651f37184eae4fb185a590ce37ac6ed7b403657d3c1a0ed826461de
+  excerpt: 'pulls-to-read.log, the pulls after EV-0313:
+
+    2026-12-25T16:49:44Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-25T18:53:36Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-25T19:58:39Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-25T21:26:49Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-26T00:40:35Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-26T01:37:02Z pull: the service holds 3 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-26T03:07:10Z pull: the service holds 2 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    check-excerpt-B.txt (service fields): 5 2026-12-19T01:43:49Z -> 2026-12-26T01:43:51Z
+
+    '
+  collected_by: claim-auditor
+- id: EV-0357
+  kind: publication
+  title: 'Sequenzy Duolingo archive re-read: 8 mails Sep 29 to Oct 6 2026, none on Sat Oct 3, no weekly
+    mail, dates without zone, ''9 PM UTC'' an aggregate only'
+  collected: '2026-12-25'
+  source: https://www.sequenzy.com/email-examples/brands/duolingo (saved copy workspace/osint/q052/sequenzy.txt
+    and raw/sequenzy.html of 2026-11-30, re-fetched 2026-12-25) and its sequences/onboarding and sequences/re-engagement
+    pages (sequenzy-onb.txt, sequenzy-reeng.txt); re-read by the claim auditor (Q-086)
+  summary: 'A re-read of the one public archive of EV-0052 (Sequenzy''s Duolingo brand page and its two
+    sequence pages), in the copies saved 2026-11-30 (workspace/osint/q052/sequenzy.txt, sequenzy-onb.txt,
+    sequenzy-reeng.txt, raw/sequenzy.html) and the brand page re-fetched once on 2026-12-25, which gave
+    the same eight mails. The brand page dated the eight mails Sep 29, 2026 (''Verify your email'', Account
+    verification; ''Welcome to Duolingo! Here are 2 important tips.'', Welcome), Sep 30 (''Help me help
+    you.'', Re-engagement), Oct 1, Oct 2, Oct 4 and Oct 5 (Activation nudge), and Oct 6 (''Your last reminder
+    from me'', Re-engagement). No mail was dated Oct 3. Weekdays, computed: Sep 29 Tue, Sep 30 Wed, Oct
+    1 Thu, Oct 2 Fri, Oct 3 Sat, Oct 4 Sun, Oct 5 Mon, Oct 6 Tue. No mail had a time of day and the dates
+    stated no zone; the only zone on the page was in ''Typical send time: Around 9 PM UTC'' and its FAQ
+    line ''the typical email arrived around 9 PM UTC'', an aggregate Sequenzy said was measured from every
+    email it received, with the statistic not stated. ''Busiest send day: Tuesday (38%)'' equalled 3 of
+    8 (Sep 29 twice, Oct 6) by the listed dates. The saved HTML''s JSON-LD carried "dateModified":"2026-10-06T21:13:30.000Z";
+    that it is the stop mail''s arrival is a reading (inferred). No mail in the archive was a weekly progress
+    mail (no subject naming a streak, gaps or a week). The sign-up date was not stated; the Sep 29 mails
+    imply it. The sequence pages'' day labels (Day 0, 1, 2, 4, 5; Day 0, 5) did not equal calendar differences
+    of those dates (''Hmm. Interesting.'' Day 1 though dated two days after the Welcome), so they are
+    not dates. One account, one archive, English course. Cannot show: the zone of the dates or the time
+    of day of any single mail; whether Sequenzy captured or published every mail Duolingo sent (a weekly
+    mail on Oct 3 may have been sent and not shown); the account''s activity, settings or reminder time;
+    anything after Oct 6.'
+  artifact: workspace/osint/q052/sequenzy.txt
+  sha256: 403b9ad12dd245e86b108a2cd920e2197b2dda518efbd9c78bf04efe3dc00a59
+  excerpt: 'workspace/osint/q052/sequenzy.txt (brand page, saved 2026-11-30):
+
+    ReceivedSep 29, 2026 to Oct 6, 2026
+
+    Busiest send dayTuesday (38%)
+
+    Typical send timeAround 9 PM UTC
+
+    Account verification·Sep 29, 2026
+
+    Welcome·Sep 29, 2026
+
+    Re-engagement·Sep 30, 2026
+
+    Activation nudge·Oct 1, 2026
+
+    Activation nudge·Oct 2, 2026
+
+    Activation nudge·Oct 4, 2026
+
+    Activation nudge·Oct 5, 2026
+
+    Re-engagement·Oct 6, 2026
+
+    raw/sequenzy.html JSON-LD: "dateModified":"2026-10-06T21:13:30.000Z"
+
+    '
+  collected_by: claim-auditor

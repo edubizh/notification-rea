@@ -15,12 +15,11 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 |---|---|---|---|---|
 | reminder_delay_hours | 23.5 | published | EV-0042, EV-0043, EV-0004, EV-0033 | Duolingo's retention PM (2024) and its VP of Growth (2017) both give 23.5 hours after the last practice. The CEO says 24 hours (2023). In the 2020 data 77% of reminders came one day after the same user's previous one, which is the daily repeat and not this first gap. One measurement of our own disagrees with 23.5: the first reminder to a new trial user was sent 24 hours and 2 seconds after its one lesson (EV-0127, 2026-12-03). With one lesson it cannot tell a delay of 24 hours from the clock time of the day before. Three more reminders of that install were timed (EV-0134, 2026-12-06): 20:01:35, 20:01:35 and 20:01:34 on the next three days, which is 24, 48 and 72 hours after the app last wrote its copy of the user, at a contact that was no lesson, and nowhere near the lesson's hour. So on that install the gap the server kept was 24 hours. A fifth case, twelve days later: after the stop notice and one open without a lesson, the next reminder was first sent 24 hours and one second after the app wrote its copy of the user at that open (EV-0304, EV-0309, 2026-12-16), and the five after it within five seconds of two to six days after that write (EV-0321, 2026-12-25). On the web, the first practice push to the project's one test account names a send time 23 hours 0 minutes 0 seconds after the end of its one lesson, in whole seconds on two clocks; that the send was counted from the lesson's end is a reading of one push (inferred) (EV-0295, 2026-12-14). The published 23.5 stays the value here. It is marked as a setting so that a scenario of an install whose delay was measured can state it, as q055-install does with 24; it is no choice of the user's. At 24 hours a learner who practices at the same minute every day gets no reminder in the simulator, because the lesson comes first at a tie. |
 | stop_after_days | 7 | published | EV-0004, EV-0050, EV-0020, EV-0033, EV-0127, EV-0134, EV-0135, EV-0243, EV-0254, EV-0259, EV-0304, EV-0309, EV-0321, EV-0322 | The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo's 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. The one install whose sends we read received two stop notices. By the send times of what it received, it was sent a reminder for each of the seven days after its lesson and the first notice on the eighth, 2026-12-10 (EV-0127, EV-0134, EV-0243, EV-0259), and after one open without a lesson on 12-15 a reminder for each of the next six days and the second notice on 12-22, its twentieth day without a lesson (EV-0304, EV-0309, EV-0321, EV-0322). For the first notice alone, at least three readings gave the day and could not be told apart: seven reminders and then the notice, counted in days without a lesson (by the blog post's seven days of at-risk WAU that is the first at-risk MAU day, EV-0019; the lifecycle model takes six days, our choice between two published accounts, so there it is the second); the seventh day after 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, 24, 48 and 72 hours before the reminders of 12-04 to 12-06, to within a second (EV-0134, EV-0135; that the write set their hour is our reading); or five days that no streak freeze covered, since the install's two freezes covered 12-03 and 12-04 by the phone's own count and the CEO's number is five, if the notice comes the day after the fifth such day (EV-0020, EV-0134, EV-0254); in his retellings of 2025 the notice was the fifth day's own push (EV-0160, EV-0161), which counted this way would be 12-09. The second holds for the day and misses the hour by one: seven 24-hour days from that minute end at 20:01:34 on 2026-12-10, and the notice was first sent at 19:01:35. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; under the first, every user would get it on the eighth; under the third, a user with no freeze on the sixth. The second notice parts them in part. The first reading does not give it: the install did no second lesson, and the notice was first sent 19 days and 23 hours after the one it did (EV-0322). The second reading gives it as it gave the first: 6 days and 23 hours after the write of 03:11:40 on 12-15, at the open, which is again an hour short of seven 24-hour days (EV-0304, EV-0322). The third was not worked through by that read. By our arithmetic, and if the open starts that count again, five days after 12-15 that no freeze covered end on 12-20 and would put the notice on 12-21, a day before it was first sent (counted with the open's own day, two days before; counted from the day after the stretch's first reminder, on 12-22, the day it was first sent, which is the second reading in another form); every payload received for 12-16 to 12-22 says no freeze was held (EV-0309, EV-0321). So since 2026-12-25 this rule set counts the 7 from the last lesson or from a later contact that a scenario lists (contact_moves_stop). That gives the day of both notices of that install, with their hour a named disagreement, and its three scenarios (q055-install, clock-run-pilot, clock-run-tap), which stated 8 until then, state no stop day of their own. A user with no such contact gets the notice on the seventh day without a lesson, as before: the sources give the number, and counting it from the last lesson and placing the notice on that day are this rule set's reading. The count from a write is itself one of at least two readings that fit both notices (contact_moves_stop). The value stays a setting, so that a scenario of an install whose stop was measured otherwise can state it; it is no choice of the user's, and a value a scenario states carries no label in its transcript. |
-| email_reminder_time | 17:00 | inferred | EV-0047, EV-0049 | A placeholder. No public record gives the hour at which a reminder email arrives (changed on 2026-12-15, Q-084: this said no record). The web settings page puts the reminder time under the email reminder (EV-0049), and that time is 17:00 for a new user (EV-0047), so it stands in. The one reminder mail received, by the test account's inbox on 2026-12-14, held the rule's day and not this hour: it is dated 21:43:49 EST, two seconds after the account's first web push's send time at face value, each on its sender's clock, and not 17:00; one mail, so the placeholder stays (EV-0296). |
-| email_stop_after_days | 7 | published | EV-0052, EV-0053 | The day of the "last reminder" email: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). The archive describes its mails as reminders to a recipient who "has not practiced English yet", with "a zero-day streak" on day 4 (EV-0052); the 2024 log does not say whether a lesson was done (EV-0053). Corrected 2026-12-14 (Q-084): this said both signups did no lessons. |
-| weekly_email_time | 12:00 | inferred | EV-0050 | A placeholder: noon. No source gives the hour of the weekly progress email. |
-| weekly_email_weekday | 0 | inferred | EV-0050 | A placeholder: Monday. The retention lead calls the progress email weekly (EV-0050). No source gives its day. |
-| weekly_email_first_after_days | 7 | inferred | EV-0050 | Our reading: the email compares this week with the last (EV-0050), so the first is taken to come once seven days have passed since the install. No source says when the first one comes. |
-| weekly_email_stop_after_days | 21 | inferred | EV-0050 | The retention lead says the weekly email keeps going "in the first few weeks" after a user is lost (EV-0050). Three weeks is our reading of "a few"; no source gives the number. |
+| email_stop_after_days | 7 | observed | EV-0312, EV-0052, EV-0053 | The day of the "last reminder" email. Observed on one account of ours, after one lesson: its stop mail is dated on the seventh evening after the lesson (EV-0312). Published: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). The archive describes its mails as reminders to a recipient who "has not practiced English yet", with "a zero-day streak" on day 4 (EV-0052); the 2024 log does not say whether a lesson was done (EV-0053). Corrected 2026-12-14 (Q-084): this said both signups did no lessons. Changed on 2026-12-25 (Q-086): this was labelled published, before the account's own stop mail was set beside the rule. |
+| weekly_email_weekday | 5 | inferred | EV-0312, EV-0313, EV-0052, EV-0357, EV-0050 | Saturday, from one mail. The one weekly mail an inbox of ours received, of the campaign WeeklyUpdate, is dated on a Saturday evening in the account's zone, 2026-12-19; in UTC its Date is a Sunday, 01:28:55 (EV-0312). The account signed up on a Sunday, so that Saturday is also its sixth day, and the one mail cannot part a fixed weekday from a count of days since the sign-up. For a weekday speaks the 2026 public archive: the one date without a practice mail between its first and its stop mail is 2026-10-03, a Saturday too and its fourth day (EV-0052, EV-0357), and our account had no reminder mail on its Saturday evening either (EV-0312, EV-0313). The archive states no zone for its dates, so that its Saturday is its recipient's Saturday is a reading. That is two records, both in hand when this value was set. The retention lead calls the progress email weekly (EV-0050). Until 2026-12-25 (Q-086) this was a placeholder, Monday. |
+| weekly_email_time | 20:28 | inferred | EV-0312 | A stand-in: the minute of the one weekly mail received, dated 20:28:55 in the account's zone (EV-0312). That is nine quarter-hours before the time of day of the account's one lesson, plus 8 seconds, on the grid of its reminder mails, so the hour may follow the lesson's as the reminder's does; one mail, and the rule keeps a clock time. Until 2026-12-25 (Q-086) this was a placeholder, noon. |
+| weekly_email_first_after_days | 6 | inferred | EV-0312, EV-0052, EV-0357, EV-0050 | A stand-in that a test names (tests/test_sim_mail_replay.py). The one account's first weekly mail is dated on the sixth day after its sign-up, its first Saturday (EV-0312); with any value from 0 to 6 the rules give that account the same mails. The 2026 public archive lists no weekly mail at all, so none on its first Saturday, its fourth day (EV-0357), which 5 or 6 gives and a lower value does not; the archive does not say what its account did or whether it shows every mail, so the account may have had nothing to report, or a mail may be missing from it. Until 2026-12-25 (Q-086) this was 7, on the reading that the email compares this week with the last (EV-0050): the account's mail is dated before its first week was over. |
+| weekly_email_stop_after_days | 21 | inferred | EV-0050 | The retention lead says the weekly email keeps going "in the first few weeks" after a user is lost (EV-0050). Three weeks is our reading of "a few"; no source gives the number. The one account of ours does not test it: its second Saturday, 2026-12-26, lies after the last pull of its inbox (Q-086). |
 
 ## Timeline
 
@@ -38,6 +37,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:40 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:40 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 2 (Wed 2026-01-07): current, streak 3
@@ -45,6 +45,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 3 (Thu 2026-01-08): current, streak 4
@@ -52,6 +53,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 4 (Fri 2026-01-09): current, streak 5
@@ -59,6 +61,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 5 (Sat 2026-01-10): current, streak 6
@@ -67,7 +70,6 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 12:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-NOON |
-| 17:00 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0052, EV-0053, EV-0047, EV-0049, EV-0296 | email_reminder_time (inferred), email_stop_after_days (published) | R-EMAIL-PRACTICE-REMINDER |
 | 18:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | confirmed | EV-0102, EV-0103, EV-0109, EV-0110, EV-0111 |  | R-ANDROID-ICON-EVENING |
 | 21:00 | user: lesson | | | | | | |
 
@@ -81,14 +83,15 @@ User: lesson at 08:00 on day 6.
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
-| 12:00 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0050, EV-0047, EV-0049 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 
 ### Day 8 (Tue 2026-01-13): current, streak 9
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 9 (Wed 2026-01-14): current, streak 10
@@ -96,6 +99,7 @@ User: lesson at 08:00 on day 6.
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 10 (Thu 2026-01-15): current, streak 11
@@ -103,6 +107,7 @@ User: lesson at 08:00 on day 6.
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 11 (Fri 2026-01-16): current, streak 12
@@ -110,6 +115,7 @@ User: lesson at 08:00 on day 6.
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ### Day 12 (Sat 2026-01-17): current, streak 13
@@ -118,12 +124,14 @@ User: lesson at 08:00 on day 6.
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
+| 20:28 | N-WEEKLY-PROGRESS-EMAIL Weekly progress email | email | server | inferred | EV-0312, EV-0313, EV-0050, EV-0047, EV-0049, EV-0357 | weekly_email_time (inferred), weekly_email_weekday (inferred), weekly_email_first_after_days (inferred), weekly_email_stop_after_days (inferred) | R-EMAIL-WEEKLY-PROGRESS |
 
 ### Day 13 (Sun 2026-01-18): current, streak 14
 
 | Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-PRACTICE-REMINDER Daily practice reminder | push | server | published | EV-0042, EV-0043, EV-0020, EV-0004, EV-0003, EV-0033, EV-0022, EV-0047, EV-0174 | reminder_delay_hours (published), stop_after_days (published) | R-PRACTICE-REMINDER |
+| 07:30 | N-PRACTICE-REMINDER Daily practice reminder | email | server | inferred | EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049 | reminder_delay_hours (published), email_stop_after_days (observed), weekly_email_weekday (inferred) | R-EMAIL-PRACTICE-REMINDER |
 | 08:00 | user: lesson | | | | | | |
 
 ## Totals
@@ -132,6 +140,6 @@ User: lesson at 08:00 on day 6.
 |---|---|---|
 | A-ANDROID-NOTIF-PRIMER | 1 | 0 |
 | A-ANDROID-OS-NOTIF-PERMISSION | 1 | 0 |
-| N-PRACTICE-REMINDER Daily practice reminder | 13 | 1-5, 7-13 |
+| N-PRACTICE-REMINDER Daily practice reminder | 22 | 1-5, 7-13 |
 | N-APP-ICON-STREAK App icon and name that change with the streak | 2 | 5 |
-| N-WEEKLY-PROGRESS-EMAIL Weekly progress email | 1 | 7 |
+| N-WEEKLY-PROGRESS-EMAIL Weekly progress email | 1 | 12 |

@@ -91,9 +91,14 @@ LEFT_OUT = (
     "",
     "### Android",
     "",
-    "- **On the day of a return (reactivated, resurrected).** No rule fires on the day a user "
-    "comes back: the transitions into `reactivated` and `resurrected` in the table of "
-    "transitions. What our two installs showed came at opens of the app with no lesson: two "
+    "- **On the day of a return (reactivated, resurrected).** No rule is about a return, and "
+    "the rules give the day a user comes back nothing of its own: the transitions into "
+    "`reactivated` and `resurrected` in the table of transitions. The one into `reactivated` "
+    "brings nothing. The one into `resurrected` brings the weekly progress email and nothing "
+    "else, because in the one scenario that makes it the day of the return is a Saturday, the "
+    "weekday on which the rule sends that email to any account that practiced in the last "
+    "three weeks; on another weekday that row would read as the other does. "
+    "What our two installs showed came at opens of the app with no lesson: two "
     "offline and with the device's clock moved forward, and a third, on 2026-12-15, online "
     "and on the real clock [observed: EV-0304]. None of the three included a lesson, so by "
     "the model's own definition no install changed state. One install showed "
@@ -154,7 +159,8 @@ LEFT_OUT = (
     "the reset.",
     "- **After the first week, on the phone (at-risk MAU, dormant).** The rules give an "
     "Android scenario two things here: the icon's week after an open, and the weekly progress "
-    "email on placeholder days. What a phone does by itself was run offline with the clock "
+    "email on Saturdays, the weekday of the one such mail an inbox of ours received [inferred "
+    "from EV-0312]. What a phone does by itself was run offline with the clock "
     "moved forward, on one install: from 2026-12-03 to 2027-01-02 on its clock it posted no "
     "notification, and it held no alarm after the icon check of the seventh midnight "
     '[observed: EV-0145]. Its widget\'s card then stood at "1 week without you" to the end of '
@@ -217,9 +223,13 @@ LEFT_OUT = (
     "No email reached the test users whose days are read here: they are "
     "trial users without an account, on the web [observed: EV-0047, EV-0233] and on Android "
     "[observed: EV-0150, EV-0243]. The one account with an email address, made on the web on "
-    "2026-12-13, received its first reminder mail on the first day without a lesson after "
-    "its one lesson [observed: EV-0296]; what it is sent on later days was not read when "
-    "this was written (Q-084). "
+    "2026-12-13, did one lesson and then stayed away. Its inbox held a reminder mail for the "
+    "first, second and fifth evening after the lesson, a weekly mail and no reminder for the "
+    "sixth, a Saturday, and a stop mail for the seventh [observed: EV-0296, EV-0312]; the "
+    "third and fourth evening were not seen [observed: EV-0313], and no message beyond those "
+    "was held five days after the stop mail, by which time the mailbox's domain had left the "
+    "mail service's list, so that does not show that nothing was sent [observed: EV-0356]. "
+    "The email rules were written from that week (Q-086), and it tests none of them. "
     "Published: Duolingo's retention lead says in 2025 that the practice reminders are turned "
     "off at seven days, and describes a weekly progress email in the first weeks, campaigns "
     "tied to the seasons of the year, and prompts to a user's friends to bring them back "
@@ -323,9 +333,15 @@ LEFT_OUT = (
     "the walk it follows had no email address [observed: EV-0047]. The account of 2026-12-13 "
     "received two mails whose Date headers fall within 16 seconds of its sign-up's answer "
     "[observed: EV-0281], and on 2026-12-14 its first reminder mail, dated two seconds after "
-    "the send time its first web push names, and not at the 17:00 the email rule stands on "
-    "[observed: EV-0296]; what it "
-    "receives after that was not read when this was written (Q-084).",
+    "the send time its first web push names, 23 hours after its one lesson's end, and not at "
+    "its reminder time of 17:00 [observed: EV-0295, EV-0296]. The email rules take that "
+    "week's mails since 2026-12-25 (Q-086; `findings/sim/observed/web-account-mails.yaml`): "
+    "the reminder mail on the push reminder's delay, none on the weekly mail's Saturday, the "
+    "stop mail on the seventh day [inferred from EV-0312]. The three subscribed browsers were "
+    "watched for a first whole day on 2026-12-25, twelve days after the account's lesson and "
+    "25 and 16 days after the two trial users were made: none logged a push, with the Mac "
+    "awake at one trial user's expected second and through the account's evening, which does "
+    "not show that nothing was sent [observed: EV-0355].",
 )
 
 

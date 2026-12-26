@@ -170,36 +170,31 @@ params:
     confidence: inferred
     evidence: [EV-0015, EV-0022, EV-0069, EV-0111]
     note: 'A placeholder: the moment the missed day ends and its freeze is used (EV-0015). The push type streak_freeze_used exists in the app and in its settings (EV-0069, EV-0111), and as an iOS settings row (EV-0022), but no source gives the time it is sent. Our own install used both of its freezes on 2026-12-04 and 2026-12-05 and no push of that type reached it; every push that did arrive had a lifetime of 28 days, so one with a short lifetime could have expired unseen (EV-0134). The server''s own count of freezes took its second step between 16:21 and 20:01 on the day after the missed one, not at midnight (EV-0134).'
-  email_reminder_time:
-    value: '17:00'
-    confidence: inferred
-    evidence: [EV-0047, EV-0049]
-    note: 'A placeholder. No public record gives the hour at which a reminder email arrives (changed on 2026-12-15, Q-084: this said no record). The web settings page puts the reminder time under the email reminder (EV-0049), and that time is 17:00 for a new user (EV-0047), so it stands in. The one reminder mail received, by the test account''s inbox on 2026-12-14, held the rule''s day and not this hour: it is dated 21:43:49 EST, two seconds after the account''s first web push''s send time at face value, each on its sender''s clock, and not 17:00; one mail, so the placeholder stays (EV-0296).'
   email_stop_after_days:
     value: 7
-    confidence: published
-    evidence: [EV-0052, EV-0053]
-    note: 'The day of the "last reminder" email: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). The archive describes its mails as reminders to a recipient who "has not practiced English yet", with "a zero-day streak" on day 4 (EV-0052); the 2024 log does not say whether a lesson was done (EV-0053). Corrected 2026-12-14 (Q-084): this said both signups did no lessons.'
+    confidence: observed
+    evidence: [EV-0312, EV-0052, EV-0053]
+    note: 'The day of the "last reminder" email. Observed on one account of ours, after one lesson: its stop mail is dated on the seventh evening after the lesson (EV-0312). Published: day 7 in a 2026 archive of one signup (EV-0052), day 8 in a 2024 log of another (EV-0053). The archive describes its mails as reminders to a recipient who "has not practiced English yet", with "a zero-day streak" on day 4 (EV-0052); the 2024 log does not say whether a lesson was done (EV-0053). Corrected 2026-12-14 (Q-084): this said both signups did no lessons. Changed on 2026-12-25 (Q-086): this was labelled published, before the account''s own stop mail was set beside the rule.'
   weekly_email_weekday:
-    value: 0
+    value: 5
     confidence: inferred
-    evidence: [EV-0050]
-    note: 'A placeholder: Monday. The retention lead calls the progress email weekly (EV-0050). No source gives its day.'
+    evidence: [EV-0312, EV-0313, EV-0052, EV-0357, EV-0050]
+    note: 'Saturday, from one mail. The one weekly mail an inbox of ours received, of the campaign WeeklyUpdate, is dated on a Saturday evening in the account''s zone, 2026-12-19; in UTC its Date is a Sunday, 01:28:55 (EV-0312). The account signed up on a Sunday, so that Saturday is also its sixth day, and the one mail cannot part a fixed weekday from a count of days since the sign-up. For a weekday speaks the 2026 public archive: the one date without a practice mail between its first and its stop mail is 2026-10-03, a Saturday too and its fourth day (EV-0052, EV-0357), and our account had no reminder mail on its Saturday evening either (EV-0312, EV-0313). The archive states no zone for its dates, so that its Saturday is its recipient''s Saturday is a reading. That is two records, both in hand when this value was set. The retention lead calls the progress email weekly (EV-0050). Until 2026-12-25 (Q-086) this was a placeholder, Monday.'
   weekly_email_time:
-    value: '12:00'
+    value: '20:28'
     confidence: inferred
-    evidence: [EV-0050]
-    note: 'A placeholder: noon. No source gives the hour of the weekly progress email.'
+    evidence: [EV-0312]
+    note: 'A stand-in: the minute of the one weekly mail received, dated 20:28:55 in the account''s zone (EV-0312). That is nine quarter-hours before the time of day of the account''s one lesson, plus 8 seconds, on the grid of its reminder mails, so the hour may follow the lesson''s as the reminder''s does; one mail, and the rule keeps a clock time. Until 2026-12-25 (Q-086) this was a placeholder, noon.'
   weekly_email_first_after_days:
-    value: 7
+    value: 6
     confidence: inferred
-    evidence: [EV-0050]
-    note: 'Our reading: the email compares this week with the last (EV-0050), so the first is taken to come once seven days have passed since the install. No source says when the first one comes.'
+    evidence: [EV-0312, EV-0052, EV-0357, EV-0050]
+    note: 'A stand-in that a test names (tests/test_sim_mail_replay.py). The one account''s first weekly mail is dated on the sixth day after its sign-up, its first Saturday (EV-0312); with any value from 0 to 6 the rules give that account the same mails. The 2026 public archive lists no weekly mail at all, so none on its first Saturday, its fourth day (EV-0357), which 5 or 6 gives and a lower value does not; the archive does not say what its account did or whether it shows every mail, so the account may have had nothing to report, or a mail may be missing from it. Until 2026-12-25 (Q-086) this was 7, on the reading that the email compares this week with the last (EV-0050): the account''s mail is dated before its first week was over.'
   weekly_email_stop_after_days:
     value: 21
     confidence: inferred
     evidence: [EV-0050]
-    note: 'The retention lead says the weekly email keeps going "in the first few weeks" after a user is lost (EV-0050). Three weeks is our reading of "a few"; no source gives the number.'
+    note: 'The retention lead says the weekly email keeps going "in the first few weeks" after a user is lost (EV-0050). Three weeks is our reading of "a few"; no source gives the number. The one account of ours does not test it: its second Saturday, 2026-12-26, lies after the last pull of its inbox (Q-086).'
 # A streak freeze covers one missed day while the streak is alive, and the streak lives on without
 # growing (EV-0015). The simulator keeps the count a user holds: `start` at install, one more for each
 # event of a rule that `gives: streak_freeze`, one less at the end of each missed day it covers. With
@@ -560,67 +555,146 @@ rules:
     posted nothing when they arrived after a restart (EV-0244). Inferred as
     R-SERVER-REPOST-PRACTICE is, and with the same reading of a lesson since as the notification
     gone.
-# Email (Q-051, Q-052). These three rules need `email: true` in the profile: an account with an
-# email address, and the email switches as a new user has them, all on (EV-0047). None of our
-# Android test installs has an account. Since 2026-12-13 a web test account with an email address
-# exists; its inbox received the two mails of its sign-up (EV-0281), which none of these rules is
-# about, and on 2026-12-14 its first reminder mail, of the campaign practice_reminder, dated two
-# seconds after the account's first web push's send time at face value, each on its sender's clock
-# (EV-0296). Against R-EMAIL-PRACTICE-REMINDER the day held and the placeholder hour, 17:00, did
-# not: the mail is dated with the push. One mail, so the rules and their placeholders stay (Q-084;
-# changed on 2026-12-15: this said no reminder email had reached an inbox of ours).
+# Email (Q-051, Q-052, Q-084, Q-086). These five rules need `email: true` in the profile: an
+# account with an email address, and the email switches as a new user has them, all on (EV-0047).
+# None of our Android test installs has an account. One web test account with an email address
+# exists since 2026-12-13, and its inbox is the one inbox of ours that received these mails: the
+# two mails of its sign-up (EV-0281), which none of these rules is about, then a reminder mail on
+# the first, second and fifth evening after its one lesson, a weekly mail and no reminder on the
+# sixth, a Saturday, and the stop mail on the seventh (EV-0296, EV-0312); the third and fourth
+# evening were not seen (EV-0313). findings/sim/observed/web-account-mails.yaml holds the seven
+# mails, and tests/test_sim_mail_replay.py sets the rules beside them. Since 2026-12-25 (Q-086)
+# the rules take from that week: the reminder mail's time, the Saturday without one, and the
+# weekly mail's day and minute. They were written from it, so they fit it and it tests none of
+# them. Until then the reminder and the stop mail stood at a placeholder of 17:00 and the weekly
+# mail on Monday at noon from the seventh day.
 - id: R-EMAIL-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
   surface: email
   decided_by: server
-  at: {daily_at: $email_reminder_time}
+  at: {after_last_session_hours: $reminder_delay_hours}
   when:
     lesson_today: false
     inactive_days_min: 1
     inactive_days_max: $email_stop_after_days-1
-    profile: {email: true}
+    weekday_not: $weekly_email_weekday
+    profile: {email: true, smart_scheduling: true}
   confidence: inferred
-  evidence: [EV-0052, EV-0053, EV-0047, EV-0049, EV-0296]
+  evidence: [EV-0296, EV-0312, EV-0313, EV-0295, EV-0282, EV-0052, EV-0357, EV-0053, EV-0047, EV-0049]
   reasoning: >-
-    Two third-party records of real inboxes show a reminder email in the owl's voice on most days of
-    a new signup's first week: on days 1, 2, 3, 5 and 6 in a 2026 archive (EV-0052), and 12 emails in
-    the first six days of a 2024 log (EV-0053). A new user has the email practice reminder switched
-    on (EV-0047), and the web settings page puts the reminder time under it (EV-0049). The rule is
-    inferred for three reasons. Neither record shows a user who practices: the archive describes
-    its mails as reminders to a recipient who "has not practiced English yet" (EV-0052), and the
-    2024 log does not say whether a lesson was done (EV-0053) (corrected 2026-12-14, Q-084: this
-    said both signups did no lessons at all). The rule applies their pattern to any user on a day
-    without a lesson: for a learner who practices later than the
-    email's hour that means an email on every day, which no record covers. The rule sends one on
-    every day, where the archive skips day 4. And the hour is a placeholder. The email does not
-    need the notification permission. One reminder mail has reached an inbox of ours: the test
-    account's, on 2026-12-14, of the campaign practice_reminder, dated 21:43:49 EST, two seconds
-    after the account's first web push's send time at face value, each on its sender's clock
-    (EV-0296). Against this rule the day held, as the mail's own strip of days counts them, and
-    the placeholder hour did not; that is one mail, so the rule and its placeholder stay (EV-0296;
-    added on 2026-12-15, Q-084).
+    The email practice reminder as a second channel of the practice reminder, on the reminder's
+    schedule: this rule is its path with smart scheduling on, and R-EMAIL-PRACTICE-REMINDER-FIXED
+    the path with it off. In the user object one entry for each course holds the reminder's time,
+    its smart-scheduling switch and one switch each for email and for push (EV-0047), and the web
+    settings page writes the email switch and the time into that entry (EV-0049). One account of
+    ours received the mail. It had smart scheduling on and the reminder time of a new user,
+    17:00, read in the same walk 20 minutes before its sign-up (EV-0282). Its first reminder mail
+    is dated 23 hours and 2 seconds after its one lesson's end, 2 seconds after the send time its
+    first web push names, each on its sender's clock, and not at 17:00 (EV-0295, EV-0296). So the
+    rule takes the push reminder's own delay, which is our reading of one evening. The later
+    mails moved. Of the four after the first, three are dated earlier in the day: the second
+    evening's reminder by 15 minutes, the fifth evening's by 60, and the weekly mail by 75; the
+    stop mail has the first evening's time of day to the second. Each is a whole number of
+    quarter-hours before the lesson's time of day, plus 2 to 8 seconds (EV-0312). The rule
+    repeats the first evening's time of day, and findings/sim/observed/web-account-mails.yaml
+    names the two reminders as disagreements. What picks the quarter-hour is not known, and
+    neither is whether the push moved with the mail: no push was received on those evenings, and
+    the account's one received push is the first evening's (EV-0295).
+    The days. The account's inbox held a reminder mail for the first, second and fifth evening
+    after the lesson. The third and fourth were not seen: the inbox was not pulled for eight days,
+    and the mail service keeps a mail for seven (EV-0313). On the sixth evening, a Saturday, the
+    weekly mail came and no reminder (EV-0312, EV-0313). A 2026 public archive of another address
+    has a practice mail on five of the six dates after its welcome mail and none on the fourth,
+    2026-10-03 (EV-0052), which is a Saturday too (EV-0357). So the rule sends none on the weekly
+    mail's weekday. At least two readings give that: no reminder mail on a Saturday, or one mail
+    a day with the weekly mail first; the archive lists no weekly mail, which the second reading
+    has to explain. The archive states no zone for its dates and no time of day for a mail
+    (EV-0357), and our account's Saturday evening is a Sunday in UTC, so the match of the two
+    Saturdays holds only if the archive's dates are its recipient's own. Both records were in
+    hand when the condition was written, so it fits them and tests nothing. A 2024 log of a
+    third inbox has 12 emails in its first six days and no day-by-day list (EV-0053).
+    Inferred, for these reasons. It is one account and one archive, and in neither does a user
+    practice on a later day: the archive describes its mails as reminders to a recipient who "has
+    not practiced English yet" (EV-0052), the 2024 log does not say whether a lesson was done
+    (EV-0053), and our account did one lesson. The rule applies the first evening's case to every
+    day without a lesson by the mail's time: the account's first mail is dated on the day after
+    its lesson, an hour before the lesson's time of day, so by this rule a learner who practices
+    every day at a steady hour gets a mail each day shortly before it, which no record covers.
+    And the delay is the push reminder's published 23.5 hours, where the one account's was 23.
+    The email does not need the notification permission. Until 2026-12-25 (Q-086) this rule sent
+    the mail at a placeholder of 17:00 on every day, for every profile.
+- id: R-EMAIL-PRACTICE-REMINDER-FIXED
+  emits: N-PRACTICE-REMINDER
+  surface: email
+  decided_by: server
+  at: {daily_at: $reminder_time}
+  when:
+    lesson_today: false
+    inactive_days_min: 1
+    inactive_days_max: $email_stop_after_days-1
+    weekday_not: $weekly_email_weekday
+    profile: {email: true, smart_scheduling: false}
+  confidence: inferred
+  evidence: [EV-0049, EV-0047, EV-0282, EV-0312, EV-0052]
+  reasoning: >-
+    The email practice reminder with smart scheduling off: at the reminder time. Not observed:
+    the one account of ours that received the mail had smart scheduling on (EV-0282), and no
+    account of ours had it off. The web settings page puts the reminder time under the email
+    reminder and disables it when the email reminder is off (EV-0049), and that time is 17:00
+    for a user who never changed it (EV-0047). Until 2026-12-25 (Q-086) that time stood in for
+    every profile; the account's mails, dated one to two hours before its lesson's time of day
+    and not at 17:00, took it away from the path with smart scheduling on (EV-0312). The days,
+    and the Saturday without a mail, are R-EMAIL-PRACTICE-REMINDER's, with its reasons
+    (EV-0312, EV-0052).
 - id: R-EMAIL-LAST-REMINDER
   emits: N-REMINDER-STOP-NOTICE
   surface: email
   decided_by: server
-  at: {daily_at: $email_reminder_time}
+  at: {after_last_session_hours: $reminder_delay_hours}
   when:
     inactive_days_min: $email_stop_after_days
     inactive_days_max: $email_stop_after_days
-    profile: {email: true}
+    profile: {email: true, smart_scheduling: true}
   confidence: inferred
-  evidence: [EV-0052, EV-0053]
+  evidence: [EV-0312, EV-0313, EV-0356, EV-0052, EV-0053, EV-0259]
   reasoning: >-
-    Both inbox records end the first week with a stop email: "Your last reminder from me", with the
-    preview "At least for now", on day 7 (EV-0052), and "These reminders don't seem to be working"
-    on day 8 (EV-0053). It is inferred because neither record shows lessons and then a stop: the
-    archive's mails are described as reminders to a recipient who "has not practiced English yet"
-    (EV-0052), and the 2024 log does not say whether a lesson was done (EV-0053) (corrected
-    2026-12-14, Q-084: this said both signups did no lessons). The rule applies the same count of
-    days to a learner who stops. In the 2024 log the reminder emails came back
-    three days after the stop email, a second stop email came on day 18, and the reminders came
-    back again after one day (EV-0053). That is one log, and it is not modeled: here the reminder
-    emails end with this one.
+    The stop mail, with smart scheduling on. Observed once and published twice. The seventh mail
+    of our one account, of the campaign passive_aggressive, "Your last reminder from me" with the
+    preheader "At least for now", is dated on the seventh evening after its one lesson, 167 hours
+    and 2 seconds after the lesson's end: the first reminder mail's time of day to the second
+    (EV-0312). The 2026 public archive has the same subject and preview on day 7 (EV-0052), and a
+    2024 log has a stop email, "These reminders don't seem to be working", on day 8 (EV-0053).
+    The campaign's name is also the type of the Android install's stop push (EV-0259). The rule
+    is inferred because it applies one account's count, after one lesson, to any learner who
+    stops (the archive describes its mails as reminders to a recipient who "has not practiced
+    English yet", EV-0052, and the 2024 log does not say whether a lesson was done, EV-0053;
+    corrected 2026-12-14, Q-084: this said both signups did no lessons), and because of what
+    follows the stop. In the 2024 log the reminder emails came back three days after the stop
+    email, a second stop email came on day 18, and the reminders came back again after one day
+    (EV-0053). That is one log, and it is not modeled: here the reminder emails end with this
+    one. Our account's inbox held no message beyond its seven at any pull to 22:07 EST on
+    2026-12-25, five days after the stop mail; by then the mailbox's domain had left the mail
+    service's list, so that does not show that nothing was sent (EV-0313, EV-0356). The rule has
+    no weekday condition: neither record's seventh day is a Saturday, so what happens on one is
+    not known, and in a scenario whose seventh day is a Saturday the rules send both this mail
+    and the weekly one.
+- id: R-EMAIL-LAST-REMINDER-FIXED
+  emits: N-REMINDER-STOP-NOTICE
+  surface: email
+  decided_by: server
+  at: {daily_at: $reminder_time}
+  when:
+    inactive_days_min: $email_stop_after_days
+    inactive_days_max: $email_stop_after_days
+    profile: {email: true, smart_scheduling: false}
+  confidence: inferred
+  evidence: [EV-0049, EV-0047, EV-0282, EV-0312, EV-0052, EV-0053]
+  reasoning: >-
+    The stop mail with smart scheduling off: on R-EMAIL-LAST-REMINDER's day, at the reminder
+    time, as R-EMAIL-PRACTICE-REMINDER-FIXED has the reminder mail (EV-0049, EV-0047). Not
+    observed: the one account of ours that received a stop mail had smart scheduling on
+    (EV-0282, EV-0312). The day is R-EMAIL-LAST-REMINDER's, with its reasons (EV-0312, EV-0052,
+    EV-0053).
 - id: R-EMAIL-WEEKLY-PROGRESS
   emits: N-WEEKLY-PROGRESS-EMAIL
   surface: email
@@ -632,17 +706,25 @@ rules:
     inactive_days_max: $weekly_email_stop_after_days
     profile: {email: true}
   confidence: inferred
-  evidence: [EV-0050, EV-0047, EV-0049]
+  evidence: [EV-0312, EV-0313, EV-0050, EV-0047, EV-0049, EV-0357]
   reasoning: >-
-    Labeled inferred since the audit of 2026-12-08 (Q-080): the email is published, and every day
-    and hour in this rule is a placeholder.
     Duolingo's retention lead describes a weekly "progress report type email" that compares this
     week with the last, and says it keeps going in the first few weeks after a user is lost, with
     copy written for a slow week (EV-0050). The email is a settings switch, on for the one new web
-    user we created (EV-0047, EV-0049). Its day, its hour and the number of weeks it goes on after
-    the last lesson are parameters, each a placeholder labeled inferred. The first one is taken to
-    come once a week has passed since the install, because it compares two weeks. No source states
-    that.
+    user we created (EV-0047, EV-0049). One such mail reached an inbox of ours: the test account's
+    sixth mail, of the campaign WeeklyUpdate, dated at 20:28:55 on Saturday 2026-12-19 in the
+    account's zone, the sixth day after the sign-up, with a strip of that week's days, "15 XP",
+    "8 minutes" and "1 lesson", and a subject about gaps in the streak (EV-0312). No reminder
+    mail came that evening (EV-0313). The rule takes the day and the minute from that one mail,
+    and stays inferred: the weekday, the minute and the first day are each a stand-in whose note
+    says what one mail cannot part (a fixed weekday from the sixth day after a Sunday sign-up; a
+    clock time from a time that follows the lesson's; a first mail on the first Saturday from one
+    that waits for the sixth day). The number of weeks it goes on after the last lesson is a
+    reading of "a few" (EV-0050), which the account does not test: its second Saturday lies
+    after the last pull of its inbox. The rule does not read the lesson's hour or the
+    smart-scheduling switch. The 2026 public archive lists no weekly mail among its eight
+    (EV-0357). Labeled inferred since the audit of 2026-12-08 (Q-080). Until 2026-12-25 (Q-086)
+    its day and hour were placeholders, Monday at noon, from the seventh day.
 - id: R-IOS-MOTIVATION-QUESTION
   emits: A-IOS-MOTIVATION-QUESTION
   surface: in_app

@@ -546,6 +546,27 @@ def test_a_weekday_outside_the_week_is_rejected_when_rules_load() -> None:
         rules({**DAILY_17, "when": {"weekday": 7}})
 
 
+def test_weekday_not_holds_on_every_other_day_of_the_week() -> None:
+    # The test scenario starts on Monday 2026-01-05, so Saturday, weekday 5, is day 5 and day 12.
+    assert _days_fired({"weekday_not": 5}, [], days=14) == [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13]
+
+
+def test_weekday_not_can_be_a_parameter() -> None:
+    user = scenario([], days=7)
+    daily = {**DAILY_17, "when": {"weekday_not": "$weekly_day"}}
+    params = {"weekly_day": {"value": 2, "confidence": "inferred", "note": "a placeholder day"}}
+    events = simulate(user, rules(daily, params=params))
+    assert [day for day, _, _ in sent(events)] == [0, 1, 3, 4, 5, 6]
+    assert {event.assumes for event in events if event.kind != "user"} == {
+        (("weekly_day", "inferred"),)
+    }
+
+
+def test_a_weekday_not_outside_the_week_is_rejected_when_rules_load() -> None:
+    with pytest.raises(ValueError, match="weekday_not"):
+        rules({**DAILY_17, "when": {"weekday_not": 7}})
+
+
 def test_a_profile_condition_with_a_list_accepts_any_of_its_values() -> None:
     when = {"profile": {"maker": ["samsung", "google", "motorola"]}}
     assert _days_fired(when, [], days=1, maker="google") == [0]
