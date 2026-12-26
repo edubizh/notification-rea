@@ -144,7 +144,7 @@ def _check_citations(
     for ev in cited:
         if ev not in evidence_kinds:
             report.error(f"{label}: {ident} cites unknown evidence {ev}")
-    for q in item.get("open_questions", []):
+    for q in item.get("questions", []):
         if q not in question_ids:
             report.error(f"{label}: {ident} references unknown question {q}")
     confidence = item.get("confidence")

@@ -19,8 +19,10 @@ from .conftest import REPO
 NOTES = REPO / "findings" / "android" / "README.md"
 HEADING = "### The 65 kinds of push in 6.106.7"
 
-# Type strings that Duolingo's server sent our install and that this build does not name
-# (EV-0243, EV-0258): they may have a catalog type, and the notes' table does not list them.
+# Type strings that Duolingo's server sent our install and that are no value of this build's
+# NotificationType (EV-0243, EV-0258; the build does hold the string `year_in_review`, at eight
+# sites outside the type: EV-0358): they may have a catalog type, and the notes' table of the 65
+# kinds does not list them.
 OUTSIDE_THE_BUILD = {"year_in_review", "silent_tracking_push"}
 
 

@@ -2,9 +2,15 @@
 id: clock-run
 title: The timeline of the emulator clock run
 description: >-
-  The same behavior as the clock run in findings/longitudinal/README.md, part 1: steady practice,
-  one late day, one skipped day, two more days, then silence. Once the clock run exists (Q-050), a
-  replay test compares its client-side events with this transcript.
+  The timeline that findings/longitudinal/README.md, part 1, planned for the clock run: steady
+  practice, one late day, one skipped day, two more days, then silence. The clock runs of Q-050
+  (answered) did not run it: offline, the one lesson tap tried asked to go online (EV-0148), so
+  they ran two installs on their own timelines after one lesson each, which are the scenarios
+  clock-run-pilot, clock-run-tap and clock-run-no-install, held against their observed files by
+  tests/test_sim_clock_run.py. No phone ran this timeline and no test compares this transcript
+  with one: it is what the rules send for it, and nothing more (corrected on 2026-12-25 at the P8
+  gate: this said that once the clock run exists a replay test compares its client-side events
+  with this transcript).
 platform: android
 start: '2026-01-05'
 days: 31

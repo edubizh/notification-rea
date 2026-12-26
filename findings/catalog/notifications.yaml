@@ -15,6 +15,23 @@
 # kinds of push in the Android code has an entry here, named under android_push_kinds, the league
 # and Friend Streak kinds among them (N-LEAGUE-PUSHES, N-FRIEND-STREAK-PUSHES); that an Android
 # kind is the type a public source speaks of is a reading of names.
+# Who posts each kind first (Q-091): the lists of that read of the code are confirmed (EV-0348 to
+# EV-0351, EV-0358). That one kind, practice, has a poster of its own on the phone, and that for
+# each of the other 64 the app builds a notification only from a payload that names the kind, is
+# our reading; so is every "the server sends it" for a kind that no install received. What the
+# silent re-post branch posts and Firebase's own display of a message that carries a notification
+# block were read at the P8 gate (EV-0358). Not read: the body of the common display's default
+# branch, what one of its two callers passes as the drop flag, the gate of the debug screen, the
+# sources of the strings that two lookups turn into a kind (EV-0349, EV-0350, EV-0358), and native
+# or reflective code (EV-0348), the native libraries of the split APKs among it (the splits hold
+# no dex, EV-0258).
+# `questions`: the registered questions that bore on this entry, open or answered; their status
+# and answers are in findings/questions.yaml.
+# Since the P8 gate of 2026-12-25 every entry carries the fields the mission lists. A field that
+# begins "Not known" marks what was not read, not received or not said by a source: on 2026-12-26,
+# 109 of the 263 field values (trigger, timing, conditions, suppression, copy_examples,
+# user_controls, android_channel), and most fields of the push kinds that no install received
+# (57 of the 105 values of their 15 entries).
 version: 1
 notifications:
 - id: N-PRACTICE-REMINDER
@@ -103,11 +120,16 @@ notifications:
     strip of days counts them (inferred), and the placeholder hour, 17:00 (EV-0047, EV-0049), did
     not: the mail is dated with the push. That is one mail, not a rule (EV-0296). (Since
     2026-12-25, Q-086: the simulator's reminder mail with smart scheduling on is due at the push
-    reminder's delay after the last session, 23.5 hours, where the one account's was 23, and
-    17:00 is left only as the reminder time of the path with smart scheduling off, which no
-    account of ours had; the rules were written from this account's week, so they fit it and it
-    tests none of them, inferred from EV-0282, EV-0295, EV-0296, EV-0312, EV-0049;
-    findings/sim/README.md.) By the pull of 2026-12-24 the
+    reminder's delay after the last session, 23.5 hours, the value published for the push
+    (EV-0042, EV-0043) and carried to the mail by our reading, where the one account's first
+    reminder mail was dated 23 hours 0 minutes 2 seconds after its lesson's end (EV-0296). At 23.5
+    hours the rule gives 22:13:47 on each evening, 30 to 90 minutes after each of the account's
+    four reminder and stop mails, so for the hour it is a stand-in; only with the account's own
+    delay of 23 hours does it fit which evenings carry a mail, and it does not model the
+    quarter-hour grid the mails lie on (EV-0312). 17:00 is left only as the reminder time of the
+    path with smart scheduling off, which no account of ours had; the rules were written from this
+    account's week, so for its days they fit it and it tests none of them, inferred from EV-0282,
+    EV-0295, EV-0296, EV-0312, EV-0049; findings/sim/README.md.) By the pull of 2026-12-24 the
     same account's inbox had received practice_reminder mails on days 1, 2 and 5 after its lesson;
     day 3 after 20:34 EST and day 4 are not known, since the inbox keeps a mail for seven days and
     was not pulled in between (EV-0312, EV-0313). The three are dated 4, 5 and 8 quarter-hours
@@ -125,6 +147,13 @@ notifications:
   - Stops after 5 days without practice (CEO, 2022) or 7 days (CEO, 2023). The current number is unknown.
   - On our one install the practice pushes stopped twice, each time after a stop notice, by what was received; none had a send time in the 5 days and 8 hours after the first notice, up to the one a day after the open, nor in the 3 days and 8 hours after the second notice's last send, up to the read of 12-25 (EV-0259, EV-0302, EV-0309, EV-0321). Each notice was first sent 6 days and 23 hours after the app's last write of its user copy, the first after the write of 12-03, which was no open, and the second after the write at an open without a lesson on 12-15 (EV-0134, EV-0304, EV-0322); what the count runs from is open between at least two readings (inferred from EV-0322).
   - A template sent recently to this user is penalized, with a 15-day half-life in the 2020 launch test.
+  android_channel: >-
+    practice: by the code of 6.106.7 (2508), the Practice Reminder channel, or a wobble-ding channel
+    when the payload flags churn prevention or a frozen streak, unless it flags a streak earnback,
+    which takes the da-ding channel first [confirmed: EV-0073]; on the one install the phone created
+    and used id_practice_reminders_v2_haptic and id_practice_wobble_ding_haptic, both named Practice
+    Reminder [observed: EV-0126]. practice_remind_me_later: the General channel, for payloads of our
+    own, offline [observed: EV-0252].
   copy_examples:
   - "You're on fire / Continue your 109 day Spanish streak on Duolingo. (2020)"
   - Ready for your trip? Take 5 minutes to practice Italian now (2020)
@@ -142,20 +171,22 @@ notifications:
   - "👀 Did you misplace the Duolingo app? (email subject; in it Catch you later? and You’ve worked so hard. Get back into learning Spanish with a quick lesson!; received by the same inbox, dated 20:43:49 EST on 2026-12-18, the fifth day after its lesson; EV-0312)"
   - "(눈_눈) / I see you. Do your lesson. · I’m not above begging / Please, please, please do a Spanish lesson · Lily / You still doing this? (the three practice pushes of the fourth day, the day after the streak's last evening; the last one is shaped as a message from the character Lily, 2026-12-06; EV-0134, EV-0135)"
   - "Lily / Aren’t you supposed to do your Duolingo every day? · 👋 Are you over Spanish? · I’m not above begging · Lily / I have a question.  Are you ever coming back to practice Spanish? · Lily / You still doing this? (titles, with the body where the title is Lily, of the five practice pushes without the churn-prevention flag first sent at 03:11:40 to 03:11:44 on 12-17 to 12-21, the fifteenth to nineteenth days without a lesson, after one open; received 2026-12-25; EV-0321)"
-  - "Miss youuu · Lily / You still doing this? · I’m begging you · (눈_눈) · I’m not above begging (the five flagged practice pushes of the afternoons of 12-17 to 12-21, the same way; two templates came twice in these five days, once without the flag and once with it, EV-0321; counted with 12-16, three template ids served both kinds in the second week, EV-0309, EV-0326; narrowed on 2026-12-25, Q-088 audit: this said two in that week)"
+  - "Miss youuu · Lily / You still doing this? · I’m begging you · (눈_눈) · I’m not above begging (the five flagged practice pushes of the afternoons of 12-17 to 12-21, the same way; two template ids came twice in these five days, once without the flag and once with it, EV-0321; counted with 12-16, three template ids came on both kinds in the second week, EV-0309, EV-0326; narrowed on 2026-12-25, Q-088 audit: this said two in that week)"
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): Practice reminder with push and email switches, Smart scheduling,
     Reminder time. The help center says the user can turn practice reminders on and set a time. The
     web settings page has the email reminder switch and a reminder time in whole hours, and neither
     a push switch nor a smart-scheduling switch (2026-11-30). A user without an account cannot open
-    that page.
+    that page. On Android the settings save writes the reminder as one time key and two switches,
+    pushUniversalPractice and emailUniversalPractice [confirmed: EV-0224], and both were true in
+    the server's answers for the one new user of 2026-12-25 [observed: EV-0334].
   experiments:
   - 'Template bandit against uniform-random choice, 2-week A/B (2020): DAU +0.5%, new-user day-1 recurring retention +2.2%, day-7 +2.0%'
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314, EV-0319, EV-0321, EV-0322, EV-0259, EV-0302, EV-0326, EV-0351, EV-0282, EV-0357]
-  open_questions: [Q-050, Q-054, Q-059, Q-084, Q-086, Q-088, Q-089]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314, EV-0319, EV-0321, EV-0322, EV-0259, EV-0302, EV-0326, EV-0351, EV-0282, EV-0357, EV-0224, EV-0334]
+  questions: [Q-050, Q-054, Q-059, Q-084, Q-086, Q-088, Q-089]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
     the notification service marks eligible. Delivery is server_push because that paper describes a
@@ -167,7 +198,9 @@ notifications:
     delay of 23.5 hours the reminder lands half an hour before the time of yesterday's practice, and
     a user who practices earlier than that gets none that day, because the next one is counted from
     the new session (EV-0042). Inferred, not published: that the fixed-time reminder is skipped once
-    the user has practiced that day. The clock run tests it (Q-050). In the Android code of 6.106.7
+    the user has practiced that day. The offline clock runs of Q-050, answered, did not test it: in
+    them no push came, and the one lesson tap tried offline, on one install, asked to go online
+    (EV-0148; corrected on 2026-12-25 at the P8 gate: this said the clock run tests it). In the Android code of 6.106.7
     (2508) it is the push type practice, on the Practice Reminder channel, or on a wobble-ding channel
     when the payload flags churn prevention or a frozen streak, unless it flags a streak earnback, which
     takes the da-ding channel first (EV-0073). A "practice later" button can be attached. The handler
@@ -183,9 +216,12 @@ notifications:
     The code also holds a local practice reminder behind flags, whose reach is open (EV-0069, EV-0073,
     EV-0078, EV-0080); since 2026-12-25 it has an entry of its own, N-ANDROID-LOCAL-PRACTICE-REMINDER,
     and the phone's second posts have one too, N-ANDROID-FOLLOW-UP-COPIES (Q-091). The kind
-    practice_remind_me_later, listed here, is the type of no notification the code posts: the build
-    uses it once, as the type written on the wrapper around the "Remind me later" button's intent
-    [confirmed: EV-0351]. Received on a device, once (EV-0126): two data messages of type practice reached
+    practice_remind_me_later, listed here, is used once in the build, as the type written on the
+    wrapper around the "Remind me later" button's intent [confirmed: EV-0351]. No code of the build
+    builds a notification of this kind itself; a payload that named it would take the common path,
+    and what the wrapper's service does with that type was not read [inferred from EV-0350,
+    EV-0351]. Payloads of our own that named it were shown, offline, on the General channel with
+    no button [observed: EV-0252]. Received on a device, once (EV-0126): two data messages of type practice reached
     one Android install hours late, after it had been offline. The phone put the plain one on the
     Practice Reminder channel and the churn-prevention one on the wobble-ding channel, both in the haptic
     form. The second replaced the first in the shade. The phone showed nothing for the server's five
@@ -287,13 +323,18 @@ notifications:
     EV-0322). These are two users on
     two surfaces, one each, so whether one user's stop push and stop mail come a day apart is not
     shown (inferred from EV-0312, EV-0259).
+  conditions:
+  - "Several days in a row without practice: 5 (CEO, 2022) [published: EV-0020] or 7 (CEO, 2023; retention lead, 2025) [published: EV-0004, EV-0050], by the published accounts; what the count runs from is open between at least two readings on the one install (inferred from EV-0322)."
   suppression:
   - It is described as the last reminder "for now". What restarts the push reminders is not stated.
-  - On our install, opened once without a lesson after four days and eight hours of the pause, a practice push was first sent 24 hours and one second after the app's write of its user copy at that open (EV-0304, EV-0309). That the open brought the reminders back is a reading of one install after one open (inferred), since no install left unopened was read on those days, so a pause that ends by itself between 4 days 1 hour and 5 days 8 hours after the first notice's first send is not excluded (inferred from EV-0259, EV-0302, EV-0309); that is one of at least two readings that fit both notices (inferred from EV-0322; changed on 2026-12-25, Q-088 audit; this said on the sixth day, and the second of the two readings). Q-089 reads the install's second pause, which had no open to the read of 2026-12-25, and can part the readings if the reminders come back with no open; the background reconnect of 12-25 was itself a contact of a kind, with 66 receipts and a GET of the user that asked only streakData, and whether the app rewrote its copy of the user then was not recorded; at the reconnects of 12-09 and 12-12 it had not (EV-0244, EV-0260, EV-0304, EV-0319, EV-0320, EV-0325).
+  - On our install, opened once without a lesson after four days and eight hours of the pause, a practice push was first sent 24 hours and one second after the app's write of its user copy at that open (EV-0304, EV-0309). That the open brought the reminders back is a reading of one install after one open (inferred), since no install left unopened was read on those days, so a pause that ends by itself between 4 days 1 hour and 5 days 8 hours after the first notice's first send is not excluded (inferred from EV-0259, EV-0302, EV-0309); that is one of at least two readings that fit both notices (inferred from EV-0322; changed on 2026-12-25, Q-088 audit; this said on the sixth day, and the second of the two readings). Q-089 reads the install's second pause, which had no open to the read of 2026-12-25; an unopened install parts the readings only if its reminders come back with no write or fetch of its user copy in between, not only with no open, and the background reconnect of 12-25 was a contact of a kind, since with 66 receipts the app made a GET of the user that asked only for its streak data, whether such a fetch counts under the first reading is not known, and whether the app rewrote its copy of the user then was not recorded; at the reconnects of 12-09 and 12-12 it had not (EV-0244, EV-0260, EV-0304, EV-0319, EV-0320, EV-0322, EV-0325).
   - On the same install a second stop notice followed. After the open, a practice push was first sent within five seconds after 03:11:40, the second of the app's write at the open, on each of six days, 12-16 to 12-21, with a flagged one received for each afternoon, and the notice was first sent at 02:11:40 on 12-22 (EV-0309, EV-0321, EV-0322; changed on 2026-12-25, Q-088 audit; this said at the open's own second). That is 6 days and 23 hours after the app's write of its user copy at the open, and the first notice lies the same distance from the write of 12-03, to within a second (EV-0322). No other push received was first sent after it, and nothing received had a send time after its own last send, 03:31:45 on 12-22, 3 days and 8 hours before the read (EV-0321; changed on 2026-12-25, Q-088 audit; this said nothing received was sent after it). At least two readings fit both notices, a count from the last write, or fetch, of the user copy and a count from the first reminder at the current second (inferred from EV-0322); a count of seven days from the last lesson does not give the second notice.
   - On our install the deliveries of the fourth day, which the server had learned of, did not restart a count of five or seven days to the notice (inferred from EV-0134, EV-0243, EV-0259). Nor did those of the seventh day, which are a second test only if the server registered them, and that is not shown (EV-0211).
   - In the one email log that runs for 20 days, the reminder emails came back three days after the stop email, a second stop email came on day 18, and the reminders came back after one day (2024).
   - In our one web test account's inbox no mail dated after the stop mail was held at 03:53 UTC on 2026-12-25, 4 days 1 hour after it, so none was received by then; at that pull the mailbox's domain had left the mail service's list, with the mailbox itself still reading as live, and whether the mailbox still took in mail is not shown (EV-0313). Seven more pulls to 22:07 EST on 2026-12-25, five days after the stop mail, found no message beyond the seven; by then the mailbox's domain had left the mail service's list, so that does not show that nothing was sent (EV-0356; added on 2026-12-25, Q-086).
+  android_channel: >-
+    duolingo_high_priority, named General, at importance 4, for the first notice's payload, which was
+    marked is_high_priority, with a group summary on duolingo, on the one install [observed: EV-0260].
   copy_examples:
   - "Fine. I get it. / You’re over Spanish. I’ll pause the reminders. (the first Android push of the type passive_aggressive to our install, first sent 2026-12-10 and received 2026-12-12; EV-0259)"
   - "Goodbye, I guess / You’re over it, I can tell. I’ll stop bothering you. (the second Android push of that type to the same install, first sent 2026-12-22 and received 2026-12-25; EV-0322)"
@@ -302,10 +343,11 @@ notifications:
   - "🔇 These reminders don't seem to be working (the line a third-party email log quotes for the stop email, 2024; EV-0053)"
   - "Your last reminder from me / At least for now (email subject and preview, third-party archive, Oct 2026)"
   - "Your last reminder from me / I’ll stop sending reminders / Let me know when you’re ready to keep learning, okay? (subject, headline and line of the stop mail of the campaign passive_aggressive, with the preheader At least for now and one button, START A LESSON; received by our one web test account's inbox, dated 21:43:49 EST on 2026-12-20, the seventh evening after its lesson; EV-0312)"
+  user_controls: 'Not known: no source read names a setting or switch for this notice of its own.'
   psych_levers: [persona_humor_guilt, fatigue_management]
   confidence: observed
   evidence: [EV-0004, EV-0020, EV-0028, EV-0029, EV-0050, EV-0052, EV-0053, EV-0121, EV-0126, EV-0127, EV-0134, EV-0135, EV-0211, EV-0243, EV-0244, EV-0254, EV-0259, EV-0260, EV-0262, EV-0160, EV-0161, EV-0302, EV-0304, EV-0309, EV-0312, EV-0313, EV-0321, EV-0322, EV-0323, EV-0325, EV-0319, EV-0320, EV-0356]
-  open_questions: [Q-035, Q-050, Q-051, Q-059, Q-082, Q-086, Q-088, Q-089]
+  questions: [Q-035, Q-050, Q-051, Q-059, Q-082, Q-086, Q-088, Q-089]
   notes: >-
     The CEO says the notice was added as a courtesy, and that it "gets people to come back a lot because
     they feel bad" (EV-0020). Both of his quotes are spoken, so the live push string may differ. The
@@ -353,7 +395,7 @@ notifications:
     EV-0322; Q-088; changed on 2026-12-25, Q-088 audit: this said only that the reading was left
     unworked). On the phone the second notice was posted once for its six deliveries; Android's
     log has the line "Muting recently noisy" and no alert for it, 0.48 s after the last of three
-    practice alerts, and it still went up as a heads-up (changed on 2026-12-25, Q-088 audit: this
+    practice alerts, and it still went up as a heads-up [observed: EV-0322, EV-0323] (changed on 2026-12-25, Q-088 audit: this
     said within a second of three practice alerts); its one-hour
     copy, posted offline on the real clock at 13:20:55 on 12-25, 18 minutes 54 seconds after the
     time of the two follow-up alarms set at the reconnect, has the same line and no alert
@@ -375,8 +417,10 @@ notifications:
     stop's count the open only moved the reminders' second to 03:11:40, and the pause ended by
     itself (inferred, EV-0309, EV-0322). This install could no longer show the first pause of a
     user who does nothing (Q-083, answered in part); its second pause, from the notice of 12-22,
-    had no open to the read of 2026-12-25, and Q-089 reads it and can part the readings if the
-    reminders come back with no open (EV-0321, EV-0325; changed on 2026-12-25, Q-088: this said
+    had no open to the read of 2026-12-25, and Q-089 reads it; it parts the readings only if the
+    reminders come back with no write or fetch of the user copy in between, not only with no
+    open, and at the reconnect of 12-25, below, the app made a GET of the user that asked only for
+    its streak data, which may or may not count (EV-0320, EV-0321, EV-0322, EV-0325; changed on 2026-12-25, Q-088: this said
     the install can no longer show the pause of a user who does nothing). The background
     reconnect of 12-25 was itself a contact of a kind: with nothing opened, the app sent 66
     receipts and a GET of the user that asked only streakData (EV-0319, EV-0320); whether it
@@ -412,6 +456,11 @@ notifications:
   conditions:
   - The user has a streak.
   - There is no lesson yet that day.
+  suppression:
+  - "A lesson that day: it comes only if the streak has not been extended that day [published: EV-0042]; the streak was never extended on a watched evening, so this was not tested (EV-0131, EV-0134)."
+  - "The phone processes it only from 20:00 local time, unless the payload sets is_debug [confirmed: EV-0199]; the drop before 20:00 was not tried (EV-0252)."
+  - "Whether an equipped streak freeze suppresses it is unknown (H-14); on the one evening it was received live the user held two freezes, so a held freeze did not keep it back then [observed: EV-0131]."
+  - "None was received for 12-06 to 12-11, or on 12-12 up to 21:26, on the one install; that the gone streak accounts for the first four of those days is our reading, and from 12-10 the stop may also account for it, if it covers streak savers, which no source read says (inferred from EV-0134, EV-0243, EV-0259, EV-0050)."
   android_channel: >-
     id_streak_saver_wobble_ding: the code's type-to-channel map sends the streak_saver type there,
     while the plain id_streak_saver takes streak_freeze_used [confirmed: EV-0223, EV-0072]. On our
@@ -422,11 +471,15 @@ notifications:
   - "It's your last chance. (the retention PM's paraphrase of the message, 2024)"
   - "Your streak is in danger! / Complete a lesson now to keep your 1 day streak alive (Android push received by our install; shown expanded as a red countdown to midnight with the words Do a lesson! and the button Save Streak, 2026-12-03; EV-0131)"
   - "Don’t use your last Streak Freeze ‼️ (the words beside the countdown with one freeze held, 2026-12-04) · 0 Streak Freezes left ❌ (with none held, 2026-12-05; EV-0134, EV-0135)"
-  user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Streak Saver row.'
+  user_controls: >-
+    Reminders settings, iOS by their look (Dec 2024): a Streak Saver row. On Android, the switch
+    pushStreakSaver, of the category "Streak saver", a per-type setting of the user object that the
+    Android settings save writes [confirmed: EV-0224]; that it is the switch of the kind
+    streak_saver is read from the name [inferred from EV-0224]. A switch is not a send.
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: observed
-  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0199, EV-0222, EV-0117, EV-0243, EV-0252, EV-0259, EV-0050]
-  open_questions: [Q-042, Q-050, Q-054, Q-059]
+  evidence: [EV-0013, EV-0022, EV-0024, EV-0042, EV-0068, EV-0072, EV-0078, EV-0080, EV-0126, EV-0127, EV-0131, EV-0132, EV-0134, EV-0135, EV-0159, EV-0223, EV-0224, EV-0199, EV-0222, EV-0117, EV-0243, EV-0252, EV-0259, EV-0050]
+  questions: [Q-042, Q-050, Q-054, Q-059]
   notes: >-
     Duolingo's former CPO calls it the first big win of the streak work (EV-0013). The retention PM
     says a push at 10 PM sounds like spam, but users see this one "by and large as a positive
@@ -485,13 +538,30 @@ notifications:
     streak_freeze_used in the Android code of 6.106.7 (EV-0069). A second type, duo_streak_freeze_used,
     sits among the social types and, by the code, has the flag that lets it show while the app is
     open, as almost only social types do; that was not tested (EV-0069). It may be about a friend's shared streak, not the user's own (inferred).
+  timing: >-
+    Probably after a missed day has consumed a freeze, by our reading of the row's name and of how
+    a streak freeze works (inferred from EV-0015); whether that is at midnight, the next morning or
+    on the next app open is unknown, and the simulator's midnight is a placeholder.
+  conditions:
+  - "Push: that a missed day has consumed a freeze is our reading of the row's name (inferred from EV-0015); whether the server sends this type was not read (EV-0223)."
+  - "Home message (in_app): one input of its test is whether the user's record holds the flag STREAK_FREEZE_USED among its persistentNotifications [confirmed: EV-0343]; that the server sets the flag is inferred [inferred from EV-0343]."
+  suppression:
+  - "Push: Not known: no source read says what stops or caps it, and neither kind was among the 223 deliveries of the seven reads of our one install (EV-0352)."
+  - "Home message: by the smali its test removes the flag and does not show the message in several cases, among them a streak of 0, a stored date that is today, or a yes from the free-freeze test (yp7.d), and the message's dismiss removes the flag too; what the counters and checks mean is a reading of names [confirmed: EV-0343, EV-0216]."
   android_channel: >-
     id_streak_saver, the plain Streak Saver channel, by the code's type-to-channel map
     [confirmed: EV-0223].
-  user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Streak Freeze Used row.'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one; the home message's words were not read (EV-0343)."
+  user_controls: >-
+    Reminders settings, iOS by their look (Dec 2024): a Streak Freeze Used row. On Android the
+    settings save writes the switches pushStreakFreezeUsed and emailStreakFreezeUsed [confirmed:
+    EV-0224], both true in the server's answers for the one new user of 2026-12-25 [observed:
+    EV-0334].
+  psych_levers: [reciprocity_gift]
   confidence: published
-  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0137, EV-0145, EV-0146, EV-0216, EV-0223, EV-0224, EV-0243, EV-0248, EV-0254, EV-0343, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-032, Q-035, Q-057, Q-091]
+  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0126, EV-0134, EV-0137, EV-0145, EV-0146, EV-0155, EV-0156, EV-0216, EV-0223, EV-0224, EV-0243, EV-0248, EV-0254, EV-0334, EV-0343, EV-0348, EV-0349, EV-0350, EV-0352]
+  questions: [Q-032, Q-035, Q-057, Q-091]
   notes: >-
     Among the sources registered, only a settings row of this name is published, in Duolingo's 2024
     walkthrough, whose screenshots are iOS by their look (EV-0022). On Android it is also a row of the notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
@@ -500,26 +570,30 @@ notifications:
     the row's name and from how a streak freeze works (EV-0015): it is probably sent after a missed day has consumed a freeze. Whether that is at
     midnight, the next morning or on the next app open is unknown; the simulator puts it at midnight,
     as a placeholder (R-STREAK-FREEZE-USED). By the count in the server's payloads, our own install used
-    both of its freezes (2, then 1, then 0), while its saved user kept 2 (EV-0146); no push of this type reached it in the three days read from Firebase's
+    both of its freezes (2, then 1, then 0: EV-0126, EV-0134), while its saved user kept 2 (EV-0146); no push of this type reached it in the three days read from Firebase's
     queue; one with a lifetime shorter than the gap could have expired unseen (EV-0134).
     None was in the queue of the fifth to seventh day either (EV-0243). With a payload of our own,
     offline, the phone showed streak_freeze_used on the channel id_streak_saver and the other five
     freeze and gift kinds on the General channel, each with no button and a 48-hour timeout
     (EV-0248). So the phone can show it; whether the server sends it is still not seen.
     The value server_push for delivery is our reading, set at the P4 gate on 2026-12-25 (it was
-    unknown): the kind is one the push handler takes (EV-0069, EV-0223), the server's copy of the
-    user has a push key and an email key for it (EV-0224), and in the clock runs of three and of
-    thirty days offline, in which the phone used up the install's freezes itself, the phone posted
-    no notification (EV-0137, EV-0145, EV-0254) [inferred from EV-0069, EV-0137, EV-0145, EV-0224,
-    EV-0254]. Those runs are one install that was never opened, offline, and a clock run does not
-    show what Android drives by time since boot. Since 2026-12-25 a read of the code bears the
-    value out for the phone's side (Q-091): no compiled code builds a notification of the kind
-    duo_streak_freeze_used except from a payload that names it, and for streak_freeze_used the
-    one other builder is a debug screen's sample; both kinds are in the set of 15 that the phone's
-    targeted re-send copies after a delivery [confirmed: EV-0350; the places where the app posts:
-    EV-0348, EV-0349]. So by the code the first post is a push. That the server sends one is still
-    not seen: neither kind was among the 223 deliveries our install received [observed: EV-0352],
-    while the count of freezes in the server's payloads to it ran from 2 to 0 (EV-0146). The
+    unknown): the kind is one the push handler takes (EV-0069, EV-0223), the Android settings save
+    writes a push key and an email key for it (EV-0224), and in the clock runs of three and of
+    thirty days offline the phone posted no notification (EV-0137, EV-0145), though by its widget
+    in the thirty-day run and in a run over two midnights it used up the install's freezes itself
+    (EV-0146, EV-0254) [inferred from EV-0069, EV-0137, EV-0145, EV-0146, EV-0224, EV-0254]. Those runs are one install that was never opened, offline, and a clock run does not
+    show what Android drives by time since boot. Since 2026-12-25 a read of the code supports the
+    value for the phone's side (Q-091): the code that names duo_streak_freeze_used builds no
+    notification of it, and for streak_freeze_used the one builder that names it is a debug
+    screen's sample [confirmed: EV-0350; the places where the app posts: EV-0348, EV-0349]. Both
+    kinds are in the set of 15 that the phone's targeted re-send copies after a delivery, in the
+    treatment of the experiment notif_android_targeted_local_resend and only when two of the
+    user's dates are more than 14 days back [confirmed: EV-0155, EV-0156, EV-0350]. So by our
+    reading of the code the phone builds a notification of either kind only from a payload that
+    names it, and the first post is a push [inferred from EV-0348, EV-0349, EV-0350]. That the
+    server sends one is still not seen: neither kind was among the 223 deliveries of the seven
+    reads of our one install [observed: EV-0352], while the count of freezes in the server's
+    payloads to it ran from 2 to 0 [observed: EV-0126, EV-0134]. The
     surface in_app, added that day, is the
     home message for a used freeze (StreakFreezeUsedDialogMessage, EV-0216): one input of its
     test is whether the user's record holds the flag STREAK_FREEZE_USED among its
@@ -557,12 +631,16 @@ notifications:
   - 'Before the arm''s test, the code answers no unless the streak count it reads is at least 1, a count it logs as num_item_streak_freeze is below 2, and the date of a stored timestamp (in jadx, the last override decision) is not today [confirmed: EV-0216]. Reading that count as the freezes held is inferred [inferred from EV-0216].'
   - 'Then a daily draw (an MD5 hash of the user, the local date and a salt, below the constant 0.01) sends the decision down an override path, where the answer is a seeded coin in every arm, so a CONTROL user can get a yes [confirmed: EV-0216]. That a yes comes on about 0.5% of eligible user-days assumes a uniform hash and a fair coin [inferred from EV-0216].'
   - 'When the freeze-used home message (StreakFreezeUsedDialogMessage) runs the same test and gets a yes, the code clears that message and does not show it [confirmed: EV-0216].'
+  suppression:
+  - "A yes needs more than 7 days since the last decision, or more than 3 in the COOLDOWN arm (EV-0152), counted in calendar days in the device's time zone (EV-0111)."
+  - "The code answers no when a count it logs as num_item_streak_freeze is 2 or more, or when the date of a stored timestamp (in jadx, the last override decision) is today [confirmed: EV-0216]; reading that count as the freezes held is inferred [inferred from EV-0216]."
   copy_examples:
   - You found a free Streak Freeze! Use it wisely.
+  user_controls: 'Not known: no setting or switch over it was read in the code or named by a registered source.'
   psych_levers: [reciprocity_gift, variable_reward, streak_commitment]
   confidence: confirmed
   evidence: [EV-0108, EV-0110, EV-0111, EV-0152, EV-0216]
-  open_questions: [Q-057]
+  questions: [Q-057]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. The label confirmed covers the
     decision test; the award that follows a yes is inferred (EV-0152). The screen shows the drawable
@@ -577,18 +655,37 @@ notifications:
   trigger: >-
     Known as a settings row, iOS by its look, named "Early Bird Reward", and as the push type early_bird in the Android
     code of 6.106.7 (EV-0069). The trigger is in no public source we found. In the Android app the
-    reward is a chest: by its shop strings, a lesson between 6:00am and noon unlocks it, it opens
-    later that day and can be claimed until midnight [confirmed: EV-0344, for the strings in the
-    build]. What the push says and when it is sent is not in the build.
+    reward is, by our reading of the names, a chest, the Early Bird Chest of a lesson-end screen
+    [inferred from EV-0353]. Its shop strings say "Do a lesson between 6:00am and noon to unlock
+    this chest.", "Your reward chest unlocks in {time_remaining}." and "Your reward chest can be
+    claimed until it expires at midnight." [confirmed: EV-0344, EV-0359, for the strings in the
+    build]; no string says when it opens, and by the code it unlocks at 18:00 the same day
+    [confirmed: EV-0353]. What the push says and when it is sent is not in the build.
+  timing: 'Not known: when the push is sent is in no public source we found and not in the build, and no install of ours received one (EV-0352).'
+  conditions:
+  - "Not known: the trigger is in no public source we found and not in the build."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  android_channel: >-
+    General (duolingo), with no button, for a payload of our own, offline, and with is_high_priority
+    its high-priority twin, duolingo_high_priority [observed: EV-0252].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): an Early Bird Reward row. Its push icon is
-    grey, which we read as off (inferred), in this screenshot of one account. On Android a screen
-    at a lesson's end writes the user's push switch for it, on or off
-    (A-ANDROID-SESSION-END-CHEST-REMINDER) [confirmed: EV-0344]; the switch read off in the
-    server's record of both users walked on 2026-12-02 [observed: EV-0118].
+    grey, which we read as off (inferred), in this screenshot of one account. On Android the
+    handler of a screen at a lesson's end (A-ANDROID-SESSION-END-CHEST-REMINDER) builds a change of
+    the user options with pushEarlyBird, true on confirm and false on decline, and hands it on to
+    a write; the continue button of the variant shown once the type was answered writes nothing
+    [confirmed: EV-0344, EV-0353]. The route of that write, that it reaches the server and that
+    pushEarlyBird is the key sent are inferred, and no path that shows this screen to a user was
+    found in the code that was read, two classes that name the screen's class not followed
+    [inferred from EV-0344, EV-0353, EV-0359]. The switch read off in
+    the phone's saved copy of both users walked on 2026-12-02 [observed: EV-0118].
+  psych_levers: [none]
   confidence: published
-  evidence: [EV-0022, EV-0069, EV-0118, EV-0224, EV-0252, EV-0344, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-032, Q-035, Q-091]
+  evidence: [EV-0022, EV-0069, EV-0118, EV-0224, EV-0252, EV-0344, EV-0348, EV-0349, EV-0350, EV-0352, EV-0353, EV-0359]
+  questions: [Q-032, Q-035, Q-091]
   notes: >-
     Among public sources only the existence of the type is known, so the entry's label stays
     published; what follows is the Android code and one install. With a payload of our own,
@@ -597,13 +694,15 @@ notifications:
     That is what the phone does with such a push, not a sign that the server sends one.
     Who posts it first on Android was read on 2026-12-25 (Q-091): the kind's constant is referenced
     only in the tap and app-open routing, its string occurs once elsewhere, as a reward context,
-    and no compiled code builds a notification of the kind except from a payload that names it
-    [confirmed: EV-0350; the places where the app posts: EV-0348, EV-0349]. So by the code the
-    first post is a push, and delivery is server_push (it was unknown). That fits a switch kept
-    with the user on the server, pushEarlyBird (EV-0224), which the lesson-end screen writes
+    and the code that names the kind builds no notification of it [confirmed: EV-0350; the places
+    where the app posts: EV-0348, EV-0349]. So by our reading of the code the phone builds a
+    notification of this kind only from a payload that names it, the first post is a push if the
+    kind is sent at all, and delivery is server_push (it was unknown) [inferred from EV-0348,
+    EV-0349, EV-0350]. That fits a switch kept with the user on the server, pushEarlyBird
+    (EV-0224), which the lesson-end screen's handler sets in a change of the user options
     (EV-0344) [inferred]. Whether the server sends the push is not seen: none was among the 223
-    deliveries our one install received, a user who did one lesson and whose switch read off
-    [observed: EV-0352, EV-0118].
+    deliveries of the seven reads of our one install, a user who did one lesson and whose switch
+    read off [observed: EV-0352, EV-0118].
 - id: N-NIGHT-OWL-REWARD
   name: Night Owl reward
   surfaces: [ios_push, android_push]
@@ -612,18 +711,38 @@ notifications:
   trigger: >-
     Known as a settings row, iOS by its look, named "Night Owl Reward", and as the push type night_owl in the Android
     code of 6.106.7 (EV-0069). The trigger is in no public source we found. In the Android app the
-    reward is a chest: by its shop strings, a lesson between 6:00pm and midnight unlocks it, and it
-    can be claimed until noon [confirmed: EV-0344, for the strings in the build]. What the push
-    says and when it is sent is not in the build.
+    reward is, by our reading of the names, a chest, the Night Owl Chest of a lesson-end screen
+    [inferred from EV-0353]. Its shop strings say "Do a lesson between 6:00pm and midnight to
+    unlock this chest." and "Your reward chest can be claimed until it expires at noon."
+    [confirmed: EV-0344, EV-0359, for the strings in the build]; the shop string does not say
+    which day's noon, the lesson-end screen's body says noon tomorrow, and by the code the chest
+    unlocks at 06:00 the next day [confirmed: EV-0353, EV-0359]. What the push says and when it is
+    sent is not in the build.
+  timing: 'Not known: when the push is sent is in no public source we found and not in the build, and no install of ours received one (EV-0352).'
+  conditions:
+  - "Not known: the trigger is in no public source we found and not in the build."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  android_channel: >-
+    General (duolingo), with no button, for a payload of our own, offline, and with is_high_priority
+    its high-priority twin, duolingo_high_priority [observed: EV-0252].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
   user_controls: >-
     Reminders settings, iOS by their look (Dec 2024): a Night Owl Reward row. Its push icon is
-    grey, which we read as off (inferred), in this screenshot of one account. On Android a screen
-    at a lesson's end writes the user's push switch for it, on or off
-    (A-ANDROID-SESSION-END-CHEST-REMINDER) [confirmed: EV-0344]; the switch read off in the
-    server's record of both users walked on 2026-12-02 [observed: EV-0118].
+    grey, which we read as off (inferred), in this screenshot of one account. On Android the
+    handler of a screen at a lesson's end (A-ANDROID-SESSION-END-CHEST-REMINDER) builds a change of
+    the user options with pushNightOwl, true on confirm and false on decline, and hands it on to
+    a write; the continue button of the variant shown once the type was answered writes nothing
+    [confirmed: EV-0344, EV-0353]. The route of that write, that it reaches the server and that
+    pushNightOwl is the key sent are inferred, and no path that shows this screen to a user was
+    found in the code that was read, two classes that name the screen's class not followed
+    [inferred from EV-0344, EV-0353, EV-0359]. The switch read off in
+    the phone's saved copy of both users walked on 2026-12-02 [observed: EV-0118].
+  psych_levers: [none]
   confidence: published
-  evidence: [EV-0022, EV-0069, EV-0118, EV-0224, EV-0252, EV-0344, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-032, Q-035, Q-091]
+  evidence: [EV-0022, EV-0069, EV-0118, EV-0224, EV-0252, EV-0344, EV-0348, EV-0349, EV-0350, EV-0352, EV-0353, EV-0359]
+  questions: [Q-032, Q-035, Q-091]
   notes: >-
     Among public sources only the existence of the type is known, so the entry's label stays
     published; what follows is the Android code and one install. With a payload of our own,
@@ -631,14 +750,16 @@ notifications:
     channel with no button (EV-0252). That is what the phone does with such a push, not a sign that
     the server sends one.
     Who posts it first on Android was read on 2026-12-25 (Q-091): the kind's constant is referenced
-    only in the tap and app-open routing, its string occurs nowhere else in the code, and no
-    compiled code builds a notification of the kind except from a payload that names it
-    [confirmed: EV-0350; the places where the app posts: EV-0348, EV-0349]. So by the code the
-    first post is a push, and delivery is server_push (it was unknown). That fits a switch kept
-    with the user on the server, pushNightOwl (EV-0224), which the lesson-end screen writes
-    (EV-0344) [inferred]. Whether the server sends the push is not seen: none was among the 223
-    deliveries our one install received, a user who did one lesson and whose switch read off
-    [observed: EV-0352, EV-0118].
+    only in the tap and app-open routing, its string occurs nowhere else in the code, and the code
+    that names the kind builds no notification of it [confirmed: EV-0350; the places where the app
+    posts: EV-0348, EV-0349]. So by our reading of the code the phone builds a notification of
+    this kind only from a payload that names it, the first post is a push if the kind is sent at
+    all, and delivery is server_push (it was unknown) [inferred from EV-0348, EV-0349, EV-0350].
+    That fits a switch kept with the user on the server, pushNightOwl (EV-0224), which the
+    lesson-end screen's handler sets in a change of the user options (EV-0344) [inferred].
+    Whether the server sends the push is not seen: none was among the 223 deliveries of the seven
+    reads of our one install, a user who did one lesson and whose switch read off [observed:
+    EV-0352, EV-0118].
 - id: N-WEEKLY-PROGRESS-EMAIL
   name: Weekly progress email
   surfaces: [email]
@@ -648,6 +769,15 @@ notifications:
     week with the last, and that keeps going in the first few weeks after a user is lost (2025). The
     day of the week is not stated. The one such mail we received was dated on a Saturday evening in
     the account's zone (notes; EV-0312).
+  timing: >-
+    Weekly, by the retention lead (2025), the day of the week not stated (EV-0050). The one mail
+    received by our one web test account's inbox was dated Saturday 2026-12-19 at 20:28:55 EST
+    (Sunday 01:28:55 UTC), on the sixth day after the sign-up (EV-0312, EV-0313); whether it comes
+    on every Saturday is not read (EV-0356).
+  conditions:
+  - "The retention lead says it keeps going in the first few weeks after a user is lost (2025; EV-0050); what else decides who gets it is not known."
+  suppression:
+  - "Not known: whether it goes on after the stop mail was not read; the pulls to 22:07 EST on 2026-12-25 found no message beyond the seven, which does not show that nothing was sent (EV-0356)."
   copy_examples:
   - 'Hey, have you taken a break? Come back and jump in. (a tested variant, as spoken by the retention lead, 2025)'
   - "Hey, man, it seems like a slow week. How much are you going to learn this week? (a tested variant, as spoken, 2025)"
@@ -660,7 +790,7 @@ notifications:
   psych_levers: [persona_humor_guilt, goal_gradient]
   confidence: confirmed
   evidence: [EV-0022, EV-0002, EV-0047, EV-0049, EV-0050, EV-0052, EV-0312, EV-0313, EV-0356, EV-0357]
-  open_questions: [Q-021, Q-052, Q-086]
+  questions: [Q-021, Q-052, Q-086]
   notes: >-
     The privacy policy lists "progress reports" among the messages sent to "the email address or phone
     number you provide" (EV-0002). The retention lead gives the reason for the channel: an email has
@@ -673,8 +803,8 @@ notifications:
     EV-0313). It reports "Your weekly progress" over the seven days Sunday to Saturday, with the
     week's counts 15 XP, 8 minutes and 1 lesson (EV-0312). That it takes the Saturday reminder's
     place is one of at least two readings of a coincidence of weekdays in two inboxes, the other
-    being no reminder mail on a Saturday: the 2026 archive's one day without a nudge was a
-    Saturday, and that archive lists no weekly mail, and gives its dates, which state no zone,
+    being no reminder mail on a Saturday: the 2026 archive's one date without a mail between its
+    first nudge and its stop mail was a Saturday, and that archive lists no weekly mail, and gives its dates, which state no zone,
     beside a typical arrival around 9 PM UTC, which it gives as an aggregate and not as any one
     mail's time; its account, the
     account's zone and whether it got a weekly mail are not known, and ours is a Saturday only in
@@ -686,7 +816,8 @@ notifications:
     sent, since the mailbox's domain had by then left the mail service's list, and the second
     Saturday, 2026-12-26, lies after the last pull (EV-0356; Q-086; changed on 2026-12-25, Q-086:
     this said it is open). Since 2026-12-25 the simulator's weekly mail is on Saturday at 20:28
-    from the sixth day after the install, each the one mail's value and a stand-in, since one mail
+    from the sixth day after the install, for this web account its sign-up, each the one mail's
+    value and a stand-in, since one mail
     on an account that signed up on a Sunday cannot part a fixed weekday from the sixth day after
     the sign-up (inferred from EV-0312; findings/sim/README.md; changed on 2026-12-25, Q-086).
 - id: N-PRODUCT-ANNOUNCEMENT-EMAIL
@@ -694,13 +825,26 @@ notifications:
   surfaces: [email]
   delivery: email
   trigger: Product news, such as a new course.
+  timing: 'Not known: no source read says when it is sent.'
+  conditions:
+  - "Not known: who receives these emails is in no public source we found."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  copy_examples:
+  - "Not known: no source read quotes its words."
   user_controls: >-
     The privacy policy says non-essential messages can be turned off in the app's settings. Web
     settings page: a "Product updates + learning tips" email switch. A field named emailAnnouncement
-    is true for a new user (2026-11-30).
+    is true for a new user (2026-11-30). Its push twin is the switch pushAnnouncement, of the
+    category "Announcements", a per-type setting of the user object that the Android settings save
+    writes [confirmed: EV-0224]; no kind of the build's 65 is named for announcements [confirmed:
+    EV-0069], so what it gates is read from the name only [inferred from EV-0224], and none of the
+    223 deliveries to the one install was an announcement [observed: EV-0352]. A switch is not a
+    send.
+  psych_levers: [none]
   confidence: published
-  evidence: [EV-0002, EV-0017, EV-0047, EV-0049]
-  open_questions: [Q-052]
+  evidence: [EV-0002, EV-0017, EV-0047, EV-0049, EV-0069, EV-0224, EV-0352]
+  questions: [Q-052]
   notes: >-
     On the day in 2017 that a newsletter announced the Japanese course, resurrected users rose from
     5% to 8% of DAU (EV-0017). The launch itself is a confound, so this does not show what the email
@@ -725,6 +869,10 @@ notifications:
     for the widget, for a job or after the clock was set (EV-0123). That evening the refresh worker ran
     at 19:48, 20:48, 21:48 and 22:48, one hour apart (EV-0128); whether Android's hourly update or the
     periodic work started those runs was not seen.
+  conditions:
+  - The user has installed the widget.
+  suppression:
+  - "Not known: no stop or cap was read; once the streak is gone the card's count of the days since it was last extended has no last step in the rule read (EV-0142)."
   copy_examples:
   - 'Come back soon! (minutes after the day''s lesson, streak 1; EV-0117)'
   - 'Extend your streak! (19:36 on the next day, no lesson yet, a purple card, beside a flame with a red exclamation mark; EV-0124)'
@@ -735,10 +883,11 @@ notifications:
   - 'Don''t forget me… / Now or never! (offline clock run: 22:00 on the two evenings on which the streak could still be saved; EV-0146)'
   - '5 days abandoned / 1 week without you / 33 days without you / 37 days waiting for you (offline clock run: the count of days since the streak was last extended; EV-0146, EV-0147)'
   - 'Ready to start learning? (offline clock run: right after one open of the app on day 31; EV-0147)'
+  user_controls: 'Not known: no setting or switch for the widget was read; the type comes only once the user has installed the widget (its trigger).'
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: observed
   evidence: [EV-0010, EV-0076, EV-0080, EV-0117, EV-0123, EV-0124, EV-0125, EV-0128, EV-0130, EV-0137, EV-0142, EV-0143, EV-0146, EV-0147, EV-0148, EV-0218, EV-0217]
-  open_questions: [Q-050]
+  questions: [Q-050]
   notes: >-
     The iOS widget launched in July 2022 and the Android one in a later March (EV-0010). Seen on one
     Android install, in three states, on two days (EV-0117, EV-0124, EV-0130): after the lesson, then
@@ -820,15 +969,28 @@ notifications:
     the read of 12-24 none of the three browsers received a push in ten minutes online, which does
     not part a push not sent from one sent and expired, dropped by the push service or delivered
     later than ten minutes (EV-0315, EV-0316). Watched from 23:05 EST on 12-24 to 22:14 EST on
-    12-25, none of the three browsers logged a push; the Mac was fully awake and on AC power at
-    17:03:35, the second of the day at which the trial user of 11-30's last push was sent, and
-    through the account's evening, 20:28 to 21:44, and in a dark wake at 17:34:40, the other
-    trial user's. That does not show that nothing was sent: whether Duolingo's server still holds
-    the three subscriptions was not read (EV-0355, EV-0314; added on 2026-12-25, Q-086). Which other notification
-    types are sent this way, and to whom, is not known (Q-084, Q-086).
+    12-25, 23 hours 9 minutes, none of the three browsers logged a push; the Mac was fully awake
+    in seven spans, 10 hours 44 minutes in all, and asleep or in a dark wake the rest; it was
+    fully awake and on AC power at 17:03:35, the second of the day at which the trial user of
+    11-30's last push was sent, and through the account's evening, 20:28 to 21:44, and in a dark
+    wake at 17:34:40, the other trial user's. That does not show that nothing was sent: whether
+    Duolingo's server still holds the three subscriptions was not read, and a push with a short
+    lifetime sent while the Mac slept would have expired unseen (EV-0355, EV-0314; added on
+    2026-12-25, Q-086). Which other notification types are sent this way, and to whom, is not
+    known; Q-084 and Q-086, both answered, did not settle it (corrected on 2026-12-25 at the P8
+    gate: this named the two as if they were open).
+  timing: >-
+    When the server sends it; the payload's track object names a send time
+    (notification_send_time). Of the pushes received: the one web test account's first had a send
+    time 23 hours 0 minutes 0 seconds after its lesson's end, in whole seconds on two clocks (EV-0295),
+    and the trial user of 11-30 received a second with a send time exactly 24 hours after the first
+    one's (EV-0314). When other types are sent is not known.
   conditions:
   - The browser has granted the Notification permission.
   - The client has subscribed, which it does on its own only with a session token present.
+  suppression:
+  - "Every notification is created with one tag and with renotify on; in a browser that implements both, a new push replaces the previous one and alerts again, which is inferred, and browsers differ (EV-0034)."
+  - "By the code of desktop Chrome 158.0.8127.108, read and not run, a push that arrives without the browser's permission is dropped and the subscription removed (EV-0272)."
   payload_fields: [title, body, icon, $target, track]
   copy_examples:
   - 'Learning a language requires practice every day. (the fallback body when the payload has none; the fallback title is "Duolingo")'
@@ -839,12 +1001,13 @@ notifications:
     absolute URL with "/", which by our reading never matches (inferred from the code, EV-0034).
     There is no link per notification.
   user_controls: >-
-    The browser's permission: by Chrome's code a push that arrives without it is dropped and the
-    subscription removed (EV-0272). The user object also carries a push switch for the practice
+    The browser's permission: by the code of desktop Chrome 158.0.8127.108, read and not run, a
+    push that arrives without it is dropped and the subscription removed (EV-0272). The user object also carries a push switch for the practice
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
+  psych_levers: [fatigue_management]
   confidence: confirmed
   evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297, EV-0314, EV-0315, EV-0316, EV-0355]
-  open_questions: [Q-084, Q-086]
+  questions: [Q-084, Q-086]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
     both, a new push replaces the previous one and alerts again; that consequence is inferred, and
@@ -867,6 +1030,14 @@ notifications:
     Not established. The string ids begin with se_, which suggests the end of a session, and a
     condition with the bounds 1 and 3 suggests streaks of 1 to 3 days. The condition's caller is not
     in the loaded scripts, so both readings are inferred.
+  timing: >-
+    At the end of a session, by our reading of the string ids' prefix se_ (inferred); the
+    condition's caller is not in the loaded scripts. In the one lesson finished on the web, a first
+    session with a streak of one day, none of the seven end screens carried it (EV-0280).
+  conditions:
+  - "A streak of 1 to 3 days, by our reading of a condition with the bounds 1 and 3 (inferred); its caller is not in the loaded scripts."
+  suppression:
+  - "Not known: the condition's caller is not in the loaded scripts, and the nudge was not seen on screen."
   copy_examples:
   - Can you make it to a {num} day streak?
   - Day {num} of your streak starts tomorrow!
@@ -874,10 +1045,11 @@ notifications:
   - "Tip: Your streak will reset if you don't practice tomorrow. Watch out!"
   - "Tip: Practice tomorrow to prevent your streak from resetting!"
   - "Tip: Skipping a day resets your streak. Don't forget tomorrow!"
+  user_controls: 'Not known: no setting or switch for it was read.'
   psych_levers: [loss_aversion, streak_commitment, goal_gradient]
   confidence: confirmed
   evidence: [EV-0049, EV-0038, EV-0280, EV-0283]
-  open_questions: [Q-022]
+  questions: [Q-022]
   notes: >-
     The copy is confirmed in the strings. Not seen on screen. One of
     the three titles is picked, with {num} set to the next streak day, and independently one of three
@@ -901,16 +1073,25 @@ notifications:
     user field (R0, 10 when empty) minus a value of today is above 0, otherwise 0 [confirmed: EV-0226].
     Reading the two values as the daily XP goal and today's XP is inferred [inferred from EV-0226].
   timing: >-
-    The code recounts the badge at two moments: when the Home screen pauses, and when it handles a
-    practice or resurrection push, unless a flag of that handler is set and after its earlier gates
-    [confirmed: EV-0226]. That reaching the goal and then leaving Home clears it is inferred [inferred
+    The code recounts the badge at two moments: when the Home screen pauses, and when the common
+    display handles a practice or resurrection payload, unless a flag of that handler is set and
+    after its earlier gates [confirmed: EV-0226]; that display takes a push and also the phone's
+    one-hour copy of one [confirmed: EV-0155, EV-0349]. That reaching the goal and then leaving Home clears it is inferred [inferred
     from EV-0226].
+  conditions:
+  - "On Android, by the code, a count of 1 for the context LEARNING when the account's creation date (the field's name is from jadx) is not today and a user field (R0, 10 when empty) minus a value of today is above 0 [confirmed: EV-0226]; reading the two values as the daily XP goal and today's XP is inferred [inferred from EV-0226]."
+  suppression:
+  - "Otherwise the count is 0 [confirmed: EV-0226]; that reaching the goal and then leaving Home clears it is inferred [inferred from EV-0226]."
+  - "The common display does not recount it when a flag of that handler is set, and recounts it only after its earlier gates [confirmed: EV-0226]; the flag was not read (EV-0226)."
+  copy_examples:
+  - "Not known: no words of its own were read; by the code it is a count of 1 or 0 (EV-0226)."
+  user_controls: 'Not known: no setting or switch for it was read; whether any launcher shows it was not seen (EV-0226).'
   experiments:
   - 'Adding the red dot to the app icon (2017 or earlier): DAU +6%'
   psych_levers: [other]
   confidence: confirmed
-  evidence: [EV-0043, EV-0226]
-  open_questions: [Q-031, Q-032, Q-047]
+  evidence: [EV-0043, EV-0155, EV-0226, EV-0349]
+  questions: [Q-031, Q-032, Q-047]
   notes: >-
     The published part is one 2017 interview (EV-0043). The Android part was read in the code of
     6.106.7 (2508) by one analyst and checked by a second reader; it was not seen on a device. The label
@@ -927,22 +1108,33 @@ notifications:
     read. Unread (EV-0226): the meaning of the two values in the count, and the handler's flag.
     The value local_scheduled for delivery was set at the P4 gate on 2026-12-25 (it was unknown),
     for Android only: the app computes the count on the phone and sets it at two occasions, when
-    the Home screen pauses and when it handles a practice or resurrection push [confirmed:
-    EV-0226]. Scheduled is loose here: there is no timer, and the schema has no value for a state
-    the app sets at an event. A push is one of the two occasions, so a push can change the count,
-    but the number is the phone's own.
+    the Home screen pauses and when the common display handles a practice or resurrection
+    payload, unless a flag of that handler is set [confirmed: EV-0226]; that display takes a push,
+    and also the phone's one-hour copy of one, which a worker started from an alarm posts
+    [confirmed: EV-0155, EV-0349]. Scheduled is loose here: the badge's setter has no timer of its
+    own, only those two callers [confirmed: EV-0226], and the schema has no value for a state the
+    app sets at an event. A push is one of the occasions, so a push can change the count, but the
+    number is the phone's own. `other` in `psych_levers` stands for "something new, or something
+    unresolved" (published: EV-0043).
 - id: N-NEW-FOLLOWER
   name: New follower
   surfaces: [email]
   delivery: email
   trigger: Another user starts following the user.
+  timing: 'Not known: when the email is sent is in no source read.'
+  conditions:
+  - "Another user starts following the user (the trigger); the help center says the followed user is notified and does not name the channel (EV-0001)."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  copy_examples:
+  - "Not known: no source read quotes the email's words."
   user_controls: >-
     Web settings page: a "New follower" email switch, shown only under a condition in the code. A
     field named emailFollow is true for a new user.
   psych_levers: [social_proof]
   confidence: confirmed
   evidence: [EV-0049, EV-0047, EV-0001, EV-0247]
-  open_questions: [Q-032, Q-052]
+  questions: [Q-032, Q-052]
   notes: >-
     The help center says a followed user "will be notified that they have a new follower" and does
     not name the channel (EV-0001). The email surface rests on the settings switch (EV-0049). The
@@ -958,13 +1150,14 @@ notifications:
   name: Prompt to bring a lapsed friend back
   surfaces: [in_app]
   delivery: in_app_ui
-  lifecycle_stages: [churned]
+  lifecycle_stages: [active]
   trigger: >-
     A friend of the user has been gone for months. The prompt goes to the active user, not to the
-    lapsed one (EV-0050, EV-0060). In the Android code of 6.106.7 (2508) the prompt is a sheet on
-    the app's Home: the home message NUDGE_RESURRECTION_OFFER, bound to the kudos trigger
-    friends_resurrection, opens the kudos bottom sheet, and a second pair of the same kind exists
-    for chess [confirmed: EV-0341]. The message is eligible only when the kudos drawer that the app
+    lapsed one (EV-0050, EV-0060). In the Android code of 6.106.7 (2508) the home message
+    NUDGE_RESURRECTION_OFFER, bound to the kudos trigger friends_resurrection, opens the kudos
+    bottom sheet on the app's Home, and a second pair of the same kind, for chess, is the default
+    of the same switch [confirmed: EV-0341]; that this sheet is the prompt the retention lead
+    speaks of is our reading [inferred from EV-0050, EV-0341]. By its own test the message is eligible only when the kudos drawer that the app
     fetches from Duolingo's server (GET /kudos/{user}/drawer/v2) has a list of entries that is not
     empty, the notification type NUDGE_OFFER and that trigger, and when one more boolean holds
     that was not resolved [confirmed: EV-0341]. None of the three conditions read is about how long
@@ -974,16 +1167,23 @@ notifications:
     In no statement by Duolingo we found. One user reports such notifications "every few weeks", about a friend who had been
     inactive for about two and a half years (2026) (EV-0060). When the app's Home shows this message
     among its others was not read (EV-0341).
+  conditions:
+  - "By its own test, the kudos drawer that the app fetches from Duolingo's server (GET /kudos/{user}/drawer/v2) has a list of entries that is not empty, the notification type NUDGE_OFFER and the trigger friends_resurrection, and one more boolean holds that was not resolved [confirmed: EV-0341]."
+  - "Who is listed, and so who is prompted about whom, comes with the server's drawer [inferred from EV-0341]."
+  suppression:
+  - "On the sheet, DON’T SHOW {name} AGAIN posts the listed user's id to a deny list, and the sheet's own classes also hold the string We won’t show {name} again. [confirmed: EV-0341]; the methods and paths were read, but which button calls which request was not traced again at the gate (EV-0341), and what the server does with the list is not in the build."
   copy_examples:
   - 'The sheet''s title, subtitle and button labels are strings of the server''s response; the sheet''s own classes hold three strings of the app: "DON’T SHOW {name} AGAIN", "We won’t show {name} again." and "UNDO" [confirmed: EV-0341].'
   user_controls: >-
     On the sheet, "DON’T SHOW {name} AGAIN" posts the listed user's id to a deny list
-    (/users/{user}/friends-resurrection-nudge/deny-list) and UNDO deletes that entry [confirmed:
-    EV-0341]. What the server does with the list is not in the build.
+    (/users/{user}/friends-resurrection-nudge/deny-list) and UNDO sends a DELETE to
+    .../deny-list/{id} [confirmed: EV-0341]; the methods and paths were read, but which button calls
+    which request was not traced again at the gate (EV-0341). What the server does with the list
+    is not in the build.
   psych_levers: [social_proof, reciprocity_gift]
   confidence: confirmed
   evidence: [EV-0050, EV-0060, EV-0341, EV-0342]
-  open_questions: [Q-032, Q-051, Q-091]
+  questions: [Q-032, Q-051, Q-091]
   notes: >-
     Duolingo's retention lead calls it "one of our best-performing resurrection campaigns, or win-back
     campaigns, just because it feels more personal" (EV-0050). He does not name the channel. The one
@@ -999,7 +1199,9 @@ notifications:
     from EV-0341]. What a nudged friend then receives is N-FRIEND-WINBACK-NUDGE, by our reading. The
     value in_app_ui for delivery was set on 2026-12-25 (it was unknown): the app draws the sheet,
     and its words and its list are the server's. Not read: the unresolved boolean of the test, the
-    sheet's own layout class and when Home picks this message (EV-0341).
+    sheet's own layout class and when Home picks this message (EV-0341). Its lifecycle stage is
+    that of the user who is shown the sheet, active; the friend it is about is the one away
+    (EV-0050, EV-0341; corrected on 2026-12-25 at the P8 gate: the stage said churned).
 - id: N-YEAR-IN-REVIEW
   name: Year in Review
   surfaces: [in_app, email, android_push]
@@ -1024,16 +1226,19 @@ notifications:
   - 'Sent to a user who had done one lesson and had not opened the app for six days (one install, EV-0243). Who is chosen is not known.'
   - 'Sent again to the same install, twelve days away and four days after the stop notice, while no practice push was received (one install, EV-0259, EV-0302). It came from a second campaign of the same project (id 5154 beside 5113, sample 9827 beside 9782), named "Reminder Push - New App - Group 2", so it is a reminder by that name only (inferred from EV-0302); whether its audience is the first campaign''s is not shown. What "New App" and "Group 2" mean is not known.'
   - 'None of this type was received in the read of 2026-12-25, whose 66 messages, with send times from 12-17 to 12-22, were ten practice pushes and one stop notice, each received six times (one install, EV-0321).'
+  suppression:
+  - "Not known: no source read says what stops or caps it."
   payload_fields: [type, title, body, deeplink, resend_driver, notif_grouping_condition, stale_notif_condition, should_track_v2]
   android_channel: duolingo
   copy_examples:
   - 'Your 2026 stats are in 🥳 / Celebrate your best streak, how long you spent learning, and so much more! (EV-0243)'
   - 'You did WHAT in 2026?? 🤯 / See what you accomplished in your Year in Review! (the second push, sent 2026-12-14; EV-0302)'
   deep_link: 'https://www.duolingo.com/year-in-review/2026?via=push (EV-0243, EV-0302)'
+  user_controls: 'Not known: no setting or switch for it was named by a source read.'
   psych_levers: [fresh_start, social_proof]
   confidence: observed
   evidence: [EV-0058, EV-0050, EV-0243, EV-0244, EV-0253, EV-0069, EV-0156, EV-0302, EV-0303, EV-0306, EV-0307, EV-0321]
-  open_questions: [Q-051, Q-052]
+  questions: [Q-051, Q-052]
   notes: >-
     The retention lead names it as a way to reach people who used the app "for a few days in April"
     (EV-0050); our install got it after one lesson. The label observed covers the two pushes to one
@@ -1062,13 +1267,23 @@ notifications:
   delivery: email
   lifecycle_stages: [onboarding]
   trigger: Signing up with an email address. A verification email comes with it.
+  timing: >-
+    At the sign-up: the project's one web test account's inbox received a verification mail dated
+    the second its sign-up was answered and the welcome mail 16 seconds later, on the evening of
+    2026-12-13 EST (EV-0281).
+  conditions:
+  - Signing up with an email address (the trigger).
+  suppression:
+  - "Not known: no source read says what stops or replaces it."
   copy_examples:
   - Welcome to Duolingo! Here are 2 important tips. (subject, third-party archive, Sep 2026)
   - Verify your email (subject of the verification email, Sep 2026)
   - "💚👋 Welcome to Duolingo! Ready to learn? (subject; in it Get to a 7 day streak, Do a lesson a day to build a learning habit! and a LEARN NOW button; campaign D0_Welcome_Experiment by its links; received by the project's one web test account's inbox, dated 03:49:18 UTC on 2026-12-14, 16 seconds after its sign-up was answered; EV-0281)"
+  user_controls: 'Not known: no setting or switch for it was named by a source read.'
+  psych_levers: [none]
   confidence: observed
   evidence: [EV-0052, EV-0281]
-  open_questions: [Q-052]
+  questions: [Q-052]
   notes: >-
     One archived signup (EV-0052), and the project's one web test account, whose inbox received a
     verification mail dated the second its sign-up was answered and the welcome mail 16 seconds
@@ -1080,11 +1295,18 @@ notifications:
   surfaces: [email]
   delivery: email
   trigger: Not known. The type is known from a "Friend activity" email switch on the web settings page.
+  timing: 'Not known: the type is known only from its switch on the web settings page.'
+  conditions:
+  - "Not known: the type is known only from its switch on the web settings page."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  copy_examples:
+  - "Not known: no source read quotes its words."
   user_controls: 'Web settings page: a "Friend activity" email switch, shown only under a condition in the code.'
   psych_levers: [social_proof, social_competition]
   confidence: confirmed
   evidence: [EV-0049, EV-0002]
-  open_questions: [Q-052]
+  questions: [Q-052]
   notes: >-
     The privacy policy lists friends' activity among the messages Duolingo sends (EV-0002). Which
     field holds this switch was not established.
@@ -1093,12 +1315,20 @@ notifications:
   surfaces: [email]
   delivery: email
   trigger: Not known. The type is known from a "Special promotions" email switch on the web settings page.
+  timing: 'Not known: the type is known only from its switch on the web settings page.'
+  conditions:
+  - "Not known: the type is known only from its switch on the web settings page."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  copy_examples:
+  - "Not known: no source read quotes its words."
   user_controls: >-
     Web settings page: a "Special promotions" email switch, hidden for age-restricted users. A field
     named emailPromotion is true for a new user.
+  psych_levers: [none]
   confidence: confirmed
   evidence: [EV-0049, EV-0047, EV-0002]
-  open_questions: [Q-052]
+  questions: [Q-052]
   notes: The privacy policy lists offers among the messages Duolingo sends (EV-0002).
 - id: N-RESEARCH-EMAIL
   name: Research participation email
@@ -1107,12 +1337,20 @@ notifications:
   trigger: >-
     Not known. The type is known from a "Research participation opportunities" email switch on the
     web settings page.
+  timing: 'Not known: the type is known only from its switch on the web settings page.'
+  conditions:
+  - "Not known: the type is known only from its switch on the web settings page."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  copy_examples:
+  - "Not known: no source read quotes its words."
   user_controls: >-
     Web settings page: a "Research participation opportunities" email switch. A field named
     emailResearch is true for a new user.
+  psych_levers: [none]
   confidence: confirmed
   evidence: [EV-0049, EV-0047, EV-0002]
-  open_questions: [Q-052]
+  questions: [Q-052]
   notes: >-
     The privacy policy lists research among the messages Duolingo sends (EV-0002). It is not a
     retention message.
@@ -1121,13 +1359,60 @@ notifications:
   surfaces: [email]
   delivery: email
   trigger: Not known. A section of the web settings page holds email switches for Duolingo for Schools.
+  timing: 'Not known: the type is known only from its switches on the web settings page.'
+  conditions:
+  - "Not known: the type is known only from its switches on the web settings page."
+  suppression:
+  - "Not known: no source read says what stops or caps it."
+  copy_examples:
+  - "Not known: no source read quotes its words."
   user_controls: >-
     Web settings page: a Schools section, shown under a condition. Fields for classroom joins and
-    leaves, assignments and schools announcements are true for a new user.
+    leaves, assignments and schools announcements are true for a new user. A push twin is the
+    switch pushSchoolsAssignment, a per-type setting of the user object, true in the server's
+    answers for the one new user of 2026-12-25 [observed: EV-0334]; no kind of the build's 65 is
+    named for schools or assignments [confirmed: EV-0069], and what it gates is read from the name
+    only [inferred from EV-0334]. A switch is not a send.
+  psych_levers: [none]
   confidence: confirmed
-  evidence: [EV-0049, EV-0047]
-  open_questions: [Q-052]
+  evidence: [EV-0049, EV-0047, EV-0069, EV-0334]
+  questions: [Q-052]
   notes: Outside the consumer retention flow. Listed for completeness and not analyzed further.
+- id: N-EMAIL-SWITCH-ONLY
+  name: Emails known only by their switch
+  surfaces: [email]
+  delivery: email
+  trigger: >-
+    Not known. Two email switches of the user object fit no other entry here: emailEventsDigest
+    and emailStreamPost, each true for the one web trial user read on 2026-11-30 [confirmed:
+    EV-0047]. A switch is not a send: what mail, if any, each switch governs is read only from its
+    name [inferred from EV-0047].
+  timing: 'Not known: only the switch on the user object was read; no such mail reached the one test inbox (EV-0312, EV-0356).'
+  conditions:
+  - 'Not known: only the switch on the user object was read; no such mail reached the one test inbox (EV-0312, EV-0356).'
+  suppression:
+  - 'Not known: only the switch on the user object was read; no such mail reached the one test inbox (EV-0312, EV-0356).'
+  copy_examples:
+  - 'Not known: only the switch on the user object was read; no such mail reached the one test inbox (EV-0312, EV-0356).'
+  user_controls: >-
+    The switches emailEventsDigest and emailStreamPost on the user object, true for the one web
+    trial user read [confirmed: EV-0047]. Which settings row, if any, shows each is not known.
+  psych_levers: [none]
+  confidence: confirmed
+  evidence: [EV-0047, EV-0069, EV-0224, EV-0312, EV-0334, EV-0356]
+  questions: [Q-021, Q-041, Q-052]
+  notes: >-
+    One grouped entry, so that every email switch the web and traffic notes name has a type here
+    (findings/web/README.md, the trial user's fields; findings/traffic/README.md, "Push and email
+    keys by category"). The label confirmed covers the switches on the user object, not a mail: no
+    mail of these kinds reached the one test inbox of the project's one web account (EV-0312,
+    EV-0356). emailPass, which the traffic notes' table puts in the category "Friend passed you"
+    with the push key pushPassed [confirmed: EV-0224], is named in N-LEAGUE-PUSHES, which holds the
+    kind passed. The push key pushFamilyPlanNudge, a per-type setting of the user object, true in
+    the server's answers for the one new user of 2026-12-25 [observed: EV-0334], is known only by
+    its name: no kind of the build's 65 bears it, the nearest names being family_quest_nudge, a
+    quest's, and max_fp_upgrade [confirmed: EV-0069], and what it gates is not known. No lever is
+    read into a type of which only a switch is known.
 - id: N-STREAK-ALARM
   name: Streak alarm
   surfaces: [local_android]
@@ -1138,9 +1423,11 @@ notifications:
     and it goes off as an insistent notification. Its channel describes it as ringing "when your streak is
     about to expire", but the channel has no sound: it vibrates.
   timing: >-
-    Every day at the stored minute, in the device's time zone. The promotion's default picker offers 20:00,
-    21:00, 22:00 and 23:00, with 21:00 preset (EV-0098); the range of the scrolling picker in one arm
-    was not traced.
+    Every day at the stored minute, in the device's time zone. In the control arm of the experiment
+    momentum_android_streak_alarm_scroll_time_picker the promotion's picker offers 20:00, 21:00,
+    22:00 and 23:00 with no time preselected, and in its experiment arm a free hour-and-minute
+    picker is preset to 21:00 (EV-0098, EV-0109; corrected on 2026-12-25 at the P8 gate: this said
+    21:00 is preset, as first read, and that the scrolling picker's range was not traced).
   conditions:
   - The user set it up through the end-of-lesson promotion A-ANDROID-STREAK-ALARM-PROMO, which is offered on Samsung, Google and Motorola phones with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms.
   - On Android 12 and later, Android lets the app schedule exact alarms. Without that, the app logs the gap and schedules nothing.
@@ -1161,7 +1448,7 @@ notifications:
   psych_levers: [loss_aversion, urgency_deadline, streak_commitment]
   confidence: confirmed
   evidence: [EV-0064, EV-0074, EV-0077, EV-0080, EV-0097, EV-0098, EV-0099, EV-0100, EV-0109, EV-0110, EV-0220]
-  open_questions: [Q-044, Q-050]
+  questions: [Q-044, Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508), not seen on a device. It goes off as an insistent
     notification over the lock screen, full screen when Android permits it (from Android 14 that takes the
@@ -1221,6 +1508,10 @@ notifications:
   - 'None read. The retitle keeps the reminders, so a retitle before the start time leaves that alert in place [inferred from EV-0215].'
   - 'Duolingo''s channels and Android''s notification block for Duolingo do not govern these alerts, because a calendar app which receives the broadcast posts them [inferred from EV-0264, EV-0269].'
   - 'Not read: whether the app offers a way to remove the event (listed as unread in EV-0215).'
+  android_channel: >-
+    Not known: the code read gives none; the app declares no component for the calendar's reminder
+    broadcast [confirmed: EV-0269], and that a calendar app which receives it posts the alert, on
+    none of Duolingo's channels, is our reading [inferred from EV-0264, EV-0269].
   copy_examples:
   - 'Do my Duolingo (the title, followed by an emoji, when the spec''s title is empty or blank; EV-0215)'
   - '✅ Did my Duolingo (today''s occurrence after a streak extension, in the EXPERIMENT arm of momentum_android_calendar_did_my_duolingo; EV-0215)'
@@ -1231,7 +1522,7 @@ notifications:
   psych_levers: [habit_cue_timing]
   confidence: confirmed
   evidence: [EV-0215, EV-0269, EV-0264, EV-0117, EV-0118, EV-0271, EV-0262, EV-0347, EV-0354]
-  open_questions: [Q-047]
+  questions: [Q-047]
   notes: >-
     Read in the Android code of 6.106.7 (2508) by one analyst and checked by a second reader in smali.
     Not seen on a device: no install's calendar was read. The label confirmed covers what the code
@@ -1275,15 +1566,20 @@ notifications:
   - On one install in an offline clock run, the checks ended with the one after the seventh midnight following the lesson, and the app then held no alarm for 24 days; one open of the app, with no lesson, started seven more evenings of streak-saver icons (EV-0145, EV-0147). No timer of 1, 3 or 7 days was set in that run; the likely reason is that this install had lost its timers at a reboot on its sign-up day, since an alarm does not survive a boot (EV-0120), while the other install, never rebooted, kept and fired its five (EV-0151).
   - In five legs of offline clock runs on two installs the checks ended with the one after the seventh midnight following the day of the last open, with or without a lesson at that open; the next check set no alarm. After an open with a lesson the streak-saver icons ran on the six days after it; after one without, also on the day itself (EV-0145, EV-0147, EV-0149, EV-0150, EV-0151). Two of the legs (EV-0145, EV-0149) start from one snapshot, so the five are not independent.
   - 'It needs no notification permission. The install that declined both asks had nearly the same week as the one that accepted, with all three steps on the day after its lesson (EV-0151); its second morning had a frozen icon where the accepting install''s month run had an inactive one (EV-0145). On that install the sign-up''s five timers (two midnights; 1, 3 and 7 days) each fired and enabled no icon (EV-0150, EV-0151). In the code that fits an empty day count, but also an odd count on each run that reached the test, or an earlier return; the snapshot''s saved streak was not read [inferred from EV-0225].'
+  suppression:
+  - "After a lesson the icon goes back to a standard one; the extended variant is switched off in this build (EV-0109)."
+  - "In five legs of offline clock runs on two installs the checks ended with the one after the seventh midnight following the day of the last open, and the next check set no alarm (EV-0145, EV-0147, EV-0149, EV-0150, EV-0151); on the real clock, at the boot of the seventh day after the last open, the app held no alarm and the icon was the default one (EV-0244)."
+  - "In the decider the inactive icon is skipped when an inactive icon was already set that day [confirmed: EV-0225]."
   copy_examples:
   - Duolingo followed by ⁉️, 👀, ❓, 🚨, ‼️, ⏰ or ⏳ (the streak-saver names from 21:00)
   - Duolingo💔 (a broken heart when the streak state changes before noon)
   - Duolingo🥶 (a frozen streak, after the midnight that followed a missed day; offline clock run, EV-0137)
+  user_controls: 'Not known: no setting or switch for it was read.'
   experiments: [reng_android_0_streak_dynamic_icon_0_sfs, reng_android_0_streak_dynamic_icon_shorter_cooldown, reng_android_cull_inactive_app_icon_pool, reng_android_inactive_icon_exclude_nud7, reng_android_more_0_streak_dynamic_app_icons, reng_android_pokemon_app_icon_q4_2026]
   psych_levers: [loss_aversion, urgency_deadline, persona_humor_guilt]
   confidence: confirmed
   evidence: [EV-0064, EV-0065, EV-0069, EV-0076, EV-0080, EV-0102, EV-0103, EV-0104, EV-0109, EV-0110, EV-0111, EV-0120, EV-0124, EV-0130, EV-0137, EV-0144, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0225, EV-0244, EV-0252, EV-0323]
-  open_questions: [Q-050]
+  questions: [Q-050]
   notes: >-
     Read in the Android code of 6.106.7 (2508). Two of its steps were seen on one device, on one
     evening without a lesson, with a streak of 1 (2026-12-03): at 19:26 the alias PreStreakSaver5Launcher
@@ -1340,12 +1636,15 @@ notifications:
     could not replicate the ad (EV-0163); heise says it could no longer be reproduced (EV-0166).
   conditions:
   - 'Not known. That it was a test with a small group of users is one outlet''s own speculation (EV-0166).'
+  suppression:
+  - "Not known: no source read says what stops or caps it."
   copy_examples:
   - 'Claim your Super offer! (beside a Duo figure, a countdown at 59:19 and an arrow button, in an image MacRumors embeds with no caption or credit and without saying where it came from; EV-0163). The first-hand post has no screenshot and does not describe the ad (EV-0165, EV-0194); both press pieces name a "Super offer" (EV-0163, EV-0166), and heise says it promoted a reduced-price offer (EV-0193).'
+  user_controls: 'Not known: no source read names a setting or switch for it.'
   psych_levers: [urgency_deadline, other]
   confidence: published
   evidence: [EV-0163, EV-0164, EV-0165, EV-0166, EV-0167, EV-0185, EV-0192, EV-0193, EV-0194, EV-0069, EV-0251]
-  open_questions: [Q-060, Q-081]
+  questions: [Q-060, Q-081]
   notes: >-
     A promotion, not a reminder. It is in the catalog because it is the one use of a Live Activity
     by Duolingo that a source read describes, on a surface that sits on the Lock Screen and in the
@@ -1357,7 +1656,8 @@ notifications:
     guidelines that expressly forbids it (EV-0167). Neither press piece carries a statement by
     Duolingo; heise had asked for one (EV-0163, EV-0166). The levers are our reading of a timed
     offer; urgency_deadline rests on the countdown in the image MacRumors embeds and in heise's text
-    (EV-0163, EV-0166). The Android build of 6.106.7
+    (EV-0163, EV-0166), and `other` in `psych_levers` stands for "a reduced-price offer"
+    (published: EV-0193). The Android build of 6.106.7
     holds a kind NYP_LIVE_ACTIVITY that no switch or branch names, and builds six live_activity
     tracking events that no code in it logs [confirmed: EV-0185]; with a payload of our own of that
     kind, delivered offline, the Android app posted a plain notification on the General channel,
@@ -1384,21 +1684,31 @@ notifications:
     (N-FRIEND-WINBACK-PROMPT). That button posts a nudge of the type hi_come_back, or
     chess_hi_come_back, with the listed users as targets [confirmed: EV-0341]. The Android code has
     a push kind friends_resurrection (EV-0069), and its handler stores, for the subtype
-    chess_hi_come_back only, a record with the time and the sender's name from the payload
-    [confirmed: EV-0342]. That a push of this kind is what a nudged user receives is inferred from
+    chess_hi_come_back only and when the payload names a user, a record with the time of receipt
+    and the sender's name from the payload [confirmed: EV-0342]. That a push of this kind is what a nudged user receives is inferred from
     the matching words; the server's side is not in the build [inferred from EV-0341, EV-0342].
+  timing: 'Not known: when the server sends it is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "By our reading, an active friend's tap on the send button of the win-back sheet (N-FRIEND-WINBACK-PROMPT), which posts a nudge of the type hi_come_back, or chess_hi_come_back, with the listed users as targets [confirmed: EV-0341]; that a push of this kind is what a nudged user receives is inferred [inferred from EV-0341, EV-0342]."
+  suppression:
+  - "By the code it is dropped while the app is in the foreground [confirmed: EV-0237]."
   android_channel: 'General (duolingo), for a payload of our own, offline [observed: EV-0253].'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: 'Not known: no setting or switch for this kind was read.'
   psych_levers: [social_proof, personalization]
   confidence: confirmed
   evidence: [EV-0069, EV-0237, EV-0253, EV-0341, EV-0342, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code: the kind, its handler and the absence of a first poster on
-    the phone. Outside the type's own class the kind's constant is referenced in two files, the
-    push pipeline's class and this handler [confirmed: EV-0342], and none of the app's own posts builds
-    the kind except from a payload that names it [confirmed: EV-0348, EV-0349, EV-0350]. So by the
-    code the first post is a push. No push of this kind was among the 223 deliveries our one
-    install received, a trial user with no friends [observed: EV-0352]. The stored record is read
+    The label confirmed covers what the code holds, the kind and its handler; that the server sends
+    it, and that it is what a nudged user receives, is our reading [inferred from EV-0341, EV-0342,
+    EV-0348, EV-0349, EV-0350], and no push of this kind was among the 223 deliveries of the seven
+    reads of our one install, a trial user with no friends [observed: EV-0352]. Outside the type's
+    own class the kind's constant is referenced in two files, the push pipeline's class and this
+    handler [confirmed: EV-0342]. That the phone has no first poster of it, so that by the code the
+    first post is a push, is our reading of the lists: the phone builds a notification of the kind
+    only from a payload that names it [inferred from EV-0348, EV-0349, EV-0350]. The stored record is read
     by a class of the onboarding that sets a chess learner's status; that this is the returning
     user's choice of course is read from the class's name [confirmed: EV-0342 for the read]. Where
     a tap on the push leads was not read (EV-0342).
@@ -1412,40 +1722,64 @@ notifications:
     deliveries our install received on 2026-12-25 carried a key streak_earnback_eligible, false in
     all [observed: EV-0340]; that the server marks with it who would get this push is inferred from
     the two names [inferred from EV-0069, EV-0340].
+  timing: 'Not known: when the server sends it is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: that the key streak_earnback_eligible, false in all 66 deliveries our install received on 2026-12-25 [observed: EV-0340], marks who would get this push is inferred from the two names [inferred from EV-0069, EV-0340]."
+  suppression:
+  - "By the code it is not shown while the app is in the foreground [confirmed: EV-0235]."
   android_channel: 'id_practice_reminders_v2, the practice reminders'' channel, for a payload of our own, offline [observed: EV-0252; the code: EV-0235].'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: 'Not known: no setting or switch for this kind was read.'
   psych_levers: [loss_aversion, streak_commitment]
   confidence: confirmed
-  evidence: [EV-0069, EV-0235, EV-0252, EV-0340, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0155, EV-0156, EV-0235, EV-0252, EV-0340, EV-0348, EV-0349, EV-0350, EV-0352]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. The kind takes the default display on the practice
-    channel and is one of the 15 kinds of the phone's targeted re-send [confirmed: EV-0235,
-    EV-0350]. Who posts it first: by the code, a push; none of the app's own posts builds the kind
-    except from a payload that names it [confirmed: EV-0348, EV-0349, EV-0350]. Whether the server
-    sends it is not known: none was among the 223 deliveries our one install received, a trial
-    user who did one lesson and stayed away [observed: EV-0352]. The levers are read from the
-    name.
+    The label confirmed covers what the code holds, the kind, its handling and its channel; that
+    the server sends it is our reading [inferred from EV-0348, EV-0349, EV-0350], and none was
+    among the 223 deliveries of the seven reads of our one install, a trial user who did one
+    lesson and stayed away [observed: EV-0352]. The kind takes the default display on the practice
+    channel [confirmed: EV-0235], and it is one of the 15 kinds that the phone's targeted re-send
+    copies, in the treatment of one experiment and only when two of the user's dates are more than
+    14 days back [confirmed: EV-0155, EV-0156, EV-0350]. Who posts it first: by our reading of the
+    code a push, since the phone builds a notification of the kind only from a payload that names
+    it [inferred from EV-0348, EV-0349, EV-0350; the lists confirmed]. The levers are read from
+    the name.
 - id: N-STREAK-GIFT-PUSHES
   name: Streak freeze and streak repair gifts between friends (four Android kinds)
   surfaces: [android_push]
   delivery: server_push
   android_push_kinds: [streak_freeze_gift, streak_freeze_gift_used, streak_freeze_gift_thank_you, streak_repair_gift]
   trigger: 'Not known. By their names: a friend gave a streak freeze, a gifted freeze was used, a thank-you for one, and a gifted streak repair [inferred from EV-0069].'
-  android_channel: 'General (duolingo), each with no button and a 48-hour timeout, for payloads of our own, offline [observed: EV-0248].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: the trigger is known only from the names [inferred from EV-0069]."
+  suppression:
+  - "By the code streak_freeze_gift and streak_freeze_gift_thank_you are dropped while the app is in the foreground, and streak_freeze_gift_used and streak_repair_gift show either way [confirmed: EV-0229, EV-0268]."
+  - "A post of each times out after 48 hours [confirmed: EV-0229; observed for base payloads of our own: EV-0248]."
+  android_channel: 'General (duolingo), each with no button and a 48-hour timeout, for base payloads of our own, offline; with is_high_priority the child went to a twin channel at importance 4 [observed: EV-0248].'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: 'Not known: no setting or switch for these kinds was read.'
   psych_levers: [reciprocity_gift, social_proof, streak_commitment]
   confidence: confirmed
-  evidence: [EV-0069, EV-0229, EV-0248, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0155, EV-0156, EV-0229, EV-0248, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. The four take the default display; the gift and its
+    The label confirmed covers what the code holds, the four kinds, their handling and their
+    channel; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user with
+    no friends [observed: EV-0352]. The four take the default display; the gift and its
     thank-you are posted with their content visible on the lock screen [confirmed: EV-0229], and
     streak_freeze_gift_used and streak_repair_gift have the flag that lets a kind show while the
-    app is open [confirmed: EV-0268]. streak_freeze_gift is one of the 15 kinds of the phone's
-    targeted re-send [confirmed: EV-0350]. Who posts them first: by the code, a push; none of the
-    app's own posts builds these kinds except from a payload that names the kind [confirmed:
-    EV-0348, EV-0349, EV-0350]. Whether the server sends them is not known: none was among the 223
-    deliveries our one install received, a trial user with no friends [observed: EV-0352]. The
-    levers are read from the names. The used freeze of the user's own is N-STREAK-FREEZE-USED.
+    app is open [confirmed: EV-0268]. streak_freeze_gift is one of the 15 kinds that the phone's
+    targeted re-send copies, in the treatment of one experiment and only when two of the user's
+    dates are more than 14 days back [confirmed: EV-0155, EV-0156, EV-0350]. Who posts them
+    first: by our reading of the code a push, since the phone builds a notification of these kinds
+    only from a payload that names the kind [inferred from EV-0348, EV-0349, EV-0350; the lists
+    confirmed]. The levers are read from the names. The used freeze of the user's own is
+    N-STREAK-FREEZE-USED.
 - id: N-COMEBACK-PUSHES
   name: Come-back pushes for a user who is away (five Android kinds)
   surfaces: [android_push]
@@ -1455,31 +1789,48 @@ notifications:
   trigger: >-
     Not known. The names are those of Duolingo's own growth model, which calls a user reactivated
     who is active today and was active in the past month but not in the past week, and
-    resurrected one who was last active more than 30 days ago (2023, EV-0019); that these kinds go
-    to users who are away that long is inferred from the names, and so are the stages listed here
-    [inferred from EV-0019, EV-0069].
+    resurrected one who is active today and was last active more than 30 days ago (2023,
+    EV-0019). By those words such a user has already come back, so whether these kinds go to
+    users who are still away or to users who have just returned is not known; the stages listed
+    here are read from the names [inferred from EV-0019, EV-0069].
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: whether these kinds go to users who are still away or to users who have just returned; the stages listed are read from the names [inferred from EV-0019, EV-0069]."
+  suppression:
+  - "By the code all five are dropped while the app is in the foreground, and continuous_resurrection returns when notifications are off [confirmed: EV-0237]."
   android_channel: >-
-    For payloads of our own, offline: resurrection on id_resurrection_right_answer_ding, with a
-    sound of its own and the "Remind me later" button; resurrected_quest on id_resurrection;
+    For base payloads of our own, offline: resurrection on id_resurrection_right_answer_ding, with
+    the "Remind me later" button; resurrected_quest on id_resurrection;
     reactivation, continuous_resurrection and comeback_boost on General (duolingo) [observed:
     EV-0253; the code: EV-0237].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: 'Not known: no setting or switch for these kinds was read.'
   psych_levers: [fresh_start, variable_reward]
   confidence: confirmed
-  evidence: [EV-0019, EV-0069, EV-0199, EV-0226, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0351, EV-0352]
-  open_questions: [Q-051, Q-091]
+  evidence: [EV-0019, EV-0069, EV-0155, EV-0156, EV-0199, EV-0226, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0351, EV-0352, EV-0358]
+  questions: [Q-051, Q-091]
   notes: >-
-    The label confirmed covers the code. A resurrection push is handled like a practice push: it
+    The label confirmed covers what the code holds, the five kinds, their handling and their
+    channels; that the server sends them, and when, is our reading [inferred from EV-0348,
+    EV-0349, EV-0350], and none was among the 223 deliveries of the seven reads of our one
+    install in the 23 days after its one lesson, six types in all, most of them practice pushes
+    (179 of 223), with streak savers, two stop notices, silent re-posts, silent tracking pushes
+    and two year-in-review pushes [observed: EV-0352]; a message with a short lifetime can have
+    expired between reads. A resurrection push is handled like a practice push: it
     gets the app's own button, a local title when its own is empty, and it sets the launcher badge
     [confirmed: EV-0199, EV-0226]. resurrection, reactivation and continuous_resurrection are
-    among the 15 kinds of the phone's targeted re-send [confirmed: EV-0350]. A
-    continuous_resurrection push with a client_hint queues a worker that stores a time and the
-    hint and posts nothing [confirmed: EV-0237, EV-0351]. comeback_boost is referenced nowhere
-    outside the type's own class and a debug sample [confirmed: EV-0350]. Who posts them first:
-    by the code, a push; none of the app's own posts builds these kinds except from a payload that
-    names the kind [confirmed: EV-0348, EV-0349, EV-0350]. Whether and when the server sends them
-    is not known. None was among the 223 deliveries our one install received in the 23 days after
-    its one lesson, which held practice pushes and two stop notices [observed: EV-0352]; a message
-    with a short lifetime can have expired between reads. The levers are read from the names. What public
+    among the 15 kinds that the phone's targeted re-send copies, in the treatment of one
+    experiment and only when two of the user's dates are more than 14 days back [confirmed:
+    EV-0155, EV-0156, EV-0350]. A continuous_resurrection push with a client_hint queues a worker
+    that posts nothing and writes a time and a string to a store of the user's [confirmed:
+    EV-0237, EV-0351]; that the string is the hint is our reading [inferred from EV-0351], and the
+    push itself was still shown, on General, for a payload of our own [observed: EV-0253].
+    comeback_boost's constant has no reference outside the type's own class, and its type string
+    occurs among the debug screen's sample payloads [confirmed: EV-0350, EV-0358]. Who posts them first:
+    by our reading of the code a push, since the phone builds a notification of these kinds only
+    from a payload that names the kind [inferred from EV-0348, EV-0349, EV-0350; the lists
+    confirmed]. The levers are read from the names. What public
     sources say a lapsed user is sent is in findings/flows/decision-logic.md, section 3.1.
 - id: N-FOLLOW-PUSHES
   name: Follower and contact pushes (four Android kinds)
@@ -1487,49 +1838,79 @@ notifications:
   delivery: server_push
   android_push_kinds: [follow, follow back, follow_back_nudge, contact]
   trigger: 'Not known beyond the names: someone follows the user, follows back, could be followed back, or a contact is on Duolingo [inferred from EV-0069]. The help center says a followed user "will be notified" (EV-0001).'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known beyond the names [inferred from EV-0069]; by the code each is shown only if its title is not empty and the drop test does not drop it [confirmed: EV-0231]."
+  suppression:
+  - "By the code follow_back_nudge is dropped while the app is in the foreground, and follow, follow back and contact have the flag that lets them show then [confirmed: EV-0231, EV-0268]."
+  - "A post of each times out after 48 hours [confirmed: EV-0231]."
   android_channel: >-
-    For payloads of our own, offline: follow and follow_back_nudge on id_followers; contact and
-    "follow back" on General (duolingo). follow is posted under the follower's id, so several can
-    show at once, with a "Follow back" button unless the payload says the user already follows;
+    For base payloads of our own, offline: follow and follow_back_nudge on id_followers; contact
+    and "follow back" on General (duolingo). follow is posted under the follower's id, with a
+    "Follow back" button, which a payload saying the user already follows did not get [observed:
+    EV-0247]; by the code the button needs a follower id other than 0, following equal to false
+    and no screen or the profile screen [confirmed: EV-0231]; that several follows can show at
+    once is inferred from the id, since one was sent at a time [inferred from EV-0231, EV-0247].
     contact has a "Follow" button when the payload names a user [observed: EV-0247; the code:
     EV-0199, EV-0231].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: >-
+    The switch pushFollow, of the category "New follower", a per-type setting of the user object
+    that the Android settings save writes [confirmed: EV-0224]; which of the four kinds it gates is
+    read from the names [inferred from EV-0224, EV-0069]. A switch is not a send.
   psych_levers: [social_proof, reciprocity_gift]
   confidence: confirmed
-  evidence: [EV-0001, EV-0069, EV-0199, EV-0231, EV-0247, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0001, EV-0069, EV-0080, EV-0199, EV-0224, EV-0231, EV-0247, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352, EV-0358]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. follow, "follow back" and contact have the flag that lets
-    a kind show while the app is open [confirmed: EV-0268]. A tap on a follow button is handled by
-    a service of the app, which holds one of the app's eight posts; by the first reader it puts a
-    confirmation in place of the tapped notification, and the second reader did not read that
-    block again (EV-0348). Who posts them first: by the code, a push; none of the app's own posts
-    builds these kinds except from a payload that names the kind [confirmed: EV-0348, EV-0349,
-    EV-0350]. Whether the server sends them is not known: none was among the 223 deliveries our
-    one install received, a trial user with no profile [observed: EV-0352]. The email for a new
-    follower is N-NEW-FOLLOWER. The levers are read from the names.
+    The label confirmed covers what the code holds, the four kinds, their handling and their
+    channels; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user with
+    no profile [observed: EV-0352]. follow, "follow back" and contact have the flag that lets
+    a kind show while the app is open [confirmed: EV-0268]. The follow buttons are actions of a
+    service of the app, FOLLOW_BACK and FOLLOW_CONTACT [confirmed: EV-0080], and that service holds
+    one of the app's eight posts [confirmed: EV-0348]; that post is a confirmation, on the
+    followers channel, under the tapped notification's tag and id, a second post in answer to a
+    tap [confirmed: EV-0358]. Who posts them first: by our reading of the code a push, since the
+    phone builds a notification of these kinds only from a payload that names the kind [inferred
+    from EV-0348, EV-0349, EV-0350, EV-0358; the lists confirmed]. The email for a new follower is
+    N-NEW-FOLLOWER. The levers are read from the names.
 - id: N-FRIEND-ACTIVITY-PUSHES
   name: Feed, kudos, gift and chess-invite pushes (seven Android kinds)
   surfaces: [android_push]
   delivery: server_push
   android_push_kinds: [feed_comment_android, feed_card_notification, kudos_offer, kudos_receive, daily_friends_gift, chess_friend_pvp_invite_sent, chess_friend_pvp_invite_accepted]
   trigger: 'Not known beyond the names: a comment or a card in the friends feed, kudos to give or received, a daily gift from a friend, a chess invitation sent or accepted [inferred from EV-0069].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known beyond the names [inferred from EV-0069]; by the code kudos_offer and kudos_receive are shown only if the payload's aps block holds an alert with a title and a body [confirmed: EV-0231]."
+  suppression:
+  - "By the code daily_friends_gift is dropped while the app is in the foreground, and the two feed kinds and the two kudos kinds have the flag that lets them show then [confirmed: EV-0231, EV-0268]; in the foreground chess_friend_pvp_invite_sent goes to an in-app toast, the toast call read in jadx only [confirmed: EV-0232; EV-0268]."
+  - "A post times out after 48 hours by the code's default [confirmed: EV-0231, EV-0232]."
   android_channel: >-
-    For payloads of our own, offline: General (duolingo) for all but chess_friend_pvp_invite_sent,
-    which came on a channel of its own at importance 4 [observed: EV-0246, EV-0247; the code:
-    EV-0231, EV-0232].
+    For base payloads of our own, offline: General (duolingo) for all but
+    chess_friend_pvp_invite_sent, which came on a channel of its own at importance 4; with
+    is_high_priority, feed_comment_android went to a twin channel at importance 4 [observed:
+    EV-0246, EV-0247; the code: EV-0231, EV-0232].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: 'Not known: no setting or switch for these kinds was read.'
   psych_levers: [social_proof, reciprocity_gift]
   confidence: confirmed
   evidence: [EV-0069, EV-0231, EV-0232, EV-0246, EV-0247, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. The two feed kinds and the two kudos kinds have the flag
-    that lets a kind show while the app is open [confirmed: EV-0268]; kudos_offer and
-    kudos_receive were shown only with a readable aps block in the payload, and the feed and kudos
-    kinds started a refresh of the feed [observed: EV-0247]. Who posts them first: by the code, a
-    push; none of the app's own posts builds these kinds except from a payload that names the kind
-    [confirmed: EV-0348, EV-0349, EV-0350]. Whether the server sends them is not known: none was
-    among the 223 deliveries our one install received, a trial user with no friends [observed:
-    EV-0352]. The kudos drawer that the app fetches is also what the win-back sheet draws
+    The label confirmed covers what the code holds, the seven kinds, their handling and their
+    channels; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user with
+    no friends [observed: EV-0352]. The two feed kinds and the two kudos kinds have the flag
+    that lets a kind show while the app is open [confirmed: EV-0268]; by the code kudos_offer and
+    kudos_receive are shown only if the payload's aps block holds an alert with a title and a body
+    [confirmed: EV-0231], and with our payloads they were shown only then, and the feed and kudos
+    kinds started a refresh of the feed [observed: EV-0247]. Who posts them first: by our reading
+    of the code a push, since the phone builds a notification of these kinds only from a payload
+    that names the kind [inferred from EV-0348, EV-0349, EV-0350; the lists confirmed]. The kudos drawer that the app fetches is also what the win-back sheet draws
     (N-FRIEND-WINBACK-PROMPT). The levers are read from the names.
 - id: N-FRIEND-STREAK-PUSHES
   name: Friend Streak pushes (five Android kinds)
@@ -1537,21 +1918,38 @@ notifications:
   delivery: server_push
   android_push_kinds: [friend_streak_nudge, friend_streak_invite_sent, friend_streak_invite_accepted, friend_streak_repair, friend_streak_repair_gift_thank_you]
   trigger: 'Not known beyond the names: a nudge about a streak shared with a friend, an invitation to one sent or accepted, its repair, and a thank-you for a repair gift [inferred from EV-0069].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: the trigger is known only from the names [inferred from EV-0069]."
+  suppression:
+  - "By the code four of the five are dropped while the app is in the foreground, and friend_streak_repair_gift_thank_you shows then too [confirmed: EV-0232, EV-0268]."
+  - "A post times out after 48 hours by the code's default [confirmed: EV-0232]."
   android_channel: 'General (duolingo), for payloads of our own, offline [observed: EV-0246; the code: EV-0232].'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: >-
+    The switches pushFriendStreakInvites, pushFriendStreakNudge and emailFriendStreakInvites, each
+    true in the server's answers for the one new user of 2026-12-25 [observed: EV-0334]; which
+    settings row sets them is not known, and a switch is not a send.
   psych_levers: [social_proof, streak_commitment, loss_aversion]
   confidence: confirmed
-  evidence: [EV-0069, EV-0232, EV-0246, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0155, EV-0156, EV-0232, EV-0246, EV-0268, EV-0334, EV-0348, EV-0349, EV-0350, EV-0352]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. friend_streak_nudge and friend_streak_repair are among
-    the 15 kinds of the phone's targeted re-send [confirmed: EV-0350], and for a payload of our
-    own of the nudge the phone set the alarm of its one-hour copy, as for a reminder [observed:
-    EV-0246].
+    The label confirmed covers what the code holds, the five kinds, their handling and their
+    channel; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user with
+    no friends [observed: EV-0352]. friend_streak_nudge and friend_streak_repair are among the 15
+    kinds that the phone's targeted re-send copies, in the treatment of one experiment and only
+    when two of the user's dates are more than 14 days back [confirmed: EV-0155, EV-0156,
+    EV-0350]. For a payload of our own of the nudge with resend_driver client the phone set the
+    alarm of its one-hour copy, as it does for any kind it shows unless the payload names the
+    server [observed: EV-0246; the code: EV-0156]; the install's arm of that experiment was not
+    visible (EV-0246).
     friend_streak_repair_gift_thank_you has the flag that lets a kind show while the app is open
-    [confirmed: EV-0268]. Who posts them first: by the code, a push; none of the app's own posts
-    builds these kinds except from a payload that names the kind [confirmed: EV-0348, EV-0349,
-    EV-0350]. Whether the server sends them is not known: none was among the 223 deliveries our
-    one install received, a trial user with no friends [observed: EV-0352]. Public sources name
+    [confirmed: EV-0268]. Who posts them first: by our reading of the code a push, since the phone
+    builds a notification of these kinds only from a payload that names the kind [inferred from
+    EV-0348, EV-0349, EV-0350; the lists confirmed]. Public sources name
     Friend Streak nudges without a surface (findings/prior-art.md, section 1.9). The levers are
     read from the names.
 - id: N-QUEST-EVENT-PUSHES
@@ -1560,21 +1958,35 @@ notifications:
   delivery: server_push
   android_push_kinds: [friends_quest_start, friends_quest_complete, friends_quest_nudge, friends_quest_gift, friends_quest_end_reminder, friends_quest_reward_reminder, family_quest_nudge, family_quest_gift, weekend_social_collaboration_event_start, weekend_social_collaboration_event_complete, weekend_social_collaboration_event_end_reminder, social_collaboration_event_first_half_nudge, social_collaboration_event_second_half_nudge]
   trigger: 'Not known beyond the names: the start, the progress, the nearing end and the unclaimed reward of a quest shared with a friend or a family, and of a weekend event [inferred from EV-0069].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: the trigger is known only from the names [inferred from EV-0069]."
+  suppression:
+  - "By the code five of the thirteen are dropped while the app is in the foreground, friends_quest_reward_reminder, family_quest_nudge, family_quest_gift and the two social_collaboration_event nudges, and the other eight show then too [confirmed: EV-0230, EV-0268]."
   android_channel: 'General (duolingo), for payloads of our own, offline [observed: EV-0249, EV-0250; the code: EV-0230].'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: >-
+    The switch pushFriendsQuestNudge, a per-type setting of the user object, true in the server's
+    answers for the one new user of 2026-12-25 [observed: EV-0334]; that it gates
+    friends_quest_nudge is read from the names, and which other of the thirteen kinds it gates, if
+    any, is not known [inferred from EV-0334, EV-0069]. A switch is not a send.
   psych_levers: [goal_gradient, urgency_deadline, social_proof]
   confidence: confirmed
-  evidence: [EV-0069, EV-0230, EV-0249, EV-0250, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0155, EV-0156, EV-0230, EV-0249, EV-0250, EV-0268, EV-0334, EV-0348, EV-0349, EV-0350, EV-0352]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. friends_quest_nudge, friends_quest_end_reminder and
-    friends_quest_reward_reminder are among the 15 kinds of the phone's targeted re-send
-    [confirmed: EV-0350]. Eight of the thirteen have the flag that lets a kind show while the app
+    The label confirmed covers what the code holds, the thirteen kinds, their handling and their
+    channel; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user with
+    no friends [observed: EV-0352]. friends_quest_nudge, friends_quest_end_reminder and
+    friends_quest_reward_reminder are among the 15 kinds that the phone's targeted re-send copies,
+    in the treatment of one experiment and only when two of the user's dates are more than 14
+    days back [confirmed: EV-0155, EV-0156, EV-0350]. Eight of the thirteen have the flag that lets a kind show while the app
     is open: five of the friends_quest kinds and the three weekend-event kinds for a start, a
-    completion and an end reminder [confirmed: EV-0268]. Who posts them first: by the code, a
-    push; none of the app's own posts builds these kinds except from a payload that names the kind
-    [confirmed: EV-0348, EV-0349, EV-0350]. Whether the server sends them is not known: none was
-    among the 223 deliveries our one install received, a trial user with no friends [observed:
-    EV-0352]. The levers are read from the names. The quest mechanics themselves are outside this
+    completion and an end reminder [confirmed: EV-0268]. Who posts them first: by our reading of
+    the code a push, since the phone builds a notification of these kinds only from a payload that
+    names the kind [inferred from EV-0348, EV-0349, EV-0350; the lists confirmed]. The levers are read from the names. The quest mechanics themselves are outside this
     project.
 - id: N-LEAGUE-PUSHES
   name: League and leaderboard pushes (five Android kinds)
@@ -1582,20 +1994,36 @@ notifications:
   delivery: server_push
   android_push_kinds: [leaderboards, leaderboards_friend_nudge, leagues, passed, tournament]
   trigger: 'Not known beyond the names: the weekly league, a friend in it, being passed in the ranking, a tournament [inferred from EV-0069].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: the trigger is known only from the names [inferred from EV-0069]."
+  suppression:
+  - "By the code all but passed are dropped while the app is in the foreground [confirmed: EV-0236, EV-0268]."
+  - "A post times out after 48 hours by the code's default [confirmed: EV-0236]."
   android_channel: >-
-    For payloads of our own, offline: leaderboards on id_leaderboards, passed on
+    For base payloads of our own, offline: leaderboards on id_leaderboards, passed on
     id_friend_leaderboard, and leaderboards_friend_nudge, leagues and tournament on General
-    (duolingo) [observed: EV-0251; the code: EV-0236].
+    (duolingo); with is_high_priority, leaderboards and passed went to twin channels at importance
+    4 [observed: EV-0251; the code: EV-0236].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: >-
+    The switches pushLeaderboards, of the category "Leaderboards", and pushPassed with its email
+    twin emailPass, of the category "Friend passed you", per-type settings of the user object that
+    the Android settings save writes [confirmed: EV-0224]; which of the five kinds each gates is
+    read from the names [inferred from EV-0224, EV-0069]. A switch is not a send.
   psych_levers: [social_competition, loss_aversion]
   confidence: confirmed
-  evidence: [EV-0069, EV-0236, EV-0251, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0224, EV-0236, EV-0251, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. passed has the flag that lets a kind show while the app
-    is open [confirmed: EV-0268]. Who posts them first: by the code, a push; none of the app's own
-    posts builds these kinds except from a payload that names the kind [confirmed: EV-0348,
-    EV-0349, EV-0350]. Whether the server sends them is not known: none was among the 223
-    deliveries our one install received, a trial user who did one lesson [observed: EV-0352].
+    The label confirmed covers what the code holds, the five kinds, their handling and their
+    channels; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user who
+    did one lesson [observed: EV-0352]. passed has the flag that lets a kind show while the app
+    is open [confirmed: EV-0268]. Who posts them first: by our reading of the code a push, since
+    the phone builds a notification of these kinds only from a payload that names the kind
+    [inferred from EV-0348, EV-0349, EV-0350; the lists confirmed].
     Public sources name leaderboard notifications without a surface (findings/prior-art.md,
     section 1.9). The levers are read from the names; how leagues work is outside this project.
 - id: N-SALES-PUSHES
@@ -1604,23 +2032,40 @@ notifications:
   delivery: server_push
   android_push_kinds: [abandoned_cart_basics, abandoned_cart_placement, promo_video, new_year_promo, nyp_live_activity, max_fp_upgrade]
   trigger: 'Not known beyond the names: a purchase left unfinished, a promotion video, the New Year promotion, an upgrade of a family plan to Max [inferred from EV-0069].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: the trigger is known only from the names [inferred from EV-0069]."
+  suppression:
+  - "By the code all but max_fp_upgrade are dropped while the app is in the foreground [confirmed: EV-0236, EV-0268]."
+  - "A post times out after 48 hours by the code's default [confirmed: EV-0236]."
   android_channel: >-
     For payloads of our own, offline: new_year_promo on id_promotions and the five others on
-    General (duolingo); nyp_live_activity came as a plain notification that can be dismissed
+    General (duolingo); nyp_live_activity came as an ordinary notification that can be dismissed
+    and is not ongoing, plain for the base payload and a custom view with the 12plus layout keys
     [observed: EV-0251; the code: EV-0236].
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: >-
+    The switch pushPromotion, of the category "Promotions", a per-type setting of the user object
+    that the Android settings save writes [confirmed: EV-0224]; that it gates these six kinds is a
+    reading of the names [inferred from EV-0224, EV-0069]. A switch is not a send.
   psych_levers: [urgency_deadline, other]
   confidence: confirmed
-  evidence: [EV-0069, EV-0185, EV-0236, EV-0251, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0185, EV-0224, EV-0236, EV-0251, EV-0268, EV-0348, EV-0349, EV-0350, EV-0352, EV-0358]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. max_fp_upgrade has the flag that lets a kind show while
-    the app is open [confirmed: EV-0268]; nyp_live_activity is referenced nowhere outside the
-    type's own class [confirmed: EV-0350, EV-0185], and its link to the reported Live Activity on
-    iOS is in N-IOS-LIVE-ACTIVITY-OFFER. Who posts them first: by the code, a push; none of the
-    app's own posts builds these kinds except from a payload that names the kind [confirmed:
-    EV-0348, EV-0349, EV-0350]. Whether the server sends them is not known: none was among the 223
-    deliveries our one install received, a trial user who never opened a purchase [observed:
-    EV-0352]. The levers are read from the names. Ads and prices are outside this project; the
+    The label confirmed covers what the code holds, the six kinds, their handling and their
+    channels; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, a trial user who
+    never opened a purchase [observed: EV-0352]. max_fp_upgrade has the flag that lets a kind show while
+    the app is open [confirmed: EV-0268]; nyp_live_activity's constant has no reference outside
+    the type's own class, and its string occurs only in that class [confirmed: EV-0350, EV-0358;
+    EV-0185], and its link to the reported Live Activity on
+    iOS is in N-IOS-LIVE-ACTIVITY-OFFER. Who posts them first: by our reading of the code a push,
+    since the phone builds a notification of these kinds only from a payload that names the kind
+    [inferred from EV-0348, EV-0349, EV-0350; the lists confirmed]. The levers are read from the
+    names; `other` in `psych_levers` stands for a promotion to buy or upgrade (inferred: EV-0069).
+    Ads and prices are outside this project; the
     kinds are listed because a push for a sale is a notification like the others.
 - id: N-ENERGY-FULL-PUSHES
   name: Energy or hearts full again (two Android kinds)
@@ -1628,19 +2073,36 @@ notifications:
   delivery: server_push
   android_push_kinds: [energy_full, health_full]
   trigger: 'Not known beyond the names: the energy, or the hearts, that a lesson spends are full again [inferred from EV-0069].'
+  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  conditions:
+  - "Not known: the trigger is known only from the names [inferred from EV-0069]."
+  suppression:
+  - "By the code both are dropped while the app is in the foreground [confirmed: EV-0237]."
   android_channel: 'General (duolingo), for payloads of our own, offline [observed: EV-0253; the code: EV-0237].'
-  user_controls: 'The server''s record of both users walked on 2026-12-02 had the push for energy full off [observed: EV-0118].'
+  copy_examples:
+  - "Not known: the words come in the payload, and no install of ours received one."
+  user_controls: >-
+    The switch pushEnergyFull, of the category "Energy full", a per-type setting of the user object
+    that the Android settings save writes [confirmed: EV-0224]; which of the two kinds it gates is
+    read from the names [inferred from EV-0224, EV-0069]. The phone's saved copy of both users
+    walked on 2026-12-02 had the push for energy full off [observed: EV-0118].
   psych_levers: [other]
   confidence: confirmed
-  evidence: [EV-0069, EV-0118, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0118, EV-0156, EV-0224, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0352, EV-0358]
+  questions: [Q-091]
   notes: >-
-    The label confirmed covers the code. Neither kind's constant is referenced outside the type's
-    own class, and no timer on the phone leads to one of the app's posts for them: by the code the
-    phone does not announce the refill by itself, and a payload that names the kind is shown on
-    the default path [confirmed: EV-0348, EV-0350; the default path for an unreferenced kind is
-    inferred]. Whether the server sends them is not known: none was among the 223 deliveries our
-    one install received, whose switch for energy full read off [observed: EV-0352, EV-0118]. A
+    The label confirmed covers what the code holds, the two kinds, their handling and their
+    channel; that the server sends them is our reading [inferred from EV-0348, EV-0349, EV-0350],
+    and none was among the 223 deliveries of the seven reads of our one install, whose switch for
+    energy full read off in the phone's saved copy of the user on 2026-12-02 [observed: EV-0352,
+    EV-0118]. Neither kind's constant is referenced outside the type's own class; energy_full
+    occurs by its string as a value of the notification settings' list, and health_full only in
+    the type's own class [confirmed: EV-0350, EV-0358], so no post of the app's own builds one by name; that the phone does not announce
+    the refill by itself is our reading [inferred from EV-0348, EV-0350]. A payload that names the
+    kind is shown on the default path, which was not read for a kind whose constant has no
+    reference [inferred from EV-0350], and for payloads of our own both were shown on General
+    [observed: EV-0253]; once one is shown the phone can set its one-hour copy, as for any kind it
+    shows (N-ANDROID-FOLLOW-UP-COPIES) [confirmed: EV-0156]. A
     push that says the blocker is gone would be a cue to come back; that reading is ours.
 - id: N-TECHNICAL-PUSHES
   name: Pushes that carry no message of their own (three Android kinds and one type outside the build)
@@ -1655,22 +2117,43 @@ notifications:
     silent_tracking_push: received five
     times from 2026-12-12 on, with no title and no body [observed: EV-0259, EV-0352]; its trigger
     is not known. preload and prefetch: not known.
+  timing: >-
+    remove_and_resend_silent: on the one install, on the evening of 2026-12-03, it came one hour
+    after the phone had received a reminder or a streak saver [observed: EV-0129, EV-0132].
+    silent_tracking_push: received five times from 2026-12-12 on, its trigger not known [observed:
+    EV-0259, EV-0352]. preload and prefetch: not known.
+  conditions:
+  - "remove_and_resend_silent: a shown notification that the payload names; the re-post branch posts nothing when no shown notification matches [confirmed: EV-0358]."
+  - "silent_tracking_push, preload and prefetch: Not known: their trigger is not known."
+  suppression:
+  - "By the code all of these kinds but remove_and_resend_silent, and the default path, are dropped while the app is in the foreground [confirmed: EV-0237]; the phone handled silent_tracking_push on the default path and showed nothing (EV-0260)."
   android_channel: >-
     remove_and_resend_silent posts nothing of its own: the app cancels the showing notification
-    the payload names and posts it again [confirmed: EV-0080; observed: EV-0129]. For
+    the payload names and posts it again [confirmed: EV-0080; observed: EV-0129]. By the code its
+    type string has a branch of its own in the push handler, which hands the payload to the
+    re-post branch and returns, so it does not reach the common display; that branch rebuilds the
+    shown notification from its own channel, words and views, builds nothing from the payload's
+    words, and posts nothing when no shown notification matches [confirmed: EV-0358]. For
     silent_tracking_push the phone posted nothing [observed: EV-0260]. preload and prefetch, for
     payloads of our own, came as visible notifications on download_progress_sync [observed:
     EV-0253].
+  copy_examples:
+  - "remove_and_resend_silent: none of its own; the re-post branch builds nothing from the payload's words [confirmed: EV-0358]."
+  - "silent_tracking_push: no title and no body, in the five received [observed: EV-0259, EV-0352]."
+  - "preload and prefetch: Not known: no install of ours received one, and where their words come from was not read."
+  user_controls: 'Not known: no setting or switch for these kinds was read.'
+  psych_levers: [none]
   confidence: observed
-  evidence: [EV-0069, EV-0080, EV-0129, EV-0132, EV-0237, EV-0253, EV-0258, EV-0259, EV-0260, EV-0348, EV-0349, EV-0350, EV-0352]
-  open_questions: [Q-091]
+  evidence: [EV-0069, EV-0080, EV-0129, EV-0132, EV-0237, EV-0253, EV-0258, EV-0259, EV-0260, EV-0348, EV-0349, EV-0350, EV-0352, EV-0358]
+  questions: [Q-091]
   notes: >-
-    The label observed covers the two types that the server sent our install,
-    remove_and_resend_silent (12 deliveries) and silent_tracking_push (5), of the 223 it received
-    [observed: EV-0352]; preload and prefetch were never received and are known from the code and
-    from payloads of our own. silent_tracking_push is not a kind of this build: the string is
-    nowhere in it [confirmed: EV-0258], and the phone handled it on the default path and showed
-    nothing. Who posts first does not arise for these: each acts on a delivery. By the code no
+    The label observed covers the two types that our one install received,
+    remove_and_resend_silent (12 deliveries) and silent_tracking_push (5), of the 223 of its seven
+    reads [observed: EV-0352]; preload and prefetch were never received and are known from the
+    code and from payloads of our own. The string silent_tracking_push is in no dex, decoded
+    resource or native library of the build [confirmed: EV-0258], so by the code read this build
+    has no kind of that name; a name put together at run time would not be found [inferred from
+    EV-0258]. The phone handled it on the default path and showed nothing (EV-0260). Who posts first does not arise for these: each acts on a delivery. By the code no
     worker of the app posts a download notification by itself, since no class of the app builds a
     foreground-service notification [confirmed: EV-0348]. Why the server sends a push that shows
     nothing is not known; that it measures whether an install is still reachable is one reading of
@@ -1683,58 +2166,100 @@ notifications:
   lifecycle_stages: [active, streak_at_risk]
   trigger: >-
     An alarm of the app's own. By the code it is first set, for each course language, for local
-    midnight plus a stored minute; each time it fires it posts a practice notification with fixed
-    words, but only within 6 days of the latest XP and on a day without XP yet, and sets itself
-    again for 24 hours later [confirmed: EV-0080, EV-0085].
+    midnight plus a stored minute [confirmed: EV-0080, EV-0085]. The method that posts it builds a
+    practice notification with fixed words, the language's name filled in, only when a stored
+    time is within 6 days and a check of the day reads 0, and then sets the alarm again for 24
+    hours later; otherwise it clears the language's entry and sets nothing, so the reminder stops
+    [confirmed: EV-0085, EV-0351]. That the stored time is the latest activity and the check a day
+    without XP yet are our readings, and so is the route from the alarm's firing to that method,
+    which was not closed in the bytecode [inferred from EV-0085, EV-0351].
+  timing: >-
+    By the code first set, for each course language, for local midnight plus a stored minute
+    [confirmed: EV-0080, EV-0085], and set again for 24 hours later after each post [confirmed:
+    EV-0085, EV-0351]; never seen to fire (EV-0137, EV-0145).
   conditions:
   - 'Two stored local flags gate it (local_notifications_enabled, local_notifications_trumps_ab_bucket) [confirmed: EV-0080]. Whether they are on for any ordinary user is not known.'
+  suppression:
+  - "When no stored time is within 6 days or the check of the day does not read 0, the method clears the language's entry and sets nothing, so the reminder stops [confirmed: EV-0085, EV-0351]; that the stored time is the latest activity and the check a day without XP yet are our readings [inferred from EV-0085, EV-0351]."
+  - "Because it shares the tag practice, by the pipeline's own rule a push would replace it, and a post of it would replace a showing practice push [inferred from EV-0199, EV-0351]."
   android_channel: 'Posted under the tag practice, the same tag as the server''s practice push [confirmed: EV-0351]; its channel was not resolved (EV-0351).'
+  copy_examples:
+  - "Practice Time (the title; the body names the language; template id local_practice_notification_template) [confirmed: EV-0085]."
+  user_controls: 'Not known: no setting or switch of the user''s for it was read.'
   psych_levers: [habit_cue_timing]
   confidence: confirmed
-  evidence: [EV-0080, EV-0085, EV-0110, EV-0137, EV-0145, EV-0348, EV-0349, EV-0351]
-  open_questions: [Q-050, Q-091]
+  evidence: [EV-0080, EV-0085, EV-0110, EV-0137, EV-0145, EV-0199, EV-0348, EV-0349, EV-0351, EV-0358]
+  questions: [Q-050, Q-091]
   notes: >-
     Read in the code of 6.106.7 (2508); never seen to fire. In the clock runs of three and of
     thirty days offline, on one install that was never opened, the app posted no notification of
-    its own [observed: EV-0137, EV-0145]. It is the one case in which the code that ships can post
-    one of the 65 push kinds first, with no delivery behind it: the kind practice [confirmed:
-    EV-0348, EV-0349, EV-0351; the conclusion from those lists is ours]. Because it shares the
+    its own [observed: EV-0137, EV-0145]. By our reading of the lists it is the one case in which
+    the code that ships can post one of the 65 push kinds first, with no delivery behind it: the
+    kind practice [inferred from EV-0348, EV-0349, EV-0351, EV-0358; the lists confirmed]. Because it shares the
     tag practice, by the pipeline's own rule a post of it would replace a showing practice push,
     and a push would replace it [inferred from EV-0199, EV-0351]. The server's daily reminder is
     N-PRACTICE-REMINDER. Not closed in the bytecode: the route from the alarm's action to the
     posting method, which has two callers (EV-0351).
 - id: N-ANDROID-FOLLOW-UP-COPIES
-  name: The phone's own second post of a push (Android; one hour later, 23:50, and "Remind me later")
+  name: The phone's own second post of a notification it showed (Android; one hour later, 23:50, and "Remind me later")
   surfaces: [local_android]
   delivery: local_scheduled
   lifecycle_stages: [any]
   trigger: >-
-    A push that the phone has shown. By the code the phone queues a copy for one hour later for
+    A notification that the phone has shown: a push, and for "Remind me later" also the phone's own
+    practice reminder, which carries that button [confirmed: EV-0085]. By the code the phone queues a copy for one hour later for
     any type it showed, unless the payload's resend_driver names the server; in the treatment of
     one experiment only for a set of 15 kinds and under two date tests. After a one-hour copy of a
     streak saver that came before 23:00 it chains a last copy for 23:50, in one experiment's
     treatment [confirmed: EV-0155, EV-0156, EV-0350]. And a tap on "Remind me later" queues one
     worker that posts the tapped notification's own type again an hour later [confirmed: EV-0351].
   timing: >-
-    The one-hour copy is an inexact alarm with a window of 45 minutes. It was seen to fire on four
-    occasions on our one install, offline: once after a clock move, following the reconnect of
-    2026-12-09 [observed: EV-0245], and three times on the real clock, 43 minutes after the
-    alarm's time [observed: EV-0262], 42 minutes after it [observed: EV-0310], and, for two copies
-    at once on 2026-12-25, about 19 minutes after their alarms' times [observed: EV-0325].
+    The one-hour copy is set as an inexact alarm with a window of about 45 minutes (44 minutes 59
+    seconds as printed on 2026-12-25) [observed: EV-0262, EV-0325]. The copy of a real push was
+    seen posted on five occasions on our one install, each with the network off, six copies in
+    all: once 3 seconds after a clock move past the window's end, following the reconnect of
+    2026-12-09 [observed: EV-0245]; once on 2026-12-15, for the year in review, at 04:41:38, about
+    129 seconds past its window's end, after Android's clock was set forward at the Mac's wake
+    [observed: EV-0306]; and three times on the real clock, 43 minutes after the alarm's time
+    [observed: EV-0262], 42 minutes after it [observed: EV-0310], and, for two copies at once on
+    2026-12-25, about 19 minutes after their alarms' times [observed: EV-0325]. The copy of a
+    payload of our own was seen posted once more, at a clock hop past its window [observed:
+    EV-0239]. The logs show the worker and the re-post; on 12-16 and 12-25 the worker ran in the
+    second in which Android unfroze the app's process [observed: EV-0310, EV-0325], on 12-15 about
+    a second after the clock jump, in the process that the open had started [observed: EV-0306],
+    and on 12-09 three seconds after the clock move had started a new one [observed: EV-0245];
+    that the alarm started the worker is our reading [inferred from EV-0239, EV-0245, EV-0262,
+    EV-0306, EV-0310, EV-0325].
+  conditions:
+  - "One-hour copy: a notification the phone showed, of any type, unless the payload's resend_driver names the server; in the treatment of one experiment only for a set of 15 kinds and under two date tests [confirmed: EV-0155, EV-0156, EV-0350]."
+  - "23:50 copy: a one-hour copy of a streak saver that came before 23:00, in one experiment's treatment [confirmed: EV-0155, EV-0156]."
+  - "Remind me later: a tap on that button, on a push or on the phone's own practice reminder, which carries it [confirmed: EV-0085, EV-0351]."
   suppression:
   - 'A copy is posted only if the original is still showing under the same tag and id, has not expired, the payload''s count of streak freezes still equals the user''s, and, for a targeted copy, the streak was not extended since [confirmed: EV-0155].'
   - 'A payload whose resend_driver is present and is not client: the phone sets no copy and cancels a pending one [confirmed: EV-0156]. On the first evening of real sends the server sent a re-post of its own an hour later [observed: EV-0129].'
+  android_channel: >-
+    The channel of the notification it copies, in each copy seen on the one install:
+    id_practice_reminders_v2_haptic (EV-0245), duolingo_high_priority (EV-0262, EV-0325), duolingo
+    (EV-0306) and id_practice_wobble_ding_haptic (EV-0310, EV-0325) [observed: EV-0245, EV-0262,
+    EV-0306, EV-0310, EV-0325]. The "Remind me
+    later" worker's post was not seen, and its channel was not read.
+  copy_examples:
+  - "The words of the notification it copies, the same title and text in each copy seen, for example Lily / I have a question. Are you ever coming back to practice Spanish? (the copy after the reconnect of 2026-12-09; EV-0245) and Goodbye, I guess / You’re over it, I can tell. I’ll stop bothering you. (the stop notice's copy of 2026-12-25; EV-0325) [observed: EV-0245, EV-0262, EV-0306, EV-0310, EV-0325]."
+  user_controls: 'The "Remind me later" button, which queues its copy [confirmed: EV-0351]; no setting or switch for the one-hour and 23:50 copies was read.'
   psych_levers: [habit_cue_timing, urgency_deadline]
   confidence: observed
-  evidence: [EV-0078, EV-0079, EV-0129, EV-0132, EV-0155, EV-0156, EV-0245, EV-0262, EV-0310, EV-0325, EV-0350, EV-0351]
-  open_questions: [Q-091]
+  evidence: [EV-0078, EV-0079, EV-0085, EV-0129, EV-0132, EV-0155, EV-0156, EV-0239, EV-0245, EV-0262, EV-0306, EV-0310, EV-0325, EV-0350, EV-0351]
+  questions: [Q-091]
   notes: >-
-    The label observed covers the one-hour copy, seen on four occasions on one install; the 23:50 copy
+    The label observed covers the one-hour copy, seen for real pushes on five occasions on one install (EV-0245, EV-0262, EV-0306, EV-0310, EV-0325), and once for a payload of our own (EV-0239); the 23:50 copy
     and the "Remind me later" worker are confirmed in the code only: on the one evening with a
     streak saver nothing came at 23:50 [observed: EV-0132], and the button was never tapped on a
-    device. None of these is a first post: each repeats a notification that a delivery brought,
-    which is why the entry names no kind of its own. The 15 kinds of the targeted set are listed
-    in findings/android/README.md, "Who posts each kind first" [confirmed: EV-0350]. The worker
+    device. None of these is a first post: each repeats a notification already shown, one that a
+    delivery brought or, for "Remind me later", also the phone's own practice reminder
+    (N-ANDROID-LOCAL-PRACTICE-REMINDER) [confirmed: EV-0085, EV-0351], which is why the entry
+    names no kind of its own. The 15 kinds of the targeted set are listed in
+    findings/android/README.md, "Who posts each kind first" [confirmed: EV-0350]; that this set is
+    the one the targeted copy takes, in one experiment's treatment, rests on EV-0155 and EV-0156. The worker
     behind "Remind me later" posts by itself and not through the common display, so by the lines
     read its post gets no further one-hour copy [inferred from EV-0351]. In the simulator these
     copies are the phone's layer (findings/sim/README.md). Until 2026-12-25 they stood only in the

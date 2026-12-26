@@ -106,8 +106,9 @@ questions:
     as the code reading had it). Not tested in this capture: three CloudFront hosts and every
     Google host, which the proxy passed through unread by design, and the hosts that an open, a
     sign-up or a purchase adds. The pushes are not in the capture: that they came on Play
-    services'' own connection, outside the proxy, is read from their absence, since no mtalk
-    host is among the proxy''s tunnels (inferred from EV-0318). A sign-up was walked under a
+    services'' own connection, outside the proxy, is read from their absence and from the tunnel
+    list, which has no mtalk host; the Google tunnels were not read (inferred from EV-0318,
+    EV-0324). A sign-up was walked under a
     proxy later that day, on a second emulator with a fresh install, and that walk is Q-041''s
     answer (EV-0333; changed on 2026-12-25, Q-088 audit: this said the walk of Q-041 will show
     those hosts). The fallback of ADR 0002 was not called on. Two of its three routes had worked
@@ -118,8 +119,8 @@ questions:
     (EV-0324). The method is in docs/03-environment.md, "Traffic
     capture"; the tools are scripts/emulator.sh ca-mount, scripts/mitm.sh and
     scripts/mitm-tls-log.py. Written up in findings/traffic/README.md, "The first capture" and
-    "TLS". The record was held against the run''s files by one checker; the findings text is not
-    audited.'
+    "TLS". The record was held against the run''s files by one checker; the findings text was
+    audited in Q-088''s second slice (Q-088).'
   confidence: observed
   evidence:
   - EV-0318
@@ -582,10 +583,10 @@ questions:
     the same gate (the row also needs exact alarms allowed), on Samsung, Google and Motorola phones
     with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms, when it is not on
     already (EV-0097, EV-0109); these are the checks found, and no check on streak length was found in
-    the class read (inferred from EV-0097). The four-choice picker offers 20:00, 21:00, 22:00 or 23:00;
-    that it preselects 21:00 was the first reading (EV-0098), which the skeptics narrowed to one arm of
-    momentum_android_streak_alarm_scroll_time_picker, a scrolling picker whose range was not traced
-    (EV-0109); so the default time is 21:00 in that arm and not settled in the other. Then the user
+    the class read (inferred from EV-0097). The four-choice picker, 20:00, 21:00, 22:00 or 23:00, is
+    the CONTROL arm of momentum_android_streak_alarm_scroll_time_picker, where no time is preselected;
+    its EXPERIMENT arm offers a free hour-and-minute picker preset to 21:00 (EV-0109, the skeptics'
+    read of EV-0098, which had 21:00 as the default of the four). Then the user
     allows exact alarms and full-screen alerts on system pages where still needed. At the set time,
     while it stays on and exact alarms stay allowed, it rings only if the user is logged in and the
     streak is known within 3 s, above 0 and not yet extended today, a rule the alarm skips when it
@@ -689,9 +690,11 @@ questions:
     the reminder switches on (EV-0330) (changed at the P4 gate on 2026-12-25: this said no screen
     of the app asked again, where the widget's second ask and the profile ask followed that no,
     and the profile ask came twice more at the second lesson's node). The walk does not show
-    whether a denial for good stops the re-asks: no further lesson was completed, so the re-asks at
-    a lesson's end had no occasion; the home message and those re-asks have day gates in the code
-    (EV-0081, EV-0158); and the phone's saved copy of the user held no username key (EV-0332). On
+    whether a denial that set USER_FIXED, which we read as a denial for good, stops the re-asks:
+    no further lesson was completed, so the re-asks at a lesson's end had no occasion; the home
+    message and those re-asks have day gates in the code (EV-0081, EV-0158); and the phone's saved
+    copy of the user held no top-level username key; the keys inside its trackingProperties were
+    not read, and the server's answers held a username string there (EV-0332, EV-0334). On
     the wire the first no left as one tracker event, permission_result with denied, in a batch
     0.45 s after the click, and the second as two with denied_forever, 13.6 s after the click, with
     no patch of the user in the 30 s after either; from Home on the app sent the user property
@@ -703,8 +706,9 @@ questions:
     (EV-0210), and Firebase's delivery host is not in the proxy's log (EV-0333). On the phone the
     app made no channel and posted nothing, and armed the same six app-icon alarms as the other two
     installs (EV-0113, EV-0117, EV-0331). Read in the code and not seen on a device: the asks at
-    later lessons' ends, the home message, which has day gates and, by our reading, is not for a
-    user without a username (inferred from EV-0158, EV-0212), and the primer's variant after a
+    later lessons' ends, the home message, which has day gates and is not for a user whose username
+    is null (EV-0158, EV-0212); whether this user's is null was not read (EV-0332, EV-0334), and
+    the primer's variant after a
     denial for good (EV-0109, EV-0153, EV-0158, EV-0212, EV-0214). (4) Not answered. What the
     server sends to an install that said no: Q-090 reads the third walk's install after some days.
     The cadence of the later asks on a device: no question is open for it. On the third walk's
@@ -759,11 +763,15 @@ questions:
     smart-reminder home message sends universalPracticeNotifyTime null (smart on) by a direct user
     patch, and two screens at a session's end (early bird and night owl; friend streak) write user
     options outside the settings; nine more callers of that patch were not resolved, so other
-    writers are unknown, not absent (EV-0228). On the wire, of the eight user patches of the
+    writers are unknown, not absent (EV-0228). Which options the friend streak screen writes was
+    not read; the early bird and night owl screen's handler builds a change of pushEarlyBird or
+    pushNightOwl, true on confirm and false on any other click, and hands it to the user write,
+    whose route and keys sent were not read (EV-0344). On the wire, of the eight user patches of the
     sign-up only the settings save carried a notification key (EV-0334, EV-0337, EV-0338). The zone
     uses the same route: a PATCH with timezone at the next start of the app after the phone's zone
-    changed, seen twice, while other requests carried the new zone 17 to 40 seconds after the
-    change (EV-0125, EV-0338). (3) What else reports the notification state. In the first capture,
+    changed, seen twice, while other requests carried the new zone 16.5 to 39.9 seconds after the
+    change, each at most that and up to 1 s less, since the changes are stamped to the whole second
+    (EV-0125 for the route in the code, EV-0338 on the wire). (3) What else reports the notification state. In the first capture,
     one receipt for each of the 66 deliveries and for each of the 11 posts, POST
     /users/{id}/notification-received/{type} and /notification-shown/{type}, by the code only when
     the payload carries $target; each carries three fields of the notification state, all true on
@@ -782,7 +790,7 @@ questions:
     labels in their entries.
   confidence: observed
   evidence: [EV-0125, EV-0210, EV-0211, EV-0224, EV-0227, EV-0228, EV-0318, EV-0319, EV-0320, EV-0330,
-    EV-0332, EV-0333, EV-0334, EV-0335, EV-0336, EV-0337, EV-0338, EV-0339]
+    EV-0332, EV-0333, EV-0334, EV-0335, EV-0336, EV-0337, EV-0338, EV-0339, EV-0344]
 - id: Q-042
   question: 'Clock-run pilot on duo-root, offline and from a snapshot: which mechanism makes each local
     schedule fire (a clock advance for wall-clock alarms, a forced run for WorkManager jobs), and does the
@@ -828,8 +836,8 @@ questions:
     held no frozen day (EV-0254), so where that input comes from is still open (changed at the P4 gate
     on 2026-12-25: this said the method did not decompile). The stepper is scripts/clock-run.sh, with
     the offline check inside it; the corrected protocol is Part 1 of findings/longitudinal/README.md.
-    The full timeline and a tap went to Q-050 and Q-046, both answered since (the tap, offline:
-    EV-0148); this install holds no exact alarm (EV-0136).'
+    The full timeline and a tap went to Q-050, answered since (the tap, offline: EV-0148); this
+    install holds no exact alarm (EV-0136).'
   confidence: observed
   evidence:
   - EV-0136
@@ -867,11 +875,13 @@ questions:
     for the ten repeats; the second replaced the first in the shade. On screen: green title and body,
     a waving Duo, one button, Remind me later. It set no follow-up alarm of its own; about one hour
     after each delivery (1 h 0 min 1 to 3 s), and within 0.3 s of one hour after the phone''s receipt
-    worker had reported success for it, the server sent a silent re-post (remove_and_resend_silent),
-    and the phone posted the showing reminder again, with an alert; which event the server counts
+    worker had reported success for it, a silent re-post (remove_and_resend_silent) was first
+    sent, by its send-time field, and the phone posted the showing reminder again, with an alert; which event the server counts
     from is not shown, two pushes on one evening (EV-0126, EV-0129). That was on 12-03, with
-    resend_driver backend; from 12-09 the payloads said client and the phone made the one-hour copy
-    itself (EV-0243, EV-0244). Tap: read from the intents the app created with the notification,
+    resend_driver backend; from 12-09 the payloads said client and the phone set its own one-hour
+    copy (EV-0243, EV-0244), which it posted at a clock hop that night, offline (EV-0245), on
+    the real clock, offline, on 12-12, 12-16 and 12-25 (EV-0262, EV-0310, EV-0325), and on 12-15,
+    offline, after a clock jump at the Mac''s wake (EV-0306), five occasions in all. Tap: read from the intents the app created with the notification,
     matched to tap, swipe and button by their content, not by tapping, because a tap opens the app
     and this install is watched as a user who stays away (Q-055): a tap starts the launch activity
     with a trampoline activity on top that carries the type, the id, the time shown and the
@@ -920,6 +930,11 @@ questions:
   - EV-0148
   - EV-0211
   - EV-0244
+  - EV-0245
+  - EV-0262
+  - EV-0306
+  - EV-0310
+  - EV-0325
 - id: Q-044
   question: Which experiment arms does the test install get for the notification asks and rewards
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the
@@ -939,11 +954,15 @@ questions:
     re-asks, the streak alarm offer or the targeted one-hour copy (EV-0097, EV-0109, EV-0156); this
     fits the yes walk, where no streak alarm was offered on a Google phone with notifications on
     (EV-0116). Of the 64 entries listed for each install, 33 differ in at least one field; among the
-    re-send and practice-reminder arms four differ, among them
+    re-send and practice-reminder arms four differ in condition (a fifth,
+    reng_android_test_more_sounds_on_urgent_practice_reminders, in destiny only), among them
     notif_port_android_remove_resend_to_backend_v2 (backend against backend_targeted), whose name
-    suggests the one-hour re-send is moving to the server. On the backend install the server sent
-    the one-hour re-post on 12-03 (EV-0129); from 12-09, with the stored arm still backend and now
-    treated (EV-0257), the payloads said client and the phone made the copy (EV-0243, EV-0244); why
+    suggests the one-hour re-send is moving to the server. On the backend install a one-hour
+    re-post was first sent on 12-03, by its send-time field (EV-0129); from 12-09 the payloads said client and the phone set
+    its own one-hour copy (EV-0243, EV-0244), first seen posted at a clock hop that night, offline
+    (EV-0245), while the stored
+    arm, read on 12-12 from a file written at 22:55:10 on 12-09, after those payloads were sent, was
+    still backend and now treated (EV-0257); why
     is open, and a change of that experiment is not shown and not ruled out
     (findings/flows/decision-logic.md, "Unknowns") (changed at the P4 gate on 2026-12-25: this called
     the name a lead, not a finding). The cadence of 8 or 12 cannot show on these installs. The
@@ -975,6 +994,7 @@ questions:
   - EV-0257
   - EV-0329
   - EV-0331
+  - EV-0245
 - id: Q-045
   question: What do the timing methods that jadx could not decompile say when read as bytecode (smali)?
     Which pushes get the one-hour copy and what chains the 23:50 copy (FollowUpNotificationScheduleWorker
@@ -1072,7 +1092,8 @@ questions:
     set both icon alarms again on the evening state of 12-06 (EV-0239, EV-0252), where the real
     passive_aggressive of 2026-12-12 set none (EV-0260); the feed and kudos kinds start a feed
     refresh, the friends-quest kinds but the reward reminder and the weekend event kinds a quest
-    refresh, and friends_quest_gift a user refresh too (EV-0247, EV-0249, EV-0250) (changed at the P4
+    refresh, friends_quest_gift a user refresh too and friends_quest_nudge a feed refresh too
+    (EV-0247, EV-0249, EV-0250) (changed at the P4
     gate on 2026-12-25: this said the gift kinds start refresh workers, where one of eight did).
     (6) The two causes of the 12 partial rows, both read in smali: the default
     timeout is 48 hours where one group''s spec said none, and the streak saver''s countdown view needs
@@ -1083,9 +1104,11 @@ questions:
     before 20:00, and a tap. Ten variants carried a placeholder of the spec as a literal value, a fault
     of the sweep. None of this says what the server sends. Of the 65 named kinds our install received
     four to 2026-12-25, practice, streak_saver, the silent re-post and passive_aggressive, and 61
-    never reached it (EV-0126, EV-0131, EV-0243, EV-0259, EV-0321; the 223 messages: EV-0340); it
-    also received two types the build does not name: year_in_review, posted on duolingo both times it
-    came (EV-0244, EV-0303), and silent_tracking_push, never posted (EV-0260, EV-0303); that
+    are not among the 223 deliveries recorded in the seven reads of this one install (EV-0126,
+    EV-0131, EV-0243, EV-0259, EV-0321; the 223 messages: EV-0340); it also received two types the
+    build does not name: year_in_review, posted on duolingo both times it came (EV-0244, EV-0303),
+    and silent_tracking_push, five times, not posted in the three whose posts were read (EV-0260,
+    EV-0303); that
     year_in_review takes the code''s default path is our reading (inferred from EV-0069, EV-0253,
     EV-0303) (changed at the P4 gate on 2026-12-25: this said the install had received three of
     these kinds and one unknown type, shown by the default path). Corrected on 2026-12-13 (Q-081):
@@ -1204,8 +1227,9 @@ questions:
   status: answered
   budget_slices: 1
   spent_slices: 1
-  answer: 'Which input decides it is not known. Of the saved files read, none differed between the
-    two mornings apart from the icon record''s alias and the widget state (changed at the P4 gate on
+  answer: 'Which input decides it is not known. Of the saved files read, none was rewritten over the
+    two midnights apart from the icon record, the widget state and, at the second, Firebase''s
+    heartbeat record (changed at the P4 gate on
     2026-12-25: this said that no saved record decides it, since none differed). ONE install (the
     yes install), one offline run of six minutes from the snapshot of 22:07 on 2026-12-03, clock
     moved by the stepper, predictions written first (EV-0254). (1) Of the files read (the streak
@@ -1229,7 +1253,10 @@ questions:
     frozen icon on the second morning, and the default icon with a lost-streak alarm from the third.
     So on the mornings read on this install the inactive icon came when the last open was more than
     two days old and the logged streak was still covered; that is inferred, a day count on the
-    cooldown that the code reads for the inactive icon is not excluded (EV-0157), and the no
+    cooldown that the code reads for the inactive icon is not excluded (EV-0157), by the branch read
+    in jadx''s fallback mode the inactive icon is reached only for a streak that is not alive, while
+    the logged streak was alive, so the read branch and the run disagree and why is not known
+    (inferred from EV-0157, EV-0254), and the no
     install, frozen on both mornings without an open (EV-0151), does not fit the first without a
     difference that was not read (its arms for the inactive icons). (4) The
     report''s unknown 19: a payload of ours started a process offline, and the last-active time (02:58:30
@@ -1657,8 +1684,8 @@ questions:
     (Corrected at the P5 gate, 2026-12-13.) ONE install (one lesson at 03:07 on 2026-12-02, never
     opened), one reconnect from 22:55:00 to 23:10:00 on 2026-12-09, after 73 hours offline: Firebase
     handed over 64 messages in three seconds, each with its send time, and no sign of a dropped queue
-    (EV-0243). (1) The pushes did not stop: on 12-07, 12-08 and 12-09 the server sent three practice
-    pushes a day, each six times: two flagged churn prevention, first sent between 17:06 and 19:32,
+    (EV-0243). (1) The pushes did not stop: on 12-07, 12-08 and 12-09 three practice pushes a day
+    were received, each six times: two flagged churn prevention, first sent between 17:06 and 19:32,
     and one in the evening. No push whose words say the reminders stop was received among the messages
     sent from 21:23 on 12-06 to 22:55 on 12-09; one with a lifetime shorter than the gap could have
     expired unseen. The last push, at 20:41:52 on 12-09, is a message from Lily asking whether the user
@@ -1768,8 +1795,8 @@ questions:
     audit: the third was said to be not worked through, and the fourth had no label): from the
     lesson, the trial user''s creation and the last open before the notice, all on 12-02, it is
     the eighth day, after a reminder for each of seven; from the app''s last write of its user
-    copy, at 20:01:34 on 12-03, it is seven days less one hour, an hour that the second notice
-    repeats (inferred; EV-0127, EV-0135, EV-0322; changed on 2026-12-25, Q-088 audit: this said
+    copy, at 20:01:34 on 12-03, it is seven days less one hour, to within about a second, which
+    the second notice repeats (inferred; EV-0127, EV-0135, EV-0322; changed on 2026-12-25, Q-088 audit: this said
     the last open without "before the notice", and an hour fitted to this one notice); and it is
     the day after five days that no freeze covered (above). Other kinds of contact were not
     tested. (4) The reminder''s minute on 12-10 could not be tested,
@@ -1987,7 +2014,7 @@ questions:
     surface, who decides and the platforms of its scenarios. Android
     is the wide column (the code, two installs, the real sends to one); iOS has one scenario, from
     public sources; the web has one, which declined the primer. (5) What the model does not place is
-    listed in the file: 47 of the 67 catalog entries (44 have no rule, 3 have rules that no scenario
+    listed in the file: 48 of the 68 catalog entries since the P8 gate added one type (45 have no rule, 3 have rules that no scenario
     meets), 13 rules that no scenario exercises (changed on 2026-12-25, Q-086, from a count over
     the model as it stands: this said 30 of the 50 entries, 27 of them without a rule, from before
     the catalogs grew, and 11 rules), and, by platform, what the findings hold where no
@@ -2519,8 +2546,8 @@ questions:
     EV-0322; Q-088 audit: this said both notices, where their hour stays a disagreement). Until
     2026-12-25 no rule was built for the day (changed on 2026-12-25, Q-088: since then the switch
     contact_moves_stop gives it, the mechanism of one of the readings that still fit both
-    notices, and in the one scenario where a contact follows a stop the readings give the same
-    sends, EV-0322; Q-088 audit: this said in the present that no rule was built), because at
+    notices, and in the one scenario where a contact follows a stop the second reading would
+    place the same days, by our arithmetic (it is not built), EV-0322; Q-088 audit: this said in the present that no rule was built), because at
     least three readings gave it on the one install and differ for other users: a reminder for
     each of seven days and then the notice; seven days less one hour from the app''s last write of its user copy on 12-03;
     or the day after five days that no streak freeze covered by the phone''s own count, a reading
@@ -2757,8 +2784,9 @@ questions:
     days (EV-0053). (3) Not done. The web profiles'' week; the inbox''s two unknown days; any
     rule change in this question: the simulator''s email values stood as they were until Q-086
     rewrote them from the account''s week on 2026-12-25, and its answer has what they took and
-    the first reads that cost no slice (seven later pulls of the inbox, with nothing new, and the
-    first day of the detached watch started on 12-24, with no push logged; EV-0355, EV-0356)
+    the first reads that cost no slice (seven later pulls of the inbox, with nothing new held, and
+    23 hours 9 minutes of the detached watch started on 12-24, with no push logged; EV-0355,
+    EV-0356)
     (changed on 2026-12-25, Q-086: this said the values stand as they were and that Q-086 holds
     what the simulator takes). (4) Checks.
     Each slice''s record went through a checker that registered its evidence; the sections of
@@ -2795,6 +2823,8 @@ questions:
   - EV-0315
   - EV-0316
   - EV-0317
+  - EV-0355
+  - EV-0356
 - id: Q-085
   question: 'What does the simulator need after the yes install''s eleventh to fourteenth day
     (Q-083)? Its observed file and its scenario end on the tenth day. The reads of 2026-12-15 and
@@ -2900,11 +2930,14 @@ questions:
   status: answered
   budget_slices: 1
   spent_slices: 1
-  answer: 'Answered in one slice, on 2026-12-25, with no device. Nothing of it is audited. (1)
+  answer: 'Answered in one slice, on 2026-12-25, with no device. It was audited at the P8 gate
+    the same night, and its verdicts were applied (changed at that gate: this said nothing of it
+    is audited); what that gate corrected is not audited. (1)
     What the simulator took. The email rules went from three to five, all labelled inferred
     (findings/sim/rules.yaml; findings/sim/README.md, "What the email rules model"). The reminder
     mail and the stop mail run on the reminder''s own two paths: with smart scheduling on at the
-    push reminder''s delay after the last session (the rule set''s published 23.5 hours), and with
+    push reminder''s delay after the last session (the rule set''s 23.5 hours, published for the
+    push, EV-0042, EV-0043; for the mail a transfer, inferred), and with
     it off at the reminder time, which is the old placeholder of 17:00 under a new condition and
     was not observed. The reminder mail is not sent on the weekly mail''s weekday. The weekly mail
     moved from Monday at noon from the seventh day to Saturday at 20:28 from the sixth. A
@@ -2912,24 +2945,39 @@ questions:
     account of ours, with smart scheduling on and a reminder time of 17:00 (EV-0282): seven mails,
     the first reminder dated 23 hours and 2 seconds after the one lesson''s end, 2 seconds after
     the send time its first web push names (EV-0295, EV-0296), reminders for the first, second
-    and fifth evening, a weekly mail and no reminder for the sixth, a Saturday, the stop mail for
-    the seventh, and the third and fourth evening not seen (EV-0312, EV-0313). And the 2026 public
+    and fifth evening, a weekly mail and no reminder in the inbox for the sixth evening, a
+    Saturday in the account''s zone (EST; a Sunday in UTC), the stop mail for the seventh, and the
+    third and fourth evening not seen (EV-0312, EV-0313). And the 2026 public
     archive, whose one date without a practice mail between its welcome and its stop mail,
-    2026-10-03, is a Saturday too (EV-0052, EV-0357). (2) What is observed on one account and what
-    stays a stand-in. Observed and so labelled: the stop mail''s day, 7; and the account''s own
-    delay of 23 hours, which the replay states for that account alone. Named disagreements in
+    2026-10-03, is a Saturday in the page''s own unstated zone, as the account''s sixth evening is
+    in EST (a Sunday in UTC); the archive holds no weekly mail (EV-0052, EV-0357). (2) What is
+    observed on one account and what stays a stand-in. Observed on that one account and so
+    labelled: its stop mail, dated on the seventh evening, 167 hours after the lesson''s end
+    (EV-0296, EV-0312); what the count runs from is inferred, since the sign-up and the lesson fell on one
+    day, so the account cannot part a count from the last lesson from a count from the sign-up,
+    and the 2024 log has the stop on day 8 (EV-0053); the parameter, 7, is published and seen
+    once (EV-0052). Observed: the first reminder mail dated 23 hours 0 minutes 2 seconds after the
+    lesson''s end (EV-0296); that this is a delay counted from the lesson, and not a clock time, is
+    our reading of one evening, and the replay states that delay for that account alone. Named disagreements in
     findings/sim/observed/web-account-mails.yaml: the second and the fifth evening''s reminders,
     dated 15 and 60 minutes before the simulated time, each a whole number of quarter-hours before
     the lesson''s time of day; what picks the quarter-hour is not known. Stand-ins that a test or a
     note names: the weekly mail''s weekday, minute and first day (an account that signed up on a
-    Sunday cannot part a fixed Saturday from its sixth day; with any first day from 0 to 6 the
+    Sunday in its own zone, EST, a Monday in UTC, cannot part a fixed Saturday from its sixth
+    day; with any first day from 0 to 6 the
     rules give it the same mails); the Saturday without a reminder (at least two readings; the
     archive states no zone for its dates and lists no weekly mail, and the account''s Saturday
     evening is a Sunday in UTC); the delay for any other account. The rules were written from
     these two records, so the replay is a fit and tests none of them
     (tests/test_sim_mail_replay.py: of the seven mails two have no rule, three are matched to
     within a minute and two are the named disagreements; two simulated mails lie in the span the
-    inbox did not see; fed the archive''s first date the rules give the archive''s days). (3) What
+    inbox did not see; fed the archive''s first date the rules give the archive''s days). It is a
+    fit for which evenings carry a reminder mail, for the Saturday without one and for the stop
+    mail''s day, and only with the account''s own delay of 23 hours. For the hour the rule is a
+    stand-in: with the rule set''s 23.5 hours, which the four scenarios with email use, it would
+    date the mail 22:13:47 on each evening, 30 to 90 minutes later than each of the account''s
+    three reminder mails and its stop mail, which lie on a quarter-hour grid before the lesson''s
+    time of day (inferred from EV-0312, by our arithmetic). (3) What
     moved. The transcripts of the four scenarios with email, the matrix (3,000, 11,760 and 7,056
     transcripts where it had 2,960, 11,680 and 7,008) and the lifecycle model: 48 rules, 13 of
     which fire in no scenario. By the rules a learner who practices every day at a steady hour
@@ -2945,16 +2993,21 @@ questions:
     at any of seven more pulls to 22:07 EST on 2026-12-25, five days after the stop mail; by then
     the mailbox''s domain had left the mail service''s list, so that does not show that nothing
     was sent (EV-0356). In the 2024 log the reminders came back three days after the stop mail
-    (EV-0053). The three subscribed browsers logged no push in the watch''s first day, from 23:05
-    EST on 12-24 to 22:14 EST on 12-25, twelve days after the account''s lesson: the Mac was fully
-    awake and on AC power at one trial user''s expected second and through the account''s evening,
-    and in a dark wake at the other trial user''s second (EV-0355). That fits reminders that have
-    stopped and does not show it: whether Duolingo''s server still holds the three subscriptions
-    was not read. (5) Not done. The second Saturday, 2026-12-26, lies after the last pull, so
-    whether the weekly mail goes on after the stop is not read: a pull at any kickoff to
-    2026-12-31 would show it, costs no slice, and nothing waits on it. No account with smart
+    (EV-0053). The three subscribed browsers logged no push in this watch of 23 hours 9 minutes,
+    from 23:05 EST on 12-24 to 22:14 EST on 12-25, on the eleventh and twelfth days after the
+    account''s lesson (an earlier watch ran on 12-14 and 12-15, EV-0297): the Mac was fully awake
+    for 10 hours 44 minutes of it, in seven wakes, among them at one trial user''s expected second,
+    on AC power, and through the account''s evening, and in a dark wake at the other trial user''s
+    second (EV-0355). That fits reminders that have stopped and does not show it: whether
+    Duolingo''s server still holds the three subscriptions was not read, and a push with a short
+    lifetime sent while the Mac slept would have expired unseen. (5) Not done. The account''s
+    second Saturday, 2026-12-26 in its zone (EST; the rule''s 20:28 is 01:28 UTC on 12-27), lies
+    after the last pull, so whether the weekly mail goes on after the stop is not read: a pull
+    that finds the mail would show it, and an empty one would not show that none was sent, since
+    the mailbox''s domain is off the mail service''s list (EV-0356); a pull at any kickoff to
+    2026-12-31 costs no slice, and nothing waits on it. No account with smart
     scheduling off, no learner who practices on a later day, no second account. An audit of what
-    the slice wrote, which is the P8 gate''s. (6) The carry. Three appliers on disjoint files,
+    the slice wrote, which the P8 gate made the same night. (6) The carry. Three appliers on disjoint files,
     under seven rulings (workspace/audit/s61/rulings.md, with each applier''s log): by their own
     counts 62 stale passages mapped, 55 changed, 7 narrowed and none left, in the longitudinal
     notes and D4, the report, and the catalogs, the playbook, the prior-art notes and the web
@@ -2966,7 +3019,7 @@ questions:
     reading of the 80, 48 and 40 more).'
   confidence: inferred
   evidence: [EV-0047, EV-0049, EV-0050, EV-0052, EV-0053, EV-0282, EV-0295, EV-0296, EV-0312,
-    EV-0313, EV-0355, EV-0356, EV-0357]
+    EV-0313, EV-0355, EV-0356, EV-0357, EV-0042, EV-0043, EV-0297]
 - id: Q-087
   question: 'What did Firebase keep for the yes install between 18:49 EST on 2026-12-16, when the
     phone left the network after the read of that day, and one more reconnect on 2026-12-25,
@@ -3020,14 +3073,17 @@ questions:
     left 3 days 8 hours 30 minutes to 8 days 8 hours 50 minutes after their copies were sent
     (EV-0319, EV-0321; changed on 2026-12-25, Q-088 audit: this said they were late by nine
     days), and which of the readings holds. The install''s line of real sends was read to here;
-    one more read of it, left unopened, is Q-089, which can part these two readings if the
-    reminders come back with no open (changed on 2026-12-25, Q-088 audit: this said Q-089 does
-    part them; and, Q-088: that the line of real sends ends here).
+    one more read of it, left unopened, is Q-089, which can part these two readings only if the
+    reminders come back with no write or fetch of the app''s user copy in between; this
+    reconnect itself fetched the user, at 12:01:55.802, with nothing opened (EV-0322) (changed on
+    2026-12-25, Q-088 audit: this said Q-089 does part them; and, Q-088: that the line of real
+    sends ends here).
     The simulator and the deliverables carry this since Q-088''s first slice of the same day,
-    not audited (changed on 2026-12-25, Q-088: this said that they carry none of it yet). Written
-    up in findings/longitudinal/README.md, "The fifteenth to twentieth day". Both records were
-    held against the run''s files by one checker (159 statements: 133 held, 20 corrected, 6 not
-    verifiable); the findings text is not audited.'
+    audited in its second slice (Q-088) (changed on 2026-12-25, Q-088: this said that they carry
+    none of it yet). Written up in findings/longitudinal/README.md, "The fifteenth to twentieth
+    day". Both records were held against the run''s files by one checker (159 statements: 133
+    held, 20 corrected, 6 not verifiable); the findings text was audited in Q-088''s second slice
+    (Q-088).'
   confidence: observed
   evidence:
   - EV-0321
@@ -3075,11 +3131,12 @@ questions:
     a named disagreement. Both notices were in hand when the switch was built, so it fits them
     and tests neither. It is the mechanism of one of at least two readings. In the other the
     open started no count again, the first pause ended by itself between 4 days 1 hour and 5
-    days 8 hours after the first notice, and a notice is due six days less an hour, or six
-    reminders, after the first reminder at the reminders'' current second; six reminders without
-    the churn-prevention flag were first sent between each write and its notice (EV-0134,
-    EV-0243, EV-0309, EV-0321). In the one scenario with a contact after a stop both give the
-    same sends, by construction, since the simulator does not build the second. Not built, each
+    days 8 hours 10 minutes after the first notice''s first send, and a notice is due six days
+    less an hour after the first reminder at the reminders'' current second, that is, after six
+    reminders counting that first one; six reminders without the churn-prevention flag were
+    received, first sent between each write and its notice (EV-0134, EV-0243, EV-0309,
+    EV-0321). In the one scenario with a contact after a stop, the second reading would place
+    the same days, by our arithmetic (it is not built). Not built, each
     with its reason in findings/sim/README.md: a pause that ends by itself, the notice''s hour,
     what moves the flagged push''s hour, the silent pushes, and another rule for the second
     flagged push, which its rule sends on six days of the second week on which the install
@@ -3101,20 +3158,30 @@ questions:
     older entries were amended, and one was registered (EV-0340: the payload keys counted over
     all 223 real deliveries, with app_icon_update in none and is_high_priority only in the
     twelve copies of the two notices). What the audit changed most. That the install left
-    unopened "parts the two readings" was a forecast: only reminders that come back with no open
-    would speak against the first reading, and the reconnect of 2026-12-25 had itself fetched
-    the user, with no record of whether the app rewrote its copy then, so Q-089 now lists that
-    file''s time before the network (EV-0244, EV-0260, EV-0320). "A test on the first notice" was
-    a fit. Only the count of all practice pushes fails the dates (16 and 12), not a count of
-    reminders. The count of days no freeze covered gives a day too few only for one way of
-    starting it. What the second flagged push needs is not known, where the text had said a lost
+    unopened "parts the two readings" was a forecast: only reminders that come back with no
+    write or fetch of the app''s user copy to start them would speak against the first reading,
+    and the reconnect of 2026-12-25 had itself fetched the user, at 12:01:55.802 EST, with
+    nothing opened and with no record of whether the app rewrote its copy then; so reminders
+    that begin 24 hours after that fetch would fit the first reading, Q-089 writes its three
+    outcomes before the read, and it lists that file''s time before the network (EV-0244,
+    EV-0260, EV-0320, EV-0322). "A test on the first notice" was a fit. Of the counts of
+    practice pushes received between each write and its notice, both the count of all (16
+    against 12) and the count of flagged ones (10 against 6) fail the dates; only the reminders
+    without the flag, six in each stretch, give both notices, and that is the same count as the
+    days, so it adds no support of its own (inferred, our count over the sends of EV-0134,
+    EV-0243, EV-0309 and EV-0321). The count of days no freeze covered gives the second notice''s
+    day for only one of the three ways of starting it (from the day after the stretch''s first
+    reminder); from the day after the open it gives a day too few, and counted with the open''s
+    own day two (inferred, by our arithmetic). What the second flagged push needs is not known, where the text had said a lost
     streak alone did not bring it. The first notice came an hour before the second of the
     reminders of 12-04 and 12-05; the three reminders right before it came 20 or 40 minutes
     later, held by our reading. The receipts on the wire left between 3 days 8 hours and 8 days
     9 hours after their copies were sent, not nine days late. And 61, not 62, of the code''s 65
-    kinds never reached the install. Four of the rulings were themselves narrowed by an auditor
-    or an applier. Not audited: the corrections of this audit, and the lines of the third
-    sign-up walk of the same day, which the P4 gate reads. Open after it: Q-089, the unopened
+    kinds are not among the 223 deliveries recorded in the seven reads of this one install
+    (EV-0340, EV-0352). Four of the rulings were themselves narrowed by an auditor
+    or an applier. The corrections of this audit were audited at the P8 gate the same night, and
+    the lines of the third sign-up walk of the same day at the P4 gate (changed at the P8 gate,
+    which this said was still to come); what the P8 gate corrected is not audited. Open after it: Q-089, the unopened
     install, and Q-090, the install that said no.'
   confidence: inferred
   evidence:
@@ -3135,29 +3202,52 @@ questions:
   - EV-0325
   - EV-0326
   - EV-0340
+  - EV-0352
 - id: Q-089
   question: 'After the second stop notice, first sent at 02:11:40 on 2026-12-22, and with the
     app left unopened: do the practice pushes come back by themselves? Until it is opened, the
-    yes install is the case that can part the two readings Q-087 left (EV-0322): reminders that
-    come back with no open would speak against the first reading as written; none by the read
-    would fit the first and would not exclude the second with a pause longer than the days read
-    (changed on 2026-12-25, Q-088 audit: this said that, until the online block opens it, it is
-    the one case that does part them). Under the first, the reminders wait for a write, or a
-    fetch, of the app''s user copy, and nothing with words is sent. Under the second, the pause
-    ends by itself, and by the first pause''s dates it does so between 4 days 1 hour and 5 days
-    8 hours after the notice (the old second''s slot of 20:01:35 on 12-14 brought nothing, and
-    the first reminder after it was first sent at 03:11:41 on 12-16; EV-0302, EV-0309), with
-    the reminder at its second, 03:11:40: a first push on 12-27 or 12-28, since the slot of
-    12-26 lies 4 days and 1 hour after the second notice to the second, the distance at which
-    the first pause brought nothing (changed on 2026-12-25, Q-088 audit: this said between 4
-    days 8 hours and 5 days 8 hours, which took the hour of the open for the last empty slot). A third outcome would be a push at about
-    12:02, a day after the background reconnect of 12-25, which was itself a contact of a kind:
-    with nothing opened, the app sent 66 receipts and a GET of the user that asked only
-    streakData (EV-0319, EV-0320); whether it rewrote its copy of the user then was not
-    recorded, and at the reconnects of 12-09 and 12-12 it had not (EV-0244, EV-0260, EV-0304)
-    (changed on 2026-12-25, Q-088 audit: this said that at 12-25 the app did not write that copy,
-    citing EV-0319, which does not say it). Such a push would be that contact restarting the
-    reminders. Before the network comes on, list the write time of the app''s copy of the user
+    yes install is a case that can part the two readings Q-087 left (EV-0322), but only if its
+    reminders come back with no write or fetch of the app''s user copy in between, which needs
+    no reconnect at which the app fetches the user, not only no open: the write of 2026-12-03
+    that the first notice counts from came with the app not opened since the lesson (EV-0134),
+    and the reconnect of 12-25 fetched the user with nothing opened (EV-0322) (changed on
+    2026-12-25, Q-088 audit: this said that, until the online block opens it, it is the one case
+    that does part them). Under the first reading, (a), the stop count runs from the last write
+    or fetch of the app''s user copy, the reminders wait for a write or a fetch, and nothing with
+    words is sent until one. Under the second, (b), the pause ends by itself, and by the first
+    pause''s dates it does so between 4 days 1 hour and 5 days 8 hours 10 minutes after the
+    notice (the old second''s slot of 20:01:35 on 12-14 brought nothing, and the first reminder
+    after it was first sent at 03:11:41 on 12-16; EV-0302, EV-0309), with the reminder at its
+    second, 03:11:40: a first push on 12-27 or 12-28, since the slot of 12-26 lies 4 days and 1
+    hour after the second notice, to within a second, as the first pause''s empty slot did
+    (changed on 2026-12-25, Q-088 audit: this said between 4 days 8 hours and 5 days 8 hours,
+    which took the hour of the open for the last empty slot). The background reconnect of 12-25
+    was itself a contact of a kind: with nothing opened, the app sent 66 receipts and, at
+    12:01:55.802 EST, a GET of the user that asked only streakData (EV-0319, EV-0320, EV-0322);
+    whether it rewrote its copy of the user then was not recorded, and at the reconnects of
+    12-09 and 12-12 it had not (EV-0244, EV-0260, EV-0304) (changed on 2026-12-25, Q-088 audit:
+    this said that at 12-25 the app did not write that copy, citing EV-0319, which does not say
+    it). The outcomes of the read, written before it, each inferred (EV-0309, EV-0322). (1)
+    Practice pushes first sent from 12-26 at about 12:02 EST, 24 hours after that fetch, as the
+    push of 12-16 was first sent 24 hours and 1 second after the write of 12-15 (EV-0309).
+    Under (a) the fetch counted as a contact and started the reminders again: this fits (a)
+    and does not speak against it. Under (b) it would mean that the fetch moved the reminders''
+    second, as the write of 12-15 moved it, and that the pause ended by itself 4 days 9 hours
+    50 minutes after the notice, inside the first pause''s bounds: it does not speak against (b)
+    either. Under (a) a third notice is then due 6 days 23 hours after the fetch, at about 11:02
+    EST on 2027-01-01, a prediction written before the observation, which a read after that
+    hour would test and a read before it cannot, since each read is itself a fetch and moves
+    what is measured; under (b), six days less an hour after the first reminder at that second
+    gives the same hour. (2) Practice pushes first sent after 12-22 that do not begin 24 hours
+    after the fetch: at the old second, 03:11:40 to 03:11:44, or beginning on a day the fetch
+    does not give. Under (a) no write or fetch started them, so this speaks against (a); under
+    (b) they came back by themselves, so it speaks for (b). (3) No practice push first sent
+    after the notice of 12-22. This does not part them. Under (a) it would mean that a fetch
+    with no open, or with no rewrite of the copy, does not count (the listing below says
+    whether the app rewrote the copy on 12-25); under (b), a pause longer than the days read.
+    Messages that expired before the read leave the same silence; a queue dropped past 100
+    messages would bring Firebase''s notice of deleted messages instead (EV-0133). Before the
+    network comes on, list the write time of the app''s copy of the user
     (scripts/saved-fields.sh, or a listing of the file''s time, ids masked), which settles
     whether the reconnect of 12-25 wrote it. One short reconnect, nothing opened, under the
     proxy as on 12-25, not before 05:00 EST on 2026-12-28, so that a push of 03:11 that morning has made its six sends, and
@@ -3179,9 +3269,10 @@ questions:
     What does Duolingo's server send to an install that said no? The third walk's install on
     duo-root2 (a user without a profile; one lesson, from 15:11 to 15:15 EST on 2026-12-25; a
     reminder time of 18:00 with smart scheduling off; zone America/New_York) registered itself as a
-    device, one PUT /2017-06-30/users/{id}/devices/{token} (EV-0335), and its permission is denied
-    for good (EV-0328). The phone reported the denial: two tracker events permission_result
-    (denied, then denied_forever) and, from Home on, the user property notifications_enabled_os 0,
+    device, one PUT /2017-06-30/users/{id}/devices/{token} (EV-0335), and its permission's flags
+    hold USER_FIXED, which we read as denied for good (EV-0328). The phone reported the denial:
+    three tracker events permission_result (one denied, then two denied_forever in one batch) and,
+    from Home on, the user property notifications_enabled_os 0,
     each answered 200 (EV-0336, EV-0339); the tracker's flag notifications_enabled was false on 432
     of its 433 events, those sent before any ask among them, so it shows the state and not the
     answer (EV-0335, EV-0339). Whether the server acts on any of these is not known (changed at the
@@ -3261,53 +3352,87 @@ questions:
   answer: >-
     Answered in one slice, on 2026-12-25, from static reads of 6.106.7 (2508), each made by one
     analyst and read again in smali by a second reader, who registered it (EV-0341 to EV-0344,
-    EV-0348 to EV-0351, EV-0353), and from one count of our own (EV-0352). No device.
-    (1) Who posts first. The build calls NotificationManager.notify 13 times. Eight calls are in
-    six methods of the app: the common display, the re-post on a remove_and_resend_silent push, a
-    post in the service of the follow buttons, the worker behind "Remind me later", the streak
-    alarm and the local practice reminder; no class of the app posts a foreground-service
-    notification (EV-0348). The common display is built in one place, reached from the push
-    service, from the follow-up worker's stored payload, from a Wi-Fi worker that only a debug
-    view model enqueues, from a debug screen's samples, and from a delayed path that has no sender
-    in the build (EV-0349). So in code that ships one of the 65 kinds has a first poster on the
-    phone: practice, by the local reminder behind flags, which no run saw fire. For the other 64
-    the phone posts only from a payload that names the kind. The lists are confirmed and the
-    conclusion is ours; the second reader checked 12 kinds one by one, early_bird, night_owl,
-    streak_freeze_used and duo_streak_freeze_used among them (EV-0350), and took the others from
-    the lists. Two things were refuted on the way: a delayed display that the finder described
-    (nothing sends to it), and the earlier spec that "Remind me later" re-posts type practice (it
-    re-posts the tapped notification's own type, outside the common display; EV-0351).
-    (2) The catalog. Every one of the 65 kinds now has a type: 20 entries name them under
-    android_push_kinds, 14 of them new (twelve groups of kinds, the phone's own practice
-    reminder, the phone's second posts), and a test holds the list against the notes' table
-    (tests/test_catalog_kinds.py). The catalog has 39 types, and delivery is unknown for one, the
-    Live Activity on iOS. N-EARLY-BIRD-REWARD and N-NIGHT-OWL-REWARD are server_push by the code,
-    and N-STREAK-FREEZE-USED keeps that value, now borne out for the phone's side; no push of the
-    three was received.
-    (3) The friend win-back prompt is, on Android, a sheet on the app's Home whose words and list
-    are the server's kudos drawer. Its button posts a nudge to every listed user, and a second
-    button puts a listed user on a deny list (EV-0341); its delivery is in_app_ui. That the push
-    kind friends_resurrection is what a nudged user receives is inferred (EV-0342;
-    N-FRIEND-WINBACK-NUDGE).
+    EV-0348 to EV-0351, EV-0353), and from one count of our own (EV-0352); the P8 gate read three
+    more items in smali (EV-0358). No device.
+    (1) Who posts first. The build has 13 call sites of NotificationManager.notify, in 11 files.
+    Eight are in six methods of the app: the common display, the re-post on a
+    remove_and_resend_silent payload, a post in the service of the follow buttons, the worker
+    behind "Remind me later", the streak alarm and the local practice reminder; by the compiled
+    code read no class of the app posts a foreground-service notification (EV-0348). The common
+    display is built in one place, reached from the push service, from the follow-up worker's
+    stored payload, from a Wi-Fi worker that only a debug view model enqueues, from a debug
+    screen's samples, and from a delayed path that no compiled code searched sends to (EV-0349).
+    The Wi-Fi worker builds a practice payload marked to be dropped; by the smali the display
+    returns before building a notification for it, as for any payload so marked and not locally
+    resent (EV-0349, EV-0358). These lists are confirmed (EV-0348 to EV-0351, EV-0358). The
+    conclusion is inferred: by the code read, one kind has a poster of its own on the phone,
+    practice (the local practice reminder, behind flags, which no run saw fire); for each of the
+    other 64 the app builds a notification only from a payload that names the kind. By the code
+    read such a payload is a Firebase data message; or the phone's own later copy of a
+    notification already shown (the one-hour follow-up; "Remind me later", which re-posts the
+    tapped type, also after the phone's own reminder; the re-post that a remove_and_resend_silent
+    payload asks for, which rebuilds a shown notification and nothing from the payload's words);
+    or a sample of the debug screen (12 kinds), whose gate in a release build was not read
+    (EV-0349, EV-0350, EV-0351, EV-0358). A Firebase message that carries a notification block is
+    posted by Firebase's own code from the message's keys, without the app's type (EV-0358). The
+    second reader checked 12 kinds one by one, early_bird, night_owl, streak_freeze_used and
+    duo_streak_freeze_used among them (EV-0350), and took the others from the lists. Two things
+    were refuted on the way: a delayed display that the finder described (no compiled code
+    searched sends to it), and the earlier spec that "Remind me later" re-posts type practice (it
+    re-posts the tapped notification's own type, without the common display's holder djt, though
+    with the display's own builders; EV-0351).
+    (2) The catalog. Every one of the 65 kinds now has a type: 19 entries name them under
+    android_push_kinds (20 with N-YEAR-IN-REVIEW, which names year_in_review only), 12 of them
+    new groups of kinds; the slice added two more entries, the phone's own practice reminder and
+    its second posts, which name no kind (counted on 2026-12-25 at the P8 gate); and a test holds
+    the list against the notes' table (tests/test_catalog_kinds.py). The catalog had 39 types then
+    (40 since the P8 gate, which added one grouped entry for the emails known only by their
+    switch, N-EMAIL-SWITCH-ONLY), and delivery is unknown for one, the Live Activity on iOS. N-EARLY-BIRD-REWARD and
+    N-NIGHT-OWL-REWARD are server_push by our reading of the code: no compiled code builds the
+    two kinds except from a payload that names them (inferred from EV-0350); N-STREAK-FREEZE-USED
+    keeps that value on the same reading, its only other builder being a debug sample (EV-0350,
+    EV-0358). None of the three is among the 223 deliveries recorded in the seven reads of the one
+    install (EV-0352).
+    (3) For N-FRIEND-WINBACK-PROMPT the code holds, on Android, a sheet on the app's Home whose
+    words and list are the server's kudos drawer; its send button sends one POST /nudge naming every listed
+    user, and a second button puts a listed user on a deny list (EV-0341); its delivery is
+    in_app_ui. That this sheet is the prompt the public account describes (EV-0050), and that its
+    list is of lapsed friends, is inferred (EV-0341). That the push kind friends_resurrection is
+    what a nudged user receives is inferred (EV-0342; N-FRIEND-WINBACK-NUDGE).
     (4) The targeted re-send set has 15 kinds; the sixteenth name in the decompiled tree is the
-    class's companion object (EV-0350).
+    class's companion object (EV-0350); that this set, yg90, is the targeted re-send set rests on
+    the worker's reads (EV-0155, EV-0156).
     (5) The items without a type. The local practice reminder and the phone's second posts have
     entries of their own, and the "Remind me later" re-post is in the second. The home message
     for a used freeze is a surface of N-STREAK-FREEZE-USED: one input of its test is a flag of
     the user's record that no compiled code naming it adds (EV-0343). silent_tracking_push is in
     N-TECHNICAL-PUSHES.
-    Found on the way: the app holds a lesson-end screen for the Early Bird and Night Owl chests
-    that asks "Turn on reminders so you don’t miss it!" and writes the user's push switch for
-    the reward on either answer (EV-0344, EV-0353). It is the 28th ask,
-    A-ANDROID-SESSION-END-CHEST-REMINDER; no path that shows it to a user was found.
-    What was received: 223 deliveries of six types on one install, four of them among the
-    build's 65 kinds (EV-0352).
-    Limits. One build, read statically; native and reflective code are not covered. The second
-    reader did not read again the re-post branch, the follow service's block or the streak
-    alarm's tag. Not read: what gates the debug screen, the used-freeze message's conditions in
-    smali, and who is shown the chest screen. For the 61 kinds that were not received the code
-    says that a push would be the first post, not that the server sends one. None of this is
-    audited: that is the P8 gate.
+    Found on the way: the app holds a screen for the Early Bird and Night Owl chests, built for a
+    lesson's end, whose body asks "Turn on reminders so you don’t miss it!"; its click handler
+    builds a change of the user options' pushEarlyBird or pushNightOwl switch, true on the
+    confirm event and false on any other click but continue, on which it returns, and hands it to
+    a user write whose route was not read (EV-0344, EV-0353); that the buttons on screen are tied to those events,
+    and that the keys sent are those names, is inferred (EV-0344, EV-0353). It is the 28th ask,
+    A-ANDROID-SESSION-END-CHEST-REMINDER. No path that queues it for a user was found among the
+    five constructions of the slide in the tree (four in a debug screen's list, one in a method
+    that does not queue it), and one class that names the slide's class, dj1, was not followed
+    (inferred from EV-0353).
+    What was received: 223 deliveries of six types in seven reads of one install, received
+    through Firebase, four of them among the build's 65 kinds (EV-0352).
+    Limits. One build, read statically. The three items the second reader did not read again,
+    the re-post branch, the follow service's block and the streak alarm's tag, were read at the
+    P8 gate and fit the conclusion: the re-post rebuilds a notification already shown, the
+    follow block posts a confirmation in place of a tapped follow notification, and the streak
+    alarm posts under the tag streak_alarm, which is not one of the 65 kinds (EV-0358). Not read:
+    the body of the common display's switch default (tjt.smali 5155 to 6017), what gra0.a passes
+    as the drop argument, the debug screen's gate in a release build, the sources of the strings
+    that dkt.b and yg90.a hand to cjt.a, the route from the PRACTICE_ALARM action to the local
+    reminder, work rows or alarms that an earlier build left, native and reflective code, split
+    APKs, the used-freeze message's conditions in smali, and who is shown the chest screen. For
+    the 61 kinds not among the 223 deliveries, the code read shows only that a payload naming the
+    kind would bring its first post, not that the server sends one (inferred). All of this was
+    audited at the P8 gate the same night, which read the code a third time (EV-0358, EV-0359)
+    and corrected this answer; what that gate corrected is not audited.
   confidence: inferred
   evidence:
   - EV-0341
@@ -3320,6 +3445,11 @@ questions:
   - EV-0351
   - EV-0352
   - EV-0353
+  - EV-0358
+  - EV-0359
+  - EV-0155
+  - EV-0156
+  - EV-0050
 - id: Q-092
   question: >-
     What is the calendar promotion on Android: its screens and their copy, who is offered it, and
@@ -3343,19 +3473,25 @@ questions:
   answer: >-
     Answered in one slice, on 2026-12-25 (the slice of Q-091), from one static read of 6.106.7
     (2508) that a second reader read again in smali and registered (EV-0345, EV-0346, EV-0347),
-    and one more read of a second writer (EV-0354). No device: the promotion was not seen on one.
+    and one more read of a second writer (EV-0354). No device was used, and the promotion is in
+    none of the screens listed for the project's three sign-up walks (inferred from EV-0112,
+    EV-0116, EV-0327); what the code holds of it is confirmed for the code, not observed.
     The screens: a slide among the lesson-end screens with five steps, an intro, a time picker, a
-    step of the app's own that tells the user to choose "Allow", and a success or a fail step;
-    the gate's checker had listed four, without the intro (EV-0345). The copy: the intro reads
+    step of the app's own before Android's dialog (its tracking calls it a fake permission; that
+    its bubble is the one that tells the user to choose "Allow" is inferred), and a success or a
+    fail step; the gate's checker had listed four, without the intro (EV-0345). The copy: the intro reads
     "Stay consistent! Set a time to learn each day." with ADD TO CALENDAR in the control arm, and
     "Make time for learning on your calendar!" with one of four buttons in the other arms of
     momentum_android_calendar_ykaens_opt_in_copy_change, the test that both installs of
     2026-12-02 hold (EV-0345, EV-0118).
-    Who is offered it: the phone's own test says yes for an account created at least 7 days
-    before, whose two calendar permissions are not both granted, with the app's requested-flag
-    unset, on a phone where an app takes a calendar insert, and not on an OPPO or realme phone
-    with Android 14 or later; no call of the test, each resolved one hop, reads the notification
-    permission. A second way shows the slide on an interstitial's origin without that test, and
+    Who is offered it: the phone's own eligibility test says yes for an account whose creation
+    date is at least 7 days before now by the app's clock (the device clock, inferred), whose two
+    calendar permissions are not both granted, with neither calendar permission's stored
+    has_requested flag set, on a phone where an app takes a calendar insert, and not on an OPPO
+    or realme phone with Android 14 or later; no call of the test, each resolved one hop, reads
+    the notification permission. Whether the slide is then shown also depends on the order of
+    the lesson-end screens, not read, and on the server's decision. A second way shows the slide
+    on an interstitial's origin without that test, and
     the phone posts its answer, a show count, the hours since the last show and the streak's
     length to a decision route of the server; what the server decides is not in the build
     (EV-0346).
@@ -3365,8 +3501,11 @@ questions:
     which asks Android for both calendar permissions together and builds the request from the
     picked time, today if that is still ahead and tomorrow if not; the picker starts at the
     current hour with the minute rounded down to 0 or 30 (EV-0345, EV-0347). From there the
-    writer is the one already read (EV-0269). No cap and no cool-down is on the phone (EV-0346).
-    So A-ANDROID-CALENDAR-PROMO is confirmed for the code, and all 15 Android asks of the catalog
+    writer is the one already read (EV-0269). No code read on the phone compares the stored show
+    count or the last show's time with a limit (EV-0346); that nothing on the phone limits the
+    slide is inferred, since the order of the lesson-end screens was not read, and what stops it
+    by the test is both calendar permissions granted; whether the server limits it is not in the
+    build. So A-ANDROID-CALENDAR-PROMO is confirmed for the code, and all 15 Android asks of the catalog
     are now observed or confirmed.
     Corrected on the way by the second reader: "a user asked once is never offered it again"
     (the requested-flag is written only by a general permission helper that the promotion does
@@ -3375,7 +3514,8 @@ questions:
     Still not identified: the titles of the success and the fail step, the order among the
     lesson-end screens, the server's decision, the second screen that builds the same request
     (held by a view model beside types named for the notification settings; EV-0354), and who
-    builds a third writer. Not audited: that is the P8 gate.
+    builds a third writer. Audited at the P8 gate the same night, which corrected this answer;
+    what that gate corrected is not audited.
   confidence: confirmed
   evidence:
   - EV-0116
@@ -3386,3 +3526,41 @@ questions:
   - EV-0346
   - EV-0347
   - EV-0354
+  - EV-0112
+  - EV-0327
+- id: Q-093
+  question: >-
+    What did the P8 gate of 2026-12-25 leave unread and unaudited? Registered at that gate, so
+    that its gaps stand as a question. (1) The gate's own work is not audited: about 670 logged
+    changes in the findings files, 40 amended evidence entries, four new ones (EV-0358 to EV-0361),
+    and the 184 catalog fields it filled; 141 values of the two catalogs read "Not known" after
+    it, and a second checker read about twenty of the fills and named nine as wrong or too
+    wide, which were corrected; the other fills were read by no checker (a restatement of an
+    entry's own notes can lose a scope word, and a "Not known" can stand where a setting is on
+    record). (2) What the
+    static read of who posts each push kind still has not read (EV-0358): the common display
+    between lines 5155 and 6017 of its method, what one caller passes as the drop argument, the
+    debug screen's gate in a release build, where two callers get the type strings they hand
+    on, native and reflective code, split APKs. (3) Whether the web page's own scripts ever
+    schedule a notification (only the saved worker scripts were searched, EV-0034), and whether
+    the iOS app schedules one on the device. (4) Facts that skeptics used and no entry holds:
+    that the two emulators run the same system image, a stored date
+    notification_onboarding_last_seen_date on the two installs of 2026-12-02, requests to the
+    calendar promotion's decision route in the second capture, the target of the primer's
+    Allow in the code, and the button names of the iOS widget promotion's screens. (5) The
+    transcript counts with the server's two rules off, which the longitudinal notes and the
+    report state (4,080, 2,448 and 1,080), are printed by no command and held by no test. (6)
+    The artifacts of EV-0148 and EV-0150 still word a lesson offline more widely than their
+    amended summaries.
+  phase: P8
+  deliverable: findings/REPORT.md
+  priority: could
+  status: parked
+  budget_slices: 1
+  spent_slices: 0
+  parked_reason: >-
+    Parked at the P8 gate on 2026-12-26. Every gate of this project ended with its own
+    corrections unaudited, and an audit of them would end the same way; the rest are reads that
+    the Definition of Done does not ask for, each named here and in the report's unknowns so
+    that it is marked and not guessed. One slice of static reading and one sampled audit would
+    close most of it if the project is taken up again.

@@ -60,18 +60,25 @@ evidence:
     group summary; the phone''s log has an alert for it (buzz and beep). The practice reminder under tag
     practice stayed: at 22:30 both were in the shade. The streak saver showed a red countdown (1:29:42
     at 22:30:16), ''Do a lesson!'', a dark red Duo and one button, ''Save Streak''; the phone''s record
-    says its tap and its button each start an activity and its swipe starts a service. The app ran its
-    icon worker and set the icon''s next check anew, for 00:45:30 (it had been 00:59:30); it ran its follow-up
-    worker, looked up the intents of kind ONE_HOUR and LATE_STREAK_SAVER without creating them (FLAG_NO_CREATE)
-    and set no other alarm. Its shown and received workers reported success at 22:28:35.1. By 22:34:22
-    no further copy of the streak saver had been received (the hooks counted 15 deliveries, the 14 of
-    21:19 and this one), where the pushes sent to the offline phone each had a repeat after 5 minutes.
-    Limits: one evening; the zone the server held had changed two and a half hours before; the hours after
-    22:34 (a re-post after one hour, 23:50, midnight) are not in this entry; a copy not received is not
-    shown to be a copy not sent. Amended at the P4 gate on 2026-12-25: the title and the two statements
-    on repeats say that no further copy was received (this said not re-sent after its receipt, not sent
-    again), and the delivery''s time is given against its google.sent_time (this said received in the
-    same second it was sent).'
+    says its tap and its button each start an activity and its swipe starts a service. By the hooks on
+    PendingIntent at 22:28:34 (the artifact), the app made two activity intents to NotificationTrampolineActivity,
+    one with the action and notification_type streak_saver and one with the action and notification_type
+    streak_saver_cta, and a service intent to NotificationIntentServiceProxy with handle_delete true;
+    that streak_saver_cta is the button''s intent and streak_saver the tap''s is inferred from the names.
+    The app ran its icon worker and set the icon''s next check anew, for 00:45:30 (it had been 00:59:30);
+    it ran its follow-up worker, looked up the intents of kind ONE_HOUR and LATE_STREAK_SAVER without
+    creating them (FLAG_NO_CREATE) and set no other alarm. Its shown and received workers reported success
+    at 22:28:35.1. By 22:34:22 no further copy of the streak saver had been received (the hooks counted
+    15 deliveries, the 14 of 21:19 and this one), where the pushes sent to the offline phone each had
+    a repeat after 5 minutes. Limits: one evening; the zone the server held had changed two and a half
+    hours before; the hours after 22:34 (a re-post after one hour, 23:50, midnight) are not in this entry;
+    a copy not received is not shown to be a copy not sent. Amended at the P4 gate on 2026-12-25: the
+    title and the two statements on repeats say that no further copy was received (this said not re-sent
+    after its receipt, not sent again), and the delivery''s time is given against its google.sent_time
+    (this said received in the same second it was sent).
+
+    Amended at the P8 gate (2026-12-25): the intents the app made for the post are named from the artifact,
+    the action streak_saver_cta among them, with its tie to the button marked inferred.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-evening-online.md
@@ -606,8 +613,8 @@ evidence:
   collected_by: chief
 - id: EV-0148
   kind: device-observation
-  title: 'A tap on the practice reminder, offline: the app starts a lesson by itself 2 s later, the shade
-    empties, the icon stays; no lesson runs offline (Q-050)'
+  title: 'Offline tap on the practice reminder: the app starts a lesson by itself 2 s later, shade emptied,
+    icon kept; the one lesson tap tried asked to go online (Q-050)'
   collected: '2026-12-08'
   source: duo-root emulator, the yes install loaded from the snapshot q055-day1-offline; one tap on the
     reminder in the shade (adb input tap), uiautomator text and screenshots, Android event log and ActivityTaskManager
@@ -625,9 +632,14 @@ evidence:
     ARE OFFLINE''. (3) After the tap: shade empty, nothing posted; the icon alias unchanged; the icon
     alarm set anew for 00:50:30 and a new alarm APPWIDGET_UPDATE_REQUESTED for 00:49:00; RefreshWidgetWorker
     queued; a widget intent with widget_copy_id=save_your_streak. (4) One tap on the path''s current node
-    gave the bubble ''Go online to take this lesson'': this install holds no lesson it can run offline.
-    LIMITS: one tap on one install, offline; what the session would have been online was not seen; the
-    extras of the intents were not read.'
+    gave the bubble ''Go online to take this lesson'': the one lesson tap tried offline, on this one install,
+    asked to go online; other nodes and other entry points were not tried. LIMITS: one tap on one install,
+    offline; what the session would have been online was not seen; the extras of the intents were not
+    read.
+
+    Amended at the P8 gate (2026-12-25): the title and item (4) said no lesson runs offline and that this
+    install holds none it can run; they now say the one lesson tap tried offline asked to go online, other
+    nodes and entry points not tried.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/longitudinal/clock-runs/q050-tap-20261208/observation.md
@@ -692,10 +704,15 @@ evidence:
     ''Welcome back! It’s so good to see you again!'' with ''START MINI REVIEW'' and a close cross; the
     cross led to SignupActivity, ''Let’s create a profile so you can keep learning!'' with ''CREATE PROFILE'';
     its cross led to the home path. No notification ask. LIMITS: both opens offline, so a home message
-    that needs a connection could not show; no lesson starts offline, so the ask at a lesson''s end was
-    out of reach; a load with the emulated radio set off (gsm voice off, data off) moved the clock all
-    the same. Amended 2026-12-09 (Q-080): item (1) now gives the 19 s and the log''s worker counts, names
-    the two 21:00:30 alarms, and marks ''fallen due'' as our reading of the log.'
+    that needs a connection could not show; no lesson was tried offline on this install (on the yes install
+    the one lesson tap tried offline asked to go online, EV-0148), so the ask at a lesson''s end was not
+    reached; a load with the emulated radio set off (gsm voice off, data off) moved the clock all the
+    same. Amended 2026-12-09 (Q-080): item (1) now gives the 19 s and the log''s worker counts, names
+    the two 21:00:30 alarms, and marks ''fallen due'' as our reading of the log.
+
+    Amended at the P8 gate (2026-12-25): the limit "no lesson starts offline" rested on another install''s
+    one tap (EV-0148); it now says no lesson was tried on this install, so the ask at a lesson''s end
+    was not reached.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/longitudinal/clock-runs/q050-noinstall-20261208/observation.md

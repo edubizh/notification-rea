@@ -1,10 +1,11 @@
 """The simulator's emails beside the mails one account of ours received (Q-084, Q-086).
 
 ``findings/sim/observed/web-account-mails.yaml`` lists the seven mails that the inbox of the
-project's one web test account held in the thirteen days after its sign-up, each with its Date
-header (EV-0281, EV-0296, EV-0312, EV-0313), and the days of a public archive of another sign-up
-(EV-0052). No scenario of the account is in ``scenarios/`` (the file says why), so the tests
-build the user from the file. They hold four things:
+project's one web test account held on its days 0 to 12, from its sign-up to the last pull, each
+with its Date header (EV-0281, EV-0296, EV-0312, EV-0313), and the days of a public archive of
+another sign-up (EV-0052). No scenario of the account is in ``scenarios/`` (the file says why), so
+the tests build the user from the file, with the account's own delay of 23 hours that the file's
+profile states (EV-0295). They hold four things:
 
 * every mail has its simulated email, as close as the file says, or the file says what the
   simulator has instead;
@@ -12,10 +13,15 @@ build the user from the file. They hold four things:
   see;
 * what the one account cannot tell apart stays a named stand-in: every first day of the weekly
   mail from 0 to 6 gives the same mails on it;
-* the same rules give the days of the public archive, whose one day without a mail is a
-  Saturday too.
+* the same rules give the days of the public archive, whose one day without a reminder mail is a
+  Saturday too, by dates that state no zone.
 
-The email rules were written from these two records, so each match here is a fit and not a test.
+The email rules were written from these two records, so each match here is a fit and not a test:
+a fit for which evenings carry a mail and for the stop mail's day, at the account's own delay,
+and the weekly mail's minute was taken from that same mail. At the rule set's 23.5 hours, which
+the four scenarios with email use, the rules give this account 22:13:47 on each evening, 30 to 90
+minutes after each of its three reminder mails and its stop mail; for the hour the rule is a
+stand-in.
 A disagreement is written into the file, so a rule change that removes one fails here until the
 file is brought along.
 """
@@ -120,9 +126,10 @@ def test_the_simulator_sends_no_other_email_up_to_the_last_pull_but_in_the_unsee
 
 
 def test_the_file_sorts_its_mails_into_matched_disagreeing_and_unruled() -> None:
-    # Seven mails: the two of the sign-up have no rule; of the five others three are matched (the
-    # first reminder, the weekly mail and the stop mail) and two reminders are dated 15 and 60
-    # minutes before the simulated time.
+    # Seven mails: the two of the sign-up have no rule; of the five others three are matched at
+    # the account's own 23 hours (the first reminder and the stop mail at 2 s, the weekly mail at
+    # 55 s, its minute taken from it) and two reminders are dated 15 and 60 minutes before the
+    # simulated time.
     unruled = [mail for mail in MAILS if mail["rule"] is None]
     apart = [mail for mail in RULED if "simulated" in mail]
     assert (len(MAILS), len(unruled), len(RULED) - len(apart), len(apart)) == (7, 2, 3, 2)
@@ -147,7 +154,8 @@ def test_the_rules_give_a_reminder_a_day_none_on_the_saturday_and_the_stop_on_da
 
 def test_the_first_reminder_mail_is_simulated_at_the_moment_of_the_first_push() -> None:
     # The account's first mail is dated two seconds after its first web push's send time, 23
-    # hours after the lesson (EV-0295, EV-0296): the rules give both from one delay.
+    # hours after the lesson (EV-0295, EV-0296): the rules give both from one delay, the
+    # account's own 23 hours from the file's profile.
     events = simulate(USER, RULES)
     push = next(event for event in events if event.rule == "R-PRACTICE-REMINDER")
     mail = next(event for event in events if event.rule == REMINDER)
@@ -166,6 +174,10 @@ def test_each_mail_after_the_sign_up_is_dated_whole_quarter_hours_before_the_les
 
 
 def test_the_weekly_mail_came_on_a_saturday_with_no_reminder_that_evening() -> None:
+    # A check of the file and of the params set from it, not of a rule: the file dates the weekly
+    # mail on a Saturday in the account's zone (in UTC mail 6 is a Sunday), "no reminder" means
+    # that the file lists none for that evening, an inbox absence (EV-0313), and the weekday and
+    # the minute were taken from this mail.
     weekly = [mail for mail in MAILS if mail["campaign"] == "WeeklyUpdate"]
     assert [(mail["day"], f"{moment(mail):%A}") for mail in weekly] == [(6, "Saturday")]
     assert not [m for m in MAILS if m["day"] == 6 and m["campaign"] == "practice_reminder"]
@@ -174,7 +186,8 @@ def test_the_weekly_mail_came_on_a_saturday_with_no_reminder_that_evening() -> N
 
 
 def test_this_account_cannot_tell_from_which_day_the_weekly_mail_starts() -> None:
-    # The sign-up was on a Sunday, so its first Saturday is its sixth day. Every first day from
+    # The sign-up was on a Sunday in the account's zone (a Monday in UTC), so its first Saturday
+    # is its sixth day. Every first day from
     # 0 to 6 gives the same mails here; the rule set's 6 is a stand-in that this test names.
     first = "weekly_email_first_after_days"
     assert f"{USER.start:%A}" == "Sunday"
@@ -187,9 +200,11 @@ def test_this_account_cannot_tell_from_which_day_the_weekly_mail_starts() -> Non
 
 
 def test_the_rules_give_the_days_of_the_public_archive() -> None:
-    # The archive's account: a sign-up on a Tuesday, a practice mail on five of the next six
-    # days, none on the fourth, a Saturday, and the stop mail on the seventh (EV-0052). Its
-    # hours and its settings are not ours to state: only the days are compared.
+    # The archive's account: a sign-up taken as Tuesday 2026-09-29 (the archive does not state
+    # it), no lesson modelled (the archive does not say what the account did), a practice mail on
+    # five of the next six days, none on the fourth, a Saturday by dates that state no zone, and
+    # the stop mail on the seventh (EV-0052, EV-0357). Its hours and its settings are not ours to
+    # state: only the days are compared.
     archive = OBSERVED["archive"]
     start = date.fromisoformat(archive["start"])
     reader = Scenario.from_dict(

@@ -14,8 +14,9 @@ same install as a scenario. The tests hold five things:
   the simulator has instead;
 * the simulator sends nothing else in the hours that were read, except what the file lists;
 * the count that ends the practice pushes runs from the last contact (``contact_moves_stop``,
-  Q-088). With it the published seven days give both of the install's stop notices and the
-  practice pushes of its second week, a day after one open without a lesson. The switch is one
+  Q-088). With it the published seven days give the days of both of the install's stop notices
+  (their hour stays a named disagreement) and the practice pushes of its second week, a day
+  after one open without a lesson. The switch is one
   of at least two readings of that install (EV-0322), which give the same sends on these days.
 
 A disagreement is written into the file, so a rule change that removes one fails here until the

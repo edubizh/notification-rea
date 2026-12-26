@@ -508,9 +508,9 @@ not_seen:
     flagged push for each of those days and no second one (EV-0309, EV-0321); every message of
     the week had a lifetime of 28 days, so a second one sent like the first would have waited
     (EV-0321). In the first week a second one had come on each of the four days after the
-    streak's last evening (EV-0134, EV-0243). So on this install a lost streak alone did not
-    bring it. The rule is left as it was read from the first week; what else its trigger needs
-    is not known.
+    streak's last evening (EV-0134, EV-0243). So, with the streak still lost, no second flagged
+    push was received in the second stretch (EV-0321); what the push needs is not known. The rule
+    is left as it was read from the first week.
 - day: 2
   at: '00:00'
   rule: R-STREAK-FREEZE-USED

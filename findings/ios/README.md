@@ -92,6 +92,7 @@ The fullest iOS list among the sources read is one screenshot of the Reminders s
 - Provisional authorization, the decline path, re-asks, Time Sensitive delivery, Scheduled Summary (Q-060).
 - The words of any iOS push, beyond the image of the Super Bowl push of 2024, and when iOS pushes arrive: no source read shows either for iOS, and what is published on templates names no platform (Q-061).
 - Whether iOS gets the same kind ids, the same `track` envelope and the same settings fields as Android (Q-061).
+- Whether the iOS app schedules a notification on the device itself: not known, since no iOS code was read, by decision (`docs/05-scope-and-ethics.md`, ADR 0004). Of surfaces that change on the device, the registered public sources show the widget, whose Duo looks "more and more desperate as it nears midnight" [published: EV-0010], and a Live Activity that showed an offer with a countdown [published: EV-0163, EV-0166]; none says what drives the widget's change, or whether a push or the app starts a Live Activity [inferred from EV-0010, EV-0163, EV-0166] (added on 2026-12-25 at the P8 gate).
 - Live Activities: what one shows when it is not an ad, whether a push or the app starts it, whether the ad was a test, and any statement by Duolingo or Apple (Q-060).
 - The badge: whether the app sets it, with what count, and what clears it (Q-060).
 - The Apple Watch (Q-060).

@@ -159,8 +159,12 @@ LEFT_OUT = (
     "the reset.",
     "- **After the first week, on the phone (at-risk MAU, dormant).** The rules give an "
     "Android scenario two things here: the icon's week after an open, and the weekly progress "
-    "email on Saturdays, the weekday of the one such mail an inbox of ours received [inferred "
-    "from EV-0312]. What a phone does by itself was run offline with the clock "
+    "email on Saturdays, the weekday in the account's zone of the one such mail an inbox of "
+    "ours received, which falls on the sixth day after its Sunday sign-up as well [inferred "
+    "from EV-0312]. By the rules, in `resurrected` the seventh day without a lesson is a "
+    "Saturday, so the stop mail and the weekly mail come on one day, which no record shows "
+    "[simulated; rules inferred from EV-0312, EV-0052, EV-0053]. "
+    "What a phone does by itself was run offline with the clock "
     "moved forward, on one install: from 2026-12-03 to 2027-01-02 on its clock it posted no "
     "notification, and it held no alarm after the icon check of the seventh midnight "
     '[observed: EV-0145]. Its widget\'s card then stood at "1 week without you" to the end of '
@@ -205,13 +209,14 @@ LEFT_OUT = (
     "freeze covered, if the notice comes the day after the fifth "
     "(`findings/sim/rules.yaml`, `stop_after_days`). The second notice, first sent on the "
     "twentieth day without a lesson, is not given by a count of seven days from the lesson, "
-    "by seven reminders counted from the lesson (six came before it) or by a number of all "
-    "practice pushes (16 before the first and 12 before the second, counted from each "
-    "write). Counted from each write, six reminders without the churn-prevention flag came "
-    "before each notice [observed: EV-0134, EV-0243, EV-0309, EV-0321]. So the second "
-    "notice lies seven days less one hour after the write at the open, and equally six days "
-    "less one hour, or six reminders, after the first reminder at the reminders' new second "
-    "[inferred from EV-0322]. The rule set places its "
+    "by seven reminders and then the notice (thirteen came before it from the lesson, six "
+    "since the open's write) or by a number of all practice pushes (16 before the first and "
+    "12 before the second, counted from each write). Counted from each write, six reminders "
+    "without the churn-prevention flag came before each notice [observed: EV-0134, EV-0243, "
+    "EV-0309, EV-0321]. So the second notice lies seven days less one hour, to within a "
+    "second, after the write at the open, and equally six days less one hour after the first "
+    "reminder at the reminders' new second, after six reminders counting that one [inferred "
+    "from EV-0322]. The rule set places its "
     "stop seven days after the last lesson: the number is published (EV-0004, EV-0050), and "
     "counting it from the last lesson is our reading. Since 2026-12-25 the count also runs "
     "from a later contact that a scenario lists (`contact_moves_stop`, the first of those "
@@ -225,11 +230,15 @@ LEFT_OUT = (
     "[observed: EV-0150, EV-0243]. The one account with an email address, made on the web on "
     "2026-12-13, did one lesson and then stayed away. Its inbox held a reminder mail for the "
     "first, second and fifth evening after the lesson, a weekly mail and no reminder for the "
-    "sixth, a Saturday, and a stop mail for the seventh [observed: EV-0296, EV-0312]; the "
+    "sixth, a Saturday in the account's zone (EST), and a stop mail for the seventh "
+    "[observed: EV-0296, EV-0312, EV-0313]; the "
     "third and fourth evening were not seen [observed: EV-0313], and no message beyond those "
     "was held five days after the stop mail, by which time the mailbox's domain had left the "
     "mail service's list, so that does not show that nothing was sent [observed: EV-0356]. "
-    "The email rules were written from that week (Q-086), and it tests none of them. "
+    "The email rules were written from that week (Q-086), and it tests none of them: they fit "
+    "its days with the account's own delay of 23 hours, and at the rule set's 23.5 hours the "
+    "rule's hour lies 30 to 90 minutes after each of its reminder mails and its stop mail "
+    "[simulated; rule inferred from EV-0295, EV-0296, EV-0312]. "
     "Published: Duolingo's retention lead says in 2025 that the practice reminders are turned "
     "off at seven days, and describes a weekly progress email in the first weeks, campaigns "
     "tied to the seasons of the year, and prompts to a user's friends to bring them back "
@@ -338,10 +347,14 @@ LEFT_OUT = (
     "week's mails since 2026-12-25 (Q-086; `findings/sim/observed/web-account-mails.yaml`): "
     "the reminder mail on the push reminder's delay, none on the weekly mail's Saturday, the "
     "stop mail on the seventh day [inferred from EV-0312]. The three subscribed browsers were "
-    "watched for a first whole day on 2026-12-25, twelve days after the account's lesson and "
-    "25 and 16 days after the two trial users were made: none logged a push, with the Mac "
-    "awake at one trial user's expected second and through the account's evening, which does "
-    "not show that nothing was sent [observed: EV-0355].",
+    "watched from 23:05 EST on 2026-12-24 to 22:14 EST on 2026-12-25, 23 hours 9 minutes, "
+    "much of the night and morning in sleep or dark wake, on the eleventh and twelfth day "
+    "after the account's lesson and 25 and 16 days after the two trial users were made "
+    "[observed: EV-0287]: none logged a push, with the Mac awake at one trial user's expected "
+    "second and through the account's evening [observed: EV-0355]. That does not show that "
+    "nothing was sent: the server may no longer hold the subscriptions, and a push with a "
+    "short lifetime sent while the Mac slept would have expired unseen [inferred from "
+    "EV-0355].",
 )
 
 
@@ -789,7 +802,24 @@ def render_lifecycle(paths: RepoPaths) -> str:
                 f"| {f.when} | {f.confidence} | {', '.join(f.evidence)} "
                 f"| {f.rule} | {', '.join(f.scenarios)} |"
             )
-    out += ["", *_at_each_transition(runs)]
+    out += [
+        "",
+        "Three things these rows do not show, and the table of transitions below shares them. "
+        "The weekly progress email's day counts (R-EMAIL-WEEKLY-PROGRESS) are the days on which "
+        "the scenarios that reach the state have a Saturday: the rule reads the weekday, not a "
+        "count of inactive days, so other scenarios would list other days [inferred from "
+        "EV-0312]. The email rows name Android because only Android scenarios carry an account "
+        "with email on (`active`, `lapsed`, `resurrected`, `returning`); the mails the email "
+        "rules were written from were read in one web account's inbox [observed: EV-0312], and "
+        "no scenario of that account exists (`findings/sim/observed/web-account-mails.yaml` "
+        "says why). R-CHURN-PREVENTION-SECOND, the second flagged push, is printed for inactive "
+        "days 14 to 19 of `q055-install`, six days for each of which the one install received "
+        "one flagged push and no second one [observed: EV-0309, EV-0321]: "
+        "`findings/sim/observed/q055-install.yaml` lists the six as not seen, and of the rule's "
+        "days only 4 to 7 brought a second one [observed: EV-0134, EV-0243].",
+        "",
+        *_at_each_transition(runs),
+    ]
     out += ["", *BY_PLATFORM]
     out += [f"| State | {' | '.join(PLATFORMS.values())} |", "|---|---|---|---|"]
     cells = platform_cells(runs)
@@ -864,7 +894,10 @@ def _not_placed(
         "the simulator has no rule for the entry. A rule id means that the rule exists and "
         "fires in no scenario. Neither says that the product does not send or show the entry. "
         "The stages are the catalog's own, where an entry gives them, and the label is the "
-        "catalog's label for the entry as a whole.",
+        "catalog's label for the entry as a whole. For an Android push kind, that label covers "
+        "what the code holds (the kind, its handler, its channel, its strings); that the server "
+        "sends the kind is our reading, and no install of ours received 61 of the build's 65 "
+        "kinds [inferred from EV-0348, EV-0350, EV-0352].",
         "",
         "| Entry | Catalog | Surfaces or platform | The catalog's stages | The catalog's label "
         "| Rules |",

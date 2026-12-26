@@ -1,13 +1,16 @@
-# What the inbox of the project's one web test account received in the thirteen days after its
-# sign-up, each mail with its Date header (Q-084, Q-086). This file is observation apart from the
-# mapping to rules (`rule`, `within_seconds`), the prose (`gap`, `why`) and the fields the legend
-# below names as the simulator's (`simulated`, and the `not_known` entries): every other value is
-# read from the saved mails and cites its evidence. All times are in the account's zone (EST,
-# UTC-5). A Date header is the sender's clock, in whole seconds: it says when the mail was
-# stamped, not when it arrived.
+# What the inbox of the project's one web test account held on its days 0 to 12, from its sign-up
+# to the last pull at 22:07 EST on 2026-12-25, each mail with its Date header (Q-084, Q-086). This
+# file is observation apart from the mapping to rules (`rule`, `within_seconds`), the prose
+# (`gap`, `why`) and the fields the legend below names as the simulator's (`simulated`, and the
+# `not_known` entries): every other value is read from a registered entry and cites it, the mails
+# from the saved mails, the profile from the walk (EV-0282) and its delay from the first web push
+# (EV-0295). All times are in the account's zone (EST, UTC-5). A Date header is the sender's
+# clock, in whole seconds: it says when the mail was stamped, not when it arrived.
 #
-# One account, one lesson, one week. It had the reminder time of a new user, 17:00, and smart
-# scheduling on, read 20 minutes before the sign-up in the same walk (EV-0282).
+# One account, one lesson, one week. Its trial user had the reminder time 17:00 and smart
+# scheduling on, read 20 minutes before the sign-up in the same walk, and the account's settings
+# page showed 5pm after the sign-up; that the account kept smart scheduling on is our reading,
+# since the user object was not read again (EV-0282).
 #
 # No scenario of this account is in scenarios/, by decision: the lifecycle model's web column
 # follows the trial user of the walk, and the rules for pushes are not scoped to a platform, so a
@@ -35,7 +38,11 @@ profile:
   email: true
   # This account's own delay: its first web push names a send time 23 hours after the lesson's end
   # to the second, and its first reminder mail is dated two seconds after that, each on its
-  # sender's clock (EV-0295, EV-0296). The rule set's value is the published 23.5.
+  # sender's clock (EV-0295, EV-0296); that the send was counted from the lesson's end is a
+  # reading of one push (EV-0295). The replay runs the account with this delay. The rule set's
+  # value is the published 23.5 for the push, which the four scenarios with email use: at it the rules give this
+  # account 22:13:47 on each evening, 30 to 90 minutes after each of its three reminder mails and
+  # its stop mail, and only the weekly mail, at a clock time, would still match.
   reminder_delay_hours: 23
 # The last pull of the inbox that this file rests on: 03:07:10Z on 2026-12-26 (EV-0356). No
 # message beyond the seven was held at any pull to then, five days after the stop mail; by then
@@ -53,9 +60,11 @@ mails:
    why: 'The welcome mail, 16 seconds after the sign-up. No rule: the simulator has no sign-up mails.'}
 - {day: 1, at: '21:43:49', campaign: practice_reminder, rule: R-EMAIL-PRACTICE-REMINDER, evidence: [EV-0296, EV-0312]}
 - {day: 2, at: '21:28:50', campaign: practice_reminder, rule: R-EMAIL-PRACTICE-REMINDER, simulated: '21:43:47', evidence: [EV-0312],
-   gap: 'Dated 15 minutes before the simulated time. The simulator repeats the first evening''s time of day; this mail is one quarter-hour earlier, and what picks the quarter-hour is not known.'}
+   gap: 'Dated 15 minutes before the simulated time. At the account''s own 23 hours the simulator repeats the first evening''s time of day; this mail is one quarter-hour earlier, and what picks the quarter-hour is not known.'}
 - {day: 5, at: '20:43:49', campaign: practice_reminder, rule: R-EMAIL-PRACTICE-REMINDER, simulated: '21:43:47', evidence: [EV-0312],
-   gap: 'Dated 60 minutes before the simulated time: four quarter-hours earlier than the first evening''s mail. What picks the quarter-hour is not known.'}
+   gap: 'Dated 60 minutes before the simulated time, at the account''s own 23 hours: four quarter-hours earlier than the first evening''s mail. What picks the quarter-hour is not known.'}
+# The weekly mail is matched at 55 seconds, within the default 60: the rule's minute, 20:28, was
+# taken from this mail, so the match is a fit by construction.
 - {day: 6, at: '20:28:55', campaign: WeeklyUpdate, rule: R-EMAIL-WEEKLY-PROGRESS, evidence: [EV-0312, EV-0313]}
 - {day: 7, at: '21:43:49', campaign: passive_aggressive, rule: R-EMAIL-LAST-REMINDER, evidence: [EV-0312]}
 # The simulator sends a reminder mail on each of these two evenings. Both lie in the span the

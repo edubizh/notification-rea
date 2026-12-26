@@ -749,7 +749,19 @@ evidence:
     day.'') and the duo_spread_owl icon, with tag ''renotify''. When payload $target is numeric it POSTs
     a ''notification received'' event to excess.duolingo.com. notificationclick closes the notification
     and focuses or opens ''/''. There is no pushsubscriptionchange listener, and offline.js has an empty
-    fetch listener.'
+    fetch listener. A search of the three saved scripts (gcm-service-worker.js, gcm.js, offline.js) on
+    2026-12-25 for showNotification, setTimeout, setInterval, periodicsync, sync, showTrigger, TimestampTrigger
+    and alarm (one grep -c each, and again without case) found only showNotification, 4 times, all in
+    gcm.js: the helper''s definition, its one call of self.registration.showNotification, and its two
+    calls in the push listener (with the payload and without); so of the three listeners (push and notificationclick
+    in gcm.js, fetch in offline.js) only push shows a notification, and the scripts hold no timer, no
+    sync or periodic-sync listener and no scheduled show (Date.now() occurs once, as the event_timestamp
+    of the POST). The page''s own script bundles were not searched for any of these, so whether the page
+    itself schedules a notification is not known from this entry.
+
+    Amended at the P8 gate (2026-12-25): added the search of the saved worker scripts for a local or scheduled
+    show (only the push listener calls showNotification; no timer or trigger), and that the page''s bundles
+    were not searched.'
   platform: web
   artifact: workspace/web/sw/gcm.js
   sha256: 40a9356e5df2c8e06c3bcc0faf2de1c5a8ccad307b5b706b017c174cb9aff811
@@ -2749,16 +2761,23 @@ evidence:
   sha256: b5c71e55f51503b6bd1096e6325793db7d1cf15d0c710f814f63b042bacecd6f
 - id: EV-0098
   kind: apk-static
-  title: 'Streak alarm opt-in flow: intro, time picker 20:00-23:00 default 21:00, exact-alarm and full-screen-intent
-    settings steps'
+  title: 'Streak alarm opt-in flow: intro, time picker (20:00-23:00 in one arm, free with 21:00 preset
+    in the other, EV-0109), exact-alarm and full-screen-intent steps'
   collected: '2026-12-01'
   source: Duolingo Android 6.106.7 (2508) base.apk; c970.o (rea ev_02f3236277f15c1e43e7a08d0554a97a09818bdcbe6a4b82859a8126deaf4c2a),
     c970 static init, y870.a, a620.g/.h, t770.a; in workspace/rea-bundles/p3-streak-alarm-optin-20261201.bundle.json
-  summary: Steps INTRO -> TIME_PICKER -> EXACT_ALARM_PERMISSION (skipped if canScheduleExactAlarms or
+  summary: 'Steps INTRO -> TIME_PICKER -> EXACT_ALARM_PERMISSION (skipped if canScheduleExactAlarms or
     SDK<31; opens android.settings.REQUEST_SCHEDULE_EXACT_ALARM, fallback APPLICATION_DETAILS_SETTINGS)
     -> FULL_SCREEN_INTENT_PERMISSION (skipped if allowed or SDK<34; opens android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT)
-    -> SUCCESS/FAIL. No POST_NOTIFICATIONS request. Time choices 20:00, 21:00, 22:00, 23:00; default 21:00.
-    Exit reasons promo_skipped, back, os_permission_denied, complete.
+    -> SUCCESS/FAIL. No POST_NOTIFICATIONS request. Time choices 20:00, 21:00, 22:00, 23:00; default 21:00,
+    by this first reading. EV-0109 (item 12, with the skeptic''s reason in its artifact) narrowed it to
+    the arms of momentum_android_streak_alarm_scroll_time_picker: the four times are the control arm''s,
+    in which the selected time starts empty, so no time is preselected; the experiment arm offers a free
+    hour-and-minute picker preset to 21:00. Exit reasons promo_skipped, back, os_permission_denied, complete.
+
+    Amended at the P8 gate (2026-12-25): "default 21:00" is now this entry''s first reading, with EV-0109''s
+    narrowing beside it (four times and no preset in the control arm; a free picker preset to 21:00 in
+    the experiment arm); the title says the same.'
   artifact: workspace/rea-bundles/p3-streak-alarm-optin-20261201.bundle.json
   sha256: b5c71e55f51503b6bd1096e6325793db7d1cf15d0c710f814f63b042bacecd6f
 - id: EV-0099
@@ -3052,10 +3071,15 @@ evidence:
     this build; the WorkManager receipt is a backend call to /users/{id}/notification-received/{type},
     not the lga0 event. (10) EV-0093''s 68 ids do not reproduce: about 65 notification-adjacent ids, 14
     of them in xbt and wbt. (11) The 2-hour response rate is fetched only for users outside the AR-WAU
-    group (streak 0, last XP 3 to 6 days ago); both can get the haptic channel. (12) The streak alarm''s
-    settings rows also need the exact-alarm capability; the picker preselects 21:00 only in one arm of
-    momentum_android_streak_alarm_scroll_time_picker; the alarm re-arms only while enabled and permitted.
-    (13) The local practice notification needs the cached flag or local_notifications_trumps_ab_bucket;
+    group (streak 0, last XP 3 to 6 days ago); both can get the haptic channel. The fetch has one more
+    gate, by the smali read at the P8 gate (smali_classes5/njt.smali:487-513, smali_classes2/tjt.smali
+    from :1562), as the skeptic''s note in this entry''s artifact says: njt calls tjt.g, the one path
+    to tjt.j, which fetches the rate (its failure logs ''Failed to fetch notification response rate'')
+    and compares it with 0.3, only when njt''s boolean field r is set, and otherwise leaves the risk flag
+    false; what sets r, a boolean that tjt passes into njt''s constructor (tjt.smali:4151), was not followed.
+    (12) The streak alarm''s settings rows also need the exact-alarm capability; the picker preselects
+    21:00 only in one arm of momentum_android_streak_alarm_scroll_time_picker; the alarm re-arms only
+    while enabled and permitted. (13) The local practice notification needs the cached flag or local_notifications_trumps_ab_bucket;
     its window reads the latest XP event and today''s XP. (14) Opt-in dialog tracking (l83.java:160-212,
     the hgt tap handler, read by a run 1 skeptic, recorded in the artifact, re-read 2026-12-09). Every
     tap that reaches the handler logs custom_notification_dialog_tap (lga0.I0) with the button''s tracking
@@ -3067,7 +3091,10 @@ evidence:
     other branches (the final else); that the decline taps skip the system dialog, and that q advances
     the flow, is the skeptic''s reading, not traced. The cap of the resurrection ask was not read. Amended
     2026-12-09 (Q-080): item (14), the opt-in dialog tap events, was only in the artifact and is added
-    after a re-read of l83.java.'
+    after a re-read of l83.java.
+
+    Amended at the P8 gate (2026-12-26): item (11) names the gate njt.r on the fetch of the response rate,
+    read in the smali and in the skeptic''s note of the artifact; what sets r is not read.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/p3-batch2-20261201/workflow-results.json

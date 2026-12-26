@@ -124,37 +124,40 @@ evidence:
     A capture stamp is when the capture ran, not when the screen appeared. The artifact is the walker''s
     record (observation.md); where it differs from this summary (its comparisons with 2026-12-02 and its
     times), this summary follows state/walk3-check.md (rows 1b, 3a, 4a, 5b, 10a to 10c) and the run''s
-    masked/logcat.txt, which hold the log times quoted here. First launch by a tap on the icon in the
-    app drawer at 15:07:52.722 (Android logged START LoginActivity at 15:07:52.761). Eleven app screens
-    came before the primer: the login screen ''Learn for free. Forever.'' (LoginActivity), then ten of
-    the welcome flow (WelcomeFlowActivity; among them course, source, level, motivation, routine, daily
-    goal 3 min / day Casual with I''M COMMITTED); the primer was the 12th app screen, logged by the app
-    as NotificationOptInFragment resumed at 15:09:55.217 (122.495 s after the tap) and captured at 15:09:58.229.
-    It read ''I''ll remind you to practice so it becomes a habit!'' over an imitation card ''Allow Duolingo
-    to send you notifications?'' Allow / Don''t allow, with one button REMIND ME TO PRACTICE, a Back arrow
-    and no MAYBE LATER. REMIND ME TO PRACTICE opened Android''s dialog, answered Don''t allow. Then the
-    widget screen ''And I''ll cheer you on from your home screen!'' with one button GIVE DUO A HOME (and
-    Back), the launcher''s add-widget dialog (Cancel), three more screens (''Here''s what you can achieve
-    in 3 months!'', the placement choice ''Now let''s find the best place to start!'', and ''Okay! Here''s
-    your first 2 minute lesson.'') and the first lesson of 12 exercises (first captured 15:11:07.407,
-    the last exercise''s answered state captured 15:15:01.780). After it, in this order, ''You''re a learner!''
-    with CLAIM XP, ''Nice job! Now let''s build a habit of practicing every day.'', a streak screen ''Can
-    you practice every day?'' with only I''M COMMITTED, then the second ask, shown after one system denial
-    (NativeNotificationOptInFragment resumed 15:15:55.251, captured 15:15:58.986), reading ''Protect your
-    1 day streak with daily reminders!'' over the same card with TURN ON REMINDERS and NOT NOW. TURN ON
-    REMINDERS opened Android''s dialog again, answered Don''t allow (tapped at 15:16:18.803 by the walker''s
-    host stamp, 506.081 s or 8 min 26.1 s after the icon tap; Android logged that click at 15:16:18.827,
-    506.105 s after the tap, EV-0328). Then the streak goal (7 days chosen, no decline), the widget re-ask
-    ''See your streak right on your home screen!'' ADD WIDGET / NOT NOW (NOT NOW), the profile ask ''Let''s
-    create a profile so you can keep learning!'' (X), and Home (HomeFragment resumed 15:16:52.634, captured
-    15:16:57.478). The app''s log of the lesson''s end screens, after the first denial: at 15:15:08.655
-    ''Initializing session end screens [SESSION_COMPLETE]''; at 15:15:09.299, 0.390 s after SessionCompleteFragment
-    resumed (15:15:08.909), a list of seven names, SESSION_COMPLETE, FRAME_FIRST_LESSON, STREAK_EXTENDED,
-    NATIVE_NOTIFICATION_OPT_IN, EARLY_STREAK_MILESTONE_PROMPT, WIDGET_PROMO_STREAK_DAY_1_TO_3, CREATE_PROFILE;
-    at 15:15:31.592 ''Updating session end pager slides'' to a list of six that no longer held CREATE_PROFILE,
-    and the profile ask came all the same. Before each of the seven end screens'' captures, between it
-    and the previous capture, the app logged a fragment as resumed: SessionCompleteFragment 15:15:08.909,
-    FrameFirstLessonFragment 15:15:32.273, StreakExtendedFragment 15:15:40.601, NativeNotificationOptInFragment
+    masked/logcat.txt, which hold the log times quoted here; neither of those two files is hashed by this
+    entry or by any other. First launch by a tap on the icon in the app drawer at 15:07:52.722 (Android
+    logged START LoginActivity at 15:07:52.761). Eleven app screens came before the primer: the login
+    screen ''Learn for free. Forever.'' (LoginActivity), then ten of the welcome flow (WelcomeFlowActivity;
+    among them course, source, level, motivation, routine, daily goal 3 min / day Casual with I''M COMMITTED);
+    the primer was the 12th app screen, logged by the app as NotificationOptInFragment resumed at 15:09:55.217
+    (122.495 s after the tap) and captured at 15:09:58.229. It read ''I''ll remind you to practice so
+    it becomes a habit!'' over an imitation card ''Allow Duolingo to send you notifications?'' Allow /
+    Don''t allow, with one button REMIND ME TO PRACTICE, a Back arrow and no MAYBE LATER. REMIND ME TO
+    PRACTICE opened Android''s dialog, answered Don''t allow. Then the widget screen ''And I''ll cheer
+    you on from your home screen!'' with one button GIVE DUO A HOME (and Back), the launcher''s add-widget
+    dialog (Cancel), three more screens (''Here''s what you can achieve in 3 months!'', the placement
+    choice ''Now let''s find the best place to start!'', and ''Okay! Here''s your first 2 minute lesson.'')
+    and the first lesson of 12 exercises (first captured 15:11:07.407, the last exercise''s answered state
+    captured 15:15:01.780). After it, in this order, ''You''re a learner!'' with CLAIM XP, ''Nice job!
+    Now let''s build a habit of practicing every day.'', a streak screen ''Can you practice every day?''
+    with only I''M COMMITTED, then the second ask, shown after one system denial (NativeNotificationOptInFragment
+    resumed 15:15:55.251, captured 15:15:58.986), reading ''Protect your 1 day streak with daily reminders!''
+    over the same card with TURN ON REMINDERS and NOT NOW. TURN ON REMINDERS opened Android''s dialog
+    again, answered Don''t allow (tapped at 15:16:18.803 by the walker''s host stamp, 506.081 s or 8 min
+    26.1 s after the icon tap; Android logged that click at 15:16:18.827, 506.105 s after the tap, EV-0328).
+    Then the streak goal (7 days chosen, no decline), the widget re-ask ''See your streak right on your
+    home screen!'' ADD WIDGET / NOT NOW (NOT NOW), the profile ask ''Let''s create a profile so you can
+    keep learning!'' (X), and Home (HomeFragment resumed 15:16:52.634, captured 15:16:57.478). The app''s
+    log of the lesson''s end, after the first denial, holds two messages. ''Initializing session end screens'':
+    [SESSION_COMPLETE] at 15:15:08.655, and at 15:15:09.299, 0.390 s after SessionCompleteFragment resumed
+    (15:15:08.909), seven names, SESSION_COMPLETE, FRAME_FIRST_LESSON, STREAK_EXTENDED, NATIVE_NOTIFICATION_OPT_IN,
+    EARLY_STREAK_MILESTONE_PROMPT, WIDGET_PROMO_STREAK_DAY_1_TO_3, CREATE_PROFILE. ''Updating session
+    end pager slides'': [SESSION_COMPLETE] at 15:15:08.844, and at 15:15:31.592 ''[SESSION_COMPLETE] ->
+    '' the first six of those names, without CREATE_PROFILE. The pager''s list held CREATE_PROFILE in
+    neither line; the profile ask came in SignupActivity (below), and that it is shown outside the pager,
+    which is why the pager''s list lacks it, is inferred. Before each of the seven end screens'' captures,
+    between it and the previous capture, the app logged a fragment as resumed: SessionCompleteFragment
+    15:15:08.909, FrameFirstLessonFragment 15:15:32.273, StreakExtendedFragment 15:15:40.601, NativeNotificationOptInFragment
     15:15:55.251, StreakGoalPickerComposeFragment 15:16:19.243 (the streak goal), WidgetPromoStreakDay1To3Fragment
     15:16:35.809 (the widget re-ask, captured 0.315 s later at 15:16:36.124) and SignupWallFragment 15:16:42.614
     (the profile ask, in SignupActivity). Five of the seven listed names have a fragment of the same name;
@@ -171,7 +174,12 @@ evidence:
     logged lists of end screens are given with the fragment the app logged as resumed before each end
     screen (the widget re-ask''s WidgetPromoStreakDay1To3Fragment among them), and only two names are
     left matched by their place in the list, the 8 min 26 s from the first launch to the second Don''t
-    allow is added, and the artifact''s relation to this summary is stated.'
+    allow is added, and the artifact''s relation to this summary is stated.
+
+    Amended at the P8 gate (2026-12-25): the end screens'' log is quoted as its two messages, the screens''
+    list of seven and the pager''s list of six (this said a list of six that no longer held CREATE_PROFILE
+    and that the profile ask came all the same); it says that walk3-check.md and masked/logcat.txt, which
+    carry the times quoted, are hashed by no entry.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/observation.md
@@ -230,28 +238,33 @@ evidence:
     to 15:27:05 EST (state/zone-changes.txt; the Home captures 64, 66 and 67 fall in it and are stamped
     CST); times device EST unless stated. A capture stamp is when the capture ran, not when the screen
     appeared. The artifact, screens.log, holds the capture stamps, labels, windows and the permission''s
-    flags; the texts quoted here are in the ui dumps of those captures. Home was captured at 15:16:57.478
-    with a bottom sheet ''Update your app to unlock new features!'' with UPDATE, NOT NOW and a Close sheet
-    control (NOT NOW tapped); the walks of 2026-12-02 recorded no sheet on Home. No notification or reminder
-    ask, banner or message was in any Home capture (15:16:57 to 15:29:44, eleven captures, including after
-    a cold start at 14:25:43.742 CST and a warm start at 15:28:32.066 EST). The path was not scrolled.
-    Ten of the eleven Home dumps hold the Learn path''s unit card ''Order at a café''; the first (15:16:57.478)
-    holds only the update sheet, with the path behind it in the walker''s record. The Goals tab was opened
-    twice by the walker''s record (about 14:24:35 CST, and after the zone went back at 15:27:05 EST) and
-    never captured; the Profile page, opened from the avatar, was captured twice (15:18:20.046 and 15:22:37.236),
-    and those are not Home captures; no other tab is recorded as opened. The Home node popup read ''Order
-    at a café'', ''Lesson 2 of 3'', ''Continue +20 XP''; tapping it opened SignupActivity with ''Let''s
-    create a profile so you can keep learning!'' (CREATE PROFILE, X): Android logged the activity''s START
-    at 15:17:33.241 and the ask was captured at 15:17:38.047, 4.806 s later and 9 min 45.3 s after the
-    icon tap (15:07:52.722, EV-0327); on the retry the START was logged at 15:17:59.275 and the capture
-    ran at 15:18:04.096, 26.0 s after the first capture. So on this install no second lesson was started.
-    Why the profile ask comes there is not read; it is not established for other users without a profile,
-    other nodes or a later day. Limits: one walk of one install; the absence of an ask is in the eleven
-    captures only, with the path not scrolled, and the Goals tab''s two visits were not captured. Amended
-    at the P4 gate on 2026-12-25: the title scopes the absence to the eleven Home captures; the profile
-    ask''s times are given as Android''s START and the capture (this said it opened at the capture''s
-    stamps); the zone''s hour in America/Chicago is stated; the tabs are given as the dumps and the record
-    show them (this said only the Learn and Goals tabs were opened); the artifact''s content is stated.'
+    flags; the texts quoted here are in the ui dumps of those captures, Android''s START lines in the
+    run''s masked/logcat.txt and the zone''s times in state/zone-changes.txt, none of which this entry
+    hashes. Home was captured at 15:16:57.478 with a bottom sheet ''Update your app to unlock new features!''
+    with UPDATE, NOT NOW and a Close sheet control (NOT NOW tapped); the walks of 2026-12-02 recorded
+    no sheet on Home. No notification or reminder ask, banner or message was in any Home capture (15:16:57
+    to 15:29:44, eleven captures, including after a cold start at 14:25:43.742 CST and a warm start at
+    15:28:32.066 EST). The path was not scrolled. Ten of the eleven Home dumps hold the Learn path''s
+    unit card ''Order at a café''; the first (15:16:57.478) holds only the update sheet, with the path
+    behind it in the walker''s record. The Goals tab was opened twice by the walker''s record (about 14:24:35
+    CST, and after the zone went back at 15:27:05 EST) and never captured; the Profile page, opened from
+    the avatar, was captured twice (15:18:20.046 and 15:22:37.236), and those are not Home captures; no
+    other tab is recorded as opened. The Home node popup read ''Order at a café'', ''Lesson 2 of 3'',
+    ''Continue +20 XP''; tapping it opened SignupActivity with ''Let''s create a profile so you can keep
+    learning!'' (CREATE PROFILE, X): Android logged the activity''s START at 15:17:33.241 and the ask
+    was captured at 15:17:38.047, 4.806 s later and 9 min 45.3 s after the icon tap (15:07:52.722, EV-0327);
+    on the retry the START was logged at 15:17:59.275 and the capture ran at 15:18:04.096, 26.0 s after
+    the first capture. So on this install no second lesson was started. Why the profile ask comes there
+    is not read; it is not established for other users without a profile, other nodes or a later day.
+    Limits: one walk of one install; the absence of an ask is in the eleven captures only, with the path
+    not scrolled, and the Goals tab''s two visits were not captured. Amended at the P4 gate on 2026-12-25:
+    the title scopes the absence to the eleven Home captures; the profile ask''s times are given as Android''s
+    START and the capture (this said it opened at the capture''s stamps); the zone''s hour in America/Chicago
+    is stated; the tabs are given as the dumps and the record show them (this said only the Learn and
+    Goals tabs were opened); the artifact''s content is stated.
+
+    Amended at the P8 gate (2026-12-25): it says that the ui dumps, the masked log and zone-changes.txt,
+    which carry the texts, the START lines and the zone, are not hashed by this entry.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/screens.log
@@ -285,8 +298,8 @@ evidence:
     capture taken after each tap, at most 20.1 to 20.8 s after its stamped second; the time change used
     the app''s own time picker (captured 15:19:55.978 and 15:20:05.159); what showed between a tap and
     its capture was not captured. The switch read on in the captures at 15:20:54.794 and 15:21:21.640;
-    the later is at most 47.6 s after the tap that turned it on (47.640 s from its stamped second, 15:20:34),
-    and at least 46.6 s if the tap fell within that second. After leaving Settings for the Profile page
+    the later is at most 47.64 s after the tap that turned it on (47.640 s from its stamped second, 15:20:34),
+    and at least 46.64 s if the tap fell within that second. After leaving Settings for the Profile page
     and coming back, at 15:23:16.792 it read off, with Reminder time 6:00 PM in blue and clickable, Weekly
     progress email off, and at 15:23:40.479 News + promotions push off with its email on; everything else
     unchanged. Why smart scheduling read off is not in this material; the save on the wire, which sent
@@ -294,9 +307,12 @@ evidence:
     the app logged a string variable num_notifs_off each time the Notifications page was shown; that page
     was not captured after a change. Limits: one walk of one install; the pages not opened are not covered.
     Amended at the P4 gate on 2026-12-25: the title says USER_FIXED and scopes the absence of a banner
-    to the four pages captured (this said permission denied for good, no banner); the 47.6 s is given
+    to the four pages captured (this said permission denied for good, no banner); the 47.64 s is given
     as a bound from a tap stamped to the second before the tap; the time picker and the 20 s captures
-    are stated (this said no dialog or prompt came with any change); EV-0337 is named for the save.'
+    are stated (this said no dialog or prompt came with any change); EV-0337 is named for the save.
+
+    Amended at the P8 gate (2026-12-25): the upper bound "at most 47.6 s" was rounded below the artifact''s
+    47.640 s; it now reads at most 47.64 s (and at least 46.64 s).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/walk3-settings-frozen.txt
@@ -328,27 +344,35 @@ evidence:
     and pushFriendStreakNudge true, keys for which no screen row was read (the Friends and Friend Nudges
     pages were never opened, EV-0330); timezone America/New_York, 2 streak freezes, streak 1. The reminder
     time, practice push and email, smart scheduling, Weekly progress and News + promotions keys are not
-    among the fields extracted here; they are read from the same saved file in EV-0332. Arms (condition,
-    destiny, eligible, treated) walk 3 / run A / run B. android_onboarding_goal_labels control, control,
-    F, F / control, control, T, T / experiment, experiment, T, T. reng_android_widget_primary_cta_commitment_v2
+    among the fields extracted here; they are read from the saved copy of the user in EV-0332 (users/<id>.json
+    by that artifact''s header; that it is the same file as saved-user.json is not shown, though both
+    were written at 15:28:32). Arms (condition, destiny, eligible, treated) walk 3 / run A / run B. android_onboarding_goal_labels
+    control, control, F, F / control, control, T, T / experiment, experiment, T, T. reng_android_widget_primary_cta_commitment_v2
     arm_2, arm_2, F, F / arm_2, arm_2, T, T / control, control, T, T. reng_android_replace_d1_3_widget_continue_cta
     change_both, change_secondary, F, F / change_secondary, change_secondary, T, F / change_primary, change_primary,
     T, T. On walk 3 all three of these arms read eligible False and treated False, and the d1_3 arm''s
     stored destiny (change_secondary) differs from its condition (change_both). The stored condition coincides
-    with the text on the installs that showed the text: the goal labels and the widget button on all three
-    installs, and the widget re-ask''s decline (NOT NOW on walk 3, MAYBE LATER in run B) on the two that
-    showed the re-ask, run A having had none (EV-0327, EV-0116, EV-0112). No listed arm fits the streak
-    line or the update sheet (the 12-02 lists hold 64 of 554 entries, so not listed is not absent). Re-ask
-    arms, notif_android_contextual_se_opt_in_v2 control on all three (not eligible); resurrect_android_sub_nonnative_notif_optin_reonboarding
-    experiment with destiny control / the same / destiny experiment; momentum_android_calendar_ykaens_opt_in_copy_change
+    with the text for the goal labels and the widget button, on all three installs. On the widget re-ask''s
+    decline the two installs that showed the re-ask (NOT NOW on walk 3, MAYBE LATER in run B; run A had
+    none) differ both in the d1_3 arm''s condition (change_both, change_primary) and in the word; with
+    two points this is no test, and walk 3''s stored destiny, change_secondary, is run A''s (EV-0327,
+    EV-0116, EV-0112). No listed arm fits the streak line or the update sheet (the 12-02 lists hold 64
+    of 554 entries, so not listed is not absent). Re-ask arms, notif_android_contextual_se_opt_in_v2 control
+    on all three (not eligible); resurrect_android_sub_nonnative_notif_optin_reonboarding experiment with
+    destiny control / the same / destiny experiment; momentum_android_calendar_ykaens_opt_in_copy_change
     control / control / choose_a_time; notif_android_notification_preferences_link experiment on all three.
     Limits: that an arm gives a text is inferred from the arm''s name and the coincidence, and a copy
     change on the server between 12-02 and 12-25 is an alternative that was not tested; the arms were
     read from the app''s stored experiments file, pulled offline at the walk''s end and listed in appdata-arms.md,
-    not from the code. Amended at the P4 gate on 2026-12-25: the re-ask''s decline coincides over two
+    not from the code. Amended at the P4 gate on 2026-12-25: the re-ask''s decline is counted over two
     installs, not three; the destiny, eligible and treated values of all three arms are given; the three
     friend-streak keys are no longer said to agree with the screens; the keys not extracted here are pointed
-    to EV-0332; the title says the arms were set beside the copy, not found by it.'
+    to EV-0332; the title says the arms were set beside the copy, not found by it.
+
+    Amended at the P8 gate (2026-12-25): the re-ask''s decline no longer "coincides" with the stored condition:
+    the two installs that showed it differ in condition and word, which is no test, and walk 3''s destiny
+    is run A''s; EV-0332''s file is named as the saved copy of the user, its identity with saved-user.json
+    not shown.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/walk3-end-state.txt
@@ -356,8 +380,8 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0332
   kind: device-observation
-  title: 'Walk 3 install, the phone''s saved copy of the user after the walk: no username key, reminder
-    1080 with smart off, two switches false (Q-040, Q-041)'
+  title: 'Walk 3 install, the phone''s saved copy of the user after the walk: no top-level username key,
+    reminder 1080 with smart off, two switches false (Q-040, Q-041)'
   collected: '2026-12-25'
   source: duo-root2 (Android 13), the install of the third sign-up walk of 2026-12-25, a user without
     a profile; the app's file files/res/v2/rest/2017-06-30/users/<uid>.json, written on the device at
@@ -377,20 +401,26 @@ evidence:
     pushStreakSaver, pushUniversalPractice); smsAll true; timezone America/New_York. The key persistentNotifications
     is present among the 72; its value was not frozen. This agrees with the settings screen as last read
     in the walk (EV-0330): a reminder time of 6:00 PM (1080 minutes), smart scheduling off, the Weekly
-    progress email off, the News + promotions push off. Five keys read false here. That emailWeeklyProgressReport
-    and pushPromotion are the keys behind those two switches is inferred from the names and from their
-    being the two of the five that changed: both were true in the server''s answer at sign-up (EV-0334),
-    and both read false here, after the two switches were turned off. pushEarlyBird, pushNightOwl and
-    pushEnergyFull were false already in that answer (EV-0334) and match no row read in the walk. Limits:
-    the file says what the phone holds, not what the server holds; values other than the notification
-    keys and the zone were not frozen; trackingProperties and feedbackProperties are among the 72 top-level
-    keys and the keys inside them were not listed, so whether the saved copy holds a username there is
-    not read (the server''s answers held one in both, EV-0334). Amended at the P4 gate on 2026-12-25:
-    the reasoning for the two switches'' keys now rests on the sign-up values of EV-0334 (this said they
-    were the two keys that read false, where five read false); the three keys said to be false by default
-    are now said to be false in the sign-up answer and to match no row read; the pull''s time, the top-level
-    scope of the absent keys and the unfrozen persistentNotifications are stated; and, amended once more
-    the same day, the unlisted keys inside trackingProperties and feedbackProperties are named as a limit.'
+    progress email off, the News + promotions push off. Five of the push and email keys read false here
+    (six keys in all with useUniversalSmartReminderTime). That emailWeeklyProgressReport and pushPromotion
+    are the keys behind those two switches is inferred from the names and from their being the two of
+    those five that changed: both were true in the server''s answer at sign-up (EV-0334), and both read
+    false here, after the two switches were turned off. pushEarlyBird, pushNightOwl and pushEnergyFull
+    were false already in that answer (EV-0334) and match no row read in the walk. Limits: the file says
+    what the phone holds, not what the server holds; values other than the notification keys and the zone
+    were not frozen; trackingProperties and feedbackProperties are among the 72 top-level keys and the
+    keys inside them were not listed, so whether the saved copy holds a username there is not read (the
+    server''s answers held one in both, EV-0334). Amended at the P4 gate on 2026-12-25: the reasoning
+    for the two switches'' keys now rests on the sign-up values of EV-0334 (this said they were the two
+    keys that read false, where five push and email keys read false, six keys in all); the three keys
+    said to be false by default are now said to be false in the sign-up answer and to match no row read;
+    the pull''s time, the top-level scope of the absent keys and the unfrozen persistentNotifications
+    are stated; and, amended once more the same day, the unlisted keys inside trackingProperties and feedbackProperties
+    are named as a limit.
+
+    Amended at the P8 gate (2026-12-25): "five keys read false" became five of the push and email keys,
+    six keys in all with useUniversalSmartReminderTime, as the artifact''s six False lines give; the title
+    says no top-level username key.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q040-walk3-20261225/state/saved-user-frozen.txt
@@ -417,28 +447,41 @@ evidence:
     0 server-failed: android-api-cf.duolingo.com 10 tunnels, android-api.duolingo.com 5, zombie.duolingo.com
     3, simg-ssl, www, duolingo-dynamic-messaging and localization-duostrings 1 each. The last four are
     new against the reconnect of the same day (EV-0318). Every connect in the TLS log is on port 443 (181
-    of 181), and none is to mtalk.google.com. Passed through unread, by design: android.googleapis.com
-    8 tunnels, firebaseinstallations 7, firebaselogging 2, www.google.com 20, www.gstatic.com 31, geller-pa
-    14, app-measurement.com 2, graph.facebook.com 4, the Sentry ingest host 4, s3.amazonaws.com 9, tenor
-    (c., media., tenor.googleapis.com), an RCS jibe host, and the CloudFront names d1vq87e9lcf771 (14),
-    d2pur3iezf4d1j (3), d1btvuu4dwu627 (1). The HAR (470 entries to 15:30:45.128) is HTTP/2 on the Duolingo
-    hosts; connectivitycheck.gstatic.com was read in plain HTTP/1.1 (15 GETs, 204). The proxy''s own log
-    (workspace/traffic/q040-walk3-20261225.mitm.log, 779 lines, to the HAR''s save at 15:31:06.747) holds
-    196 server connects, 181 on port 443 and 15 on port 80 (all connectivitycheck.gstatic.com), and no
-    line naming mtalk or port 5228. Its last new client connection is at 15:25:56.376; after the TLS log''s
-    last row it holds only the server side of six connections to d1vq87e9lcf771 at 15:25:56.440 to .442,
-    whose handshakes the TLS log has (14 connects to that host in each log), and disconnects. So no new
-    connection went through the proxy in the capture''s last 4 min 49 s, and the requests after 15:25:56
-    ran on connections opened by then. Limits: the TLS log has no row after 15:25:56.408, and the HAR
-    has no connection ids; that no new connection was made after 15:25:56.376 rests on the proxy''s own
-    log. The proxy is the device''s, so the unread hosts are the device''s and not shown to be the app''s
-    (four of the firebaseinstallations connects fell at 15:05:51.850 to 15:05:52.093, two minutes before
-    the icon tap). A connection the device did not send through the proxy would be in neither log. Nothing
-    is known of what the unread hosts carried, including any FCM token exchange or Firebase or Facebook
-    event about notifications. Amended at the P4 gate on 2026-12-25: the title gives the TLS log''s window;
-    the hosts passed through unread are worded as the proxy''s logs show them, with every connect on port
-    443 and no connection to Firebase''s delivery host (this said FCM was passed through unread); the
-    proxy''s own log is added, which shows no new connection after 15:25:56.376.'
+    of 181; counted in the TLS log, q040-walk3-20261225.tls.jsonl, on 2026-12-25, not in the artifact,
+    which has no port), and none is to mtalk.google.com (no such host in the artifact''s list). Passed
+    through unread, by design: android.googleapis.com 8 tunnels, firebaseinstallations 7, firebaselogging
+    2, www.google.com 20, www.gstatic.com 31, geller-pa 14, app-measurement.com 2, graph.facebook.com
+    4, the Sentry ingest host 4, s3.amazonaws.com 9, tenor (c., media., tenor.googleapis.com), an RCS
+    jibe host, and the CloudFront names d1vq87e9lcf771 (14), d2pur3iezf4d1j (3), d1btvuu4dwu627 (1). The
+    HAR (470 entries to 15:30:45.128) is HTTP/2 on the Duolingo hosts; connectivitycheck.gstatic.com was
+    read in plain HTTP/1.1 (15 GETs, 204). The proxy''s own log (workspace/traffic/q040-walk3-20261225.mitm.log,
+    779 lines, to the HAR''s save at 15:31:06.747; counted in that log on 2026-12-25, not in the artifact,
+    and hashed by no entry) holds 196 server connects, 181 on port 443 and 15 on port 80 (all connectivitycheck.gstatic.com),
+    and no line naming mtalk or port 5228. Its last new client connection is at 15:25:56.376; after the
+    TLS log''s last row it holds only the server side of six connections to d1vq87e9lcf771 at 15:25:56.440
+    to .442, whose connects the TLS log has, each read false (14 connects to that host in each log), and
+    disconnects. So no new connection went through the proxy in the capture''s last 4 min 49 s, and the
+    requests after 15:25:56 ran on connections opened by then. Limits: the TLS log has no row after 15:25:56.408,
+    and the HAR has no connection ids; that no new connection was made after 15:25:56.376 rests on the
+    proxy''s own log. The proxy is the device''s, so the unread hosts are the device''s and not shown
+    to be the app''s (four of the firebaseinstallations connects fell at 15:05:51.850 to 15:05:52.093,
+    two minutes before the icon tap of 15:07:52.722, a time by the walker''s record, EV-0327, not this
+    entry''s artifact). A connection the device did not send through the proxy would be in neither log.
+    How the proxy''s CA was placed, by the run''s watch log (watch/watch.log, SETUP DONE at 15:04:42;
+    not this entry''s artifact): a ca-mount at 15:04, the proxy''s CA over the system store as a tmpfs
+    by the method of docs/03-environment.md, 126 certificates, the tmpfs seen in Play services and in
+    a Settings process started after the mount, before the app''s first launch; the proxy was then up,
+    with http_proxy set to it. Nothing is known of what the unread hosts carried, including any FCM token
+    exchange or Firebase or Facebook event about notifications. Amended at the P4 gate on 2026-12-25:
+    the title gives the TLS log''s window; the hosts passed through unread are worded as the proxy''s
+    logs show them, with every connect on port 443 and no connection to Firebase''s delivery host (this
+    said FCM was passed through unread); the proxy''s own log is added, which shows no new connection
+    after 15:25:56.376.
+
+    Amended at the P8 gate (2026-12-25): the port count and the proxy''s log are marked as counted in
+    the TLS log and the proxy''s log, not in the artifact; the six late connects are said to be connects
+    read false, not handshakes; the icon tap''s time is marked as the walker''s (EV-0327); how the CA
+    was placed is added from the run''s watch log.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/01-tls-hosts.txt
@@ -464,44 +507,62 @@ evidence:
     log holds no connection to Firebase''s delivery host (mtalk.google.com, port 5228) at all (EV-0333).
     POST https://android-api-cf.duolingo.com/2023-05-23/users?fields=... started 15:08:39.412, 46.690
     s after the icon tap (15:07:52.722), after the course was chosen (screen 04b captured 15:08:33.456;
-    the CONTINUE tap is not stamped) and before the next screen was captured (15:08:42.106); 200 in 1201
-    ms. No authorization header (one of five api-cf requests without one; the others are two /config and
-    two /attribution/survey/custom); header names accept, accept-encoding, baggage, content-length, content-type,
-    sentry-trace, user-agent, x-amzn-trace-id; the answer carries response headers jwt and x-uid (values
-    not read). Body, five keys: currentCourseId DUOLINGO_ES_EN, distinctId (a 36-character string), fromLanguage
-    en, timezone America/New_York, zhTw false; no notification, device or permission key. Answer: only
-    the asked fields (id, creationDate, fromLanguage, courses, currentCourseId, username, zhTw, hasPlus,
-    joinedClassroomIds, observedClassroomIds, roles). No request before the first onboarding PATCH asked
-    for a notification key: the creation''s fields named none, and the four GET /users/{id} at 15:08:40.680-.913
-    asked only for experimentsForAppVersion (two) and streakData{longestStreak,currentStreak,previousStreak}
-    (two). The first request that asked for them, and the first answer that shows them, is the inner PATCH
-    of the first onboarding /2017-06-30/batch at 15:08:57.991 (body acquisitionSurveyReason tv): universalPracticeNotifyTime
-    1020, useUniversalSmartReminderTime true; push true for UniversalPractice, StreakSaver, StreakFreezeUsed,
-    Leaderboards, Follow, Passed, Promotion, Announcement, FriendStreakInvites, FriendStreakNudge, FriendsQuestNudge,
-    FamilyPlanNudge, SchoolsAssignment; push false for EarlyBird, NightOwl, EnergyFull; email true for
-    UniversalPractice, WeeklyProgressReport, StreakFreezeUsed, Follow, Pass, Promotion, Announcement,
-    Research, FriendStreakInvites; smsAll true; persistentNotifications an empty list; timezone and streakData.updatedTimeZone
-    America/New_York. The four later onboarding PATCHes (motivation family x2, xpGoal 10 x2, to 15:09:55.514)
-    carry no notification key and change none. The prior-proficiency answer went in a request of its own,
-    not in /batch: POST /2017-06-30/users/{id}/prior-proficiency-onboarding at 15:09:09.047 on android-api-cf,
-    with an authorization header, body learningLanguage es, fromLanguage en, priorProficiency 3, answered
-    200. The username, counted over the 24 answers about the user (the creation''s, 13 GET /users/{id}
-    and 10 inner answers of /batch) in both sanitized copies of the capture, which agree: no answer holds
-    a top-level username key, although 16 requests asked for the field username (the creation, eight user
-    PATCHes and seven user GETs); the 15 answers that hold trackingProperties hold trackingProperties.username
-    and feedbackProperties.Username, each a string (quoted in the ten inner answers'' text) that the sanitizer
-    replaced whole by its placeholder [ID0], which comes only from a literal it was given and is not the
-    user id ([ID1]), and in the whole capture [ID0] stands only as the value of a key named username or
-    Username (383 times, 353 of them in the tracker''s batches). The same 15 answers hold notification_sms_enabled,
-    notification_wechat_enabled and notification_whatsapp_enabled in trackingProperties, all false. Limits:
-    that these are server defaults for a new trial user is a reading of one install; when the server set
-    these values is not shown, since no earlier answer was asked for them; which username field the code''s
-    test reads is what EV-0212 says, not read here. Amended at the P4 gate on 2026-12-25: the early GETs
-    are said to have asked for no notification key (this said their answers held none and that the keys
-    first appeared in the PATCH''s answer); the hosts passed through unread are worded as the proxy''s
-    log shows them; and, amended once more the same day, the prior-proficiency request, the username counts
-    (none at the top level, one in trackingProperties and in feedbackProperties of every answer that holds
-    them) and the three notification_*_enabled keys of trackingProperties are added.'
+    the CONTINUE tap is not stamped) and before the next screen was captured (15:08:42.106) (the tap and
+    the captures are phone-side times, by the walk''s records, EV-0327 and screens.log, not this entry''s
+    artifact); 200 in 1201 ms. No authorization header (one of five api-cf requests without one; the others
+    are two /config and two /attribution/survey/custom); header names accept, accept-encoding, baggage,
+    content-length, content-type, sentry-trace, user-agent, x-amzn-trace-id; the answer carries response
+    headers jwt and x-uid (values not read). Body, five keys: currentCourseId DUOLINGO_ES_EN, distinctId
+    (a 36-character string), fromLanguage en, timezone America/New_York, zhTw false; no notification,
+    device or permission key. Answer: only the asked fields (id, creationDate, fromLanguage, courses,
+    currentCourseId, username, zhTw, hasPlus, joinedClassroomIds, observedClassroomIds, roles). No request
+    before the first onboarding PATCH asked for a notification key: the creation''s fields named none,
+    and the four GET /users/{id} at 15:08:40.680-.913 asked only for experimentsForAppVersion (two) and
+    streakData{longestStreak,currentStreak,previousStreak} (two). The first request that asked for them,
+    and the first answer that shows them, is the inner PATCH of the first onboarding /2017-06-30/batch
+    at 15:08:57.991 (body acquisitionSurveyReason tv): universalPracticeNotifyTime 1020, useUniversalSmartReminderTime
+    true; push true for UniversalPractice, StreakSaver, StreakFreezeUsed, Leaderboards, Follow, Passed,
+    Promotion, Announcement, FriendStreakInvites, FriendStreakNudge, FriendsQuestNudge, FamilyPlanNudge,
+    SchoolsAssignment; push false for EarlyBird, NightOwl, EnergyFull; email true for UniversalPractice,
+    WeeklyProgressReport, StreakFreezeUsed, Follow, Pass, Promotion, Announcement, Research, FriendStreakInvites;
+    smsAll true; persistentNotifications an empty list; timezone and streakData.updatedTimeZone America/New_York.
+    The four later onboarding PATCHes (motivation family x2, xpGoal 10 x2, to 15:09:55.514) carry no notification
+    key and change none. Counted in the sanitized capture on 2026-12-25, and not in the artifact (which
+    holds the creation, the early GETs and the PATCHes'' diffs), are the facts from here to the limits.
+    The prior-proficiency answer went in a request of its own, not in /batch: POST /2017-06-30/users/{id}/prior-proficiency-onboarding
+    at 15:09:09.047 on android-api-cf, with an authorization header, body learningLanguage es, fromLanguage
+    en, priorProficiency 3, answered 200. The username, counted over the 24 answers about the user (the
+    creation''s, 13 GET /users/{id} and 10 inner answers of /batch) in both sanitized copies of the capture,
+    which agree: no answer holds a top-level username key, although 16 requests asked for the field username
+    (the creation, eight user PATCHes and seven user GETs); the 15 answers that hold trackingProperties
+    hold trackingProperties.username and feedbackProperties.Username, each a string (quoted in the ten
+    inner answers'' text) that the sanitizer replaced whole by its placeholder [ID0], which comes only
+    from a literal it was given and is not the user id ([ID1]), and in the whole capture [ID0] stands
+    only as the value of a key named username or Username (383 times, 353 of them in the tracker''s batches).
+    The same 15 answers hold notification_sms_enabled, notification_wechat_enabled and notification_whatsapp_enabled
+    in trackingProperties, all false. A search of the key names of the 24 answers about the user, recursively
+    (the ten inner answers'' text included), for enabl, permission, notif, allow, opt-in, system, consent,
+    granted and authoriz, leaving aside the experiment names under experimentsForAppVersion, found only
+    those three and, at the top level, classroomLeaderboardsEnabled, enableSpeaker, shakeToReportEnabled,
+    persistentNotifications and universalPracticeNotifyTime, and in trackingProperties beta_shake_to_report_enabled
+    and disable_ads_and_tracking_consent (both copies of the capture agree; run on 2026-12-25 at the P8
+    gate): no key for the phone''s notification permission and no global push switch in the fields this
+    client asks for; the 16 push* keys are settings per type. Key names only; values, query strings and
+    the requests'' bodies were not searched for it. Limits: that these are server defaults for a new trial
+    user is a reading of one install; when the server set these values is not shown, since no earlier
+    answer was asked for them; which username field the code''s test reads is what EV-0212 says, not read
+    here. Amended at the P4 gate on 2026-12-25: the early GETs are said to have asked for no notification
+    key (this said their answers held none and that the keys first appeared in the PATCH''s answer); the
+    hosts passed through unread are worded as the proxy''s log shows them; and, amended once more the
+    same day, the prior-proficiency request, the username counts (none at the top level, one in trackingProperties
+    and in feedbackProperties of every answer that holds them) and the three notification_*_enabled keys
+    of trackingProperties are added.
+
+    Amended at the P8 gate (2026-12-25): the search of the user answers for an enablement or permission
+    key, with its scope and what it found, is added (no OS-permission key, no global push switch; the
+    push* keys are per type); the facts counted in the capture and not in the artifact (the prior-proficiency
+    request, the username counts, the trackingProperties keys) are marked so; the icon tap and the screen
+    captures are marked as phone-side times.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/02-user-creation.txt
@@ -530,23 +591,26 @@ evidence:
     (API version 2017-06-30, not the 2023-05-23 of the user routes), started 15:08:40.943: 1.531 s after
     the creation request''s start (15:08:39.412) and 0.330 s after its answer ended (15:08:40.613), 48.221
     s after the icon tap, 74.274 s before the primer''s fragment resumed (15:09:55.217) and 95.666 s before
-    the first Don''t allow was logged (15:10:16.609). 200 in 86 ms, application/json, body {}. Request
-    header names: accept, accept-encoding, authorization, baggage, content-length, content-type, sentry-trace,
-    user-agent (Duodroid/6.106.7), x-amzn-trace-id; no cookie. Body: platform ANDROID, os_version "33"
-    (a string), version 6.106.7, manufacturer Google. Between the creation request''s start and the PUT,
-    20 other requests (19 started after the creation''s start and one, GET /attribution/survey/custom,
-    in its own millisecond: user, courses, friends, shop, quests, energy and others), none naming a device.
-    Before the user existed (15:07:54.617-15:08:15.582): 9 requests on read hosts (zombie 1, tracker batches
-    5, /config 2, survey 1), none to /devices/. No PUT or DELETE of /devices/ followed on the hosts the
-    proxy read, after HomeFragment resumed (15:16:52.634), after the cold start (15:25:43.742) or after
-    the warm start (15:28:32.066), to the capture''s end at 15:30:45.128. The tracker logged app_register_device
-    twice: successful false, event second 15:07:55 (the second of the device log''s "Device Registration
-    failed" at 15:07:55.002), sent 15:08:15.530, with no registration request in the capture; successful
-    true, event second 15:08:40, sent 15:08:41.121 with $create_alias and welcome. No key in a request
-    body on the read hosts is named for a push token: the key names with token, device or instance in
-    them are, outside the tracker, prompt_tokens (four challenge-response batches, 15:12:17 to 15:15:17),
-    fromToken and learningToken (PUT /sessions/{sid} at 15:15:08.920, at the lesson''s end) and appInstanceId
-    (POST /attribution/users/{id}/app-instance-id 15:25:46.282), and in the tracker''s batches is_low_end_device
+    the first Don''t allow was logged (15:10:16.609); the icon tap, the fragments'' resumes, the Don''t
+    allow and the starts named in this entry are phone-side times, by the walk''s records (EV-0327, EV-0328)
+    and the device''s masked log, not this entry''s artifact. 200 in 86 ms, application/json, body {}.
+    Request header names: accept, accept-encoding, authorization, baggage, content-length, content-type,
+    sentry-trace, user-agent (Duodroid/6.106.7), x-amzn-trace-id; no cookie. Body: platform ANDROID, os_version
+    "33" (a string), version 6.106.7, manufacturer Google. Between the creation request''s start and the
+    PUT, 20 other requests (19 started after the creation''s start and one, GET /attribution/survey/custom,
+    in the creation''s own millisecond, 15:08:39.412: user, courses, friends, shop, quests, energy and
+    others), none naming a device. Before the user existed (15:07:54.617-15:08:15.582): 9 requests on
+    read hosts (zombie 1, tracker batches 5, /config 2, survey 1), none to /devices/. No PUT or DELETE
+    of /devices/ followed on the hosts the proxy read, after HomeFragment resumed (15:16:52.634), after
+    the cold start (15:25:43.742) or after the warm start (15:28:32.066), to the capture''s end at 15:30:45.128.
+    The tracker logged app_register_device twice: successful false, event second 15:07:55 (the second
+    of the line "Device Registration failed" at 15:07:55.002 by the device''s masked log, not this entry''s
+    artifact), sent 15:08:15.530, with no registration request in the capture; successful true, event
+    second 15:08:40, sent 15:08:41.121 with $create_alias and welcome. No key in a request body on the
+    read hosts is named for a push token: the key names with token, device or instance in them are, outside
+    the tracker, prompt_tokens (four challenge-response batches, 15:12:17 to 15:15:17), fromToken and
+    learningToken (PUT /sessions/{sid} at 15:15:08.920, at the lesson''s end) and appInstanceId (POST
+    /attribution/users/{id}/app-instance-id 15:25:46.282), and in the tracker''s batches is_low_end_device
     and device_default_locale (all 90) and match_learning_language_token and match_from_language_token
     (5). Firebase Installations was passed through unread: seven connects in the TLS log, four at 15:05:51.850
     to 15:05:52.093 (two minutes before the icon tap; the proxy is the device''s, so these are not shown
@@ -559,7 +623,11 @@ evidence:
     between the creation and the PUT (this said 21, counting the creation itself), 5 tracker batches before
     the user (this said 4), all seven Firebase Installations connects named, the body-key search''s scope
     and the keys it found stated, and the hosts passed through unread worded as the proxy''s log shows
-    them, with no connection to Firebase''s delivery host in it.'
+    them, with no connection to Firebase''s delivery host in it.
+
+    Amended at the P8 gate (2026-12-25): the phone-side times (the icon tap, the fragments'' resumes,
+    the Don''t allow, the starts, the device log''s line) are marked as the walk''s records and the device''s
+    masked log, not this entry''s artifact; "in its own millisecond" names the creation''s millisecond.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/03-device-registration.txt
@@ -583,9 +651,11 @@ evidence:
     the proxy saw (android.googleapis.com, firebaseinstallations, firebaselogging, app-measurement, tenor
     and others), Facebook, Sentry, S3 and three CloudFront hosts were passed through unread, and the proxy''s
     log holds no connection to Firebase''s delivery host (mtalk.google.com, port 5228) at all (EV-0333).
-    The two system denials (clicks logged 15:10:16.609 and 15:16:18.827) left in the tracker''s batches
-    (POST https://android-api.duolingo.com/api/1/sync/batch). First: batch started 15:10:17.061, 0.452
-    s after the click line, holds permission_result {permission android.permission.POST_NOTIFICATIONS,
+    The two system denials (clicks logged 15:10:16.609 and 15:16:18.827 by Android''s log, EV-0328; these
+    clicks, the fragments'' resumes, the taps and the starts named below are phone-side times, by the
+    walk''s records, EV-0327 and EV-0328, and the device''s masked log, not this entry''s artifact) left
+    in the tracker''s batches (POST https://android-api.duolingo.com/api/1/sync/batch). First: batch started
+    15:10:17.061, 0.452 s after the click line, holds permission_result {permission android.permission.POST_NOTIFICATIONS,
     result denied, permission_denied_without_rationale false}, event second 15:10:16. Second: batch started
     15:16:32.413, 13.586 s after the click line, holds two permission_result {POST_NOTIFICATIONS, denied_forever,
     false} with the same event second 15:16:18 and the same event-specific properties; they differ only
@@ -614,7 +684,11 @@ evidence:
     gate on 2026-12-25: the hosts passed through unread are worded as the proxy''s log shows them, with
     no connection to Firebase''s delivery host in it (this said FCM was passed through unread); and, amended
     once more the same day, the 96 requests of the okhttp/5.4.0 agent are counted by host, path and authorization
-    header.'
+    header.
+
+    Amended at the P8 gate (2026-12-25): the phone-side times are marked as the walk''s records and the
+    device''s masked log, not this entry''s artifact. The three permission_result events (one denied,
+    two denied_forever) were re-read in the artifact and stand.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/04-permission-answer.txt
@@ -640,14 +714,16 @@ evidence:
     log holds no connection to Firebase''s delivery host (mtalk.google.com, port 5228) at all (EV-0333).
     The five changes were tapped at 15:19:26 (smart scheduling off), 15:20:07 (time 5 PM to 6 PM), 15:20:34
     (smart on), 15:21:01 (Weekly progress email off), 15:21:51 (News + promotions push off), stamps to
-    the second. In the capture from 15:19:00 to 15:23:30, nine requests: zombie polls at 15:19:54, 15:20:54
-    and 15:21:54, GET friends feed 15:21:44.161, then POST https://android-api-cf.duolingo.com/2017-06-30/batch?fields=responses{body,status,headers}
+    the second (the walk''s state/settings-changes.txt, EV-0330; phone-side, not this entry''s artifact).
+    In the capture from 15:19:00 to 15:23:30, nine requests: zombie polls at 15:19:54, 15:20:54 and 15:21:54,
+    GET friends feed 15:21:44.161, then POST https://android-api-cf.duolingo.com/2017-06-30/batch?fields=responses{body,status,headers}
     started 15:22:33.547, and after it GET www.duolingo.com /oauth/connections 15:22:39.784, the tracker
     batch 15:22:54.218, a fourth zombie poll 15:22:54.364 and a connectivity check 15:22:54.784. The /batch
     started 42.5 s after the last tap, between screen captures 58 at 15:22:11.193 in SettingsActivity
-    and 59 at 15:22:37.236 back in LoginActivity, and 0.342 s after Android''s log (the run''s masked/logcat.txt)
-    shows the settings activity, com.duolingo/.settings.SettingsActivity, finishing at 15:22:33.205; 200
-    in 512 ms, holding ONE inner request: PATCH /2023-05-23/users/{id}, inner 200. Its body: distinctId,
+    and 59 at 15:22:37.236 back in LoginActivity (screens.log, EV-0329), and 0.342 s after Android''s
+    log (by the device''s masked log, the run''s masked/logcat.txt, not this entry''s artifact) shows
+    the settings activity, com.duolingo/.settings.SettingsActivity, finishing at 15:22:33.205; 200 in
+    512 ms, holding ONE inner request: PATCH /2023-05-23/users/{id}, inner 200. Its body: distinctId,
     emailWeeklyProgressReport false, pushPromotion false, universalPracticeNotifyTime 1080 (integer);
     no null and no useUniversalSmartReminderTime, which the asked fields include. So the five taps were
     sent as three values, 1080 minutes and the two switches; smart scheduling, switched off and on again,
@@ -658,23 +734,26 @@ evidence:
     15:25:45.474, 15:28:32.525, 15:28:32.768) hold 1080 and smart false; the other three (15:25:45.454,
     15:25:45.577, 15:28:32.594) did not ask for them; in the plain GET answers the email values are redacted
     by the sanitizer, so they are read in the /batch answers. The phone''s saved copy of the user, written
-    15:28:32, agrees on every key it lists (29 lines in state/saved-user-notification-keys.txt: 1080,
-    smart false, the two switches false, the other 24 keys as the answer, zone America/New_York); persistentNotifications,
-    in the answer as an empty list, is not among them. Tracker: three events for the five taps, all with
-    event second 15:22:33 (the save''s second, not the taps''), sent 15:22:54.218, after no batch since
-    15:18:54.213: settings_change {setting_type weekly_progress_report, channel email, notification_name
-    weekly_progress_report, new_value false, is_enabled false, settings_change_source settings}; settings_change
-    {promotion, push, promotion, false, false, settings}; notification_time_change {practice_reminder_setting
-    smart, origin settings}, with no time value. No event for smart off or smart on. That leaving the
-    settings brought the save, that the client logged smart while sending a fixed time, and that the server
-    set smart false because a fixed time was sent, are readings (inferred, the last two fit EV-0224).
-    Limits: one save on one install; whether a visit that only turns smart on sends null is not tested;
-    the tap stamps are to the second. Amended at the P4 gate on 2026-12-25: the title says three values
-    were sent for five taps (this said five changes saved); the save is placed 0.342 s after the settings
-    activity''s finish in Android''s log; the window''s nine requests are listed; four of seven later
-    user answers carry the keys (this said every later answer); the saved copy agrees on 24 other keys,
-    not 25, and lacks persistentNotifications; the hosts passed through unread are worded as the proxy''s
-    log shows them.'
+    15:28:32 (a phone-side file, EV-0332, not this entry''s artifact), agrees on every key it lists (29
+    lines in state/saved-user-notification-keys.txt: 1080, smart false, the two switches false, the other
+    24 keys as the answer, zone America/New_York); persistentNotifications, in the answer as an empty
+    list, is not among them. Tracker: three events for the five taps, all with event second 15:22:33 (the
+    save''s second, not the taps''), sent 15:22:54.218, after no batch since 15:18:54.213: settings_change
+    {setting_type weekly_progress_report, channel email, notification_name weekly_progress_report, new_value
+    false, is_enabled false, settings_change_source settings}; settings_change {promotion, push, promotion,
+    false, false, settings}; notification_time_change {practice_reminder_setting smart, origin settings},
+    with no time value. No event for smart off or smart on. That leaving the settings brought the save,
+    that the client logged smart while sending a fixed time, and that the server set smart false because
+    a fixed time was sent, are readings (inferred, the last two fit EV-0224). Limits: one save on one
+    install; whether a visit that only turns smart on sends null is not tested; the tap stamps are to
+    the second. Amended at the P4 gate on 2026-12-25: the title says three values were sent for five taps
+    (this said five changes saved); the save is placed 0.342 s after the settings activity''s finish in
+    Android''s log; the window''s nine requests are listed; four of seven later user answers carry the
+    keys (this said every later answer); the saved copy agrees on 24 other keys, not 25, and lacks persistentNotifications;
+    the hosts passed through unread are worded as the proxy''s log shows them.
+
+    Amended at the P8 gate (2026-12-25): the taps'' stamps, the screen captures, Android''s log line and
+    the phone''s saved copy are marked as phone-side sources, not this entry''s artifact.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/05-settings-save.txt
@@ -698,37 +777,41 @@ evidence:
     the proxy saw (android.googleapis.com, firebaseinstallations, firebaselogging, app-measurement, tenor
     and others), Facebook, Sentry, S3 and three CloudFront hosts were passed through unread, and the proxy''s
     log holds no connection to Firebase''s delivery host (mtalk.google.com, port 5228) at all (EV-0333).
-    Phone zone set to America/Chicago at 15:24:15 with the app in front, Home key and am kill at about
-    15:25:32, cold start tap 15:25:43.742; back to America/New_York at 15:27:05, three am kill that left
-    the process, warm start tap 15:28:32.066. No user PATCH between a change and the next start. PATCH
-    /2023-05-23/users/{id} inside /2017-06-30/batch, body distinctId and timezone: America/Chicago at
-    15:25:45.474 (90.474 s after the change, 1.732 s after the cold-start tap); America/New_York at 15:28:32.768
-    (87.768 s after the change, 0.702 s after the warm-start tap); each answer moved timezone and streakData.updatedTimeZone
-    together. While the app was in front the new zone left in GET query values: timezone America/Chicago
-    in GET /users/{id}/quests and three GET /users/{id}/progress at 15:24:36.151-.359 (21.151 s after
-    the change), America/New_York in GETs and the POST /users/{id}/quest/batch body at 15:27:21.541-.702
-    (16.541 s after). The zombie.duolingo.com poll''s tzoffset was -6.0 at 15:24:54.371 and -5.0 at 15:27:45.122,
-    the first polls after each change. The tracker logged device_timezone_change {timezone_change_trigger
-    while_running, previous and new zone, new_utc_offset_minutes -360 then -300, new_timezone_country
-    US; seconds_since_previous_timezone_change 170 the second time} with the change''s own second (15:24:15,
-    15:27:05), sent 39.219 s and 39.915 s later in the minute flush. Its standing timezone stayed America/New_York
-    on the 4 events from 15:24:15 to 15:24:55 and first read America/Chicago at 15:25:30 (75 s); after
-    the second change the change event itself read New York. utc_offset was -5 on every event that has
-    it, Chicago included. At the warm start the PATCH came within a burst of GETs from 15:28:32.460, in
-    the second of the third am kill; one user answer of that start had ended before it, at 15:28:32.645
-    (the GET /users/{id} started 15:28:32.594, which asked only for streakData{longestStreak,currentStreak,previousStreak}
-    and held no zone), and the full GET /users/{id} started 15:28:32.525, whose answer held America/Chicago,
-    ended 15:28:32.832, 64 ms after the PATCH started. At the cold start the PATCH began before any user
-    answer of that start had ended (the first ended 15:25:45.516). So at both starts the PATCH began before
-    any answer of that start that held a zone had ended. Whether a start or a refresh of the user triggers
-    the PATCH is not separable here; EV-0125''s start-up handler fits (inferred). Limits: why utc_offset
-    never moved is not established; the two changes are stamped to the whole second, just before each
-    set-timezone command (state/zone-changes.txt), so each delay after a change is at most the figure
-    given and up to 1 s less. Amended at the P4 gate on 2026-12-25: at the warm start the answer that
-    held Chicago ended 64 ms after the PATCH started (this said a GET answer holding Chicago had ended
-    before it, at 15:28:32.645, an answer that held no zone), so the two starts no longer differ in this;
-    the title gives the bound as 21.2 s; the hosts passed through unread are worded as the proxy''s log
-    shows them.'
+    On the phone (state/zone-changes.txt and the walk''s host stamps, EV-0329; phone-side, not this entry''s
+    artifact): zone set to America/Chicago at 15:24:15 with the app in front, Home key and am kill at
+    about 15:25:32, cold start tap 15:25:43.742; back to America/New_York at 15:27:05, three am kill that
+    left the process, warm start tap 15:28:32.066. No user PATCH between a change and the next start.
+    PATCH /2023-05-23/users/{id} inside /2017-06-30/batch, body distinctId and timezone: America/Chicago
+    at 15:25:45.474 (90.474 s after the change, 1.732 s after the cold-start tap); America/New_York at
+    15:28:32.768 (87.768 s after the change, 0.702 s after the warm-start tap); each answer moved timezone
+    and streakData.updatedTimeZone together. While the app was in front the new zone left in GET query
+    values: timezone America/Chicago in GET /users/{id}/quests and three GET /users/{id}/progress at 15:24:36.151-.359
+    (21.151 s after the change), America/New_York in GETs and the POST /users/{id}/quest/batch body at
+    15:27:21.541-.702 (16.541 s after). The zombie.duolingo.com poll''s tzoffset was -6.0 at 15:24:54.371
+    and -5.0 at 15:27:45.122, the first polls after each change. The tracker logged device_timezone_change
+    {timezone_change_trigger while_running, previous and new zone, new_utc_offset_minutes -360 then -300,
+    new_timezone_country US; seconds_since_previous_timezone_change 170 the second time} with the change''s
+    own second (15:24:15, 15:27:05), sent 39.219 s and 39.915 s later in the minute flush. Its standing
+    timezone stayed America/New_York on the 4 events from 15:24:15 to 15:24:55 and first read America/Chicago
+    at 15:25:30 (75 s); after the second change the change event itself read New York. utc_offset was
+    -5 on every event that has it, Chicago included. At the warm start the PATCH came within a burst of
+    GETs from 15:28:32.460, in the second of the third am kill (a phone-side stamp); one user answer of
+    that start had ended before it, at 15:28:32.645 (the GET /users/{id} started 15:28:32.594, which asked
+    only for streakData{longestStreak,currentStreak,previousStreak} and held no zone), and the full GET
+    /users/{id} started 15:28:32.525, whose answer held America/Chicago, ended 15:28:32.832, 64 ms after
+    the PATCH started. At the cold start the PATCH began before any user answer of that start had ended
+    (the first ended 15:25:45.516). So at both starts the PATCH began before any answer of that start
+    that held a zone had ended. Whether a start or a refresh of the user triggers the PATCH is not separable
+    here; EV-0125''s start-up handler fits (inferred). Limits: why utc_offset never moved is not established;
+    the two changes are stamped to the whole second, just before each set-timezone command (state/zone-changes.txt),
+    so each delay after a change is at most the figure given and up to 1 s less. Amended at the P4 gate
+    on 2026-12-25: at the warm start the answer that held Chicago ended 64 ms after the PATCH started
+    (this said a GET answer holding Chicago had ended before it, at 15:28:32.645, an answer that held
+    no zone), so the two starts no longer differ in this; the title gives the bound as 21.2 s; the hosts
+    passed through unread are worded as the proxy''s log shows them.
+
+    Amended at the P8 gate (2026-12-25): the zone changes, the kills and the start taps are marked as
+    phone-side stamps (state/zone-changes.txt and the walk''s host stamps), not this entry''s artifact.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/06-zone.txt
@@ -753,8 +836,10 @@ evidence:
     and others), Facebook, Sentry, S3 and three CloudFront hosts were passed through unread, and the proxy''s
     log holds no connection to Firebase''s delivery host (mtalk.google.com, port 5228) at all (EV-0333).
     Inventory: 470 entries, 87 before the first Don''t allow, 277 from it to Home (15:16:57.478; 142 of
-    them promo videos), 18 at Home and in Settings, 88 from the zone change (15:24:15); GET 323, POST
-    140, PATCH 4 (all /users/{id}/experiments/{name}), PUT 3. Tracker: POST https://android-api.duolingo.com/api/1/sync/batch,
+    them promo videos), 18 at Home and in Settings, 88 from the zone change (15:24:15) (the Don''t allow,
+    the Home capture, the zone change and HomeFragment''s resume used as anchors in this entry are phone-side
+    times, by the walk''s records, EV-0327 to EV-0329, and the device''s masked log, not this entry''s
+    artifact); GET 323, POST 140, PATCH 4 (all /users/{id}/experiments/{name}), PUT 3. Tracker: POST https://android-api.duolingo.com/api/1/sync/batch,
     90 requests, all 200, okhttp/5.4.0, gzipped, no authorization and no cookie; 433 events in batches
     of 1 to 10 (33 of 1, 28 of 10), 128 distinct names; the answer counts one event fewer than sent in
     3 batches (15:08:41.121, 15:08:41.532, 15:25:45.438). From the Home capture (15:16:57.478) on, 12
@@ -789,7 +874,11 @@ evidence:
     tells nothing (this said FCM was passed through unread); the sends are counted from the Home capture,
     with the count from HomeFragment''s resume beside it; the third get-messages call, at the lesson''s
     end, is added; and, amended once more the same day, the redacted sessionEndMessageLogs of the ack-messages
-    request at 15:16:42.872 is named.'
+    request at 15:16:42.872 is named.
+
+    Amended at the P8 gate (2026-12-25): the phone-side anchors (the Don''t allow, the Home capture, the
+    zone change, HomeFragment''s resume) are marked as the walk''s records and the device''s masked log,
+    not this entry''s artifact.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q040-walk3-evidence/07-tracker-messages.txt
@@ -828,28 +917,37 @@ evidence:
   sha256: 4e19bc22d02baec970d7053508559e70849408e5e40cf5fdc7cc6f3137f38d0b
 - id: EV-0341
   kind: apk-static
-  title: 'Android 6.106.7: the friend win-back Home sheet draws the kudos drawer''s server strings and
-    nudges every listed user via POST /nudge (smali)'
+  title: 'Android 6.106.7: the Home sheet of trigger friends_resurrection shows the kudos drawer''s strings;
+    its send button makes one POST /nudge naming every listed user'
   collected: '2026-12-25'
   source: cu6.<init>, dzg.invoke pswitch_3, KudosDrawer.toString, y0m, beb0, sdb0, mfb0.o/i/p, my60.l/m,
     y060, lta0.invokeSuspend case 6, feed/c.t/a/r, data/feed/m serializer; strings.xml + public.xml; apktool
     tree smali-20261225 of base.apk 6.106.7 (2508)
   summary: 'Read in smali: cu6 binds KudosTrigger FRIENDS_RESURRECTION to HomeMessageType NUDGE_RESURRECTION_OFFER
     (byte 1; any other byte: the chess pair) and opens UniversalKudosBottomSheet. It is eligible only
-    if the drawer''s events list is non-empty, notificationType == NUDGE_OFFER, triggerType equals the
-    trigger and one boolean from ox1.h(x1g(15)) (unresolved) is true. The drawer comes from GET /kudos/%d/drawer/v2.
-    The sheet''s title (drawer.title), subtitle (drawer.subtitle) and button labels (primaryButtonLabel,
-    kudosSentButtonLabel, secondaryButtonLabel) are the response''s strings, passed to the sheet''s TextViews/JuicyButton
-    (beb0, sdb0, my60). The sheet''s classes reference only 3 string resources: dont_show_name_again,
-    we_wont_show_name_again, undo. The send button tracks SEND_NUDGE on HOME, collects KudosUser ids of
-    every drawer entry and calls FeedRepository.t: POST /nudge with SendNudgeRequest keys userId, nudgeType
-    (hi_come_back, or chess_hi_come_back), targetUserIds (those ids), source friends_resurrection, via,
-    data. DON''T SHOW posts /users/%d/friends-resurrection-nudge/deny-list with the listed user''s id;
-    UNDO sends DELETE .../deny-list/%d. Inferred: the body''s userId is the logged-in user (ox1.e unresolved);
-    that listed users are lapsed friends is a reading of names (resurrection, hi_come_back); the server
-    makes the list. strings.xml: 44 lines match come back/comeback/resurrect, 12 nudge, 40 miss, none
-    tied to the sheet. Read in the code of one build; no device run. Not read: UniversalKudosBottomSheet.J,
-    ox1.h, ox1.e.'
+    if the drawer''s list (JSON key events; the class calls it users) is non-empty, notificationType ==
+    NUDGE_OFFER, triggerType equals the trigger and one boolean from ox1.h(x1g(15)) (unresolved) is true.
+    The drawer comes from a drawer route of the kudos API: the build holds /kudos/%d/drawer/v2 (z2f) and
+    /kudos/%d/drawer (feed/c), and the flow to the sheet was not traced to one (EV-0359). The sheet''s
+    title (drawer.title), subtitle (drawer.subtitle) and button labels (primaryButtonLabel, kudosSentButtonLabel,
+    secondaryButtonLabel) are the response''s strings, passed to the sheet''s TextViews/JuicyButton (beb0,
+    sdb0, my60). The sheet''s classes reference only 3 string resources: dont_show_name_again, we_wont_show_name_again,
+    undo. The send button tracks SEND_NUDGE on HOME, collects KudosUser ids of every drawer entry and
+    calls FeedRepository.t: one POST /nudge whose SendNudgeRequest keys are userId, nudgeType (hi_come_back,
+    or chess_hi_come_back), targetUserIds (every listed user''s id), source friends_resurrection, via,
+    data. What the server does with it (that it nudges the listed users) is not in the build. DON''T SHOW
+    posts /users/%d/friends-resurrection-nudge/deny-list with the listed user''s id; UNDO sends DELETE
+    .../deny-list/%d (methods and paths read; which button calls which was not re-traced at the gate).
+    Inferred: the body''s userId is the logged-in user (ox1.e unresolved); that the sheet is a friend
+    win-back and that listed users are lapsed friends is a reading of names (resurrection, hi_come_back);
+    the server makes the list; that this sheet is the prompt a public source describes is not in the build.
+    strings.xml: 44 lines match -i ''come.?back|resurrect'', 12 -i nudge, 40 -i ''\bmiss'', none tied
+    to the sheet. Read in the code of one build; no device run. Not read: UniversalKudosBottomSheet.J,
+    ox1.h, ox1.e.
+
+    Amended at the P8 gate (2026-12-25): "nudges every listed user" became "one POST /nudge naming every
+    listed user" (the nudge is the server''s act); the drawer route narrowed to the two paths the build
+    holds (EV-0359); "friend win-back" marked a reading of names; the search patterns stated; title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/inapp-checked-1-winback-sheet.md
@@ -871,9 +969,12 @@ evidence:
     only (tjt.<clinit>, bfs); literal friends_resurrection: 3 sites (KudosTrigger, NotificationType, NudgeSource);
     chess_hi_come_back: bfs and lta0; hi_come_back: lta0 only. Inferred: that this push is what the user
     named in a /nudge targetUserIds receives (matching literals and the class name; the server''s side
-    is not in this build); that onboarding/e is a returning user''s course picker (class name). Read in
-    the code of one build; no device run. Not read: other readers mky, ory, pgs; the tap route; the flag
-    of onboarding/e.'
+    is not in this build; no install received the kind, EV-0352); that onboarding/e is a returning user''s
+    course picker (class name). Read in the code of one build; no device run. Not read: the other users
+    of the record, mky, ory, pgs, ivw and e5w (EV-0359); the tap route; the flag of onboarding/e.
+
+    Amended at the P8 gate (2026-12-25): the list of unread users of the record gained ivw and e5w (rg
+    -l ''Lvsy;|Lxsy;''); "no install received the kind" added beside the inference.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/inapp-checked-2-winback-push.md
@@ -881,8 +982,8 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0343
   kind: apk-static
-  title: 'Android 6.106.7: the used-freeze persistentNotifications flag is only read or removed on the
-    phone; no compiled code that names it adds it (smali)'
+  title: 'Android 6.106.7: the code that names the used-freeze persistentNotifications flag only reads
+    or removes it (7 removal sites); none of it adds it (smali)'
   collected: '2026-12-25'
   source: PersistentNotification, omv, on70, kq70 (7 sites), brj.a, rnb0.a and recreateQueuedRequestFromDiskVersionless,
     aaa0 pswitch_3, User constructors, rg of the constant, the type and User.L; apktool tree smali-20261225
@@ -893,12 +994,21 @@ evidence:
     /users/%d/persistent-notifications/%s (path params userId, notificationType), also on queue replay;
     aaa0 drops it locally with User.L.minus. Searches: the constant 9 sites in 3 files (enum, kq70 7,
     on70 1); the type in 12 files; User.L written only in User''s 2 constructors; read in 5 files (2 serializers,
-    User, aaa0 minus, on70 contains); no add found. So: no compiled code that names the constant adds
-    it; it can arrive in the user JSON decoded at run time; that the server sets it is inferred. Inferred
-    from jadx only, not read in smali: kq70.b''s conditions (streak 0 or 5 freezes -> removal; freezes,
-    gems, experiment -> show) and the home message opening StreakFreezeDialogFragment under 2 freezes.
-    Read in the code of one build; no device run. Not read: User constructor callers, h7b0, data/user/h,
-    the dialog''s copy.'
+    User, aaa0 minus, on70 contains); no add found. So: the code that names the constant only reads or
+    removes it, and none of it adds it; a caller of either User constructor can pass any list (those callers
+    were not read); it can arrive in the user JSON decoded at run time; that the server sets it is inferred.
+    Read in smali at the P8 gate (EV-0359): kq70.b removes the flag and does not show the message when
+    the streak (UserStreak.d) is 0, when a count (aq70.g, by jadx''s name the freezes) is 5 or more, when
+    it is 2 or more and the streak is under the society freeze''s unlock streak, when UserStreak.e is
+    true, when the count is 2 or more, or when a stored date is today or a later check (yp7.d, after an
+    experiment read) is true; kq70.q removes it on dismiss; the message opens StreakFreezeDialogFragment
+    only when User.s() is under 2. What the counters and checks mean is a reading of names. Read in the
+    code of one build; no device run. Not read: User constructor callers, h7b0, data/user/h, the dialog''s
+    copy.
+
+    Amended at the P8 gate (2026-12-25): "only read or removed on the phone" narrowed to the code that
+    names the flag (User constructor callers not read; no device looked); the jadx-only conditions replaced
+    by the smali read (three more removal paths and the dismiss path, EV-0359); title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/inapp-checked-3-freeze-used-message.md
@@ -906,23 +1016,33 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0344
   kind: apk-static
-  title: 'Android 6.106.7: the session-end early bird screen writes the user options'' pushEarlyBird or
-    pushNightOwl switch, true on confirm, false on decline (smali)'
+  title: 'Android 6.106.7: the early bird screen''s handler sets pushEarlyBird or pushNightOwl in a user-options
+    change (true on confirm, else false) for a write not read'
   collected: '2026-12-25'
   source: hs20 (SessionEndEarlyBirdViewModel handler), UserOptions.x/A/c/toString, serializers jkb0/enb0/data/user/i;
     strings.xml + public.xml id map; apktool tree smali-20261225 of base.apk 6.106.7 (2508)
   summary: 'Read in smali: hs20 tracks the click (target, notif_settings) and returns on CONTINUE; CONFIRMED
-    gives true, any other click false. By an EarlyBirdType switch value it builds UserOptions and calls
-    x (value 1) or A (value 2), then launches jer case 0x1a with the options. UserOptions.x fills argument
+    gives true, any other click (DECLINED) false. By an EarlyBirdType switch value (ds20 maps EARLY_BIRD
+    to 1 and NIGHT_OWL to 2; EV-0359) it builds UserOptions and calls x (value 1, early bird) or A (value
+    2, night owl), then launches jer case 0x1a with the options, which sets the has_set key (grc.c) and
+    passes the options to ntb0.b, the user repository''s update (not read). UserOptions.x fills argument
     42 of copy method c (mask bit 12), which is field S, labelled pushEarlyBird in toString; A fills argument
-    48 (bit 18), field Y, labelled pushNightOwl. So the screen sets the user options'' push switch for
-    early bird or night owl. No NotificationManager, AlarmManager, WorkManager, enqueue or notify reference
-    in hs20 (rg count 0). Inferred: that the JSON key sent equals the toString label (keys pushEarlyBird/pushNightOwl
-    exist in the serializers, not tied by index); that value 1 is early bird (names). Strings: 19 names
-    contain early_bird or night_owl (10 debug, chest, reward, shop copy: 6:00am-noon, 6:00pm-midnight);
-    the screen''s fragment, hs20 and ClickedSetting reference 0 string ids, so none is tied to the screen.
-    Read in the code of one build; no device run. Not read: jer case 0x1a (route and method of the write),
-    the screen''s own copy, where and when the screen is queued, EarlyBirdType values.'
+    48 (bit 18), field Y, labelled pushNightOwl. So the handler builds a user-options change with pushEarlyBird
+    or pushNightOwl (true on confirm, false otherwise) and hands it to the user write. No NotificationManager,
+    AlarmManager, WorkManager, enqueue or notify reference in hs20 (rg count 0). Inferred: the route of
+    the write in ntb0.b, that it reaches the server, and that the JSON keys sent equal the toString labels
+    (keys pushEarlyBird/pushNightOwl exist in the serializers, not tied by index). Strings: in strings.xml
+    19 names contain early_bird or night_owl (10 debug, chest, reward, shop copy: 6:00am and noon, 6:00pm
+    and midnight; the shop strings'' whole words are in EV-0359), and plurals.xml holds 5 more (*_se_*).
+    The screen''s fragment, hs20 and ClickedSetting reference no string id; the screen''s copy is loaded
+    elsewhere, by p220 and ln20 (EV-0353, EV-0359), including early_bird_chest and night_owl_chest. Read
+    in the code of one build; no device run. Not read: ntb0.b (route and method of the write), where and
+    when the screen is queued.
+
+    Amended at the P8 gate (2026-12-25): "writes the switch" narrowed to the handler''s user-options change
+    handed to ntb0.b (not read); "value 1 is early bird" moved from inferred to read (ds20); "so none
+    is tied to the screen" withdrawn (p220, ln20 load the copy); EarlyBirdType dropped from Not read;
+    title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/inapp-checked-4-earlybird-optin.md
@@ -959,8 +1079,8 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0346
   kind: apk-static
-  title: 'Android calendar promotion gate: ia2.v tests, 7-day account age, has_requested flag not set
-    by the promo, mw2 and server-chosen paths, no client cap'
+  title: 'Android calendar promotion gate: ia2.v tests, 7-day account age, has_requested not set by the
+    promo, mw2 and server-chosen paths, no cap in show-count fields'
   collected: '2026-12-25'
   source: 'smali: ia2.v 3513-3791; User.J and K0; c.k, c.l, fp00.u; ve4.a, bbb.b, v980.k0; skv, flv, gpn
     4040-4126, ff3, wjt case 1, zkv.b; jf4, wt.onActivityResult; mw2.a/b case 1; c5.a; i730 ~280-300;
@@ -972,15 +1092,29 @@ evidence:
     is at least 7 x 86,400,000 ms before the clock''s now (3 days old: FALSE; 10 days: TRUE). The has_requested
     flag is written only by zkv.b, the generic permission helper; the promotion''s own request (jf4, c42,
     kg4, mg4) never calls it, so this test does not exclude a user because the promotion asked before.
-    No call in ia2.v reads the notification permission (calls resolved one hop). Two ways onto the pager:
-    provider mw2 shows the slide when ia2.v is TRUE, with no other test, unless the Plus interstitial
-    is the calendar one; i730 shows it when the Plus interstitial''s backend origin is INTERSTITIAL_CALENDAR_PROMO,
-    without running ia2.v. The client POSTs /plus-promotions/ml-predictions/centralized-decision with
-    isEligibleForCalendarPromo, lifetimeShowCount, hoursSinceLastShow, streakLength. The count and time
-    are written by bf4.b from a Plus video view model (kcw), not by the calendar classes; no reader compares
-    them with a constant: no client cap or cool-down. Inferred: the clock is the device clock (wv7; binding
-    not read). Not read: screens that call zkv.b with calendar permissions, provider ordering, the server''s
-    decision.'
+    No call in ia2.v reads the notification permission (calls resolved one hop); inferred from that: by
+    the phone''s own test the slide is offered whether notifications are on or off (the server-chosen
+    path and the pager''s arbitration were not read). Two production ways onto the pager were read: provider
+    mw2 shows the slide when ia2.v is TRUE, with no other test in that provider, unless the Plus interstitial
+    is the calendar one; i730 chooses it when the Plus interstitial''s backend origin is INTERSTITIAL_CALENDAR_PROMO
+    and PostAdDetPromo was not chosen first, without running ia2.v. A third reference, m0s, is a list
+    of named screens, read as a debug chooser (EV-0360). The client sends a request to /plus-promotions/ml-predictions/centralized-decision
+    (the path is the value of an obfuscated annotation; the verb POST is inferred) whose CalendarPromoMadEligibilityData
+    holds isEligibleForCalendarPromo (= ia2.v), lifetimeShowCount, hoursSinceLastShow, streakLength. The
+    count and time are written only by bf4.b, run from the Plus super-promo video''s view model (kcw)
+    when that video''s origin is the calendar one (EV-0360), not by the calendar classes, so a slide shown
+    by mw2 does not advance the count. No reader of the stored show count or of the last show''s time
+    compares them with a constant: there is no cap or cool-down in these fields. Inferred: that nothing
+    on the phone limits the slide; what stops it by the test is both calendar permissions granted (or
+    a has_requested flag set by another screen); other caps of the session-end pager were not read; whether
+    the server limits it is not in the build. The clock is an sv7 (three implementers: wv7, twh, yh90);
+    which one is bound was not read; that it is the device clock is inferred. Not read: screens that call
+    zkv.b with calendar permissions, provider ordering, the server''s decision.
+
+    Amended at the P8 gate (2026-12-25): "no client cap or cool-down" narrowed to the show-count fields,
+    with the count''s writer (only the Plus video path) and the test''s own stop; "two ways" scoped to
+    production, with m0s and PostAdDetPromo''s precedence; the verb marked inferred; the clock''s implementers
+    named; "offered whether notifications are on or off" labelled inferred; title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/calendar-checked-2-gate.md
@@ -995,20 +1129,27 @@ evidence:
     ug4 50-120; ue4 strings; mg4.m dg4 case; lt30 598, 902; s8w 1123; gj case 5 2149-2188; StreakAlarmRingActivity
     478-480; apktool tree smali-20261225 of base.apk 6.106.7 (2508)'
   summary: 'Read in the code of one build; no device run. Read in smali: the picker''s default is now''s
-    hour with the minute rounded down to 0 or 30; the start of the event is today at the chosen time if
-    that is after now, else tomorrow (DatePeriod() is months 0, days 1). kg4 case 2 calls buildEventRequest(tg4.c(chosen
-    time), null) and hands the request to rb4 with a Long of 3000 and the requester kg4 case 1, which
-    reaches he4.c. kg4 logs calendar_os_permission_result with result allow when every value of Android''s
-    answer is true, else deny. Event names read in ug4: calendar_time_picker_shown, calendar_time_picker_tap,
-    calendar_fake_permission_shown, calendar_fake_permission_tap, calendar_os_permission_shown, calendar_os_permission_result,
-    calendar_set_up_exit, calendar_set_up_complete_shown, calendar_failure_screen_shown; ue4 holds the
-    keys default_time, selected_time, target, reason (back, complete, error, promo_skipped), error_reason,
-    via, session_end_screen_name. The finder''s calendar_promo_shown and calendar_promo_tap were not re-read.
-    Inferred: selected_time is the second key of calendar_time_picker_tap. Other writers: lt30 calls buildEventRequest
-    twice and is built only by a DI factory (s8w); its screen is not identified. gj case 5 calls he4.c
-    with a request built directly, yc4(127, null, null, null); StreakAlarmRingActivity builds gj case
-    22, a different case, so no read shows the streak alarm screen writing a calendar event. Not read:
-    c.b, the picker''s range, the tracker''s transport.'
+    hour with the minute rounded down to 0 or 30, in the clock''s time zone; the start of the event is
+    today at the chosen time if that is after now, else tomorrow (DatePeriod() is months 0, days 1). kg4
+    case 2 calls buildEventRequest(tg4.c(chosen time), null) and hands the request to rb4 with a Long
+    of 3000 and the requester kg4 case 1, which reaches he4.c. kg4 logs calendar_os_permission_result
+    with result allow when every value of Android''s answer is true, else deny. Event names in ug4 (eleven,
+    each once): calendar_time_picker_shown, calendar_time_picker_tap, calendar_fake_permission_shown,
+    calendar_fake_permission_tap, calendar_os_permission_shown, calendar_os_permission_result, calendar_set_up_exit,
+    calendar_set_up_complete_shown, calendar_failure_screen_shown, calendar_promo_shown, calendar_promo_tap
+    (EV-0360); ue4 holds the keys default_time, selected_time, target, reason (back, complete, error,
+    promo_skipped), error_reason, via, session_end_screen_name. Inferred: selected_time is the second
+    key of calendar_time_picker_tap. Other callers of the writer path: lt30 calls buildEventRequest twice
+    and hands a request to the same requester rb4, which calls he4.c (EV-0360); lt30 is built only by
+    a DI factory (s8w); its screen is not identified and what its request does was not read. gj case 5
+    calls he4.c with a request built directly, yc4(127, null, null, null), whose effect (write, update
+    or removal) was not read; StreakAlarmRingActivity builds gj case 22, a different case, so no read
+    shows the streak alarm screen writing a calendar event. Not read: c.b, the picker''s range, the tracker''s
+    transport.
+
+    Amended at the P8 gate (2026-12-25): the picker''s zone added; calendar_promo_shown and calendar_promo_tap
+    read (eleven names); lt30''s hand-off to rb4 -> he4.c added (EV-0360); gj called a caller of he4.c,
+    not a writer.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/calendar-checked-3-writer-telemetry.md
@@ -1016,8 +1157,8 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0348
   kind: apk-static
-  title: 'Android 6.106.7: the 13 NotificationManager.notify invokes by owner; 8 in 6 app methods; no
-    app ForegroundInfo; Xiaomi badger unreferenced'
+  title: 'Android 6.106.7: the 13 notify invokes by owner; 8 in 6 app methods; no app ForegroundInfo in
+    compiled code; no class names the Xiaomi badger'
   collected: '2026-12-25'
   source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): djt.invoke, ojt.invokeSuspend, NotificationIntentService.onHandleIntent,
     DelayedReminderWorker.doWork, StreakAlarmReceiver.c, lfo.e, qma.i, dyi.f, s990.e, XiaomiHomeBadger.b,
@@ -1026,14 +1167,23 @@ evidence:
     in 11 files (3 of notify(int,Notification), 10 of notify(String,int,Notification)); notifyAsUser 0;
     Service.startForeground 2, both in androidx SystemForegroundService. App sites: 8 invokes in 6 methods:
     djt.invoke (2, the common display), ojt.invokeSuspend, NotificationIntentService.onHandleIntent, DelayedReminderWorker.doWork
-    (2), StreakAlarmReceiver.c, lfo.e. Library sites: Firebase Messaging qma.i, Play services dyi.f, androidx
-    WorkManager s990.e, XiaomiHomeBadger.b, Google ads zzemc.zzj. WorkManager ForegroundInfo (gdg) is
-    constructed only in androidx s990 (2); setForegroundAsync only inside androidx CoroutineWorker/RxWorker,
-    with 0 app callers: no app class posts a foreground notification. XiaomiHomeBadger builds its own
-    notification (only when the manufacturer is Xiaomi) and no other class names it (0). None of the 13
-    sits in a wrapper that takes a caller''s Notification except s990, fed only by ForegroundInfo. Not
-    re-read: ojt''s branch, the FOLLOWERS block, StreakAlarmReceiver''s tag and channel, the callers of
-    dyi.f and zzemc.zzj. Native and reflective code not covered.'
+    (2), StreakAlarmReceiver.c, lfo.e ("app" for the obfuscated djt, ojt and lfo is a reading from the
+    com.duolingo types they use, not a package name). Library sites: Firebase Messaging qma.i, Play services
+    dyi.f, androidx WorkManager s990.e, XiaomiHomeBadger.b, Google ads zzemc.zzj. WorkManager ForegroundInfo
+    (gdg) is constructed only in androidx s990 (2); setForegroundAsync only inside androidx CoroutineWorker/RxWorker,
+    with 0 app callers as named in compiled code: no app class posts a foreground notification by the
+    compiled code read. XiaomiHomeBadger builds its own notification (only when the manufacturer is Xiaomi)
+    and no other class names it (0; reflection not searched). Of the 13, two sit in a holder that posts
+    a Notification other code built: s990 (fed only by ForegroundInfo) and djt (its field d, set by its
+    one constructor, which only tjt.t builds, at tjt.smali:7425). What three of the app sites post was
+    read at the P8 gate and is in EV-0358: ojt''s branch (it re-posts an already shown notification),
+    the follow block of NotificationIntentService (a confirmation posted in place of a tapped follow notification,
+    under its tag and id), and StreakAlarmReceiver (tag streak_alarm, not a push kind; one of three streak_alarm
+    channels). Not read: the callers of dyi.f and zzemc.zzj. Native and reflective code not covered.
+
+    Amended at the P8 gate (2026-12-25): djt added as a second holder of a caller-built Notification (the
+    old text said only s990); scope words "as named in compiled code" and "reflection not searched" added;
+    the three items "not re-read" now point to EV-0358; title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/posters-checked-1-post-sites.md
@@ -1041,8 +1191,8 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0349
   kind: apk-static
-  title: 'Android 6.106.7: ways to the common display; the Wifi worker posts its own practice payload
-    (debug enqueue only); the delayed receiver has no sender'
+  title: 'Android 6.106.7: ways to the common display; the Wi-Fi worker builds a practice payload marked
+    to be dropped (debug only); delayed receiver: no compiled sender'
   collected: '2026-12-25'
   source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): tjt.s, tjt.t (7445, 7605), djt, gra0.a,
     FcmIntentService.c, FollowUpNotificationWorker, TriggeredNotificationWifiWorker.<clinit>/doWork, yqa0.invoke,
@@ -1053,16 +1203,30 @@ evidence:
     (the FCM data map), FollowUpNotificationWorker, TriggeredNotificationWifiWorker, and rm10 (3 branches
     of the TriggerNotificationDebugActivity view model cra0; branch 0 passes eht''s sample map). TriggeredNotificationWifiWorker
     builds its own static payload {type: practice, should_drop_notification: true, notification_show_trigger:
-    WIFI} and passes it to tjt.s when on wifi and a y3e check passes; its only compiled enqueuer is yqa0,
-    a lambda of cra0 (input min_connected 0, UNMETERED, expedited). TriggerNotificationDebugActivity is
-    declared with no exported attribute and no intent-filter; its one launcher is lga :pswitch_7, a branch
-    of the debug router com.duolingo.debug.r0; the gate to that router was not read. TriggeredNotificationDelayedWorker
-    is enqueued only by TriggeredNotificationDelayedBroadcastReceiver, and no code in this build sends
-    to it: its action and extra names occur only in the receiver; the one outside reference is a legacy
-    forwarder class. The finder''s ''tjt.smali:7605 stores serialized_message for the receiver'' is refuted:
+    WIFI} and passes it to tjt.s when on wifi and a y3e check passes; by the smali the common display
+    returns before building a notification for it: tjt.s hands tjt.t the drop decision of tjt.h (true
+    for a payload marked should_drop_notification and not locally resent) as its 5th argument, and tjt.t''s
+    practice case tests if-nez p5, :cond_53 (tjt.smali:5038), where :cond_53 is return-void (see EV-0358,
+    which also shows that no path reaches djt with that flag set). So, by the smali, the worker''s payload
+    leads to no post (that its isLocallyResent is false, the key being absent from the map, is inferred).
+    Its only compiled enqueuer is yqa0, a lambda of cra0 (input min_connected 0, UNMETERED, expedited).
+    TriggerNotificationDebugActivity is declared with no exported attribute and no intent-filter; its
+    one launcher is lga :pswitch_7, a branch of the debug router com.duolingo.debug.r0; the gate to that
+    router was not read. TriggeredNotificationDelayedWorker is enqueued only by TriggeredNotificationDelayedBroadcastReceiver.
+    Its action SHOW_DELAYED_TRIGGERED_NOTIFICATION and its extra extra_triggered_notification_id occur
+    in code only in the receiver (the action also in its manifest intent-filter); its other extra name,
+    extra_serialized_message, is shared with the follow-up path (og5, crd), where it is not used for this
+    receiver. No compiled code other than the legacy forwarder (com.duolingo.notifications.TriggeredNotificationDelayedBroadcastReceiver,
+    which re-sends the intent to the feature receiver) names the receiver in an Intent; both receivers
+    are exported=false. Reflection, native code and WorkManager rows or alarms left by an earlier build
+    were not covered. The finder''s ''tjt.smali:7605 stores serialized_message for the receiver'' is refuted:
     7605 copies notification_show_trigger into a SHOWN tracking event. Inferred: the delayed path only
-    runs on intents an earlier build placed. Not read: tjt.t''s handling of should_drop_notification,
-    gra0''s drops, the debug-menu gate.'
+    runs on intents or work rows (unique name prefix TriggeredNotificationDelayedWork_) that an earlier
+    build placed. Not read: gra0''s drops (what gra0.a passes as the 5th argument), the debug-menu gate.
+
+    Amended at the P8 gate (2026-12-25): the Wi-Fi worker does not post: its payload is marked to be dropped
+    and the display returns before building a notification (read in smali, EV-0358); "has no sender" narrowed
+    to the code searched, the shared extra name and the earlier build''s work rows added; title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/posters-checked-2-display-callers.md
@@ -1070,26 +1234,42 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0350
   kind: apk-static
-  title: 'Android 6.106.7: 192 refs to NotificationType constants, 5 kinds unreferenced, yg90 has 15,
-    string-to-type lookups, four named kinds by role'
+  title: 'Android 6.106.7: 192 refs to NotificationType constants; 5 constants unreferenced outside the
+    enum (3 occur as strings); yg90 has 15; string-to-type lookups'
   collected: '2026-12-25'
   source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): NotificationType, cjt.a and its 4 callers
     (dkt.b, tjt.t, aht.<init>, yg90.a), fjt/mjt/z9t values(), yg90.<clinit>, eem.p, ijm.Z, z9t, eht.<clinit>;
     posters-refs.tsv'
   summary: 'Read in smali of one build; no device run. The enum has 66 constants (65 kinds and DEFAULT).
     Outside the enum, 192 sget-object references in 23 files (the finder''s refs file matches; 10 sampled
-    rows match the smali). COMEBACK_BOOST, ENERGY_FULL, HEALTH_FULL, NYP_LIVE_ACTIVITY and REMOVE_AND_RESEND_NOTIFICATION
-    have 0. The re-send set yg90 has 15 members (a 16th match is NotificationType.Companion). Strings
-    become types through cjt.a (4 callers: dkt.b, tjt.t, aht.<init> on the payload''s type, yg90.a; unknown
-    gives DEFAULT); values() in fjt, mjt, z9t; valueOf 0. early_bird and night_owl are referenced only
-    in eem.p and ijm.Z (routing compares); duo_streak_freeze_used only in yg90 and the z9t channel map;
-    streak_freeze_used in eem.p, ijm.Z, yg90, z9t. As const-string, early_bird occurs once elsewhere (RewardContext),
-    night_owl and duo_streak_freeze_used 0, streak_freeze_used in eht (debug sample payloads), GemsIapPlacement
-    and NotificationSetting. So no compiled code builds early_bird, night_owl or duo_streak_freeze_used
-    except from a payload naming them; streak_freeze_used also from eht''s debug sample, posted by the
-    debug view model. Inferred: unreferenced kinds are shown through the generic path (aht -> cjt.a ->
-    tjt.t -> djt); tjt.t''s default branch was not read. Unchecked rows of the 65-row table are listed
-    in the artifact.'
+    rows match the smali). The enum constants COMEBACK_BOOST, ENERGY_FULL, HEALTH_FULL, NYP_LIVE_ACTIVITY
+    and REMOVE_AND_RESEND_NOTIFICATION have 0 references outside the enum''s class; three of the five
+    occur by their type string (remove_and_resend_silent in the push handler tjt.s, comeback_boost in
+    eht''s debug samples, energy_full as a value of the settings enum NotificationSetting), and health_full
+    and nyp_live_activity only in the enum''s class (see EV-0358). The re-send set yg90 has 15 members
+    (a 16th match is NotificationType.Companion). Strings become types through cjt.a (4 callers: dkt.b,
+    tjt.t, aht.<init> on the payload''s type, yg90.a; unknown gives DEFAULT); values() in fjt, mjt, z9t;
+    valueOf 0. early_bird and night_owl are referenced only in eem.p and ijm.Z (routing compares); duo_streak_freeze_used
+    only in yg90 and the z9t channel map; streak_freeze_used in eem.p, ijm.Z, yg90, z9t. As const-string,
+    early_bird occurs once elsewhere (RewardContext), night_owl and duo_streak_freeze_used 0, streak_freeze_used
+    in eht (debug sample payloads), GemsIapPlacement and NotificationSetting. So no compiled code names
+    early_bird, night_owl or duo_streak_freeze_used as a constant or string outside the routing compares,
+    the re-send set and the channel map (early_bird also as a reward context); a type is otherwise made
+    from a string by cjt.a, whose callers dkt.b and yg90.a were not traced to their strings'' source.
+    Inferred from that: no compiled code builds those three except from a payload naming them. eht''s
+    debug samples carry 12 kinds as type values (comeback_boost, follow, kudos_offer, kudos_receive, passed,
+    passive_aggressive, practice, prefetch, preload, resurrection, streak_freeze_used, streak_saver; EV-0358),
+    handed to the push handler by the debug view model (EV-0349). Inferred for COMEBACK_BOOST, ENERGY_FULL,
+    HEALTH_FULL and NYP_LIVE_ACTIVITY: a payload naming one is shown through the generic path (aht ->
+    cjt.a -> tjt.t''s switch default -> djt); the default''s body (tjt.smali 5155 to 6017) was not read.
+    REMOVE_AND_RESEND_NOTIFICATION (remove_and_resend_silent) does not take that path: tjt.s splits it
+    off to ojt and returns before tjt.t (tjt.smali:4303; EV-0358). Unchecked rows of the 65-row table
+    are listed in the artifact.
+
+    Amended at the P8 gate (2026-12-25): "5 kinds unreferenced" narrowed to their enum constants, the
+    three string uses named; the generic-path inference withdrawn for remove_and_resend_silent (split
+    off to ojt, EV-0358); the three named kinds narrowed to what the search covers (cjt.a''s callers dkt.b,
+    yg90.a untraced); the 12 debug sample kinds added; title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/posters-checked-3-kind-references.md
@@ -1097,25 +1277,36 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0351
   kind: apk-static
-  title: 'Android 6.106.7: remind-me-later re-posts the tapped type itself, outside the common display;
-    lfo.e posts tag practice; resurrection worker only stores'
+  title: 'Android 6.106.7: remind-me-later re-posts the tapped type itself, outside djt; lfo.e posts tag
+    practice; resurrection worker branch only stores, by direct calls'
   collected: '2026-12-25'
   source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): kym.N, tjt.b (1059), rpp.p, f0n.H, dyr.e,
     NotificationIntentService.onHandleIntent (REMIND_LATER, PRACTICE_ALARM), DelayedReminderWorker.doWork,
     lfo.e, kfo, k7o, x89.invokeSuspend :pswitch_6'
   summary: 'Read in smali of one build; no device run. The remind-later button intent (kym.N) carries
-    the tapped payload''s own type (aht.a). PRACTICE_REMIND_ME_LATER is used once (tjt.b): its backend
-    id becomes the notification_type extra of the NotificationIntentServiceProxy wrapper around that intent
-    (via rpp.p, f0n.H, dyr.e), not the type of any posted notification. On REMIND_LATER, NotificationIntentService
-    enqueues DelayedReminderWorker with Duration.ofHours(1) (the only enqueuer). The worker posts the
-    input type (default practice) under the input tag (default practice), id 0, then a summary with id
-    -1, with NotificationManager.notify itself; it never calls tjt.s or tjt.t, so it does not pass the
-    common display. lfo.e builds a PRACTICE payload and posts it under tag practice (read in smali); the
-    id is jadx''s 0 (inferred: register not resolved); it re-arms an alarm at +86,400,000 ms. lfo.e has
-    2 callers (kfo, k7o); the PRACTICE_ALARM route was not closed in smali. This fits EV-0080 and EV-0085.
-    ContinuousResurrectionWorker''s branch x89 :pswitch_6 makes 0 calls to AlarmManager, NotificationManager,
-    WorkManager or tjt; it writes an Instant and a string to a per-user store. Not read: ojt (remove_and_resend),
-    tjt.q, the channels, the store readers.'
+    the tapped payload''s own type (aht.a). The button is added by tjt.b, which tjt.t (the common display,
+    tjt.smali:7400), lfo.e (the local practice reminder, lfo.smali:732), DelayedReminderWorker and jx3
+    call, so "Remind me later" can also follow the phone''s own practice reminder. PRACTICE_REMIND_ME_LATER
+    is used once (tjt.b): its backend id becomes the notification_type extra of the NotificationIntentServiceProxy
+    wrapper around that intent (via rpp.p, f0n.H, dyr.e), not the type of any notification the code builds
+    itself; what the proxy does with that extra was not read, and a payload naming the kind would take
+    the common path like any type string. On REMIND_LATER, NotificationIntentService enqueues DelayedReminderWorker
+    with Duration.ofHours(1) (the only enqueuer). The worker posts the input type (default practice) under
+    the input tag (default practice), id 0, then a summary with id -1, with NotificationManager.notify
+    itself; it never calls tjt.s or tjt.t, so it does not pass djt: it builds with the display''s own
+    builder tjt.m and summary builder tjt.o (and tjt.q, tjt.b). lfo.e builds a PRACTICE payload and posts
+    it under tag practice (read in smali); the id is jadx''s 0 (inferred: register not resolved); it re-arms
+    an alarm at +86,400,000 ms. lfo.e has 2 callers (kfo, k7o); the PRACTICE_ALARM route was not closed
+    in smali. This fits EV-0080 and EV-0085. ContinuousResurrectionWorker''s branch x89 :pswitch_6 makes
+    no direct call to AlarmManager, NotificationManager, WorkManager or tjt; it writes an Instant and
+    a string to a per-user store; the obfuscated helpers it calls (kue0.I, uxl.b, hkk.V, lql.l, pno.e,
+    vno.c) were not followed. The remove-and-resend branch (ojt) was read at the P8 gate: EV-0358. Not
+    read: tjt.q, the channels, the store readers, the defaults'' constants of the worker.
+
+    Amended at the P8 gate (2026-12-25): "does not pass the common display" narrowed to djt (the worker
+    uses tjt.m and tjt.o); "the type of any posted notification" narrowed to what the code builds itself,
+    with the proxy and the payload path left open; the four callers of the button''s adder added; "0 calls"
+    narrowed to direct calls; ojt now in EV-0358.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/posters-checked-4-local-reposts.md
@@ -1131,18 +1322,24 @@ evidence:
     q083-read2-20261216 and q087-reconnect-20261225, read with scripts/harvest-events.py and counted from
     its DELIVERY lines by the chief on 2026-12-25
   summary: 'A count, not a new observation: the type of every delivery that ONE Android install (a trial
-    user who did one lesson on 2026-12-02 and one open without a lesson on 2026-12-15) received from Duolingo''s
-    server in the seven reads of real sends, 223 deliveries in all (16, 53, 64, 7, 3, 14 and 66 by run,
+    user who did one lesson on 2026-12-02 and one open without a lesson on 2026-12-15) received through
+    Firebase in the seven reads of real sends (the hook sees Firebase''s hand-over, not the sender; that
+    Duolingo''s server sent them is inferred), 223 deliveries in all (16, 53, 64, 7, 3, 14 and 66 by run,
     the same runs and totals as EV-0340). By type over all seven: practice 179, streak_saver 13, passive_aggressive
     12, remove_and_resend_silent 12, silent_tracking_push 5, year_in_review 2. So six type strings were
     received. Four are among the 65 kinds the build names (practice, streak_saver, passive_aggressive,
-    remove_and_resend_silent; the list of kinds is EV-0069) and two are not in the build (year_in_review,
-    silent_tracking_push). None of the build''s other 61 kinds is the type of any of the 223 deliveries.
-    A delivery is one message handed over by Firebase, so a push received six times counts six. Limits:
-    one install of one user who stayed away, so nothing here bears on what a user who practices, has friends,
-    or pays is sent; what was received, not what was sent; a message whose lifetime is shorter than a
-    gap between reads can have expired unseen; the offline runs that delivered payloads of our own are
-    not in these seven; the reader replaces ids and the count reads its printed lines.'
+    remove_and_resend_silent; the list of kinds is EV-0069) and two are not values of the build''s NotificationType
+    enum (year_in_review, which the build holds as a string at 8 other sites, and silent_tracking_push,
+    which it holds nowhere; EV-0358). None of the build''s other 61 kinds is the type of any of the 223
+    deliveries. A delivery is one message handed over by Firebase, so a push received six times counts
+    six. Limits: one install of one user who stayed away, so nothing here bears on what a user who practices,
+    has friends, or pays is sent; what was received, not what was sent; a message whose lifetime is shorter
+    than a gap between reads can have expired unseen; the offline runs that delivered payloads of our
+    own are not in these seven; the reader replaces ids and the count reads its printed lines.
+
+    Amended at the P8 gate (2026-12-25): "received from Duolingo''s server" became "received through Firebase"
+    with the sender inferred; "two are not in the build" became "not values of the NotificationType enum"
+    (year_in_review occurs at 8 sites, EV-0358).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/types-over-seven-reads.txt
@@ -1156,22 +1353,34 @@ evidence:
   source: p730.M and its 3 calls in p730.m; ko10 0xd; ujt; p220 apply pswitch_8; ln20 sswitch_8; am20;
     kow i/k; es20; fs20; oi20 0x13; tjt.r; qqc.a; jer.m; grc.c; arc; aqa 9/0xa; wqc; maps ds20 gs20 rqc
     brc pqc; public.xml, strings.xml, plurals.xml; apktool tree smali-20261225 of base.apk 6.106.7 (2508)
-  summary: 'Read in smali. Screen (hs20): title Early Bird Chest / Night Owl Chest, pill {num}h, body
-    by one stored flag per type (has_set_early_bird_notifications / has_set_night_owl_notifications):
-    false -> ''Your chest unlocks in {num} hours, and must be claimed before midnight [night owl: before
-    noon tomorrow]. Turn on reminders so you don''t miss it!'' with primary ''Turn on reminders'' (CONFIRMED)
-    and secondary ''Continue without reminders'' (DECLINED); true -> ''... Claim it in the shop before
-    midnight! [noon tomorrow!]'' and one CONTINUE. The push switch does not pick the variant. Both answers
-    write pushEarlyBird/pushNightOwl (EV-0344) and set the has_set key true (grc.c -> arc -> aqa 9/0xa),
-    so the opt-in is not built again after a decline. Chest unlock (qqc.a): early bird 18:00 same day,
-    night owl 06:00 next day. p730.M: needs y2u.c >= 12; early bird if 6<=hour<=11, night owl if 18<=hour<=23,
-    and that type''s stored shown date before the session-end date; redirect = flag false AND areNotificationsEnabled
-    false. With redirect, CONFIRMED still writes the switch, then starts android.settings.APP_NOTIFICATION_SETTINGS
-    (fallback APPLICATION_DETAILS_SETTINGS) and ends the session-end flow. M builds the slide but passes
-    it only to a coroutine that records the shown date (grc.e, inferred); it adds it to no list; 5 constructions
-    in the tree (a2y debug 4, p730 1): no production path that queues the screen was found. Inferred:
-    what y2u.c counts, button-to-view binding. Not read: ntb0.b route, EarlyBirdType, dj1, the ZonedDateTime
-    source. Read in the code of one build; no device run.'
+  summary: 'Read in smali. Screen (hs20; its copy loaded by p220 and ln20, EV-0359): title Early Bird
+    Chest / Night Owl Chest, pill {num}h, body by one stored flag per type (has_set_early_bird_notifications
+    / has_set_night_owl_notifications): false -> ''Your chest unlocks in {num} hours, and must be claimed
+    before midnight [night owl: before noon tomorrow]. Turn on reminders so you don''t miss it!'' with
+    the button labels ''Turn on reminders'' and ''Continue without reminders'' and the handlers for CONFIRMED
+    and DECLINED (which label calls which handler is inferred); true -> ''... Claim it in the shop before
+    midnight! [noon tomorrow!]'' and one CONTINUE. The resource also has a one-hour case and bolds the
+    count. The push switch does not pick the variant. Both answers set pushEarlyBird/pushNightOwl in a
+    user-options change handed to a write not read (EV-0344) and set the has_set key true (grc.c -> arc
+    -> aqa 9/0xa), so, in the production code read, the opt-in body is not built again for that type once
+    either answer is given; a debug menu (com/duolingo/debug/u0, iqa) can set the key either way (EV-0359);
+    where the key is stored and whether it survives a reinstall was not read. Chest unlock (qqc.a): early
+    bird 18:00 the same day, night owl 06:00 the next day, in the zone of the app''s clock (sv7.f(); in
+    wv7 the system default zone; which clock is bound was not read); the hours come from EarlyBirdType
+    (6 and 18, EV-0359). p730.M: needs y2u.c >= 12; early bird if 6<=hour<=11, night owl if 18<=hour<=23,
+    the hour being that of a time passed to M (by our reading the session''s end), and that type''s stored
+    shown date before that date; redirect = flag false AND areNotificationsEnabled false. With redirect,
+    CONFIRMED still sets the switch, then starts android.settings.APP_NOTIFICATION_SETTINGS (fallback
+    APPLICATION_DETAILS_SETTINGS) and ends the session-end flow. M builds the slide but passes it only
+    to a coroutine that records the shown date (grc.e, inferred); it adds it to no list; 5 constructions
+    in the tree (a2y debug 4, p730 1): no production path that queues the screen was found in what was
+    read (who is shown the screen is not known). Inferred: what y2u.c counts, button-to-view binding.
+    Not read: ntb0.b route, dj1 (names the slide''s class in a registration), v8 (reads the slide''s fields),
+    the ZonedDateTime source. Read in the code of one build; no device run.
+
+    Amended at the P8 gate (2026-12-25): "not built again after a decline" scoped to the production code,
+    with the debug reset; the unlock times given their zone; EarlyBirdType read (dropped from Not read);
+    v8 added to Not read; the label-to-handler tie and "writes" narrowed; the copy''s loaders named (EV-0359).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/gaps-checked-1-earlybird-screen.md
@@ -1179,21 +1388,29 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0354
   kind: apk-static
-  title: 'Android 6.106.7: lt30 (holds a CalendarEventRequestBuilder) is held by a040, a settings view
-    model; streak_saver_alarm_toggle is tracking (smali)'
+  title: 'Android 6.106.7: lt30 (builds calendar requests for rb4 -> he4.c) is held by a040, read as a
+    settings view model; streak_saver_alarm_toggle is tracking (smali)'
   collected: '2026-12-25'
   source: a040 fields and argument_screen; lt30 fields and d; mz30 182-233; ht30 48; rg counts; apktool
     tree smali-20261225 of base.apk 6.106.7 (2508)
-  summary: 'Read in smali: a040 holds lt30 (field d), ExperimentsRepository, i740 (field k) and a SettingsNotificationsScreen
-    (field n) and reads argument_screen. lt30 holds Context, a clock, a CalendarEventRequestBuilder and
-    a mutex; lt30.d(boolean) takes the mutex and calls lt30.e (not read). In mz30 one branch calls i740.d(''streak_saver_alarm_toggle'',
-    value, map, SettingsChangeSource.SETTINGS); another case calls lt30.d(value): the string is a tracked
-    settings-change name, not an argument of lt30. Counts: Llt30;->d( 2 sites (mz30, ht30); the string
-    1 site (mz30); CalendarContract|content://com.android.calendar|ACTION_INSERT in lt30.smali 0. Inferred
-    from type names only: a040 is a notifications-settings screen with a streak-saver alarm toggle, and
-    lt30 writes a calendar event. Not identified: the screen class, its copy, how it is reached, whether
-    it is Q-092''s calendar promotion. Not re-read: sg4, rk3, c10. Read in the code of one build; no device
-    run.'
+  summary: 'Read in smali: a040 holds he4 (field c, the calendar event class), lt30 (field d), ExperimentsRepository,
+    i740 (field k) and a SettingsNotificationsScreen (field n) and reads argument_screen. lt30 holds a
+    Context, vb4, a clock (sv7), a CalendarEventRequestBuilder, tg4 (the promotion''s own time helper),
+    w9s, bjb0, a Long and zh60 (read as a mutex); lt30.d(boolean) takes the mutex and calls lt30.e, which
+    builds a request with buildEventRequest and hands it to rb4, the same requester the promotion uses,
+    which calls he4.c (read at the P8 gate, EV-0360). What lt30''s request does (an insert, an update
+    or a removal) was not read. In mz30 one branch calls i740.d(''streak_saver_alarm_toggle'', value,
+    map, SettingsChangeSource.SETTINGS); another case calls lt30.d(value): the string is a tracked settings-change
+    name, not an argument of lt30. Counts: Llt30;->d( has one caller outside lt30, mz30:233 (the other
+    site, ht30, is lt30.d''s own continuation); the string 1 site (mz30); CalendarContract|content://com.android.calendar|ACTION_INSERT
+    in lt30.smali 0 (the provider is reached through he4, not from lt30). Inferred from type names only:
+    a040 is a notifications-settings screen with a streak-saver alarm toggle. Not identified: the screen
+    class, its copy, how it is reached, whether it is Q-092''s calendar promotion. Not re-read: sg4, rk3,
+    c10. Read in the code of one build; no device run.
+
+    Amended at the P8 gate (2026-12-25): a040''s field he4 added; lt30''s fields completed; the writer
+    link read in smali (lt30.e -> rb4 -> he4.c, EV-0360) instead of "inferred from type names"; lt30.d''s
+    callers corrected to one (ht30 is its continuation); title narrowed.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q091/gaps-checked-2-calendar-second-writer.md
@@ -1211,21 +1428,31 @@ evidence:
     trial users; q084e, the project''s one web test account), online and headless from 23:05:21 EST on
     12-24 to the frozen read at 22:14:24 EST on 12-25 (23 h 9 min 3 s). Each profile''s events file (scripts/webpush-events.py,
     ids replaced) held only Chrome''s stored log, handed over again after each of 7 watch starts: onb1
-    msg-9070 (22:03:36Z on 12-14), msg-9243 (22:33:37Z on 12-14, a second delivery of that push, retry_count
-    1) and msg-9084 (22:03:37Z on 12-15); q024b msg-8856 (22:34:42Z on 12-15); q084e msg-8849 (02:43:50Z
-    on 12-15), each 7 times. No pushMessaging or notifications line was stamped after 2026-12-15T22:35:07.801Z.
+    msg-9070 (22:03:36Z on 12-14), msg-9243 (22:33:37Z on 12-14, a second delivery of that push; its retry_count
+    of 1 is in the earlier entry of that delivery, EV-0290: the frozen file lists the key retry_count,
+    not its value) and msg-9084 (22:03:37Z on 12-15); q024b msg-8856 (22:34:42Z on 12-15); q084e msg-8849
+    (02:43:50Z on 12-15), each 7 times. No pushMessaging or notifications line was stamped after 2026-12-15T22:35:07.801Z.
     One unexplained ''response 200'' line (q024b, 04:05:28Z on 12-25) was not a push event. The watchers
     were restarted six times for all three (00:34:19, 02:55:04, 04:55:39, 13:25:29, 13:37:32, 17:11:34
     EST), each restart after a browser-gone that matched a pmset sleep or dark-wake entry to within 5
-    s. By pmset (domain Sleep, Wake, DarkWake) on 12-25: sleeps and dark wakes to the full wake at 11:49:01,
-    dark wakes 13:25:22 to 13:26:22 and 13:36:33 to 13:42:31, full wake 13:42:31 to 17:11:26, dark wake
-    17:11:26 to 19:39:42, full wake 19:39:42 to the listing''s end at 22:14:52. At onb1''s expected second
-    17:03:35 the Mac was fully awake and on AC (heartbeat AC from 16:35:21), its push connection CONNECTED
-    at 17:00:30; nothing came. q024b''s expected second 17:34:40, and onb1''s retry time of day 17:33:37,
-    fell inside the dark wake; the heartbeat, the gcm reads and the watcher restart of 17:11:34 kept running
+    s. By pmset (domain Sleep, Wake, DarkWake; the listing runs from 23:00 EST on 12-24 to 22:14:52 EST
+    on 12-25), the watch''s 23 h 9 min 3 s split into seven full wakes, 10 h 44 min 10 s in all: (1) from
+    the watch''s start at 23:05:21 to an idle sleep at 00:33:54 (the listing holds no state line before
+    that idle sleep; the heartbeat read AC to 00:28:56 and battery after it); (2) 00:47:09 to 01:30:12
+    (on battery, ended by a clamshell sleep); (3) 03:01:37 to 03:44:02 (on battery, ended by a clamshell
+    sleep); (4) 11:49:01 to 13:25:22; (5) 13:26:22 to 13:36:33; (6) 13:42:31 to 17:11:26; (7) 19:39:42
+    to the frozen read at 22:14:24. The rest was 61 sleep entries from 00:33:54 to 11:49:01 (9 h 45 min
+    7 s in all) and 61 dark wakes (2 h 39 min 46 s in all): 58 at night, from 00:34:18 to 11:46:50, each
+    of 2 to 11 s (27 woken by wifibt, 5 to 11 s each; 31 by the clock, rtc, 2 to 6 s each; 4 min 32 s
+    together), and three on AC, each entered from an idle sleep: 13:25:22 to 13:26:22, 13:36:33 to 13:42:31,
+    and 17:11:26 to 19:39:42 (2 h 28 min 16 s). At onb1''s expected second 17:03:35 the Mac was fully
+    awake and on AC (heartbeat AC from 16:35:21), its push connection CONNECTED at 17:00:30; nothing came.
+    q024b''s expected second 17:34:40, and onb1''s retry time of day 17:33:37, fell inside the dark wake
+    of 17:11:26 to 19:39:42; the heartbeat, the gcm reads and the watcher restart of 17:11:34 kept running
     through it, which does not show an awake Mac; nothing came then or after. Through the account''s window
-    20:28:00 to 21:44:00 EST (the span of its mails'' times of day, EV-0312) the Mac was fully awake,
-    on AC in all 76 heartbeat lines (no gap over 90 s), all 24 gcm lines CONNECTED with https://www.duolingo.com
+    20:28:00 to 21:44:00 EST (the span of the times of day of its mails 3 to 7, the mails after its sign-up,
+    20:28:55 to 21:43:49; its two sign-up mails are dated 22:49 EST, outside it; EV-0312) the Mac was
+    fully awake, on AC in all 76 heartbeat lines (no gap over 90 s), all 24 gcm lines CONNECTED with https://www.duolingo.com
     registered; nothing came to 22:14:24. Chrome''s check-in: last 11:05 PM (23:05) on Thu 12-24, next
     11:05 PM on Sat 12-26, not overdue. Other frozen files: events-chrome-profile-*.txt, rig-to-read.log,
     heartbeat-to-read.log, heartbeat-windows.txt (recomputed), pmset-sleep-wake.txt, watch-log-to-read.txt
@@ -1233,7 +1460,13 @@ evidence:
     server may no longer hold or target the three subscriptions, or a push with a short lifetime sent
     during a sleep or dark wake would leave the same silence); pushes at other times of day or of other
     kinds during the sleeps and dark wakes; that the day-12 sends keep the earlier times of day; anything
-    on the screen; whether any page of the site was loaded.'
+    on the screen; whether any page of the site was loaded.
+
+    Amended at the P8 gate (2026-12-25): the pmset sentence now lists all seven full wakes (it left out
+    00:47:09 to 01:30:12 and 03:01:37 to 03:44:02, and named the first and the 13:26:22 wake only by implication),
+    with the sleeps and the 61 dark wakes counted and summed from pmset-sleep-wake.txt; the account''s
+    window is named as the span of its mails 3 to 7 (the sign-up mails lie outside it); msg-9243''s retry_count
+    of 1 is attributed to EV-0290, since the frozen file holds the key and not its value.'
   platform: web
   app_version: Chrome 159.0.8154.113
   artifact: workspace/web/q084/read-20261225-2225/watch-events-summary.txt
@@ -1256,8 +1489,8 @@ evidence:
   collected_by: claim-auditor
 - id: EV-0356
   kind: email
-  title: 'Test inbox, seven pulls 16:49Z 12-25 to 03:07Z 12-26: 0 new each, no mail after mail 7; held
-    count 3 to 2 across mail 5''s retentionDate 01:43:51Z'
+  title: 'Test inbox, 7 pulls 16:49Z 12-25 to 03:07Z 12-26: 0 new each, none held after mail 7 (domain
+    off the service''s list); held 3 to 2 across mail 5''s retentionDate'
   collected: '2026-12-25'
   source: workspace/mail/q084/pulls.log frozen by the chief into workspace/web/q084/read-20261225-2225/pulls-to-read.log;
     mail 5's createdAt and retentionDate from read-20261224/check-excerpt-B.txt; checked by the claim
@@ -1273,14 +1506,20 @@ evidence:
     the message which left is mail 5 is inferred: a pull counts messages and does not name them, and mail
     5 has the earliest retentionDate of the three held (mail 6 2026-12-27T01:28:56Z, mail 7 2026-12-28T02:43:50Z).
     With the 7-day retention (EV-0313), a mail the service took in after mail 7 (createdAt 02:43:49Z on
-    12-21) would still have been held at these pulls; none was, to 03:07:10Z on 12-26 (22:07:10 EST on
-    12-25), 5 d 0 h 23 min 21 s after mail 7. That covers the rest of the evening of 12-20 EST, the evenings
-    of 12-21 to 12-24 EST and the account''s window of 20:28 to 21:44 EST on 12-25 (which ends 23 min
-    10 s before the last pull). The service took in mails 5 to 7 (12-19 to 12-21) after the domain was
-    last seen on its list (01:34:28Z on 12-17). Cannot show: whether any mail was sent; whether the service
-    still took in mail for the address after 02:43:49Z on 12-21; when a mail arrived (a pull counts messages);
-    which message left between 01:37:02Z and 03:07:10Z; that deletion happens exactly at retentionDate;
-    mails refused or filtered before the inbox; anything after 03:07:10Z on 12-26.'
+    12-21) would still have been held at these pulls; none was found held, to 03:07:10Z on 12-26 (22:07:10
+    EST on 12-25), 5 d 0 h 23 min 21 s after mail 7. That covers the rest of the evening of 12-20 EST,
+    the evenings of 12-21 to 12-24 EST and the account''s window of 20:28 to 21:44 EST on 12-25 (which
+    ends 23 min 10 s before the last pull). The service took in mails 5 to 7 (12-19 to 12-21) after the
+    domain was last seen on its list (01:34:28Z on 12-17). Because the domain is off the service''s list,
+    a later pull that finds a mail would show one, and an empty pull would not show that none was sent.
+    Cannot show: whether any mail was sent; whether the service still took in mail for the address after
+    02:43:49Z on 12-21; when a mail arrived (a pull counts messages); which message left between 01:37:02Z
+    and 03:07:10Z; that deletion happens exactly at retentionDate; mails refused or filtered before the
+    inbox; anything after 03:07:10Z on 12-26.
+
+    Amended at the P8 gate (2026-12-25): the title said "no mail after mail 7" and now says no mail was
+    held after it, with the domain off the service''s list; the summary says "found held" and that an
+    empty later pull would not show that none was sent.'
   platform: web
   artifact: workspace/web/q084/read-20261225-2225/pulls-to-read.log
   sha256: ca43ced97651f37184eae4fb185a590ce37ac6ed7b403657d3c1a0ed826461de
@@ -1369,3 +1608,166 @@ evidence:
 
     '
   collected_by: claim-auditor
+- id: EV-0358
+  kind: apk-static
+  title: 'Android 6.106.7 (gate read): remove_and_resend_silent re-posts a shown notification; a should_drop
+    payload never reaches djt; 3 kinds by string; FCM display'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): tjt.s (4291-4321), tjt.h, tjt.t (4934,
+    5038, 6017, 7425, 7664), tjt.u, ojt.invokeSuspend case 0, aht, l1n.w, fjt, TriggeredNotificationWifiWorker,
+    eht, NotificationSetting, FirebaseMessagingService, qma.i, r3s.i, StreakAlarmReceiver, NotificationIntentService
+    (follow block), djt, og5, crd'
+  summary: 'Read in smali of one build at the P8 gate; no device run. (1) The push handler tjt.s compares
+    the payload''s type string with "remove_and_resend_silent" (tjt.smali:4303); if equal it builds ojt
+    with the parsed payload and case byte 0, runs it, calls tjt.u (which tracks a RECEIVED event and posts
+    nothing) and returns, so tjt.t and the common display (djt) are not reached for that kind. ojt case
+    0 (ojt.smali:3111 to the method''s end) takes the payload''s string field w (printed as notificationId,
+    label by order), looks among the app''s shown notifications (getActiveNotifications) for one whose
+    extra extra_notification_id equals it, logs "No resendable notification ... skipping" if none, and
+    otherwise rebuilds that shown notification from its own channel id, extras (title, text) and content
+    views, cancels it and posts the rebuild under its tag and id (ojt.smali:4678, 4692). So the branch
+    re-posts a notification already shown; it builds nothing from the payload''s words and adds no first
+    poster of any kind. (2) The enum constants of comeback_boost, energy_full, health_full, nyp_live_activity
+    and remove_and_resend_silent have 0 references outside the enum''s class; three occur by type string:
+    remove_and_resend_silent in tjt.s, comeback_boost in eht''s debug samples (eht.smali:1148), energy_full
+    as a value of the notification settings'' enum NotificationSetting (NotificationSetting.smali:96);
+    health_full and nyp_live_activity only in the enum''s class. (3) TriggeredNotificationWifiWorker''s
+    static payload is {type: practice, should_drop_notification: "true", notification_show_trigger: WIFI},
+    passed unchanged to tjt.s. l1n.w parses the flag into aht.Y (G()); tjt.h returns true when G() is
+    true and the payload is not locally resent (V()); tjt.s passes that as tjt.t''s 5th argument p5, which
+    tjt.t never rewrites before line 6212. tjt.t tests if-nez p5, :cond_53 at 4934, at 5038 (the case
+    of PRACTICE and RESURRECTION) and at 6017, after the switch''s join; :cond_53 is return-void (7664).
+    No jump, switch entry or catch lands between 6017 and the construction of djt (7425), so by the smali
+    the common display returns before it builds a notification for ANY payload marked should_drop_notification
+    and not locally resent, the Wi-Fi worker''s included. (4) eht''s debug sample list holds payloads
+    whose type is each of 12 kinds: comeback_boost, follow, kudos_offer, kudos_receive, passed, passive_aggressive,
+    practice, prefetch, preload, resurrection, streak_freeze_used, streak_saver. (5) Firebase Messaging''s
+    own display: for a message with a notification block (gcm.n.e), FirebaseMessagingService builds qma
+    and calls qma.i (FirebaseMessagingService.smali:425), which posts from the gcm.n.* keys (qma.smali:6094)
+    and, when it posts, skips the app''s handler, so such a post carries no app type. (6) The three items
+    left unread by the second reader: the streak alarm posts under tag "streak_alarm" (StreakAlarmReceiver.smali:778),
+    not one of the 65 kinds, on one of three channels streak_alarm_silent_v1, streak_alarm_gentle_v1,
+    streak_alarm_v2; the follow block of NotificationIntentService (actions FOLLOW_BACK, FOLLOW_CONTACT)
+    posts a confirmation, string success_follow, on channel FOLLOWERS under the tapped notification''s
+    tag and id from the extras (notify at 832), a second post in answer to a tap; the re-post branch is
+    (1). (7) year_in_review occurs as a string at 8 sites and is not a value of NotificationType; silent_tracking_push
+    occurs nowhere. Limits: tjt.t between 5155 and 6017 and its other cases, what gra0.a passes as p5,
+    the debug router''s gate, the callers dkt.b and yg90.a of cjt.a, the meaning of aht.m, whether other
+    sites build ojt case 0, when qma.i declines to post, native and reflective code, split APKs. What
+    the server sends is not in the build.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/gate-checked-1-posters.md
+  sha256: 7c8cef2b0838ee2741376c3a8a422c8b2046256f2ae9ce06a667be06bf768f86
+  collected_by: amender-a
+- id: EV-0359
+  kind: apk-static
+  title: 'Android 6.106.7 (gate read): chest-reminder copy loaded by p220/ln20; shop strings quoted; 7
+    removal paths of the used-freeze flag; EarlyBirdType hours'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 and jadx-rebuilt/resources/res/values (strings.xml, plurals.xml,
+    public.xml) of base.apk 6.106.7 (2508): p220 :pswitch_8, ln20, es20, hs20, kq70.b/j/q, EarlyBirdType.<clinit>,
+    ds20, qqc.a, wv7.f, grc.c callers (jer, iqa), dj1, v8, z2f, feed/c'
+  summary: 'Read in smali and the decoded resources of one build at the P8 gate; no device run. (1) The
+    chest-reminder screen''s copy is loaded outside its fragment: p220 (case :pswitch_8, which reads the
+    screen''s view model hs20) loads early_bird_chest, night_owl_chest, early_bird_se_pill and the four
+    bodies early_bird_se_body(_opt_in), night_owl_se_body(_opt_in); ln20 (a case on hs20) loads turn_on_reminders
+    and continue_without_reminders as the pager''s two button labels and registers two es20 handlers,
+    whose cases call hs20.i with DECLINED, CONFIRMED or CONTINUE; which label goes with which handler
+    was not resolved (the tie is inferred). Words: "Early Bird Chest", "Night Owl Chest", "Turn on reminders",
+    "Continue without reminders"; early_bird_se_body_opt_in "Your chest unlocks in {num} hours, and must
+    be claimed before midnight. Turn on reminders so you don''t miss it!" (night owl: "before noon tomorrow");
+    early_bird_se_body "... Claim it in the shop before midnight!" (night owl: "before noon tomorrow!").
+    (2) The shop strings, in strings.xml: early_bird_shop_locked "Do a lesson between 6:00am and noon
+    to unlock this chest."; early_bird_shop_waiting "Your reward chest unlocks in {time_remaining}.";
+    early_bird_shop_available "Your reward chest can be claimed until it expires at midnight."; night_owl_shop_locked
+    "Do a lesson between 6:00pm and midnight to unlock this chest."; night_owl_shop_available "Your reward
+    chest can be claimed until it expires at noon." (no night_owl_shop_waiting). They are loaded in df9
+    and ny0 (screen not read). No string says when the chest opens; the night owl shop string does not
+    say which day''s noon. (3) The used-freeze flag is removed on seven paths of kq70, each by brj.a:
+    in kq70.b when UserStreak.d(clock) is 0; when the count aq70.g is 5 or more; when it is 2 or more
+    and the streak is under the society freeze''s unlock streak; when UserStreak.e(clock) is true; when
+    the count is 2 or more; when the date of either of two stored instants of zw70 is today or yp7.d (after
+    an early-lifecycle experiment read) returns true; and in kq70.q, on dismiss (tracked target dismiss).
+    The home message is shown only past all of them (then aq70.a < aq70.f and aq70.e decide). kq70.j opens
+    StreakFreezeDialogFragment (FREEZE_USED_BANNER, FREEZE_USED_BOTTOM_SHEET) only when User.s() is under
+    2. (4) EarlyBirdType: EARLY_BIRD hour 6, NIGHT_OWL hour 18 (its byte field, read as the start hour
+    from its use); ds20 maps EARLY_BIRD to 1 and NIGHT_OWL to 2, and hs20 calls UserOptions.x (pushEarlyBird)
+    or A (pushNightOwl) on that switch. qqc.a''s unlock times are set in the zone sv7.f(); wv7.f() is
+    ZoneId.systemDefault(), and that wv7 is the bound clock was not read. (5) The has_set key is set by
+    grc.c from jer (the screen''s answer) and from the debug menu com/duolingo/debug/u0 (iqa), which sets
+    it from parseBoolean, true or false. (6) EarlyBirdReward is named by dj1 (a registration by class,
+    b0z.a, not followed) and read by v8 (the slide''s type and redirect fields, not followed), besides
+    p730, a2y and ko10. (7) The win-back code holds two drawer paths, /kudos/%d/drawer/v2 (z2f) and /kudos/%d/drawer
+    (feed/c); which feeds the sheet was not traced. The chess-nudge record (vsy/xsy) is also used by mky,
+    ory, pgs, ivw and e5w, not read. Limits: ntb0.b (where the user write goes), the meanings of the obfuscated
+    counters (names only), df9''s screen, dj1, v8; what the server sends or who is shown a screen is not
+    in the build.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/gate-checked-2-inapp.md
+  sha256: df9f701b87a633d5687b581474fe4dcb7f810adf7562b89b6b914309f2391a86
+  collected_by: amender-a
+- id: EV-0360
+  kind: apk-static
+  title: 'Android 6.106.7 (gate read): lt30 hands a built request to rb4 -> he4.c; the slide third ref
+    m0s (debug list); show count written only on the Plus video path'
+  collected: '2026-12-25'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): lt30 (fields, d, e 488-612, 902), ht30,
+    mz30:233, rb4:211/1196, kg4:243, a040, mw2:540, i730:300-309, m0s:411-439, bf4.b 546-589, hcw:237-264/436-440,
+    kx6:~440-467, data/ads/promotions/c5.a, cf4, sv7 implementers, chc, muo, tdu, mf4, tg4.b, ug4, gj:2180-2188'
+  summary: 'Read in smali of one build at the P8 gate; no device run. (1) lt30 holds a Context, vb4, a
+    clock (sv7), a CalendarEventRequestBuilder, tg4 (the promotion''s own time helper), w9s, bjb0, a Long
+    and zh60 (read as the mutex). lt30.d has one caller outside itself, mz30:233 (its other site, ht30,
+    is lt30.d''s own continuation). lt30.e builds a calendar event request (buildEventRequest, lt30.smali:598;
+    a second by buildEventRequest$default, 902) and hands it to rb4 (612), the same requester class the
+    promotion''s kg4 uses (kg4.smali:243), and rb4 calls he4.c (rb4.smali:1196); a040 holds he4 (field
+    c) as well as lt30 (field d). What lt30''s request does (an insert, an update or a removal) and which
+    screen drives it were not read. (2) The promotion''s slide is referred to in three places: mw2:540,
+    i730:309 and m0s:423. m0s builds a list of named entries ("Friends quest reward", "arWAU Live Prize
+    Reward", "Calendar Event Promotion", "Year in Review 2026 notification opt-in", "debug-story"), read
+    as a debug screen chooser (inferred from the names; its callers not followed). In i730 PostAdDetPromo
+    is chosen first when its condition holds, and the calendar slide only otherwise. (3) The stored show
+    count and last show''s time (cf4) are advanced only by bf4.b (count + 1, now), whose one caller is
+    case 3 of hcw, which kx6 starts when the Plus super-promo video''s origin is INTERSTITIAL_CALENDAR_PROMO
+    (c5.a); the calendar slide''s own classes do not write them, so a slide shown through mw2 does not
+    advance the count, by the code read. Their readers (bf4.a into the decision request, df4, ey3''s decoder)
+    compare neither with a constant. (4) sv7 has three implementers (twh, wv7, yh90); which is bound was
+    not read. (5) The decision route /plus-promotions/ml-predictions/centralized-decision is the value
+    of an obfuscated annotation (Ltdu;, used by 53 classes) in chc and muo; the HTTP verb is not named
+    in the bytecode (POST is inferred from the annotation''s other uses); the keys isEligibleForCalendarPromo,
+    lifetimeShowCount, hoursSinceLastShow, streakLength are those of CalendarPromoMadEligibilityData (mf4).
+    (6) The picker''s default (tg4.b) is taken in the clock''s time zone (sv7.d()). (7) ug4 holds eleven
+    calendar_* event names, calendar_promo_shown and calendar_promo_tap among them. (8) gj case 5 calls
+    he4.c with yc4(127, null, null, null), whose effect was not read. Limits: the session-end arbitration
+    among providers, he4.c''s branches, m0s''s gate, the server''s decision; who is shown the slide is
+    not in the build.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/gate-checked-3-calendar.md
+  sha256: 50733e078f03cda2ce2347f9f8f23ec3c3a137b457c4f440fd25f28c15d475cb
+  collected_by: amender-a
+- id: EV-0361
+  kind: apk-static
+  title: 'Android 6.106.7: OkHttp 5.4.0 writes User-Agent okhttp/5.4.0 on a request that sets none (BridgeInterceptor);
+    which client sent a request not shown'
+  collected: '2026-12-26'
+  source: 'smali tree smali-20261225 of base.apk 6.106.7 (2508): okhttp3/internal/http/BridgeInterceptor.intercept
+    (103-282), okhttp3/internal/_UtilCommonKt (USER_AGENT), okhttp3/OkHttp (VERSION), okhttp3/internal/_InternalVersionKt,
+    okhttp3/internal/connection/RealRoutePlanner:173'
+  summary: 'Read in smali of one build at the P8 gate; no device run. In OkHttp''s BridgeInterceptor.intercept
+    (smali_classes3/okhttp3/internal/http/BridgeInterceptor.smali:103-282) the incoming request is read
+    with Request.header("User-Agent"); if it is null (if-nez v0, :cond_7 at 271) the builder gets User-Agent
+    "okhttp/5.4.0" (const-string at 273), and a User-Agent the request already carries is kept. The value
+    is the inlined constant okhttp3/internal/_UtilCommonKt.USER_AGENT = "okhttp/5.4.0"; OkHttp.VERSION
+    and _InternalVersionKt.CONST_VERSION are "5.4.0", so the bundled OkHttp is 5.4.0; RealRoutePlanner:173
+    puts the same header on a proxy tunnel request. So a request seen with User-Agent okhttp/5.4.0 came
+    through an OkHttp client of the build whose own code set no User-Agent. Limits: this does not show
+    WHICH of the app''s clients (or which library''s) sent a given request; whether the app''s own interceptors
+    set their own User-Agent on its main client was not read; other HTTP stacks (WebView, Cronet, Firebase''s
+    transport) were not read.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q091/gate-checked-4-okhttp-agent.md
+  sha256: eccce0553a89bb47f8b3887559ea4442ac50aff941248901fa0147a5a1f71046
+  collected_by: amender-a

@@ -326,20 +326,26 @@ evidence:
     written before the run. Part 2, three clock moves by the stepper (+3 h 51 min to the check after the
     first midnight, on to 22:00, on to the check after the second midnight). The icon: a frozen alias
     at 01:59 on 12-04, a streak-saver alias at 22:00, an inactive alias (InactiveChicken) at 01:33 on
-    12-05. At each check the app rewrote only its icon record and its widget state. Not rewritten at any
-    stop: the saved streak states (end date 2026-12-02, last extended 2026-12-02), the saved day summaries
-    (one day, 2026-12-02, not frozen), the saved user (two freezes) and the last-active record (last_user_active_timestamp
-    2026-12-02 02:58:30, the first launch, in shared_prefs). In the icon record only the alias name changed;
-    its inactive counters read the same at all stops. The app''s own log, at each widget request, prints
-    the streak it works with: after the first midnight a current streak with end date 2026-12-03 and numStreakFreezes
-    1; after the second, end date 2026-12-04 and numStreakFreezes 0, previous streak null. So the phone
-    applies the freezes itself, one for each missed day, in a state that is in none of the files read,
-    while the saved user keeps two. The last-active time was 47 h 01 min old at the frozen check and 70
-    h 35 min at the inactive one. Part 1, snapshot loaded again: no Duolingo process; one payload of ours
-    (type practice, ADR 0005) handed to the app''s Firebase receiver started one; 25 seconds later last_user_active_timestamp
-    and its file''s write time were unchanged, and the one icon alarm (00:59:30 on 12-04) was the same;
-    the payload was not shown, as in EV-0238. The snapshot q058-day7-offline was loaded again before the
-    power-off; the moved clock never met the network.'
+    12-05. Of the files read, the app rewrote at each check its icon record and its widget state, and
+    at the check after the second midnight (01:33:31 on 12-05) also Firebase''s heartbeat record; nothing
+    else. Not rewritten at any stop: the saved streak states (end date 2026-12-02, last extended 2026-12-02),
+    the saved day summaries (one day, 2026-12-02, not frozen), the saved user (two freezes) and the last-active
+    record (last_user_active_timestamp 2026-12-02 02:58:30, the first launch, in shared_prefs). In the
+    icon record only the alias name changed; its inactive counters read the same at all stops. The app''s
+    own log, at each widget request, prints the streak it works with: after the first midnight a current
+    streak with end date 2026-12-03 and numStreakFreezes 1; after the second, end date 2026-12-04 and
+    numStreakFreezes 0, previous streak null. So the phone applies the freezes itself, one for each missed
+    day, in a state that is in none of the files read, while the saved user keeps two. The last-active
+    time was 47 h 01 min old at the frozen check and 70 h 35 min at the inactive one. Part 1, snapshot
+    loaded again: no Duolingo process; one payload of ours (type practice, ADR 0005) handed to the app''s
+    Firebase receiver started one; 25 seconds later last_user_active_timestamp and its file''s write time
+    were unchanged, and the one icon alarm (00:59:30 on 12-04) was the same; the payload was not shown,
+    as in EV-0238. The snapshot q058-day7-offline was loaded again before the power-off; the moved clock
+    never met the network.
+
+    Amended at the P8 gate (2026-12-25): "rewrote only its icon record and its widget state" left out
+    Firebase''s heartbeat record, rewritten at the check after the second midnight by the artifact''s
+    table (row 12-05 01:33:31).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/longitudinal/clock-runs/q048-fields-20261209/q048-notes.md
@@ -2780,9 +2786,10 @@ evidence:
     one open without a lesson at 03:11:36 on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on an emulator
     (duo-root, Android 13), on the real clock, times US Eastern (EST); the network on from 12:01:53 to
     12:16:53 on 2026-12-25 after 8 d 17 h 12 min 11 s offline (since 18:49:42 on 12-16, EV-0310), nothing
-    opened or tapped. How the CA was placed, as the run''s note of 12:00:51 in the watch log records (the
-    mount''s own output was not kept): the proxy''s CA was mounted over the system certificate store as
-    a tmpfs from 11:59:54 (126 files, seen from inside the app''s and Play services'' mount namespaces);
+    opened or tapped (by the run''s watch log and EV-0310, not this entry''s artifact). How the CA was
+    placed, as the run''s note of 12:00:51 in the watch log records (the watch log, not this entry''s
+    artifact; the mount''s own output was not kept): the proxy''s CA was mounted over the system certificate
+    store as a tmpfs from 11:59:54 (126 files, seen from inside the app''s and Play services'' mount namespaces);
     nothing was written to the system image; a global http_proxy pointed at mitmdump on the Mac, which
     opened the TLS of Duolingo''s domains only (duolingo.com, duolingo.cn, duolingo-cdn.com, port 443)
     and passed every other TLS connection through. In the handshake log, 96 of the 102 tunnels were passed
@@ -2801,7 +2808,8 @@ evidence:
     the notification-shown receipts name the second and the third as the posts'' image source, the widget
     timeline''s answer and a tracker event of 12-16 name the first) and every Google host (among them
     android.googleapis.com, 8 tunnels, and firebaseinstallations.googleapis.com, 5); 102 tunnels in all.
-    The pushes travel on Play services'' own connection and are not in the capture. This fits the code
+    No push is in the capture, and no mtalk host is among its 102 tunnels (every one on port 443); that
+    the pushes came on Play services'' own connection, outside the proxy, is inferred. This fits the code
     reading of EV-0227 (the release build trusts the system store, no pin found) for these three hosts
     and these two clients. It cannot show what other hosts, other builds or the iOS app do, nor anything
     that left the phone outside the proxy; the app was not opened, so the requests of the Home screen
@@ -2810,7 +2818,12 @@ evidence:
     the run''s note, its mount output not kept; "passed every other connection through unread" became
     the 96 of 102 tunnels passed through unread and the ten plain-HTTP requests of the system recorded
     in the clear; "the app uses for images" became what the handshake log shows (no process) and where
-    the image reading comes from (the capture''s bodies), counted on 2026-12-25 in the audit.'
+    the image reading comes from (the capture''s bodies), counted on 2026-12-25 in the audit.
+
+    Amended at the P8 gate (2026-12-25): "the pushes travel on Play services'' own connection" was stated
+    as a fact and is now inferred, beside what the capture shows (no push, no mtalk host, every tunnel
+    on 443); the network''s times and the CA''s placing are marked as the watch log''s, not this entry''s
+    artifact.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q087-reconnect-20261225.tls.jsonl
@@ -2829,9 +2842,10 @@ evidence:
     one open without a lesson at 03:11:36 on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on an emulator
     (duo-root, Android 13), on the real clock, times US Eastern (EST); the network on from 12:01:53 to
     12:16:53 on 2026-12-25 after 8 d 17 h 12 min 11 s offline (since 18:49:42 on 12-16, EV-0310), nothing
-    opened or tapped. Firebase handed over 66 messages, received from 12:01:56 to 12:01:59 (11 pushes,
-    each received six times with retry_count 0 to 5), and the app posted 11 of them, the copies with retry_count
-    0. Two paths, both on android-api-cf.duolingo.com: POST /users/{id}/notification-received/{type},
+    opened or tapped (by the run''s watch log and EV-0310, not this entry''s artifact). By the device''s
+    timeline (not this entry''s artifact), Firebase handed over 66 messages, received from 12:01:56 to
+    12:01:59 (11 pushes, each received six times with retry_count 0 to 5), and the app posted 11 of them,
+    the copies with retry_count 0. Two paths, both on android-api-cf.duolingo.com: POST /users/{id}/notification-received/{type},
     66 requests (practice 60, passive_aggressive 6), exactly one for each delivery when matched on the
     notification id and retry_count, none without a delivery; and POST /users/{id}/notification-shown/{type},
     11 requests (practice 10, passive_aggressive 1), exactly one for each posted copy and none for the
@@ -2846,23 +2860,31 @@ evidence:
     notification_asset_url and notification_asset_loaded. The five keys of the payload''s track object
     come back in every body. notification_dropped is false in the 11 posted copies and true in the 55
     repeats. Every answer was 200 with an empty body, in 34 to 89 ms; no retry and no second request for
-    any delivery. Delay from the delivery''s second on the phone (whole seconds) to the request: received
-    0.63 to 3.37 s, shown 0.07 to 1.04 s. Order: the received requests left in the order of the deliveries,
-    one at a time and never overlapping, each 9 to 141 ms after the previous one ended (median 21 ms);
-    the shown requests ran alongside, and 10 of the 11 left before the received request of their own delivery.
-    That the received POSTs go through one serial work queue is a reading of that order, not shown. The
-    device log agrees: TrackNotificationReceivedWorker ran to SUCCESS 66 times and TrackNotificationShownWorker
+    any delivery. Delay from the delivery''s second on the phone (whole seconds, by the device''s timeline,
+    not this entry''s artifact) to the request: received 0.63 to 3.37 s, shown 0.07 to 1.04 s. Order:
+    the received requests left in the order of the deliveries, one at a time and never overlapping, each
+    9 to 141 ms after the previous one ended (median 21 ms); the shown requests ran alongside, and 10
+    of the 11 left before the received request of their own delivery. That the received POSTs go through
+    one serial work queue is a reading of that order, not shown. By the device''s masked log (not this
+    entry''s artifact), which agrees, TrackNotificationReceivedWorker ran to SUCCESS 66 times and TrackNotificationShownWorker
     11 times. Limits: one capture of one install and one reconnect; of the server the capture shows only
-    that each receipt was answered 200 with an empty body. No receipt could have stopped a repeat: each
-    left 3 d 8 h 30 min to 8 d 8 h 50 min after its own copy was sent (copies sent from 03:11:41 on 12-17
-    to 03:31:45 on 12-22, receipts from 12:01:56 on 12-25; counted on 2026-12-25 in the audit), and what
-    the server did with receipts that late is not known. With every answer 200, nothing here tests what
-    happens on a failure. Checked against the run''s files by the claim-auditor (state/q087-check.md in
-    the run folder). Amended on 2026-12-25 (Q-088 audit): the limit sentence said the capture holds the
-    phone''s requests only, so whether the server stopped a repeat because of them cannot be seen; it
-    now says the capture shows the server''s answers (200, empty), that no receipt could have stopped
-    a repeat since every copy had been sent days before, and that what the server did with receipts that
-    late is not known.'
+    that each receipt was answered 200 with an empty body. Each receipt left 3 d 8 h 30 min to 8 d 8 h
+    50 min after its own copy was first sent, by the payload''s send-time field (copies first sent from
+    03:11:41 on 12-17 to 03:31:45 on 12-22 by the device''s timeline, receipts from 12:01:56.627 to 12:02:02.109
+    on 12-25; counted on 2026-12-25 in the audit), so no receipt came in time to stop any of the copies
+    received; whether a receipt stops a later repeat is not shown, and what the server did with receipts
+    that late is not known. With every answer 200, nothing here tests what happens on a failure. Checked
+    against the run''s files by the claim-auditor (state/q087-check.md in the run folder). Amended on
+    2026-12-25 (Q-088 audit): the limit sentence said the capture holds the phone''s requests only, so
+    whether the server stopped a repeat because of them cannot be seen; it now says the capture shows
+    the server''s answers (200, empty), that every received copy had been sent days before the receipts,
+    and that what the server did with receipts that late is not known.
+
+    Amended at the P8 gate (2026-12-25): "no receipt could have stopped a repeat" stated a mechanism;
+    it now says that every received copy was first sent days before its receipt, so none came in time
+    to stop those copies, and that whether a receipt stops a later repeat is not shown; the network''s
+    times, the deliveries, the delays'' phone-side seconds and the workers are marked as the device''s
+    timeline and masked log, not this entry''s artifact.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q087-reconnect-20261225.sanitized.har
@@ -2881,47 +2903,52 @@ evidence:
     one open without a lesson at 03:11:36 on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on an emulator
     (duo-root, Android 13), on the real clock, times US Eastern (EST); the network on from 12:01:53 to
     12:16:53 on 2026-12-25 after 8 d 17 h 12 min 11 s offline (since 18:49:42 on 12-16, EV-0310), nothing
-    opened or tapped. The capture holds 127 requests: 117 to the three Duolingo hosts, and ten plain-HTTP
-    requests, by their hosts and paths the system''s (8 connectivity checks, 2 carrier lookups; EV-0318).
-    The tracker: POST https://android-api.duolingo.com/api/1/sync/batch, 19 requests on one tunnel, user
-    agent okhttp/5.4.0, gzip, no authorization header and no cookie; each body a JSON list of 1 to 10
-    events (10 in five requests, never more), each event with exactly event_type, event_timestamp (whole
-    seconds), client and attributes; every answer 200, ''Successfully submitted N event(s)'', N equal
-    to the count sent in 17 of 19 (one request of 10 was answered 2, one of 3 was answered 1). Those two
-    are the first two batches (12:01:55.842 and 12:01:55.896), and they hold every event stamped before
-    the network came on at 12:01:53: all ten of the first (three of 12-16, four at 11:58:09 to 11:58:10,
-    three at 11:59:33) and two of the three of the second (11:59:33; its third is stamped 12:01:55); no
-    later batch holds one. Which events of the two the server counted is not in its answer. 84 events.
-    ''notification received'' 66 times, one for each delivery (the same type, notification id and retry_count
-    as the receipts), with notification_dropped true in 55 and false in 11 and the priority default in
-    60 and high in 6, and 176 or 179 attributes each, 156 of them names that no receipt body carries (72
-    attribute names are on all 84 events of the capture; counted on 2026-12-25 in the audit), among them
-    streak 0 and trial_account true, but neither notifications_type_enabled nor $carrier; the 60 practice
-    ones left in 15 batches within about 1 s of their event second, the 6 of the stop notice only at 12:02:32.777,
-    33.8 s after theirs, together with the one api_call event (a receipt POST, code 200). One notification_icon_load
-    (practice, icon requested, not loaded). No notification click, notification deleted, permission_result
-    or per-channel event. The tracker kept events through the offline days: three dated 12-16 (19:39:18
-    and 20:16:51; one says the host of the widget''s images could not be resolved) and those of the two
-    offline boots of the day. The time zone is on every event: America/Indiana/Indianapolis on 80 and
-    America/New_York on exactly 4, all in the first batch: widget_installed and uid2_sdk_init at 11:58:09
-    and the widget timeline''s request and update at 11:58:10, inside the first, mistaken cold boot (11:57:56
-    to 11:59:07, a boot in the wrong zone, by our mistake, never online); the zone''s name occurs only
-    those 4 times. Other requests: the user GET asked only streakData (current null; previous and longest
-    one day long, from 2026-12-02); POST /v1/features asked one feature of the user, notification_response_rate_2h,
-    at 12:01:56.254, before the first receipt, and got 0.0; the widget timeline POST carried ten fields,
-    among them timezone America/Indiana/Indianapolis and lastAppOpenDate 20802 (2026-12-15 read as days
-    since 1970), and got a timeline of 4 entries; course and XP-summary GETs; zombie.duolingo.com GET
-    /32/android.json with user, ts, tzoffset -5.0 and requestingProcessContext, 15 times about once a
-    minute, each answered 404 (NoSuchKey). After 12:02:32 the app sent nothing but that poll. Absent:
-    any PUT or DELETE of /users/{id}/devices, any PATCH, the API client''s /batch. Limits: one capture;
-    the app was not opened (no Home screen, no sign-up, no settings change), so the absences say nothing
-    about what an open sends; which events the tracker''s server did not count cannot be read. Checked
-    against the run''s files by the claim-auditor (state/q087-check.md in the run folder). Amended on
-    2026-12-25 (Q-088 audit): "about 90 user properties" (an estimate nobody counted) became the counted
-    attributes, 176 or 179 an event, 156 of them not receipt keys; the 127 requests are now split into
-    the 117 to Duolingo''s hosts and the ten plain-HTTP requests of the system. Amended at the P4 gate
-    on 2026-12-25: the two batches answered with fewer events are named, with the events written offline
-    that they hold, counted in the sanitized capture.'
+    opened or tapped (by the run''s watch log and EV-0310, not this entry''s artifact). The capture holds
+    127 requests: 117 to the three Duolingo hosts, and ten plain-HTTP requests, by their hosts and paths
+    the system''s (8 connectivity checks, 2 carrier lookups; EV-0318). The tracker: POST https://android-api.duolingo.com/api/1/sync/batch,
+    19 requests on one tunnel, user agent okhttp/5.4.0, gzip, no authorization header and no cookie; each
+    body a JSON list of 1 to 10 events (10 in five requests, never more), each event with exactly event_type,
+    event_timestamp (whole seconds), client and attributes; every answer 200, ''Successfully submitted
+    N event(s)'', N equal to the count sent in 17 of 19 (one request of 10 was answered 2, one of 3 was
+    answered 1). Those two are the first two batches (12:01:55.842 and 12:01:55.896), and they hold every
+    event stamped before the network came on at 12:01:53 (the time by the run''s watch log): all ten of
+    the first (three of 12-16, four at 11:58:09 to 11:58:10, three at 11:59:33) and two of the three of
+    the second (11:59:33; its third is stamped 12:01:55); no later batch holds one. Which events of the
+    two the server counted is not in its answer. 84 events. ''notification received'' 66 times, one for
+    each delivery (the same type, notification id and retry_count as the receipts), with notification_dropped
+    true in 55 and false in 11 and the priority default in 60 and high in 6, and 176 or 179 attributes
+    each, 156 of them names that no receipt body carries (72 attribute names are on all 84 events of the
+    capture; counted on 2026-12-25 in the audit), among them streak 0 and trial_account true, but neither
+    notifications_type_enabled nor $carrier; the 60 practice ones left in 15 batches within about 1 s
+    of their event second, the 6 of the stop notice only at 12:02:32.777, 33.8 s after theirs, together
+    with the one api_call event (a receipt POST, code 200). One notification_icon_load (practice, icon
+    requested, not loaded). No notification click, notification deleted, permission_result or per-channel
+    event. The tracker kept events through the offline days: three dated 12-16 (19:39:18 and 20:16:51;
+    one says the host of the widget''s images could not be resolved) and those of the two offline boots
+    of the day. The time zone is on every event: America/Indiana/Indianapolis on 80 and America/New_York
+    on exactly 4, all in the first batch: widget_installed and uid2_sdk_init at 11:58:09 and the widget
+    timeline''s request and update at 11:58:10, inside the first, mistaken cold boot (11:57:56 to 11:59:07
+    by the run''s watch log, not this entry''s artifact; a boot in the wrong zone, by our mistake, never
+    online); the zone''s name occurs only those 4 times. Other requests: the user GET asked only streakData
+    (current null; previous and longest one day long, from 2026-12-02); POST /v1/features asked one feature
+    of the user, notification_response_rate_2h, at 12:01:56.254, before the first receipt, and got 0.0;
+    the widget timeline POST carried ten fields, among them timezone America/Indiana/Indianapolis and
+    lastAppOpenDate 20802 (2026-12-15 read as days since 1970), and got a timeline of 4 entries; course
+    and XP-summary GETs; zombie.duolingo.com GET /32/android.json with user, ts, tzoffset -5.0 and requestingProcessContext,
+    15 times about once a minute, each answered 404 (NoSuchKey). After 12:02:32 the app sent nothing but
+    that poll. Absent: any PUT or DELETE of /users/{id}/devices, any PATCH, the API client''s /batch.
+    Limits: one capture; the app was not opened (no Home screen, no sign-up, no settings change), so the
+    absences say nothing about what an open sends; which events the tracker''s server did not count cannot
+    be read. Checked against the run''s files by the claim-auditor (state/q087-check.md in the run folder).
+    Amended on 2026-12-25 (Q-088 audit): "about 90 user properties" (an estimate nobody counted) became
+    the counted attributes, 176 or 179 an event, 156 of them not receipt keys; the 127 requests are now
+    split into the 117 to Duolingo''s hosts and the ten plain-HTTP requests of the system. Amended at
+    the P4 gate on 2026-12-25: the two batches answered with fewer events are named, with the events written
+    offline that they hold, counted in the sanitized capture.
+
+    Amended at the P8 gate (2026-12-25): the network''s times and the mistaken boot''s times are marked
+    as the run''s watch log, not this entry''s artifact (the capture holds the requests, not the phone''s
+    state).'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q087-reconnect-20261225.sanitized.har
@@ -2950,29 +2977,35 @@ evidence:
     16:56:43 true ''I’m not above begging''; 12-22 02:11:40 passive_aggressive, no flag key, ''Goodbye,
     I guess''. So 10 practice pushes (60 messages), two a day from 12-17 to 12-21: the unflagged one each
     morning 0.4 to 4.3 s after 03:11:40 plus a whole number of days, the flagged one each afternoon at
-    no fixed time (16:56 to 17:50); then one stop notice (6 messages). Each push was sent six times, about
-    0, 5, 16, 17, 32 and 80 minutes after its first send (gaps of about 300, 660, 60, 900 and 2880 s;
-    the largest lag 23.8 s). All 66 carry google.ttl 2419200 (28 days), priority normal as sent and as
-    delivered, resend_driver client, stale_notif_condition after_two, num_streak_freezes 0 and notif_grouping_condition
-    type; is_high_priority true is in the stop notice only; is_final_retry in the first practice push
-    only (true on its sixth send); a communication object and collapsed and expanded payloads are in nine
-    practice pushes and the notice, not in ''Miss youuu'', whose icon is the string false. Two template
-    ids (the payload''s notification_template) came twice, once with the flag and once without. Not received:
-    any silent_tracking_push (each earlier read since 12-12 had one or two, EV-0259, EV-0302, EV-0309);
-    any campaign, streak or new kind; any deleted-messages signal, by which EV-0133 says the app is told
-    of a dropped queue (the callback onDeletedMessages): no delivery without a type, which is how the
-    run''s note of 12:00:51 expected the hook to record it, and no deleted-messages line in the masked
-    log; and any message with a send time after 03:31:45 on 12-22, the notice''s last send, 3 d 8 h 30
-    min 8 s before the network came on; no practice push received was first sent between 18:49:42 on 12-16
-    and 03:11:41 on 12-17. Limits: this is what was received, not what was sent: a message with a lifetime
-    shorter than its wait would have expired unseen (the 66 carry 28 days and the oldest waited 8 d 8
-    h 50 min); one install, one account, one Firebase registration, an emulator; nothing here is about
-    other users or iOS. Checked against the run''s files by the claim-auditor (state/q087-check.md in
-    the run folder). Amended on 2026-12-25 (Q-088 audit): the title said Firebase held the 66 and that
-    no silent push came; it now says delivered and received, as the body does; "a message without a type,
-    which a dropped queue would give (EV-0133)" became the deleted-messages signal EV-0133 names, with
-    the missing typeless delivery as the hook''s expected record of it (the run''s note), not EV-0133''s;
-    "two templates" became two template ids.'
+    no fixed time (16:56 to 17:50); then one stop notice (6 messages). Each push was received six times,
+    its six copies first sent, by the payload''s send-time field, about 0, 5, 16, 17, 32 and 80 minutes
+    after its first send (gaps of about 300, 660, 60, 900 and 2880 s; the largest lag 23.8 s). All 66
+    carry google.ttl 2419200 (28 days), priority normal as sent and as delivered, resend_driver client,
+    stale_notif_condition after_two, num_streak_freezes 0 and notif_grouping_condition type; is_high_priority
+    true is in the stop notice only; is_final_retry in the first practice push only (true on its sixth
+    send); a communication object and collapsed and expanded payloads are in nine practice pushes and
+    the notice, not in ''Miss youuu'', whose icon is the string false. Two template ids (the payload''s
+    notification_template) came twice, once with the flag and once without. Not received: any silent_tracking_push
+    (each earlier read since 12-12 had one or two, EV-0259, EV-0302, EV-0309); any campaign, streak or
+    new kind; any deleted-messages signal, by which EV-0133 says the app is told of a dropped queue (the
+    callback onDeletedMessages): no delivery without a type, which is how the run''s note of 12:00:51
+    expected the hook to record it, and no deleted-messages line in the masked log; and any message with
+    a send time after 03:31:45 on 12-22, the notice''s last send, 3 d 8 h 30 min 8 s before the network
+    came on; no practice push received was first sent between 18:49:42 on 12-16 and 03:11:41 on 12-17.
+    Limits: this is what was received, not what was sent: a message with a lifetime shorter than its wait
+    would have expired unseen (the 66 carry 28 days and the oldest waited 8 d 8 h 50 min); the lifetime
+    of the silent pushes received before (EV-0259, EV-0302, EV-0309) is not stated in those entries, so
+    the absence of one here fits its expiry as well as a stop of them; one install, one account, one Firebase
+    registration, an emulator; nothing here is about other users or iOS. Checked against the run''s files
+    by the claim-auditor (state/q087-check.md in the run folder). Amended on 2026-12-25 (Q-088 audit):
+    the title said Firebase held the 66 and that no silent push came; it now says delivered and received,
+    as the body does; "a message without a type, which a dropped queue would give (EV-0133)" became the
+    deleted-messages signal EV-0133 names, with the missing typeless delivery as the hook''s expected
+    record of it (the run''s note), not EV-0133''s; "two templates" became two template ids.
+
+    Amended at the P8 gate (2026-12-25): "each push was sent six times" now says received six times, with
+    the copies'' send times by the payload''s field; the limits add that the earlier silent pushes'' lifetime
+    is not stated in their entries, so the absence of one in this read fits expiry as well as a stop.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/state/timeline-to-1217.txt
@@ -2998,53 +3031,69 @@ evidence:
     of is_churn_prevention_extra, is_practice_reminder_extra, streak_frozen and in_custom_notif_sound_experiment_arm:
     the key set of the first notice of 12-10 (EV-0259), with other words (the first, ''Fine. I get it.'',
     said it would pause the reminders). First sent at 02:11:40.970 on 2026-12-22 (Firebase''s send time
-    of the copy with retry_count 0), then sent again up to 03:31:45, six sends on the ladder 0, 5, 16,
-    17, 32 and 80 minutes; received six times at 12:01:59 on 12-25. The app posted it once, on the channel
-    duolingo_high_priority (importance 4), with its group summary on duolingo. The two distances, from
-    epochs, side by side: the second notice''s first send (this run''s timeline, event 265) minus the
-    write of the app''s user copy at 03:11:40 on 12-15 during the open (a file write time, to the second;
-    EV-0304, EV-0309) is 6 d 23 h 0 min 0.970 s, that is 59 min 59.030 s before that write plus 7 days;
-    the first notice''s first send, 19:01:35.096 on 12-10 (EV-0259''s run, its masked timeline, to the
-    millisecond), minus the write of 20:01:34 on 12-03 (a file write time, to the second; EV-0126, EV-0134,
-    EV-0260, EV-0304; the install had not been opened since the lesson, EV-0134) is 6 d 23 h 0 min 1.096
-    s. Both sends are known to the millisecond and both writes, two of the four times, only to the second,
-    so each distance is 6 d 23 h to within about a second, and the two are equal to within about a second.
-    Other distances of the second: 9 h 14 min 58 s after the last practice push''s first send (16:56:43
-    on 12-21), 19 d 23 h 4 min 30 s after the lesson, 11 d 7 h 10 min 6 s after the first notice; it came
-    on the seventh calendar day after the open, where the first came on the eighth after the lesson. Two
-    readings fit every date in hand, both inferred, and this read does not part them: (a) the stop count
-    runs from the last write (or fetch) of the app''s user copy and the notice is due 7 days minus 1 hour
-    after it, of which ''the open restarted the count'' is a special case; (b) the open did not restart
-    a count but moved the reminders'' anchor to 03:11:40, and the stop is due 6 days minus 1 hour after
-    the first reminder at the current anchor (12-04 20:01:35 gives 12-10 19:01:35; 12-16 03:11:41, EV-0309,
-    gives 12-22 02:11:41, within 1 s of the notice). An install left unopened after a stop notice can
-    part them if its reminders come back with no write or fetch of its user copy in between, which needs
-    no reconnect at which the app fetches the user, not only no open: under (b) its reminders come back
-    by themselves, under (a) they wait for a write or fetch; none by a read would not exclude (b) with
-    a pause longer than the days read. This read''s own reconnect fetched the user (a GET of the user
-    at 12:01:55.802, before the first delivery, in the capture of EV-0320; read on 2026-12-25 in the audit),
-    so under (a) with a fetch it may itself have started a count again; whether the app rewrote its copy
-    of the user at this reconnect was not recorded (no listing of its files was taken), and at the reconnects
-    of 12-09 and 12-12 it had not (EV-0244, EV-0260). If one rule places both notices, a count of seven
-    days from the last lesson does not give the second notice, first sent 19 d 23 h after the lesson;
-    a count from the first notice is not tested by one interval; and a count of all practice pushes received
-    fails the dates (16 between the write of 20:01:34 on 12-03 and the first notice, 18 from the lesson;
-    12 between the write of 03:11:40 on 12-15 and the second). The reminders without the flag are six
-    in each stretch (12-04 to 12-09; 12-16 to 12-21; seven from the lesson, with that of 03:07:12 on 12-03;
-    counted on 2026-12-25 in the audit from the sends of EV-0134, EV-0243, EV-0309 and EV-0321), so a
-    count of six such reminders at the current second gives both notices; that is reading (b) in another
-    form, and the dates do not part a count of reminders from a count of days (inferred). Limits: one
-    install and two notices; what was received, not what was sent. Checked against the run''s files by
-    the claim-auditor (state/q087-check.md in the run folder). Amended on 2026-12-25 (Q-088 audit): the
-    first notice''s send is now given to the millisecond (19:01:35.096) and its distance as 6 d 23 h 0
-    min 1.096 s, where this said the two agree to 0.03 s and three of the four times are known only to
-    the second (two are); EV-0126 is cited for the write of 20:01:34; the test of the two readings, which
-    said an unopened install would part them, now needs no write or fetch, not only no open, and says
-    that this reconnect fetched the user and that whether it rewrote the user copy was not recorded; the
-    counts that fail are scoped (16 and 12 are from each write to the next notice, 18 from the lesson;
-    seven days from the lesson does not give the second notice if one rule places both; one interval from
-    the first notice is not a test), and the six reminders without the flag in each stretch are added;
-    the title now says 6 d 23 h to within about a second.'
+    of the copy with retry_count 0), and its six copies, by the payload''s send-time field, first sent
+    up to 03:31:45 on the ladder 0, 5, 16, 17, 32 and 80 minutes; received six times at 12:01:59 on 12-25.
+    The app posted it once, on the channel duolingo_high_priority (importance 4), with its group summary
+    on duolingo. The two distances, from epochs, side by side: the second notice''s first send (this run''s
+    timeline, event 265) minus the write of the app''s user copy at 03:11:40 on 12-15 during the open
+    (a file write time, to the second; EV-0304, EV-0309) is 6 d 23 h 0 min 0.970 s, that is 59 min 59.030
+    s before that write plus 7 days; the first notice''s first send, 19:01:35.096 on 12-10 (EV-0259''s
+    run, its masked timeline, to the millisecond), minus the write of 20:01:34 on 12-03 (a file write
+    time, to the second; EV-0126, EV-0134, EV-0260, EV-0304; the install had not been opened since the
+    lesson, EV-0134) is 6 d 23 h 0 min 1.096 s. Both sends are known to the millisecond and both writes,
+    two of the four times, only to the second, so each distance is 6 d 23 h to within about a second,
+    and the two are equal to within about a second. Other distances of the second: 9 h 14 min 58 s after
+    the last practice push''s first send (16:56:43 on 12-21), 19 d 23 h 4 min 30 s after the lesson, 11
+    d 7 h 10 min 6 s after the first notice; it came on the seventh calendar day after the open, where
+    the first came on the eighth after the lesson. Two readings fit every date in hand, both inferred,
+    and this read does not part them: (a) the stop count runs from the last write (or fetch) of the app''s
+    user copy and the notice is due 7 days minus 1 hour after it, of which ''the open restarted the count''
+    is a special case (the server cannot see a file written on the phone, so the write''s second stands
+    for some event of that open in the seconds up to 03:11:40, most likely the request whose answer the
+    app wrote; the zone''s datastore record written at 03:11:38, EV-0304, and any report of the zone with
+    it, is not excluded); (b) the open did not restart a count but moved the reminders'' anchor to 03:11:40,
+    and the stop is due 6 days minus 1 hour after the first reminder at the current anchor (12-04 20:01:35
+    gives 12-10 19:01:35; 12-16 03:11:41, EV-0309, gives 12-22 02:11:41, within 1 s of the notice). An
+    install left unopened after a stop notice can part them if its reminders come back with no write or
+    fetch of its user copy in between, which needs no reconnect at which the app fetches the user, not
+    only no open: under (b) its reminders come back by themselves, under (a) they wait for a write or
+    fetch; none by a read would not exclude (b) with a pause longer than the days read. This read''s own
+    reconnect fetched part of the user (a GET of the user at 12:01:55.802, before the first delivery,
+    in the capture of EV-0320, that asked only for streakData{longestStreak,currentStreak,previousStreak};
+    read on 2026-12-25 in the audit and again at the P8 gate), so under (a) with a fetch it may itself
+    have started a count again, if a fetch of that one field counts, which is not known; whether the app
+    rewrote its copy of the user at this reconnect was not recorded (no listing of its files was taken),
+    and at the reconnects of 12-09 and 12-12 it had not (EV-0244, EV-0260). If one rule places both notices,
+    a count of seven days from the last lesson does not give the second notice, first sent 19 d 23 h after
+    the lesson; a count from the first notice is not tested by one interval; and a count of all practice
+    pushes received fails the dates (16 between the write of 20:01:34 on 12-03 and the first notice, 18
+    from the lesson; 12 between the write of 03:11:40 on 12-15 and the second), and so does a count of
+    the flagged ones (10 against 6). The reminders without the flag are six in each stretch (12-04 to
+    12-09; 12-16 to 12-21; seven from the lesson, with that of 03:07:12 on 12-03; counted on 2026-12-25
+    in the audit from the sends of EV-0134, EV-0243, EV-0309 and EV-0321), so a count of six reminders
+    without the flag in each stretch gives both notices (not six at one second: in the first stretch three
+    of the six were first sent 20 or 40 minutes after 20:01:35); that is the same count as the days, so
+    it adds no support of its own to reading (b), and the dates do not part a count of reminders from
+    a count of days (inferred). Limits: one install and two notices; what was received, not what was sent.
+    Checked against the run''s files by the claim-auditor (state/q087-check.md in the run folder). Amended
+    on 2026-12-25 (Q-088 audit): the first notice''s send is now given to the millisecond (19:01:35.096)
+    and its distance as 6 d 23 h 0 min 1.096 s, where this said the two agree to 0.03 s and three of the
+    four times are known only to the second (two are); EV-0126 is cited for the write of 20:01:34; the
+    test of the two readings, which said an unopened install would part them, now needs no write or fetch,
+    not only no open, and says that this reconnect fetched the user and that whether it rewrote the user
+    copy was not recorded; the counts that fail are scoped (16 and 12 are from each write to the next
+    notice, 18 from the lesson; seven days from the lesson does not give the second notice if one rule
+    places both; one interval from the first notice is not a test), and the six reminders without the
+    flag in each stretch are added; the title now says 6 d 23 h to within about a second.
+
+    Amended at the P8 gate (2026-12-25): the reconnect''s GET of the user is said to have asked only for
+    streakData (this said it fetched the user); the copies'' sends are given by the payload''s send-time
+    field (this said sent again up to 03:31:45); reading (a) now says that the server cannot see the file
+    write, so the write''s second stands for some event of the open up to 03:11:40, the zone record of
+    03:11:38 not excluded; the count of flagged practice pushes (10 against 6) is added to the counts
+    that fail; "six such reminders at the current second" became six reminders without the flag in each
+    stretch (three of the first six came 20 or 40 minutes late), the same count as the days and no support
+    of its own. Counts checked in findings/sim/observed/q055-install.yaml.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/state/timeline-to-1217.txt
@@ -3125,37 +3174,41 @@ evidence:
     (duo-root, Android 13), on the real clock, times US Eastern (EST); the network on from 12:01:53 to
     12:16:53 on 2026-12-25 after 8 d 17 h 12 min 11 s offline (since 18:49:42 on 12-16, EV-0310), nothing
     opened or tapped. The expectation was written into the watch log at 12:00:51, 62 s before the network
-    came on at 12:01:53 (when the network came on, the phone''s clock and the Mac''s read one epoch second,
-    0 s apart, 12:01:53 EST: watch/watch-log-to-1217.txt line 8), with branches E1 to E5 for the queue
-    and T1 to T4 for the proxy. The outcome, from the run''s files and as received: E1 (a dropped queue)
-    failed: no delivery without a type and no deleted-messages line; 66 messages, under the 100 a drop
-    needs (EV-0133). E2 (no drop, a second week and a second stop): no drop held; practice pushes held
-    in kind but short at both ends (first sent from 03:11:41 on 12-17 to 16:56:43 on 12-21; none on the
-    evening of 12-16 or on 12-22); 12 to 18 a day held at the floor, 12; a silent push a day failed, none
-    received; one stop notice on about 12-23 failed in its day, it was first sent on 12-22; an hour before
-    03:11:41 held, 02:11:40.970; received 1 to 6 times held, 6; after it silent pushes only failed, nothing
-    received was sent after it; about 80 to 100 messages failed, 66; the eighth day from the open failed,
-    it came on the seventh. E3 (practice for one to four more days) failed, five more days; its 13 to
-    80 messages held. E4 (no practice push after 18:49:42 on 12-16) failed: ten. E5 (another kind) did
-    not occur. The order of belief had E1 a little ahead of E2; the outcome was E2 in kind. T1 (the app''s
-    client accepts the proxy''s certificate and the capture holds its requests in the clear) held: 6 of
-    6 handshakes accepted on the three Duolingo hosts asked for, none refused, and the capture holds the
-    notification-received POSTs (66), the tracker''s batches (19) and the widget timeline request, which
-    fell inside the run of the hourly widget worker due since 19:34:46 on 12-16 (that this worker sent
-    it is a reading from the times). T2 (client-failed on Duolingo''s hosts) failed: none. T3 (mixed by
-    host) failed: none closed. T4 (no tunnel to a Duolingo host) failed: six tunnels. As expected, the
-    queue was handed over with the proxy on, and no request read in the capture (those to the three Duolingo
-    hosts and the ten plain-HTTP requests) carries a push; every Google host''s tunnel was passed through
-    unread, and no mtalk host is among the proxy''s tunnels (EV-0318). On ''what would change a finding'':
-    the second notice came on the seventh day after the open, not the eighth, at the same distance of
-    6 d 23 h from the user-copy write as the first; whether the open restarted a count or moved the reminders''
-    anchor is not parted (two readings, inferred, in the entry on the notice). Limits: one install, one
-    read; what was received, not what was sent. Checked against the run''s files by the claim-auditor
-    (state/q087-check.md in the run folder). Amended on 2026-12-25 (Q-088 audit): the title said E2 failed
-    in day and count; it now also names the silent pushes, which the body has failed; "no request in the
-    capture carries a push" is scoped to the requests read (the three Duolingo hosts and plain HTTP),
-    with Google''s tunnels unread and no mtalk host among the tunnels. Amended at the P4 gate on 2026-12-25:
-    the phone''s clock against the Mac''s at 12:01:53, from line 8 of the artifact, is added.'
+    came on at 12:01:53 (when the network came on, the phone''s clock and the Mac''s, read in one command
+    to the whole second, gave the same epoch second, 12:01:53 EST, so they agreed to within about a second:
+    watch/watch-log-to-1217.txt line 8), with branches E1 to E5 for the queue and T1 to T4 for the proxy.
+    The outcome, from the run''s files and as received: E1 (a dropped queue) failed: no delivery without
+    a type and no deleted-messages line; 66 messages, under the 100 a drop needs (EV-0133). E2 (no drop,
+    a second week and a second stop): no drop held; practice pushes held in kind but short at both ends
+    (first sent from 03:11:41 on 12-17 to 16:56:43 on 12-21; none on the evening of 12-16 or on 12-22);
+    12 to 18 a day held at the floor, 12; a silent push a day failed, none received; one stop notice on
+    about 12-23 failed in its day, it was first sent on 12-22; an hour before 03:11:41 held, 02:11:40.970;
+    received 1 to 6 times held, 6; after it silent pushes only failed, nothing received was sent after
+    it; about 80 to 100 messages failed, 66; the eighth day from the open failed, it came on the seventh.
+    E3 (practice for one to four more days) failed, five more days; its 13 to 80 messages held. E4 (no
+    practice push after 18:49:42 on 12-16) failed: ten. E5 (another kind) did not occur. The order of
+    belief had E1 a little ahead of E2; the outcome was E2 in kind. T1 (the app''s client accepts the
+    proxy''s certificate and the capture holds its requests in the clear) held: 6 of 6 handshakes accepted
+    on the three Duolingo hosts asked for, none refused, and the capture holds the notification-received
+    POSTs (66), the tracker''s batches (19) and the widget timeline request, which fell inside the run
+    of the hourly widget worker due since 19:34:46 on 12-16 (that this worker sent it is a reading from
+    the times). T2 (client-failed on Duolingo''s hosts) failed: none. T3 (mixed by host) failed: none
+    closed. T4 (no tunnel to a Duolingo host) failed: six tunnels. As expected, the queue was handed over
+    with the proxy on, and no request read in the capture (those to the three Duolingo hosts and the ten
+    plain-HTTP requests) carries a push; every Google host''s tunnel was passed through unread, and no
+    mtalk host is among the proxy''s tunnels (EV-0318). On ''what would change a finding'': the second
+    notice came on the seventh day after the open, not the eighth, at the same distance of 6 d 23 h from
+    the user-copy write as the first; whether the open restarted a count or moved the reminders'' anchor
+    is not parted (two readings, inferred, in the entry on the notice). Limits: one install, one read;
+    what was received, not what was sent. Checked against the run''s files by the claim-auditor (state/q087-check.md
+    in the run folder). Amended on 2026-12-25 (Q-088 audit): the title said E2 failed in day and count;
+    it now also names the silent pushes, which the body has failed; "no request in the capture carries
+    a push" is scoped to the requests read (the three Duolingo hosts and plain HTTP), with Google''s tunnels
+    unread and no mtalk host among the tunnels. Amended at the P4 gate on 2026-12-25: the phone''s clock
+    against the Mac''s at 12:01:53, from line 8 of the artifact, is added.
+
+    Amended at the P8 gate (2026-12-25): "0 s apart" became the same epoch second, read to the whole second,
+    so within about a second.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/watch/watch-log-to-1217.txt
