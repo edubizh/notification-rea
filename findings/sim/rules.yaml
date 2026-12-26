@@ -800,15 +800,20 @@ rules:
   when:
     profile: {primer_answer: accept, android_13_plus: true}
   confidence: confirmed
-  evidence: [EV-0081, EV-0109, EV-0110, EV-0112, EV-0116]
+  evidence: [EV-0081, EV-0109, EV-0110, EV-0112, EV-0116, EV-0327, EV-0328]
   reasoning: >-
     The primer requests Android's notification dialog only on Android 13 or later, while
     notifications are off and the permission has not been denied for good (EV-0081). "Don't allow"
     and "MAYBE LATER" move on without it, so a no on the primer leaves the system's own ask unused
     (EV-0109, EV-0110). The scenario's primer_answer and android_13_plus settings say which way the
-    synthetic user went. Both ways were walked once on Android 13: after a yes the dialog was on
-    top within a second (EV-0116), and after "Don't allow" on the card it never came (EV-0112). The
-    simulator's clock counts minutes, so the dialog sits one minute after the primer.
+    synthetic user went. A yes on the primer was walked twice on Android 13 and a no once: after a
+    yes the dialog was on top within a second on 2026-12-02 (EV-0116) and in focus 0.23 s after the
+    touch, by Android's log, on 2026-12-25 (EV-0327, EV-0328), and after "Don't allow" on the card
+    it never came (EV-0112). In the walk of 2026-12-25 the dialog was answered "Don't allow" and
+    came a second time after a yes on the ask at the first lesson's end (EV-0328); the simulator
+    emits the dialog once and models neither that answer nor the second showing (changed at the P4
+    gate on 2026-12-25: this said both ways were walked once). The simulator's clock counts
+    minutes, so the dialog sits one minute after the primer.
 - id: R-ANDROID-LOCAL-PRACTICE-REMINDER
   emits: N-PRACTICE-REMINDER
   surface: local

@@ -578,14 +578,27 @@ questions:
   budget_slices: 1
   spent_slices: 1
   answer: >-
-    From the code. The streak alarm is offered as an end-of-lesson slide, only on Samsung, Google and
-    Motorola phones with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms, with no
-    check on streak length. The default picker offers 20:00, 21:00, 22:00 or 23:00 (one arm has a
-    scrolling picker that starts at 21:00, its range not traced), then the user allows exact alarms and
-    full-screen alerts on system pages where still needed. Every day at that time it goes off only if the
-    streak is above 0 and not yet extended that day, and notifications are allowed; otherwise it skips. It
-    alerts as an insistent notification that vibrates, with no sound on its channel. Not yet seen on a
-    device (P4).
+    From the code. The streak alarm is offered as an end-of-lesson slide, and as a settings row behind
+    the same gate (the row also needs exact alarms allowed), on Samsung, Google and Motorola phones
+    with notifications on, in the EXPERIMENT arm of momentum_android_streak_alarms, when it is not on
+    already (EV-0097, EV-0109); these are the checks found, and no check on streak length was found in
+    the class read (inferred from EV-0097). The four-choice picker offers 20:00, 21:00, 22:00 or 23:00;
+    that it preselects 21:00 was the first reading (EV-0098), which the skeptics narrowed to one arm of
+    momentum_android_streak_alarm_scroll_time_picker, a scrolling picker whose range was not traced
+    (EV-0109); so the default time is 21:00 in that arm and not settled in the other. Then the user
+    allows exact alarms and full-screen alerts on system pages where still needed. At the set time,
+    while it stays on and exact alarms stay allowed, it rings only if the user is logged in and the
+    streak is known within 3 s, above 0 and not yet extended today, a rule the alarm skips when it
+    carries bypass_ring_policy, and in either case only with notifications and its channel on;
+    otherwise it skips and logs why, and it sets itself again for the next day (EV-0099, EV-0109,
+    EV-0220) (changed at the P4 gate on 2026-12-25: this said every day it goes off only if the streak
+    is above 0 and not yet extended and notifications are allowed). It alerts as an insistent
+    notification with a full-screen intent, with no sound on its channels; it vibrates by the strength
+    chosen (EV-0100, EV-0110). Not seen on a device: the three installs read hold
+    momentum_android_streak_alarms as control, not eligible (EV-0119; EV-0331, in its arms file), so by
+    the code it would not be offered to them, and in the yes walk, on a Google phone with
+    notifications on, it was not offered (EV-0116) (changed at the P4 gate on 2026-12-25: this said
+    not yet seen on a device, with P4 to come).
   confidence: confirmed
   evidence:
   - EV-0097
@@ -595,6 +608,10 @@ questions:
   - EV-0101
   - EV-0109
   - EV-0110
+  - EV-0116
+  - EV-0119
+  - EV-0220
+  - EV-0331
 - id: Q-039
   question: Which state and which hour select each of the 212 launcher-icon variants (streak saver, frozen,
     inactive, seasonal, unhinged), and is the swap driven by local alarms, by the app_icon_update push,
@@ -632,49 +649,79 @@ questions:
   answer: >-
     Answered in two slices, on 2026-12-02 and 2026-12-25, from three walks of the sign-up on fresh
     installs of 6.106.7 on two emulators (Android 13), each by a user without a profile. Every
-    statement is of those walks. (1) No reminder time is asked for. None of the three walks met a
-    screen with a time of day. The server gave the new user 17:00 with smart scheduling on and the
-    practice reminder on by push and by email, in the first answer that held settings, 18.6 s after
-    the user was made and before any ask (EV-0112, EV-0116, EV-0118, EV-0334). (2) The order. The
-    primer is the 12th screen, about two minutes after the first launch (1 min 57 s, 2 min 22 s and
-    2 min 2.5 s), two screens after the daily goal and before the widget ask, the first lesson and
-    the profile (EV-0112, EV-0116, EV-0327). Android's own dialog came only after a yes on a screen
-    of the app's own: it was on top 0.6 s at most after the primer's main button in one walk, and
-    in focus 0.23 s after the touch in another (EV-0116, EV-0328). A second ask, "Protect your 1
-    day streak with daily reminders!", came at the first lesson's end in the two walks whose
-    notifications were off: 5 min 12 s after a no on the primer's card, and 5 min 39 s after a no
-    on Android's dialog; the walk that had said yes did not meet it (EV-0112, EV-0116, EV-0327).
-    Its yes opened Android's dialog a second time, 0.18 s after the touch, and not the settings
-    page (EV-0328). The streak goal, a second widget ask and the profile ask followed, and Home
-    came 8.5 to 11 minutes after the first launch (EV-0112, EV-0116, EV-0327). (3) On decline. A
-    no on the app's own card, or NOT NOW on the second ask, left Android's dialog unused, with the
-    permission's flags as at install (EV-0112). A no on Android's dialog changed nothing on screen:
-    the flow went on, and the flags gained USER_SET. The second no, 6 min 2 s after the first,
-    was given on a dialog whose deny button is the don't-ask-again one, and the flags gained
-    USER_FIXED (EV-0328). So in the one walk that said yes on both of the app's screens, the
-    system's dialog was used twice within 8 min 26 s of the first launch, before the first Home
-    screen. That the app's screens stand before the dialog so that a no leaves it unused is our
-    reading (inferred from EV-0112, EV-0328). In the 13 minutes the walk went on after the second
-    no, no screen of the app asked again, and no banner on the four settings pages that were
+    statement is of those walks. (1) No reminder time is asked for. None of the three sign-ups
+    asked for a time of day (EV-0112, EV-0116, EV-0327); the only time of day met was the reminder
+    time that the third walk opened itself in the settings, after the sign-up (EV-0330) (changed at
+    the P4 gate on 2026-12-25: this said none of the three walks met a screen with a time of day).
+    In the third walk's capture the first answer that held settings, to a request started 18.6 s
+    after the request that made the user was started and before any ask, held 17:00 with smart
+    scheduling on and the practice reminder on by push and by email (EV-0334); the two installs of
+    2026-12-02 held the same after their walks (EV-0118). (2) The order. The primer is the 12th
+    screen, about two minutes after the first launch (by the captures 1 min 57 s and 2 min 22 s in
+    the walks of 2026-12-02, by the app's log 2 min 2.5 s in the third), two screens after the
+    daily goal and before the widget ask, the first lesson and the profile (EV-0112, EV-0116,
+    EV-0327). Android's own dialog came only after a yes on a screen of the app's own: it was on
+    top 0.6 s at most after the primer's main button in one walk, and in focus 0.23 s after the
+    touch in another (EV-0116, EV-0328). A second ask, "Protect your 1 day streak with daily
+    reminders!", came at the first lesson's end in the two walks whose notifications were off: 5 min
+    12 s after a no on the primer's card (from the tap to the ask's capture), and 5 min 39 s after
+    a no on Android's dialog (from the logged click to the app's log of the ask's screen); the walk
+    that had said yes did not meet it (EV-0112, EV-0116, EV-0327, EV-0328). Its yes opened Android's dialog
+    a second time, 0.18 s after the touch, and not the settings page (EV-0328). The streak goal and
+    the profile ask followed in all three walks, and a second widget ask in the two whose widget
+    dialog had been cancelled, not in the yes walk, which had added the widget (changed at the P4
+    gate on 2026-12-25: this said a second widget ask followed in all three); Home came 8.5 to 11
+    minutes after the first launch (EV-0112, EV-0116, EV-0327). (3) On decline. A no on the app's
+    own card, or NOT NOW on the second ask, left Android's dialog unused, with the permission's
+    flags as at install (EV-0112). After a no on Android's dialog the next screen was the widget
+    screen, as after Allow in the yes walk and after the card's no in the no walk, and the flags
+    gained USER_SET (EV-0112, EV-0116, EV-0327, EV-0328). The second no, 6 min 2 s after the first,
+    was given on a dialog with the same words, whose deny button had the resource id
+    permission_deny_and_dont_ask_again_button, and the flags gained USER_FIXED (EV-0328). So in the
+    one walk that said yes on both of the app's screens, the system's dialog was used twice within
+    8 min 26 s of the first launch, before the first Home screen (EV-0327, EV-0328). That the app's screens stand
+    before the dialog so that a no leaves it unused is our reading (inferred from EV-0112,
+    EV-0328). After the second no, no screen that was captured asked for notifications again: none
+    of the eleven captures of Home in the 13 minutes after it (of the tabs only Learn and Goals were
+    opened, and only Learn was captured; the path was not scrolled; EV-0329), and no banner on the
+    four settings pages that were
     opened named the permission; the notification settings opened without a profile and showed
-    the reminder switches on (EV-0329, EV-0330). On the wire each no left within seconds as a
-    tracker event, permission_result with denied and then denied_forever, and in no patch of the
-    user; from Home on the app sent the user property notifications_enabled_os 0; and the phone
-    had been registered for push 74 s before the primer, a registration that neither no took back
-    (EV-0335, EV-0336). On the phone the app made no channel and posted nothing, and armed the
-    same six app-icon alarms as the other two installs (EV-0113, EV-0117, EV-0331). Read in the
-    code and not seen on a device: the asks at later lessons' ends, the home message, which has
-    day gates and is not for a user without a username, and the primer's variant after a denial
-    for good (EV-0109, EV-0153, EV-0158, EV-0212, EV-0214). (4) Not answered. What the server sends
-    to an install that said no: Q-090 reads the third walk's install after some days. The cadence
-    of the later asks on a device: on the third walk's install a second lesson was not to be had
-    without a profile (EV-0329), so a later lesson's end needs an account and real days, and no
-    question is open for it. A tap on Allow on the primer's card, and what a request does once the
-    flags hold USER_FIXED, were not tried. The label is for what the walks showed; the code
-    readings keep their own labels in their entries.
+    the reminder switches on (EV-0330) (changed at the P4 gate on 2026-12-25: this said no screen
+    of the app asked again, where the widget's second ask and the profile ask followed that no,
+    and the profile ask came twice more at the second lesson's node). The walk does not show
+    whether a denial for good stops the re-asks: no further lesson was completed, so the re-asks at
+    a lesson's end had no occasion; the home message and those re-asks have day gates in the code
+    (EV-0081, EV-0158); and the phone's saved copy of the user held no username key (EV-0332). On
+    the wire the first no left as one tracker event, permission_result with denied, in a batch
+    0.45 s after the click, and the second as two with denied_forever, 13.6 s after the click, with
+    no patch of the user in the 30 s after either; from Home on the app sent the user property
+    notifications_enabled_os 0 (EV-0336). The phone had registered itself as a device with
+    Duolingo's API, one PUT /2017-06-30/users/{id}/devices/{token}, 74 s before the primer's screen
+    resumed (EV-0335); that the path's last part is Firebase's token rests on a step read in jadx
+    only (EV-0210). No PUT or DELETE of /devices/ followed on the hosts the proxy read, to the
+    capture's end at 15:30:45 (EV-0335); by the code the DELETE is built only at a logout
+    (EV-0210), and Firebase's delivery host is not in the proxy's log (EV-0333). On the phone the
+    app made no channel and posted nothing, and armed the same six app-icon alarms as the other two
+    installs (EV-0113, EV-0117, EV-0331). Read in the code and not seen on a device: the asks at
+    later lessons' ends, the home message, which has day gates and, by our reading, is not for a
+    user without a username (inferred from EV-0158, EV-0212), and the primer's variant after a
+    denial for good (EV-0109, EV-0153, EV-0158, EV-0212, EV-0214). (4) Not answered. What the
+    server sends to an install that said no: Q-090 reads the third walk's install after some days.
+    The cadence of the later asks on a device: no question is open for it. On the third walk's
+    install both taps on the path's next node ("Lesson 2 of 3") opened the profile ask, and no
+    second lesson was started (EV-0329); why the ask comes there was not read, and nothing shows it
+    for other users, other nodes or a later day. Neither install of 2026-12-02 tried a second
+    lesson online, and offline the one tap on the yes install's lesson node asked to go online
+    (EV-0148). That a project test account
+    with a profile, with lessons on real days, would reach the later asks is our reading (inferred
+    from EV-0212, EV-0329). A tap on Allow on the primer's card, and what a request does once the
+    flags hold USER_FIXED, were not tried. All three walks were of one build, 6.106.7 (2508), on
+    Android 13: Android 14 and later were not walked. The label is for what the walks showed; the
+    code readings keep their own labels in their entries.
   confidence: observed
-  evidence: [EV-0112, EV-0113, EV-0116, EV-0117, EV-0118, EV-0109, EV-0153, EV-0158, EV-0212, EV-0214,
-    EV-0327, EV-0328, EV-0329, EV-0330, EV-0331, EV-0332, EV-0334, EV-0335, EV-0336]
+  evidence: [EV-0112, EV-0113, EV-0116, EV-0117, EV-0118, EV-0081, EV-0109, EV-0148, EV-0153, EV-0158,
+    EV-0210, EV-0212, EV-0214, EV-0327, EV-0328, EV-0329, EV-0330, EV-0331, EV-0332, EV-0333, EV-0334,
+    EV-0335, EV-0336]
 - id: Q-041
   question: Which API calls register the device for push (token upload endpoint and fields) and change
     notification settings?
@@ -686,41 +733,53 @@ questions:
   spent_slices: 3
   answer: >-
     Answered in three slices: the code reading of 2026-12-09, a reconnect read on the wire on
-    2026-12-25, and a sign-up read on the wire the same day. Each wire statement is from one
-    capture of one install. (1) Registering the device. The app sends PUT
-    /2017-06-30/users/{id}/devices/{token} to android-api-cf.duolingo.com with four body fields
-    (platform ANDROID, os_version, version, manufacturer), under the user's authorization; the
-    answer was 200 with an empty object (EV-0210 for the code, EV-0335 on the wire). In the one
-    sign-up it left once, 1.5 s after the request that made the user and 74 s before the
-    notification primer, so before any ask; not again at Home or at two starts in the next 22
-    minutes, and no DELETE followed the two denials (EV-0335). By the code its callers are a token
-    change, the welcome flow and Home, gated to about once a day, and the DELETE is the logout's
-    (EV-0210); the day gate was not tested over a day. That the token in the path is Firebase's
-    rests on a step read in jadx only (EV-0210), and Firebase's own hosts were passed through
-    unread (EV-0333). (2) Changing notification settings. One PATCH /2023-05-23/users/{id} with
-    only the changed keys, inside POST /2017-06-30/batch, sent once when the settings screen was
-    left and not at each tap (EV-0224 for the code, EV-0337 on the wire). The keys:
-    universalPracticeNotifyTime, minutes for a fixed time and, by the code, null for smart
-    scheduling, and one key a switch, push and email by category; the one new user's answers held
-    sixteen push keys and nine email keys (EV-0224, EV-0334). In the one save seen, a visit that
-    ended with smart scheduling on sent 1080 minutes, and the server answered with
-    useUniversalSmartReminderTime false: that save left smart scheduling off on the server
-    (EV-0337, EV-0330, EV-0332). The form null was not seen. The zone uses the same route: a PATCH with timezone at
-    the next start of the app after the phone's zone changed, seen twice, while other requests
-    carried the new zone 17 to 40 seconds after the change (EV-0125, EV-0338). (3) What else
-    reports the notification state. A receipt for every delivery and for every post, POST
-    /users/{id}/notification-received/{type} and /notification-shown/{type}, each with three
-    statements that notifications are on (EV-0211, EV-0319). The tracker's batches to
+    2026-12-25, and a sign-up read on the wire the same day. Each wire statement is from one or
+    both of two captures, each of one install: the yes install's reconnect and the third walk's
+    sign-up. (1) Registering the device. The app sends PUT /2017-06-30/users/{id}/devices/{token}
+    to android-api-cf.duolingo.com with four body fields (platform ANDROID, os_version, version,
+    manufacturer), with an authorization header; the answer was 200 with an empty object (EV-0210
+    for the code, EV-0335 on the wire). In the one sign-up it left once, 1.5 s after the request
+    that made the user was started and 74 s before the notification primer's screen resumed, so
+    before any ask; not again at Home or at two starts in the next 22 minutes, and after the two
+    denials no PUT or DELETE of /devices/ followed on the hosts the proxy read, to the capture's
+    end at 15:30:45 (EV-0335). By the code its callers are a token change, the welcome flow and
+    Home, gated to about once a day, and the DELETE is the logout's (EV-0210); the day gate was not
+    tested over a day. That the token in the path is Firebase's rests on a step read in jadx only
+    (EV-0210); the Google and Firebase hosts that the proxy saw were passed through unread, and
+    Firebase's delivery host is not in its log (EV-0333). (2) Changing notification settings. From
+    the settings screen, one PATCH /2023-05-23/users/{id} with only the changed keys, inside POST
+    /2017-06-30/batch, sent once when the settings screen was left and not at each tap (EV-0224 for
+    the code, EV-0337 on the wire). The keys: universalPracticeNotifyTime, minutes for a fixed time
+    and, by the code, null for smart scheduling, and one key a switch, push and email by category;
+    in the fields this client asked for, the one new user's answers held sixteen push keys and nine
+    email keys (EV-0224, EV-0334). In the one save seen, a visit that ended with smart scheduling on
+    sent 1080 minutes, and the server answered with useUniversalSmartReminderTime false: that save
+    left smart scheduling off on the server (EV-0337, EV-0330, EV-0332). The form null was not
+    seen. Other writers of these settings were read in the code and not seen on the wire: the
+    smart-reminder home message sends universalPracticeNotifyTime null (smart on) by a direct user
+    patch, and two screens at a session's end (early bird and night owl; friend streak) write user
+    options outside the settings; nine more callers of that patch were not resolved, so other
+    writers are unknown, not absent (EV-0228). On the wire, of the eight user patches of the
+    sign-up only the settings save carried a notification key (EV-0334, EV-0337, EV-0338). The zone
+    uses the same route: a PATCH with timezone at the next start of the app after the phone's zone
+    changed, seen twice, while other requests carried the new zone 17 to 40 seconds after the
+    change (EV-0125, EV-0338). (3) What else reports the notification state. In the first capture,
+    one receipt for each of the 66 deliveries and for each of the 11 posts, POST
+    /users/{id}/notification-received/{type} and /notification-shown/{type}, by the code only when
+    the payload carries $target; each carries three fields of the notification state, all true on
+    that yes install (EV-0211, EV-0319). The tracker's batches to
     android-api.duolingo.com/api/1/sync/batch, whose events carry notifications_enabled, and which
     carried permission_result for both answers to Android's dialog (EV-0320, EV-0336, EV-0339).
     And, from Home on, POST /analytics/user-property with notifications_enabled_os (EV-0336). No
-    patch of the user carried the permission answer (EV-0336). (4) TLS. With the proxy's CA over
-    the system store, seven Duolingo hosts were read and no handshake was refused in either
-    capture (EV-0318, EV-0333). (5) Not answered: whether the server acts on any of these reports,
-    or sends to the token of a phone that said no (Q-090); the DELETE at a logout and the form
-    null on the wire; what the hosts passed through unread carry; the retry rules; and which of
-    the receipt and the tracker's event ends the server's repeats (EV-0211). The label is for the
-    two captures; the code readings keep their own labels in their entries.
+    patch of the user carried the permission answer (EV-0336). (4) TLS. Three Duolingo hosts in
+    the first capture and seven in the second were read, and none of their handshakes was refused
+    (in the second to 15:25:56, where its TLS log ends); for the first, the proxy's CA was mounted
+    over the system store (EV-0318, EV-0333). (5) Not answered: whether the server acts on any of
+    these reports, or sends to the token of a phone that said no (Q-090); the DELETE at a logout
+    and the form null on the wire; what the hosts passed through unread carry; the retry rules; and
+    whether either the receipt or the tracker's event ends the server's repeats (two candidates,
+    inferred from EV-0211). The label is for the two captures; the code readings keep their own
+    labels in their entries.
   confidence: observed
   evidence: [EV-0125, EV-0210, EV-0211, EV-0224, EV-0227, EV-0228, EV-0318, EV-0319, EV-0320, EV-0330,
     EV-0332, EV-0333, EV-0334, EV-0335, EV-0336, EV-0337, EV-0338, EV-0339]
@@ -737,27 +796,40 @@ questions:
   answer: 'One pilot run and one control on ONE install of 6.106.7 on one emulator (Android 13), 2026-12-06,
     from the snapshot q055-day1-offline: the network off throughout, the clock three days behind real
     time at the start and moved forward through three days in eleven hops and 14 minutes. The plan had
-    it the wrong way round. (1) WorkManager jobs needed no forced run. Each clock move broadcasts TIME_SET,
-    Android starts the app for its own receiver (StreakAlarmReceiver, whose manifest filter lists TIME_SET),
-    and WorkManager, starting up, schedules its work again against the new clock; a job past its due
+    it the wrong way round. (1) WorkManager jobs needed no forced run. Each clock move broadcast
+    TIME_SET; in ten of the eleven hops Android started a new process of the app for its own receiver
+    (StreakAlarmReceiver, whose manifest filter lists TIME_SET), the eleventh finding the process of
+    the hop before still running, and WorkManager, starting up, scheduled its work again against the
+    new clock; a job past its due
     time then ran within a second (the stale-push job at 04:00:06). In the one process that had outlived
     a hop nothing was scheduled again, so the stepper drops the cached process before each hop. (2) The
     icon''s alarm is inexact (window one hour) and did NOT fire on a hop past its time; it fired on a
-    hop to one second past the end of its window, seven times of seven. In the control the same alarm
-    was left to Android: it stayed pending for 8 minutes inside the window, came at the window''s end,
-    and the app did what it had done after the hop (a frozen icon of the same set, the same next check,
-    the same two workers). (3) The posted reminder''s two-day timeout did not move with the clock. (4)
+    hop to one second past the end of its window, seven times of seven. In the control the clock was
+    hopped twice inside the window, to five seconds past the alarm''s time (still pending at five reads
+    over 8 min 15 s) and to one minute before the window''s end, and Android delivered the alarm at the
+    deadline (changed at the P4 gate on 2026-12-25: this said the alarm was left to Android, where 50
+    of the window''s 60 minutes were skipped by the second hop; EV-0141); the app did what it had done
+    after the hop (a frozen icon of the same set, the same next check, the same two workers). (3) The posted reminder''s two-day timeout did not move with the clock. (4)
     No exact alarm was in the run; this install has none. What the app then did, offline: it posted
     no notification in three days; it changed the icon six times and the widget with it (frozen after
     the first midnight, a streak-saver icon at 21:00 on each evening, an icon of the zero-streak pool
     after the second midnight, every alias back to default and a lost-streak alarm after the third),
-    by the same worker pair as on the real evening of 2026-12-03; and at the third run of its 04:00
-    job it cancelled the reminder, which the code does for any notification of the app posted more than
-    48 hours before. Limits: each icon check ran at the end of its window, an hour after its set time;
-    each hop adds a start of the app; the phone''s copy of the user never changed; how the phone knew
-    of the freezes was not read (the method that picks the icon did not decompile, Q-045). The stepper
-    is scripts/clock-run.sh, with the offline check inside it; the corrected protocol is Part 1 of findings/longitudinal/README.md.
-    The full timeline, a tap and an exact alarm go to Q-050 and Q-046.'
+    by the same worker pair as on the real evening of 2026-12-03 (EV-0130), with
+    FlakyUserAppIconUpdateWorker added at the last check (EV-0137); and at the third run of its 04:00
+    job, at 22:00:33 on 12-06, the reminder''s group summary was cancelled within that second
+    (Android''s reason 8), and the
+    reminder with it (EV-0137); that the job made the cancel is our reading of the code, which
+    cancels any notification of the app posted more than 48 hours before (inferred from EV-0137,
+    EV-0138). Limits: each icon check ran at the end of its window, an hour after its set time; each
+    hop adds a start of the app; the phone''s copy of the user never changed. How the phone knew of
+    the freezes was not read in this slice; the method that picks the icon was read later in jadx''s
+    fallback mode (EV-0157, Q-045): in the branch read, the frozen icon follows yesterday''s day
+    summary marked frozen, not a count of freezes, and the saved day summaries read on the device
+    held no frozen day (EV-0254), so where that input comes from is still open (changed at the P4 gate
+    on 2026-12-25: this said the method did not decompile). The stepper is scripts/clock-run.sh, with
+    the offline check inside it; the corrected protocol is Part 1 of findings/longitudinal/README.md.
+    The full timeline and a tap went to Q-050 and Q-046, both answered since (the tap, offline:
+    EV-0148); this install holds no exact alarm (EV-0136).'
   confidence: observed
   evidence:
   - EV-0136
@@ -767,6 +839,9 @@ questions:
   - EV-0139
   - EV-0140
   - EV-0130
+  - EV-0148
+  - EV-0157
+  - EV-0254
 - id: Q-043
   question: 'What does one received push look like end to end: payload (logcat or Frida hook), rendered
     notification, and tap to deep link?'
@@ -780,7 +855,7 @@ questions:
     on 2026-12-03: two practice reminders, delivered together and hours late after the phone had been
     offline for 20 hours; their two silent re-posts an hour later; and one streak saver, received in
     the second it was sent, at 22:28:34. The reminders first. Payload: a Firebase data message of type practice with 29
-    keys (seven are Firebase''s own): title, body, an icon URL, a template id, two layouts for Android
+    keys: title, body, an icon URL, a template id, two layouts for Android
     12 and later, the user as the server sees it (timezone, streak freezes held, streak frozen or not),
     switches for the phone (resend_driver backend, grouping by type, a stale rule), a notification id
     and tracking properties with a retry count; normal priority, a lifetime of 28 days, no collapse
@@ -790,27 +865,34 @@ questions:
     created the Practice Reminder channel for the first (and a wobble-ding channel for the flagged
     one, both in the haptic form, default importance), posted the first delivery of each id and nothing
     for the ten repeats; the second replaced the first in the shade. On screen: green title and body,
-    a waving Duo, one button, Remind me later. It set no follow-up alarm of its own; one hour after
-    the phone had confirmed the pushes, the server sent a silent re-post (remove_and_resend_silent)
-    and the phone posted the showing reminder again, with an alert. Tap: read from
-    the intents the app created with the notification, matched to tap, swipe and button by their
-    content, not by tapping, because a tap opens the app and this install is watched as a user who
-    stays away (Q-055): a tap starts the launch activity with a trampoline activity on top that
-    carries the type, the id, the time shown and the template; a swipe starts a proxy service that
-    reports the dismissal; the button starts a service (two intents carry REMIND_LATER, one wrapping
-    the other). The streak saver: type streak_saver with the hint streak_saver_live and a timer that
+    a waving Duo, one button, Remind me later. It set no follow-up alarm of its own; about one hour
+    after each delivery (1 h 0 min 1 to 3 s), and within 0.3 s of one hour after the phone''s receipt
+    worker had reported success for it, the server sent a silent re-post (remove_and_resend_silent),
+    and the phone posted the showing reminder again, with an alert; which event the server counts
+    from is not shown, two pushes on one evening (EV-0126, EV-0129). That was on 12-03, with
+    resend_driver backend; from 12-09 the payloads said client and the phone made the one-hour copy
+    itself (EV-0243, EV-0244). Tap: read from the intents the app created with the notification,
+    matched to tap, swipe and button by their content, not by tapping, because a tap opens the app
+    and this install is watched as a user who stays away (Q-055): a tap starts the launch activity
+    with a trampoline activity on top that carries the type, the id, the time shown and the
+    template; a swipe starts a proxy service that reports the dismissal; the button starts
+    NotificationIntentService with the action REMIND_LATER, the title and the body (EV-0126). Since,
+    one tap was made, offline, on 2026-12-08: it started a lesson screen that closed at once
+    (EV-0148). The streak saver: type streak_saver with the hint streak_saver_live and a timer that
     runs out at 00:00; a channel of its own with high importance; shown beside the reminder as a red
     countdown to midnight with one button, Save Streak, which starts an activity; the user held two
     freezes. Later that night the server re-posted the streak saver at 23:28:35, one hour after its
     receipt, nothing came at 23:50, and the streak saver was gone from the shade at midnight
     (EV-0132). No send of the streak saver itself was received again, to the rig''s end at 00:28:16
     or in the queue read on 12-06 (EV-0131, EV-0132, EV-0134). The two silent re-posts of 21:01 and
-    the one of 23:28 were also received at their first send and not again, but that kind was sent
-    once each to a phone that was off (nine of nine on 12-06, EV-0243), so on this install they say
+    the one of 23:28 were also received at their first send and not again, but that kind was
+    received once each, with retry_count 0, by a phone that was off (nine of nine on 12-06,
+    EV-0243), so on this install they say
     nothing about repeats. With the evening reminder of 12-06, received after its fifth send, whose
     sixth was not received (EV-0134, EV-0243), two pushes of a kind the server was seen to send six
     times to a phone that was off were received before their sends were over and not received
-    again. That fits a receipt ending the repeats and does not test it (the receipts were read on
+    again. That fits a confirmation from the phone ending the repeats (the receipt request or the
+    tracker''s event, the two candidates in the code, EV-0211) and does not test it (the receipts were read on
     the wire on 2026-12-25, one per delivery, all after the repeats were over, so that is still no
     test: EV-0319, EV-0321; added on 2026-12-25, Q-088): a ladder that starts only
     for a message Firebase could not deliver at once fits the streak saver too; two cases, one
@@ -835,6 +917,9 @@ questions:
   - EV-0243
   - EV-0319
   - EV-0321
+  - EV-0148
+  - EV-0211
+  - EV-0244
 - id: Q-044
   question: Which experiment arms does the test install get for the notification asks and rewards
     (notif_android_contextual_se_opt_in_v2, momentum_android_streak_alarms, the AppOpenSfCondition of the
@@ -850,20 +935,46 @@ questions:
     with condition, destiny, eligible and treated. On both installs notif_android_contextual_se_opt_in_v2,
     momentum_android_streak_alarms and notif_android_targeted_local_resend are control and not eligible,
     and the free freeze''s retention_android_sf_app_open_cooldown_v8 is "cooldown", not eligible. So
-    neither install gets the 8 or 12 contextual re-asks, the streak alarm offer or the targeted one-hour
-    copy; the yes walk on a Google phone was indeed not offered the alarm. The installs differ in four
-    re-send and copy experiments, among them notif_port_android_remove_resend_to_backend_v2 (backend
-    against backend_targeted), whose name suggests the one-hour re-send is moving to the server (a
-    lead, not a finding). The cadence of 8 or 12 cannot show on these installs. The control arm''s two
-    asks, 3 days apart, need days, so the phone''s side of them goes to the clock run (Q-050). The
-    matrix treats the arms as independent and equally likely; these two draws suggest the three
-    busiest arms are closed to new users for now. Reading: findings/android/README.md, "The arms of
-    two installs".'
+    by the code neither install, as its arms stood on 2026-12-02, would get the 8 or 12 contextual
+    re-asks, the streak alarm offer or the targeted one-hour copy (EV-0097, EV-0109, EV-0156); this
+    fits the yes walk, where no streak alarm was offered on a Google phone with notifications on
+    (EV-0116). Of the 64 entries listed for each install, 33 differ in at least one field; among the
+    re-send and practice-reminder arms four differ, among them
+    notif_port_android_remove_resend_to_backend_v2 (backend against backend_targeted), whose name
+    suggests the one-hour re-send is moving to the server. On the backend install the server sent
+    the one-hour re-post on 12-03 (EV-0129); from 12-09, with the stored arm still backend and now
+    treated (EV-0257), the payloads said client and the phone made the copy (EV-0243, EV-0244); why
+    is open, and a change of that experiment is not shown and not ruled out
+    (findings/flows/decision-logic.md, "Unknowns") (changed at the P4 gate on 2026-12-25: this called
+    the name a lead, not a finding). The cadence of 8 or 12 cannot show on these installs. The
+    control arm''s two asks, at least 3 days apart, were not shown on a device: they come at a
+    lesson''s end, and offline the one tap on the yes install''s lesson node asked to go online
+    (EV-0148); on the third walk''s install both taps on the second lesson''s node opened the profile
+    ask, and no second lesson was started (EV-0329); so the cadence stays read from the code
+    (findings/android/README.md, "The arms of two installs") (changed at the P4 gate on 2026-12-25:
+    this said the phone''s side of them goes to the clock run, Q-050). The matrix treats the arms as
+    independent and equally likely. On the two installs of 2026-12-02 the three arms that add the
+    most notifications were not eligible, and on the third walk''s install of 2026-12-25 the three
+    were stored the same, control and not eligible (EV-0331: the re-ask arm in its summary, the
+    other two in its arms file); that fits experiments closed to these installs, and is not shown
+    for new users at large (inferred). Reading: findings/android/README.md, "The arms of two
+    installs".'
   confidence: observed
   evidence:
   - EV-0114
   - EV-0118
   - EV-0119
+  - EV-0097
+  - EV-0109
+  - EV-0116
+  - EV-0129
+  - EV-0148
+  - EV-0156
+  - EV-0243
+  - EV-0244
+  - EV-0257
+  - EV-0329
+  - EV-0331
 - id: Q-045
   question: What do the timing methods that jadx could not decompile say when read as bytecode (smali)?
     Which pushes get the one-hour copy and what chains the 23:50 copy (FollowUpNotificationScheduleWorker
@@ -924,42 +1035,64 @@ questions:
   budget_slices: 3
   spent_slices: 3
   answer: 'Nearly every kind is shown. ONE install (the yes install on duo-root: a trial user, notifications
-    allowed, the streak lost), offline throughout, the app''s process alive in the background, the
-    device on the snapshot''s clock; a prediction from the code for every delivery, checked in smali
-    before it; nine deliveries by hand (EV-0239) and 155 in seven sweeps, each sweep set beside its
-    spec by an analyst and checked row by row by a skeptic (EV-0246 to EV-0253). Of the 155 predictions
-    115 held, 12 held in part and none failed; 28 could not be tested as delivered. (1) Shown: 64 of
-    the 66 kinds posted a notification, 49 of them on the General channel and 15 on a channel of their
+    allowed, the streak lost), offline throughout; the app''s process alive in the background, and
+    the device on the snapshot''s clock, moved twice by hand in the deliveries by hand (EV-0239) and
+    not moved in the sweeps; one more delivery, to a cold process on the snapshot of 12-03, is in (4)
+    (EV-0238); a prediction from the code for every delivery, checked in smali before it; nine
+    deliveries by hand (EV-0239) and 155 in seven sweeps, each sweep set beside its spec by an
+    analyst and checked row by row by a skeptic (EV-0246 to EV-0253). Of the 155 predictions 115
+    held, 12 held in part and none failed; 28 could not be tested as delivered. (1) Shown: 64 of the
+    66 kinds (the 65 named and the default) posted a notification, 49 of them on the General channel and 15 on a channel of their
     own (practice, streak_earnback, passive_aggressive, streak_saver, streak_freeze_used, resurrection,
     resurrected_quest, follow, follow_back_nudge, leaderboards, passed, new_year_promo, the chess invite,
     preload and prefetch). Every post is tag = type and id 0 (follow: the follower''s id) with a group
     summary, so one notification per tag and id: one per kind except follow, whose tag can hold
-    several (EV-0239, EV-0247, EV-0248); a repeat is a cancel and a new post that alerts again.
+    several (EV-0239, EV-0247, EV-0248); a second post of a kind under a new id is a cancel and a
+    new post, which sounded again in the sweeps, about 12 s apart (EV-0249, EV-0250, EV-0251), and
+    on the real reconnects Android muted many such posts as recently noisy (EV-0244, EV-0323).
     (2) Never shown: app_icon_update, which switched the launcher icon at once to the one its body
     names; remove_and_resend_silent posted its original again when that was still showing. (3) Buttons
     on five kinds only: Remind me later (practice, resurrection), Save Streak (streak_saver), Follow
-    (contact), Follow back (follow). (4) Dropped, as seen: should_drop_notification true; the kudos
-    kinds without a readable aps block; preload with an empty title; a repeat of the last id and a
-    practice push of another day (by hand, EV-0239); a process started by the delivery itself shows
-    nothing offline (EV-0238). (5) Timers: a timeout of 48 hours on every notification without a
+    (contact, only with trigger_user_id), Follow back (follow, not with following=true) (EV-0247).
+    (4) Dropped, as seen: should_drop_notification true; the kudos kinds without a readable aps
+    block; preload with an empty title; a repeat of the last id and a practice push of another day
+    (by hand, EV-0239); the one payload handed to a process that the delivery itself started was
+    not shown in the 3.5 minutes watched offline, its handler parked in its state load (EV-0238).
+    (5) Timers: a timeout of 48 hours on every notification without a
     timer (the field, not a removal seen at 48 hours); the streak saver had a midnight timeout with
     client_hint and timer and 48 hours without client_hint, the one key whose absence was tried
-    (EV-0252); with resend_driver absent
-    or client the phone sets its own copy one hour ahead for any kind, with backend none; is_high_priority
-    moves the child to a twin channel at importance 4 with a heads-up; has_decorators false makes it
-    silent. passive_aggressive and streak_saver set the icon''s alarms again; feed, quest and gift kinds
-    start refresh workers. (6) The two causes of the 12 partial rows, both read in smali: the default
+    (EV-0252); with resend_driver absent or client the phone set its own copy one hour ahead in each
+    kind tried that way (reminder kinds, the freeze kinds, a return push and a friend-streak nudge),
+    and with backend none (EV-0239, EV-0246, EV-0248, EV-0252, EV-0253); by the code it does so for
+    any kind outside the treatment of notif_android_targeted_local_resend, whose control this
+    install holds (EV-0119, EV-0156). is_high_priority moves the child, not the summary, to a twin
+    channel at importance 4; a heads-up of about six seconds was seen in four sweeps and not in two
+    (EV-0246, EV-0247, EV-0248, EV-0249, EV-0251, EV-0253), and on the two real stop notices (EV-0260,
+    EV-0323). has_decorators false makes it silent. Our passive_aggressive and streak_saver payloads
+    set both icon alarms again on the evening state of 12-06 (EV-0239, EV-0252), where the real
+    passive_aggressive of 2026-12-12 set none (EV-0260); the feed and kudos kinds start a feed
+    refresh, the friends-quest kinds but the reward reminder and the weekend event kinds a quest
+    refresh, and friends_quest_gift a user refresh too (EV-0247, EV-0249, EV-0250) (changed at the P4
+    gate on 2026-12-25: this said the gift kinds start refresh workers, where one of eight did).
+    (6) The two causes of the 12 partial rows, both read in smali: the default
     timeout is 48 hours where one group''s spec said none, and the streak saver''s countdown view needs
     the payload''s layout keys. (7) Not tested on the device, so code readings only: the drop, when
     the app''s own foreground check is true, of a kind whose show-in-foreground flag is off, as it is
     by the code for 44 of the 65 named kinds and the default, unless the payload marks itself a local
     re-send or debug (EV-0069, EV-0268; 15 variants went out in the background), the streak saver''s drop
     before 20:00, and a tap. Ten variants carried a placeholder of the spec as a literal value, a fault
-    of the sweep. None of this says what the server sends; of these kinds our install has received
-    practice, streak_saver and the silent re-post, and one type the app does not know, year_in_review,
-    which the phone showed by the default path (EV-0243, EV-0244). Corrected on 2026-12-13
-    (Q-081): the midnight timeout was tested only without client_hint; "one notification per kind"
-    excepts follow; and the drop with the app open is the flag''s, under its conditions.'
+    of the sweep. None of this says what the server sends. Of the 65 named kinds our install received
+    four to 2026-12-25, practice, streak_saver, the silent re-post and passive_aggressive, and 61
+    never reached it (EV-0126, EV-0131, EV-0243, EV-0259, EV-0321; the 223 messages: EV-0340); it
+    also received two types the build does not name: year_in_review, posted on duolingo both times it
+    came (EV-0244, EV-0303), and silent_tracking_push, never posted (EV-0260, EV-0303); that
+    year_in_review takes the code''s default path is our reading (inferred from EV-0069, EV-0253,
+    EV-0303) (changed at the P4 gate on 2026-12-25: this said the install had received three of
+    these kinds and one unknown type, shown by the default path). Corrected on 2026-12-13 (Q-081):
+    of the streak saver''s keys only the absence of client_hint was tried (48 hours), not the
+    absence of timer (changed at the P4 gate on 2026-12-25: this said the midnight timeout was
+    tested only without client_hint, the reverse of the sweep''s rows, EV-0252); "one notification
+    per kind" excepts follow; and the drop with the app open is the flag''s, under its conditions.'
   confidence: observed
   evidence:
   - EV-0238
@@ -977,6 +1110,16 @@ questions:
   - EV-0268
   - EV-0243
   - EV-0244
+  - EV-0119
+  - EV-0126
+  - EV-0131
+  - EV-0156
+  - EV-0259
+  - EV-0260
+  - EV-0303
+  - EV-0321
+  - EV-0323
+  - EV-0340
 - id: Q-047
   question: What do the parts of the Android code say that the report's unknowns list as unread and readable
     statically (rows 8, 10, 18, 20, 24, 26, 27 and 28 of its section 11, and workspace/audit/q080/after-q080.md)?
@@ -1061,29 +1204,42 @@ questions:
   status: answered
   budget_slices: 1
   spent_slices: 1
-  answer: 'No saved record decides it: none differed. ONE install (the yes install), one offline
-    run of six minutes from the snapshot of 22:07 on 2026-12-03, clock moved by the stepper, predictions
-    written first (EV-0254). (1) Over the two midnights the app rewrote only its icon record and its
-    widget state. The saved streak (end date 2026-12-02), the saved day summaries (one day, not frozen),
-    the saved user (two freezes) and the last-active record were not rewritten, as predicted. In the
-    icon record only the alias name changed. (2) What the saved files could not explain is in the app''s
-    own log: with each widget request it prints the streak it works with, and that streak has the freezes
-    applied: end date 2026-12-03 and one freeze left after the first midnight, end date 2026-12-04 and
-    none after the second. So the phone books one freeze for each missed day by itself, in a state that
-    is in none of the files read; where it keeps it was not found. (3) On both mornings that streak
+  answer: 'Which input decides it is not known. Of the saved files read, none differed between the
+    two mornings apart from the icon record''s alias and the widget state (changed at the P4 gate on
+    2026-12-25: this said that no saved record decides it, since none differed). ONE install (the
+    yes install), one offline run of six minutes from the snapshot of 22:07 on 2026-12-03, clock
+    moved by the stepper, predictions written first (EV-0254). (1) Of the files read (the streak
+    states, the day summaries, the saved user, the app''s datastores and the active-state
+    preferences), over the two midnights the app rewrote only its icon record and its widget state,
+    and Firebase''s heartbeat record at the second. The saved streak (end date 2026-12-02), the saved
+    day summaries (one day, not frozen), the saved user (two freezes) and the last-active record were
+    not rewritten, as predicted. In the icon record, of the fields compared, only the alias name
+    changed; the inactive icon''s counters read the same. (2) What the saved files could not explain
+    is in the app''s own log: with each widget request it prints the streak it works with, and that
+    streak has the freezes applied: end date 2026-12-03 and one freeze left after the first
+    midnight, end date 2026-12-04 and none after the second. So the streak the app works with has
+    one freeze applied for each missed day, though no file read holds it (inferred from EV-0254);
+    whether it is kept or computed at each request was not read. (3) On both mornings that streak
     was alive, so the frozen icon of the first and the inactive icon of the second do not differ by
-    a "frozen" record. What differed is the age of the last open: 47 hours at the frozen check, 71
-    at the inactive one; the run with a tap on 12-03 (EV-0149) had the same freezes, a last open of
-    27 hours, and a frozen icon. So on this install the inactive icon goes with a last open more than
-    two days old; that is inferred, and the no install, frozen on both mornings without an open (EV-0150),
-    does not fit it without a difference that was not read (its arms for the inactive icons). (4) The
+    a "frozen" record. What differed besides the date is the streak the app logs (one freeze left,
+    then none) and the age of the last open (47 h 01 min, then 70 h 35 min); which, if any, decides
+    is not known (EV-0254) (changed at the P4 gate on 2026-12-25: this said that what differed is
+    the age of the last open). The run with a tap on 12-03 (EV-0149), from the same snapshot (two
+    freezes in the saved user; its logged streak not read), had a last open of about 27 hours and a
+    frozen icon on the second morning, and the default icon with a lost-streak alarm from the third.
+    So on the mornings read on this install the inactive icon came when the last open was more than
+    two days old and the logged streak was still covered; that is inferred, a day count on the
+    cooldown that the code reads for the inactive icon is not excluded (EV-0157), and the no
+    install, frozen on both mornings without an open (EV-0151), does not fit the first without a
+    difference that was not read (its arms for the inactive icons). (4) The
     report''s unknown 19: a payload of ours started a process offline, and the last-active time (02:58:30
     on 12-02, the first launch) and the icon''s alarm were unchanged 25 seconds later, as predicted.'
   confidence: observed
   evidence:
   - EV-0254
   - EV-0149
-  - EV-0150
+  - EV-0151
+  - EV-0157
   - EV-0146
 - id: Q-050
   question: With duo-root offline and its clock fast-forwarded day by day (active days, a skipped day,
@@ -1122,7 +1278,8 @@ questions:
     now comes after midnight and the lost-streak evenings end six days after the last open; the replay
     test matches 37 of the 38 icons shown and names the one other (the second morning on the install
     never opened since its lesson showed an inactive icon). Not reached: an active day and the ask at a
-    lesson''s end, because no lesson starts offline (Q-040); the phone''s own reminder and its copies at
+    lesson''s end: offline, the one tap on the yes install''s lesson node asked to go online (EV-0148);
+    the phone''s own reminder and its copies at
     one hour and at 23:50, none of which fired (the targeted one-hour copy is control on both installs,
     Q-044; the other flags were not read); what decides the end of the week and the second morning''s
     icon, which did not decompile (Q-045).'
@@ -1353,10 +1510,10 @@ questions:
     saver (EV-0129, EV-0132). (3) What the simulator did not have when these sends were read, and has
     had as rules since 2026-12-06 (the second churn-prevention push since 2026-12-10): six sends of each
     practice push and streak saver in 80 minutes to a phone that is off (a silent re-post and the
-    year-in-review push of 12-08 were sent once, EV-0243), ended by the phone''s receipt, which is our
+    year-in-review push of 12-08 were received once, EV-0243), ended by the phone''s receipt, which is our
     reading: two pushes of that kind were received before their sends were over and not received
     again, the streak saver of 12-03 and the reminder of 12-06, and three silent re-posts were too, a
-    kind sent once each to a phone that was off on this install; that fits a receipt ending the
+    kind received once each by a phone that was off on this install; that fits a receipt ending the
     repeats and does not test it (corrected in Q-080; the receipts were read on the wire on
     2026-12-25, one per delivery, all after the repeats were over, so that is still no test:
     EV-0319, EV-0321; added on 2026-12-25, Q-088); a second practice push a day, flagged churn
@@ -1522,8 +1679,8 @@ questions:
     reminder was held (12-07 to 12-09), and it does not hold for every kind: the streak savers of 12-04 and 12-05 went out two minutes after the reminder (EV-0134).
     By that reading the receipts of 12-06 did not move it (inferred from EV-0135, EV-0243). (3) No
     streak saver was received for the rest of 12-06 or for 12-07 to 12-09 (EV-0243). (4) Also in the
-    queue: nine silent re-posts at 22:10 on 12-06, one hour after the deliveries of 21:10, each sent
-    once; one year-in-review push on 12-08, sent once; from 12-07 an actions key naming a Start lesson
+    queue: nine silent re-posts at 22:10 on 12-06, one hour after the deliveries of 21:10, each
+    received once; one year-in-review push on 12-08, received once; from 12-07 an actions key naming a Start lesson
     button on eight of the nine practice pushes, and on 12-07 a push with a two-hour bonus-chest timer. (5) The three pushes of 12-09 say
     resend_driver client, where every earlier push with a notification said backend (the silent
     re-posts carry no such key; EV-0126, EV-0131, EV-0134, EV-0243, EV-0261). The phone set one
@@ -2275,7 +2432,8 @@ questions:
     treats" the re-send experiment: the app also marks experiments treated whose names it gets at
     run time, so only "no compiled code names it" holds, and a mark by the app itself is not ruled
     out (EV-0267, amended). (c) The count of four or five pushes not sent again after a receipt:
-    three of them are silent re-posts, a kind sent once in any case on this install; two pushes
+    three of them are silent re-posts, a kind received once each (nine of nine, retry_count 0) at
+    the reconnect of 12-06 on this install; two pushes
     of a repeating kind bear on the reading, which stays untested. (d) "Every calendar event
     repeats daily": by the code every new request does, a split of the series writes one event
     without a rule, and the second caller''s screen was not identified (EV-0269, amended);
@@ -2942,22 +3100,103 @@ questions:
   question: >-
     What does Duolingo's server send to an install that said no? The third walk's install on
     duo-root2 (a user without a profile; one lesson, from 15:11 to 15:15 EST on 2026-12-25; a
-    reminder time of 18:00 with smart scheduling off; zone America/New_York) is registered for push
-    (EV-0335) and its permission is denied for good (EV-0328). The server was told so by the
-    tracker and by a user property (EV-0336). One short reconnect of duo-root2 under the proxy and
-    the hooks, with nothing opened, parts three outcomes. (a) Nothing is queued: the server does
-    not send to a phone that reported notifications off. (b) The practice pushes of an install
-    that said yes, at this user's hour: the server sends whatever the phone reported, and the
-    phone drops them; whether the phone then sends receipts is part of the read. (c) Silent kinds
-    only. Not before 20:00 EST on 2026-12-26, so that a first evening's push has made its sends,
-    and by 2026-12-30, since a queue that fills at up to 18 messages a day passes 100 on the sixth
-    day (EV-0133). It is a step 0 item of a kickoff that falls in that window, on AC power, never
-    with duo-root up at the same time; if no session falls in it, it is parked as an unknown.
+    reminder time of 18:00 with smart scheduling off; zone America/New_York) registered itself as a
+    device, one PUT /2017-06-30/users/{id}/devices/{token} (EV-0335), and its permission is denied
+    for good (EV-0328). The phone reported the denial: two tracker events permission_result
+    (denied, then denied_forever) and, from Home on, the user property notifications_enabled_os 0,
+    each answered 200 (EV-0336, EV-0339); the tracker's flag notifications_enabled was false on 432
+    of its 433 events, those sent before any ask among them, so it shows the state and not the
+    answer (EV-0335, EV-0339). Whether the server acts on any of these is not known (changed at the
+    P4 gate on 2026-12-25: this said the server was told so). One short reconnect of duo-root2
+    under the proxy and the hooks, with nothing opened, reads what Firebase delivers at that
+    reconnect, not what was sent (changed at the P4 gate on 2026-12-25: this said it parts three
+    outcomes). A delivery is seen by the hooks on Firebase's delivery broadcast and on the message,
+    and the read hooks that broadcast also for the notice of a dropped queue, the one that calls
+    onDeletedMessages, as the reads of the yes install did (EV-0133, EV-0134, EV-0243); a push the
+    app does not post is seen there only, not in Android's notification dump and not by the proxy,
+    whose log of the walk holds no connection to Firebase's delivery host (EV-0333, EV-0339); the
+    proxy reads the receipts the app sends, if any. (a) Nothing is delivered, and no notice of a
+    dropped queue comes. That shows only that nothing was delivered at the read. It fits a server
+    that sends nothing to an install that reported the permission denied, and equally sends that
+    expired before the read (a lifetime shorter than the time offline; with a lifetime of 0, a
+    message that cannot go out at once is discarded) and a registration the server never used
+    (EV-0133); a queue dropped whole past 100 messages would bring the notice instead. It cannot say
+    which report, if any, the server acted on (changed at the P4 gate on 2026-12-25: this said that
+    nothing is queued because the server does not send to a phone that reported notifications off).
+    (b) Practice pushes, as the yes install received them in its first days: the first sent 24
+    hours after the lesson, each sent six times in 80 minutes while the phone was off, and with the
+    streak saver three pushes a day (EV-0126, EV-0127, EV-0131, EV-0134), here at this user's 18:00
+    or at another hour. That would show that the reports did not stop the sends, not that the
+    server ignores them, nor why. By the code the app sends a receipt after every display attempt,
+    a dropped push included, when the payload carries $target, with the notification state in its
+    body (EV-0211), so whether receipts leave, and what they say, is part of the read. (c) Silent
+    kinds only, such as the re-post remove_and_resend_silent that came about an hour after the
+    deliveries on the yes install (EV-0129, EV-0243) and the silent_tracking_push it received later
+    (EV-0259, EV-0260): that would show sends to this install that post nothing by themselves, and
+    would not show why no visible push came. Any other kind delivered (as the yes install's
+    year_in_review and stop notices, EV-0243, EV-0259) is read as it comes. Not before 20:00 EST on
+    2026-12-26, so that a first evening's push has made its sends, and by 2026-12-30: at up to 18
+    messages a day, the yes install's rate on 12-04 and 12-05 (three pushes a day, each sent six
+    times; our count from EV-0134), not this install's, a queue passes Firebase's limit of 100 on
+    the sixth day (EV-0133). Counted from a first push 24 hours after the lesson, as on the yes
+    install (EV-0127), the sixth day is 12-31; counted from a push on the evening of 12-25, it is
+    12-30 itself, and a read that day may come after a drop, which the notice would show. It is a
+    step 0 item of a kickoff that falls in that window, on AC power, never with duo-root up at the
+    same time; if no session falls in it, it is parked as an unknown.
     Write the expectation first, each branch whole. Registered on 2026-12-25, when Q-040 was
     answered.
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-091
+  question: >-
+    Which catalog type does each Android push kind belong to, and who posts it first, the server
+    by a push or the phone by itself? A gap of the P4 gate (2026-12-25), whose exit asks that local
+    versus server-sent be settled for each notification type we know of. By the gate's checker's
+    count (workspace/audit/s59/exit-delivery.md, not registered), 7 of the code's 65 push kinds
+    map to a type of findings/catalog/notifications.yaml and 58 have none: 51 are named in no
+    entry, 6 only in an entry's notes, and 1 is described without its name. For those 58 the
+    Android notes say that the push handler takes the kind and how the phone showed a payload of
+    our own (EV-0069, EV-0199, EV-0246 to EV-0253), not who posts it. After the gate three catalog
+    types still have delivery unknown on Android: N-EARLY-BIRD-REWARD, N-NIGHT-OWL-REWARD and
+    N-FRIEND-WINBACK-PROMPT; N-STREAK-FREEZE-USED was set to server_push as our reading.
+    (1) One static read, registered by a skeptic, of where each kind's constant is referenced
+    outside the push handler (an alarm, a worker, a builder), so that "no local code posts it"
+    is confirmed or refuted kind by kind; early_bird, night_owl and streak_freeze_used first.
+    (2) Grouped catalog entries for the kinds without a type, each with a delivery value and its
+    label. (3) What the app does with a friends_resurrection item of the feed and of the kudos
+    drawer, and where those items come from, for N-FRIEND-WINBACK-PROMPT. (4) The number of
+    kinds in the code's targeted re-send set: the Android notes say 15, and the checker counted
+    16 in the rebuilt tree. (5) A catalog type, or a line that says why none, for the Android
+    items the checker listed without one: the phone's own practice reminder, its one-hour and
+    23:50 copies, the "Remind me later" re-post, the home message for a used freeze, and
+    silent_tracking_push. One apk-topic-sweep run fits this and Q-092 together. No device.
+  phase: P8
+  deliverable: findings/catalog/notifications.yaml
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-092
+  question: >-
+    What is the calendar promotion on Android: its screens and their copy, who is offered it, and
+    its call to the code that writes the calendar event? A gap of the P4 gate (2026-12-25), whose
+    exit asks that D2 for Android be observed or confirmed: A-ANDROID-CALENDAR-PROMO is the one
+    Android ask of the catalog still labelled inferred, a placeholder. Registered so far: the code
+    builds a daily calendar event request from a screen at a lesson's end and writes the event
+    only with both calendar permissions (EV-0215, EV-0269), and both installs of 2026-12-02 hold
+    a calendar opt-in copy test in different arms (EV-0118). The gate's checker read, without
+    registering it, a list of four steps (a time picker, a permission prompt, success, failure)
+    and the names the code logs for the permission's answer (workspace/audit/s59/exit-delivery.md,
+    Part 3). One static read of those classes, registered by a skeptic, then the entry's label
+    and its text. It fits one apk-topic-sweep run together with Q-091. No device: the
+    catalog records no sighting of the promotion on one.
+  phase: P8
+  deliverable: findings/catalog/asks.yaml
+  priority: could
   status: open
   budget_slices: 1
   spent_slices: 0

@@ -459,7 +459,7 @@ notifications:
 - id: N-STREAK-FREEZE-USED
   name: Streak freeze used
   surfaces: [ios_push, android_push]
-  delivery: unknown
+  delivery: server_push
   trigger: >-
     Not in a source registered. Known as a settings row, iOS by its look, named "Streak Freeze Used", and as the push type
     streak_freeze_used in the Android code of 6.106.7 (EV-0069). A second type, duo_streak_freeze_used,
@@ -470,8 +470,8 @@ notifications:
     [confirmed: EV-0223].
   user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Streak Freeze Used row.'
   confidence: published
-  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0146, EV-0223, EV-0243, EV-0248]
-  open_questions: [Q-032, Q-035, Q-057]
+  evidence: [EV-0022, EV-0015, EV-0069, EV-0111, EV-0134, EV-0137, EV-0145, EV-0146, EV-0223, EV-0224, EV-0243, EV-0248, EV-0254]
+  open_questions: [Q-032, Q-035, Q-057, Q-091]
   notes: >-
     Among the sources registered, only a settings row of this name is published, in Duolingo's 2024
     walkthrough, whose screenshots are iOS by their look (EV-0022). On Android it is also a row of the notification settings (EV-0111). The code's type-to-channel map posts it to id_streak_saver, the
@@ -486,6 +486,15 @@ notifications:
     offline, the phone showed streak_freeze_used on the channel id_streak_saver and the other five
     freeze and gift kinds on the General channel, each with no button and a 48-hour timeout
     (EV-0248). So the phone can show it; whether the server sends it is still not seen.
+    The value server_push for delivery is our reading, set at the P4 gate on 2026-12-25 (it was
+    unknown): the kind is one the push handler takes (EV-0069, EV-0223), the server's copy of the
+    user has a push key and an email key for it (EV-0224), and in the clock runs of three and of
+    thirty days offline, in which the phone used up the install's freezes itself, the phone posted
+    no notification (EV-0137, EV-0145, EV-0254) [inferred from EV-0069, EV-0137, EV-0145, EV-0224,
+    EV-0254]. Those runs are one install that was never opened, offline, and a clock run does not
+    show what Android drives by time since boot. No registered read shows that no local code posts
+    the kind (Q-091), and the email and the home message the code also holds for a used freeze are
+    not listed as surfaces here.
 - id: N-FREE-STREAK-FREEZE
   name: A free streak freeze at app open
   surfaces: [in_app]
@@ -535,13 +544,18 @@ notifications:
     code of 6.106.7 (EV-0069). The trigger is in no public source we found.
   user_controls: 'Reminders settings, iOS by their look (Dec 2024): an Early Bird Reward row. Its push icon is grey, which we read as off (inferred), in this screenshot of one account.'
   confidence: published
-  evidence: [EV-0022, EV-0069, EV-0252]
-  open_questions: [Q-032, Q-035]
+  evidence: [EV-0022, EV-0069, EV-0118, EV-0224, EV-0252]
+  open_questions: [Q-032, Q-035, Q-091]
   notes: >-
     Only the existence of the type is known. What it says and when it is sent are in the copy topic
     (Q-035). With a payload of our own, offline, the Android app showed early_bird on the General
     channel with no button, and with is_high_priority on that channel's high-priority twin (EV-0252).
     That is what the phone does with such a push, not a sign that the server sends one.
+    Who posts it on Android, the server by a push or the phone by itself, is not settled (the P4
+    gate, 2026-12-25): the kind is one the push handler takes (EV-0069), the server's copy of the
+    user has a push key for it, pushEarlyBird (EV-0224), which read off on both installs of
+    2026-12-02 (EV-0118), and no registered read shows whether local code posts the kind. Q-091
+    takes that read; until then delivery stays unknown.
 - id: N-NIGHT-OWL-REWARD
   name: Night Owl reward
   surfaces: [ios_push, android_push]
@@ -551,13 +565,18 @@ notifications:
     code of 6.106.7 (EV-0069). The trigger is in no public source we found.
   user_controls: 'Reminders settings, iOS by their look (Dec 2024): a Night Owl Reward row. Its push icon is grey, which we read as off (inferred), in this screenshot of one account.'
   confidence: published
-  evidence: [EV-0022, EV-0069, EV-0252]
-  open_questions: [Q-032, Q-035]
+  evidence: [EV-0022, EV-0069, EV-0118, EV-0224, EV-0252]
+  open_questions: [Q-032, Q-035, Q-091]
   notes: >-
     Only the existence of the type is known. What it says and when it is sent are in the copy topic
     (Q-035). With a payload of our own, offline, the Android app showed night_owl on the General
     channel with no button (EV-0252). That is what the phone does with such a push, not a sign that
     the server sends one.
+    Who posts it on Android, the server by a push or the phone by itself, is not settled (the P4
+    gate, 2026-12-25): the kind is one the push handler takes (EV-0069), the server's copy of the
+    user has a push key for it, pushNightOwl (EV-0224), which read off on both installs of
+    2026-12-02 (EV-0118), and no registered read shows whether local code posts the kind. Q-091
+    takes that read; until then delivery stays unknown.
 - id: N-WEEKLY-PROGRESS-EMAIL
   name: Weekly progress email
   surfaces: [email]
@@ -795,7 +814,7 @@ notifications:
 - id: N-APP-ICON-BADGE
   name: Red dot on the app icon
   surfaces: [badge]
-  delivery: unknown
+  delivery: local_scheduled
   trigger: >-
     Duolingo's VP of Growth describes the red dot as the one "that indicates there's something new, or
     something unresolved" (2017) [published: EV-0043]. In the Android code of 6.106.7 (2508) the app
@@ -828,6 +847,12 @@ notifications:
     acts only on launchers it recognizes (the library's behavior, not read in this build), so the label
     confirmed covers the code's call, not a badge seen by users (EV-0226). iOS and the web were not
     read. Unread (EV-0226): the meaning of the two values in the count, and the handler's flag.
+    The value local_scheduled for delivery was set at the P4 gate on 2026-12-25 (it was unknown),
+    for Android only: the app computes the count on the phone and sets it at two occasions, when
+    the Home screen pauses and when it handles a practice or resurrection push [confirmed:
+    EV-0226]. Scheduled is loose here: there is no timer, and the schema has no value for a state
+    the app sets at an event. A push is one of the two occasions, so a push can change the count,
+    but the number is the phone's own.
 - id: N-NEW-FOLLOWER
   name: New follower
   surfaces: [email]
@@ -863,13 +888,18 @@ notifications:
     inactive for about two and a half years (2026).
   psych_levers: [social_proof, reciprocity_gift]
   confidence: published
-  evidence: [EV-0050, EV-0060]
-  open_questions: [Q-032, Q-051]
+  evidence: [EV-0050, EV-0060, EV-0069, EV-0253]
+  open_questions: [Q-032, Q-051, Q-091]
   notes: >-
     Duolingo's retention lead calls it "one of our best-performing resurrection campaigns, or win-back
     campaigns, just because it feels more personal" (EV-0050). He does not name the channel. The one
     user report speaks of notifications on the home screen, which suggests a push; the surface listed
     here is a placeholder until the app is read. What the lapsed friend then receives is not stated.
+    On Android the code has a push kind named friends_resurrection (EV-0069), which the phone
+    showed on the General channel for a payload of our own, offline (EV-0253); that this kind is
+    the prompt is a reading of its name, no such push was received by the project's install, and
+    whether the prompt is a push, a screen in the app or both is not settled (the P4 gate,
+    2026-12-25): delivery stays unknown, and Q-091 takes the read.
 - id: N-YEAR-IN-REVIEW
   name: Year in Review
   surfaces: [in_app, email, android_push]
@@ -1208,7 +1238,7 @@ notifications:
   - 'Claim your Super offer! (beside a Duo figure, a countdown at 59:19 and an arrow button, in an image MacRumors embeds with no caption or credit and without saying where it came from; EV-0163). The first-hand post has no screenshot and does not describe the ad (EV-0165, EV-0194); both press pieces name a "Super offer" (EV-0163, EV-0166), and heise says it promoted a reduced-price offer (EV-0193).'
   psych_levers: [urgency_deadline, other]
   confidence: published
-  evidence: [EV-0163, EV-0164, EV-0165, EV-0166, EV-0167, EV-0185, EV-0192, EV-0193, EV-0194, EV-0069]
+  evidence: [EV-0163, EV-0164, EV-0165, EV-0166, EV-0167, EV-0185, EV-0192, EV-0193, EV-0194, EV-0069, EV-0251]
   open_questions: [Q-060, Q-081]
   notes: >-
     A promotion, not a reminder. It is in the catalog because it is the one use of a Live Activity
@@ -1223,8 +1253,11 @@ notifications:
     offer; urgency_deadline rests on the countdown in the image MacRumors embeds and in heise's text
     (EV-0163, EV-0166). The Android build of 6.106.7
     holds a kind NYP_LIVE_ACTIVITY that no switch or branch names, and builds six live_activity
-    tracking events that no code in it logs [confirmed: EV-0185]; the generic path such a kind would
-    take was not traced (EV-0069, EV-0185). That these are iOS items in a registry both
+    tracking events that no code in it logs [confirmed: EV-0185]; with a payload of our own of that
+    kind, delivered offline, the Android app posted a plain notification on the General channel,
+    dismissable and not ongoing [observed: EV-0251] (changed at the P4 gate on 2026-12-25: this
+    said the generic path such a kind would take was not traced), and whether the server sends
+    that kind to an Android phone was not seen. That these are iOS items in a registry both
     apps share, and that nyp stands for the new-year promotion whose kind the Android list also
     holds, is inferred (EV-0069, EV-0185); they could also belong to an Android feature not live in
     this build. Nothing shows that the reported offer was sent as that kind.

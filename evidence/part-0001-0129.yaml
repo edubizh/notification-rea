@@ -3675,15 +3675,17 @@ evidence:
   summary: 'ONE install on ONE emulator, one evening (the Q-040 run A install; a trial user, never opened;
     its arm of notif_port_android_remove_resend_to_backend_v2 is backend, EV-0119). Continues EV-0126.
     The phone was online. At 20:54:38 Android had killed the app''s idle process; none was running. At
-    21:01:18.0 and 21:01:20.5 EST the server sent two data messages of type remove_and_resend_silent,
-    one for each notification id of EV-0126, and they arrived within a second; Android started a process
-    of the app to deliver the first. Each has 17 keys and no words: notification_id, resend_index=1, has_decorators=true,
-    the switches stale_notif_condition, notif_grouping_condition and show_all_notifications, and tracking
-    properties with is_silent true and retry_count 0; normal priority, ttl 2419200 s. Timing: the phone''s
-    receipt worker for the first delivery of id A had reported success at 20:01:18.24 and the one for
-    id B at 20:01:20.38, so each re-post was sent one hour after that, to within 0.2 s. On the phone:
-    for id B, whose notification was showing, the app cancelled it at 21:01:20.922 (its lifetime field
-    is 3603033 ms) and posted it again 10 ms later under the same tag and id on the same channel (id_practice_wobble_ding_haptic)
+    21:01:18.046 and 21:01:20.499 EST (their google.sent_time) the server sent two data messages of type
+    remove_and_resend_silent, one for each notification id of EV-0126, and they arrived within a second;
+    Android started a process of the app to deliver the first. Each has 17 keys and no words: notification_id,
+    resend_index=1, has_decorators=true, the switches stale_notif_condition, notif_grouping_condition
+    and show_all_notifications, and tracking properties with is_silent true and retry_count 0; normal
+    priority, ttl 2419200 s. Timing: the phone''s receipt worker for the first delivery of id A had reported
+    success at 20:01:18.241 and the one for id B at 20:01:20.377 (the 1st and the 7th of its ''received''
+    results, matched to the deliveries by their order), so each re-post was sent one hour after that,
+    to within 0.2 s: 0.195 s before the hour for A and 0.122 s after it for B. On the phone: for id B,
+    whose notification was showing, the app cancelled it at 21:01:20.922 (its lifetime field is 3603033
+    ms) and posted it again 10 ms later under the same tag and id on the same channel (id_practice_wobble_ding_haptic)
     with the same title and body; the phone''s log has an alert for the new post (buzz and beep), and
     the shade at 21:02:49 showed it stamped ''now''. For id A, which B had replaced at 20:01:17, the app
     posted nothing. The app ran its receipt worker twice, with success at 21:01:21.8 and 21:01:21.9. By
@@ -3691,7 +3693,10 @@ evidence:
     each had a first repeat 5 minutes after the first send. At 21:02:47 the app''s one alarm was still
     the icon''s check of 21:00:30 (one-hour window, not yet delivered) and the launcher alias was unchanged.
     Limits: one pair of pushes; the repeats'' absence is read 5 min 41 s after the send and for this type
-    only; we opened the shade for the screenshot and tapped nothing.'
+    only; we opened the shade for the screenshot and tapped nothing. Amended at the P4 gate on 2026-12-25:
+    the send and receipt times are given to the millisecond from the artifact (this said 21:01:18.0, 21:01:20.5,
+    20:01:18.24 and 20:01:20.38, by which A''s gap read 0.24 s), so ''to within 0.2 s'' is shown by the
+    summary''s own numbers: 0.195 s and 0.122 s.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q043-harvest-20261203a/state/ev-resend-2101.md

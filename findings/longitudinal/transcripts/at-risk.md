@@ -28,7 +28,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 |---|---|---|---|---|---|---|---|
 | 21:00 | user: install | | | | | | |
 | 21:02 | A-ANDROID-NOTIF-PRIMER | in_app | client | observed | EV-0081, EV-0083, EV-0109, EV-0112, EV-0116 |  | R-ANDROID-NOTIF-PRIMER |
-| 21:03 | A-ANDROID-OS-NOTIF-PERMISSION | os_dialog | client | confirmed | EV-0081, EV-0109, EV-0110, EV-0112, EV-0116 |  | R-ANDROID-OS-NOTIF-PERMISSION |
+| 21:03 | A-ANDROID-OS-NOTIF-PERMISSION | os_dialog | client | confirmed | EV-0081, EV-0109, EV-0110, EV-0112, EV-0116, EV-0327, EV-0328 |  | R-ANDROID-OS-NOTIF-PERMISSION |
 | 21:15 | user: lesson | | | | | | |
 
 ### Day 1 (Tue 2026-01-06): current, streak 2

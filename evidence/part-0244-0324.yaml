@@ -2768,7 +2768,7 @@ evidence:
     NOTES.md first line: ORDER HOLDS AT 159.0.8154.113'
   collected_by: claim-auditor
 - id: EV-0318
-  kind: device-observation
+  kind: traffic
   title: 'Reconnect of 2026-12-25 under a system CA: the app''s TLS to three Duolingo hosts read, 6 of
     6 handshakes accepted, none refused (Q-005)'
   collected: '2026-12-25'
@@ -2817,7 +2817,7 @@ evidence:
   sha256: 4435925dc6fbf179a6786fd96bc4adacce4f5da4aba4862565060da927968fb4
   collected_by: claim-auditor
 - id: EV-0319
-  kind: device-observation
+  kind: traffic
   title: 'Reconnect of 2026-12-25 on the wire: one notification-received POST per delivery (66) and one
     notification-shown per post (11), all answered 200 (Q-041)'
   collected: '2026-12-25'
@@ -2869,7 +2869,7 @@ evidence:
   sha256: c585a42c62b15497ea20c2093b3bc1dd2dd30206f533105e36a1edcec0304b5f
   collected_by: claim-auditor
 - id: EV-0320
-  kind: device-observation
+  kind: traffic
   title: 'Reconnect of 2026-12-25, rest of the capture: tracker batches with 66 ''notification received''
     events, a response-rate feature, no device PUT (Q-041)'
   collected: '2026-12-25'
@@ -2887,7 +2887,11 @@ evidence:
     agent okhttp/5.4.0, gzip, no authorization header and no cookie; each body a JSON list of 1 to 10
     events (10 in five requests, never more), each event with exactly event_type, event_timestamp (whole
     seconds), client and attributes; every answer 200, ''Successfully submitted N event(s)'', N equal
-    to the count sent in 17 of 19 (one request of 10 was answered 2, one of 3 was answered 1). 84 events.
+    to the count sent in 17 of 19 (one request of 10 was answered 2, one of 3 was answered 1). Those two
+    are the first two batches (12:01:55.842 and 12:01:55.896), and they hold every event stamped before
+    the network came on at 12:01:53: all ten of the first (three of 12-16, four at 11:58:09 to 11:58:10,
+    three at 11:59:33) and two of the three of the second (11:59:33; its third is stamped 12:01:55); no
+    later batch holds one. Which events of the two the server counted is not in its answer. 84 events.
     ''notification received'' 66 times, one for each delivery (the same type, notification id and retry_count
     as the receipts), with notification_dropped true in 55 and false in 11 and the priority default in
     60 and high in 6, and 176 or 179 attributes each, 156 of them names that no receipt body carries (72
@@ -2915,7 +2919,9 @@ evidence:
     against the run''s files by the claim-auditor (state/q087-check.md in the run folder). Amended on
     2026-12-25 (Q-088 audit): "about 90 user properties" (an estimate nobody counted) became the counted
     attributes, 176 or 179 an event, 156 of them not receipt keys; the 127 requests are now split into
-    the 117 to Duolingo''s hosts and the ten plain-HTTP requests of the system.'
+    the 117 to Duolingo''s hosts and the ten plain-HTTP requests of the system. Amended at the P4 gate
+    on 2026-12-25: the two batches answered with fewer events are named, with the events written offline
+    that they hold, counted in the sanitized capture.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/traffic/q087-reconnect-20261225.sanitized.har
@@ -3119,35 +3125,37 @@ evidence:
     (duo-root, Android 13), on the real clock, times US Eastern (EST); the network on from 12:01:53 to
     12:16:53 on 2026-12-25 after 8 d 17 h 12 min 11 s offline (since 18:49:42 on 12-16, EV-0310), nothing
     opened or tapped. The expectation was written into the watch log at 12:00:51, 62 s before the network
-    came on at 12:01:53, with branches E1 to E5 for the queue and T1 to T4 for the proxy. The outcome,
-    from the run''s files and as received: E1 (a dropped queue) failed: no delivery without a type and
-    no deleted-messages line; 66 messages, under the 100 a drop needs (EV-0133). E2 (no drop, a second
-    week and a second stop): no drop held; practice pushes held in kind but short at both ends (first
-    sent from 03:11:41 on 12-17 to 16:56:43 on 12-21; none on the evening of 12-16 or on 12-22); 12 to
-    18 a day held at the floor, 12; a silent push a day failed, none received; one stop notice on about
-    12-23 failed in its day, it was first sent on 12-22; an hour before 03:11:41 held, 02:11:40.970; received
-    1 to 6 times held, 6; after it silent pushes only failed, nothing received was sent after it; about
-    80 to 100 messages failed, 66; the eighth day from the open failed, it came on the seventh. E3 (practice
-    for one to four more days) failed, five more days; its 13 to 80 messages held. E4 (no practice push
-    after 18:49:42 on 12-16) failed: ten. E5 (another kind) did not occur. The order of belief had E1
-    a little ahead of E2; the outcome was E2 in kind. T1 (the app''s client accepts the proxy''s certificate
-    and the capture holds its requests in the clear) held: 6 of 6 handshakes accepted on the three Duolingo
-    hosts asked for, none refused, and the capture holds the notification-received POSTs (66), the tracker''s
-    batches (19) and the widget timeline request, which fell inside the run of the hourly widget worker
-    due since 19:34:46 on 12-16 (that this worker sent it is a reading from the times). T2 (client-failed
-    on Duolingo''s hosts) failed: none. T3 (mixed by host) failed: none closed. T4 (no tunnel to a Duolingo
-    host) failed: six tunnels. As expected, the queue was handed over with the proxy on, and no request
-    read in the capture (those to the three Duolingo hosts and the ten plain-HTTP requests) carries a
-    push; every Google host''s tunnel was passed through unread, and no mtalk host is among the proxy''s
-    tunnels (EV-0318). On ''what would change a finding'': the second notice came on the seventh day after
-    the open, not the eighth, at the same distance of 6 d 23 h from the user-copy write as the first;
-    whether the open restarted a count or moved the reminders'' anchor is not parted (two readings, inferred,
-    in the entry on the notice). Limits: one install, one read; what was received, not what was sent.
-    Checked against the run''s files by the claim-auditor (state/q087-check.md in the run folder). Amended
-    on 2026-12-25 (Q-088 audit): the title said E2 failed in day and count; it now also names the silent
-    pushes, which the body has failed; "no request in the capture carries a push" is scoped to the requests
-    read (the three Duolingo hosts and plain HTTP), with Google''s tunnels unread and no mtalk host among
-    the tunnels.'
+    came on at 12:01:53 (when the network came on, the phone''s clock and the Mac''s read one epoch second,
+    0 s apart, 12:01:53 EST: watch/watch-log-to-1217.txt line 8), with branches E1 to E5 for the queue
+    and T1 to T4 for the proxy. The outcome, from the run''s files and as received: E1 (a dropped queue)
+    failed: no delivery without a type and no deleted-messages line; 66 messages, under the 100 a drop
+    needs (EV-0133). E2 (no drop, a second week and a second stop): no drop held; practice pushes held
+    in kind but short at both ends (first sent from 03:11:41 on 12-17 to 16:56:43 on 12-21; none on the
+    evening of 12-16 or on 12-22); 12 to 18 a day held at the floor, 12; a silent push a day failed, none
+    received; one stop notice on about 12-23 failed in its day, it was first sent on 12-22; an hour before
+    03:11:41 held, 02:11:40.970; received 1 to 6 times held, 6; after it silent pushes only failed, nothing
+    received was sent after it; about 80 to 100 messages failed, 66; the eighth day from the open failed,
+    it came on the seventh. E3 (practice for one to four more days) failed, five more days; its 13 to
+    80 messages held. E4 (no practice push after 18:49:42 on 12-16) failed: ten. E5 (another kind) did
+    not occur. The order of belief had E1 a little ahead of E2; the outcome was E2 in kind. T1 (the app''s
+    client accepts the proxy''s certificate and the capture holds its requests in the clear) held: 6 of
+    6 handshakes accepted on the three Duolingo hosts asked for, none refused, and the capture holds the
+    notification-received POSTs (66), the tracker''s batches (19) and the widget timeline request, which
+    fell inside the run of the hourly widget worker due since 19:34:46 on 12-16 (that this worker sent
+    it is a reading from the times). T2 (client-failed on Duolingo''s hosts) failed: none. T3 (mixed by
+    host) failed: none closed. T4 (no tunnel to a Duolingo host) failed: six tunnels. As expected, the
+    queue was handed over with the proxy on, and no request read in the capture (those to the three Duolingo
+    hosts and the ten plain-HTTP requests) carries a push; every Google host''s tunnel was passed through
+    unread, and no mtalk host is among the proxy''s tunnels (EV-0318). On ''what would change a finding'':
+    the second notice came on the seventh day after the open, not the eighth, at the same distance of
+    6 d 23 h from the user-copy write as the first; whether the open restarted a count or moved the reminders''
+    anchor is not parted (two readings, inferred, in the entry on the notice). Limits: one install, one
+    read; what was received, not what was sent. Checked against the run''s files by the claim-auditor
+    (state/q087-check.md in the run folder). Amended on 2026-12-25 (Q-088 audit): the title said E2 failed
+    in day and count; it now also names the silent pushes, which the body has failed; "no request in the
+    capture carries a push" is scoped to the requests read (the three Duolingo hosts and plain HTTP),
+    with Google''s tunnels unread and no mtalk host among the tunnels. Amended at the P4 gate on 2026-12-25:
+    the phone''s clock against the Mac''s at 12:01:53, from line 8 of the artifact, is added.'
   platform: android
   app_version: 6.106.7 (2508)
   artifact: workspace/android/6.106.7-2508/q087-reconnect-20261225/watch/watch-log-to-1217.txt

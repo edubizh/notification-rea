@@ -42,7 +42,7 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 18:00 | user: install | | | | | | |
 | 18:02 | A-ANDROID-NOTIF-PRIMER | in_app | client | observed | EV-0081, EV-0083, EV-0109, EV-0112, EV-0116 |  | R-ANDROID-NOTIF-PRIMER |
-| 18:03 | A-ANDROID-OS-NOTIF-PERMISSION | os_dialog | client | confirmed | EV-0081, EV-0109, EV-0110, EV-0112, EV-0116 |  | R-ANDROID-OS-NOTIF-PERMISSION |
+| 18:03 | A-ANDROID-OS-NOTIF-PERMISSION | os_dialog | client | confirmed | EV-0081, EV-0109, EV-0110, EV-0112, EV-0116, EV-0327, EV-0328 |  | R-ANDROID-OS-NOTIF-PERMISSION |
 | 18:10 | user: lesson | | | | | | |
 
 ### Day 1 (Tue 2026-01-06): current, streak 2
