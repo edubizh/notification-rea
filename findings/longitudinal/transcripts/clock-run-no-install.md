@@ -111,7 +111,7 @@ The scenario states these settings itself, and its events use them without namin
 |---|---|---|---|---|---|---|---|
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0254 |  | R-ANDROID-ICON-LOST-STREAK |
 
-### Day 13: nothing is sent
+### Day 13: nothing is shown
 
 State: at_risk_mau from day 13.
 

@@ -2,7 +2,7 @@
 
 An Android user who says no to notifications and keeps practicing
 
-On Android 13 the user taps MAYBE LATER on the primer, so the system dialog never comes and notifications stay off. They are in the SPREAD_OUT arm of the re-asks and practice at 19:00 in four runs over two months. It tests the re-ask ladder at the end of lessons (H-22), and what the phone still does without the permission: the home-screen icon changes all the same.
+On Android 13 the user taps MAYBE LATER on the primer, so the system dialog never comes and notifications stay off. They are in the SPREAD_OUT arm of the re-asks and practice at 19:00 in four runs over two months. It tests the re-ask ladder at the end of lessons (H-22), and what the phone still does without the permission: the home-screen icon changes all the same. The transcript lists what shows on the phone, not what the server sends: one install that had denied the permission was sent a practice reminder and a streak saver all the same, and Android blocked both posts (EV-0363, EV-0365).
 
 Platform: android. Start: Mon 2026-01-05. Length: 61 days. Settings: push permission off, smart scheduling on, primer answer decline, android 13 plus on, reask arm SPREAD_OUT.
 
@@ -164,7 +164,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 |---|---|---|---|---|---|---|---|
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0254 |  | R-ANDROID-ICON-LOST-STREAK |
 
-### Day 18: nothing is sent
+### Day 18: nothing is shown
 
 State: current from day 18.
 User: lesson at 19:00 on day 18.
@@ -240,7 +240,7 @@ User: lesson at 19:00 on day 18.
 |---|---|---|---|---|---|---|---|
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0254 |  | R-ANDROID-ICON-LOST-STREAK |
 
-### Days 29 to 30: nothing is sent
+### Days 29 to 30: nothing is shown
 
 State: at_risk_mau from day 29, reactivated from day 30.
 User: lesson at 19:00 on day 30.
@@ -324,7 +324,7 @@ User: lesson at 19:00 on day 30.
 |---|---|---|---|---|---|---|---|
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0254 |  | R-ANDROID-ICON-LOST-STREAK |
 
-### Days 42 to 45: nothing is sent
+### Days 42 to 45: nothing is shown
 
 State: at_risk_mau from day 42, reactivated from day 45.
 User: lesson at 19:00 on day 45.
@@ -408,7 +408,7 @@ User: lesson at 19:00 on day 45.
 |---|---|---|---|---|---|---|---|
 | 21:00 | N-APP-ICON-STREAK App icon and name that change with the streak | app_icon | client | observed | EV-0102, EV-0104, EV-0144, EV-0157, EV-0145, EV-0147, EV-0149, EV-0150, EV-0151, EV-0254 |  | R-ANDROID-ICON-LOST-STREAK |
 
-### Days 57 to 60: nothing is sent
+### Days 57 to 60: nothing is shown
 
 State: at_risk_mau from day 57, reactivated from day 60.
 User: lesson at 19:00 on day 60.

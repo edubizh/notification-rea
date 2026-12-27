@@ -3317,9 +3317,74 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    Answered in its one slice, on 2026-12-26, by one reconnect of that install: the network on
+    from 20:04:09 to 22:45:52 EST, 1 day, 4 hours and 33 minutes after it went off, under the
+    hooks and the proxy, nothing opened or tapped. Branch (b), in kind: it was sent a practice
+    reminder and a streak saver, and the phone showed neither. The label is for what was received
+    and what the phone did; that the server sends these two kinds to an install that said no is
+    our reading of one install on one evening. (1) The reminder. At 20:04:13 Firebase delivered
+    six data messages of the type practice, one notification id under six message ids, sent at
+    15:15:14, 15:20:15, 15:31:15, 15:32:16, 15:47:16 and 16:35:17 on 12-26, the gaps of the yes
+    install's first pushes (EV-0126), each with a lifetime of 28 days; no notice of a dropped
+    queue and no other type (EV-0363). (2) Its hour. The first send is 24 hours, 0 minutes and 6
+    seconds after the lesson's XP event of 15:15:08 on 12-25, as on the yes install (24 hours, 0
+    minutes and 2 seconds, EV-0127), and not at the user's 18:00; the save that set that time
+    came 7 minutes and 25 seconds after the lesson (EV-0337), and no message has a send time at
+    or near 18:00 (EV-0363). One day does not show whether the time is never used for this push,
+    or only not for a reminder planned before the save. (3) No push flagged churn prevention was
+    in the queue or came by 22:45:52, where the yes install's first day had one (EV-0126); why is
+    not known. (4) A streak saver was received live at 22:18:50, sent in that second, and not
+    sent again in the 27 minutes online after it (EV-0365; the yes install's first one at
+    22:28:34, EV-0131). (5) The phone. For each push the app made the channel and called notify
+    twice, and Android blocked the posts: its counters for the app read 2 enqueued, 2 blocked
+    and 0 posted after the reminder and 4, 4 and 0 after the streak saver, with no notification
+    record in seven dumps and the permission's flags unchanged (EV-0363, EV-0364, EV-0365). No
+    screenshot of the shade was taken. (6) The receipts. The app sent seven, POST
+    /users/{id}/notification-received/{type}, one for each delivery, each stating
+    notifications_enabled false and each answered 200 with an empty body, and no
+    notification-shown; the tracker's 25 events of the evening carry the same flag (EV-0366,
+    EV-0367). The streak saver was sent 2 hours and 14 minutes after the first receipt
+    (EV-0366). So neither the tracker's reports of 12-25 (EV-0336, EV-0339) nor these receipts
+    stopped that evening's sends; whether the server reads the field is not shown. (7) The
+    one-hour copy came from nobody. The payload names the phone as the one that repeats
+    (resend_driver client), no re-post came from the server, and the app's own follow-up, run 40
+    minutes late at 21:44:22, wrote "Original notification already dismissed (tag=practice,
+    id=0), skipping follow-up" and posted nothing (EV-0363, EV-0364). The yes install's first
+    pushes named the server (EV-0126, EV-0129), so the missing re-post fits that field and need
+    not come from the denial. (8) The home-screen icon changed without the permission, at
+    21:44:22, to the streak saver's hourglass (EV-0364, EV-0367). (9) The app made no GET of the
+    user and no device registration, and did not rewrite its copy of the user (EV-0367,
+    EV-0365). The read ran past its registered 15 minutes: the delivery left an alarm of the app
+    pending with no snapshot behind the state, so the phone stayed online through the hour after
+    and the streak-saver hour, with that leg's branches written into the watch log first. It
+    ended at 22:52 with the streak saver's follow-up alarm still pending, because the Mac went on
+    battery power. For the simulator: the rules' condition that the permission is granted holds
+    for what shows and not for what is sent, so the transcripts of a profile with the permission
+    off now say "nothing is shown"; the fixed-time reminder rule disagrees with this one day and
+    stays. Not answered: whether the sends go on after that evening's receipts, and at what time
+    a later day's reminder is sent (Q-095); why no flagged push came; whether the server acts on
+    any report of the permission.
+  confidence: observed
+  evidence:
+  - EV-0363
+  - EV-0364
+  - EV-0365
+  - EV-0366
+  - EV-0367
+  - EV-0126
+  - EV-0127
+  - EV-0129
+  - EV-0131
+  - EV-0327
+  - EV-0328
+  - EV-0332
+  - EV-0336
+  - EV-0337
+  - EV-0339
 - id: Q-091
   question: >-
     Which catalog type does each Android push kind belong to, and who posts it first, the server
@@ -3612,3 +3677,82 @@ questions:
   confidence: observed
   evidence:
   - EV-0362
+- id: Q-095
+  question: >-
+    On the install that said no (duo-root2), after the evening of 2026-12-26: do the server's sends
+    go on, and at what time of day is a later day's practice reminder sent? Registered on
+    2026-12-26, when Q-090 was answered, because its one read left two things that only a second
+    day's queue can show and that bear on the one reminder rule of the simulator no install has
+    tested, the fixed-time one. What is known. The lesson's XP event was at 15:15:08 EST on 12-25
+    and the first reminder was sent 24 hours, 0 minutes and 6 seconds later, six times to
+    16:35:17 on 12-26, not at the user's 18:00 (smart scheduling off; the save that set the time
+    came 7 minutes and 25 seconds after the lesson) (EV-0363, EV-0337). On the evening of 12-26
+    the phone, online from 20:04:09 to 22:45:52 and never opened, sent seven receipts that each
+    state notifications_enabled false, at 20:04:13.8 to 20:04:14.1 and at 22:18:51.1, fetched
+    the course at 20:04:13 and the XP summaries at 20:04:13.6 and 21:44:23.2, and made no GET of
+    the user (EV-0366, EV-0367); a streak saver was sent at 22:18:50 (EV-0365). On the yes
+    install the reminder's delay ran from the last lesson or from a later contact of the app
+    with the server (EV-0304, EV-0309). One short reconnect of duo-root2 under the proxy and the
+    hooks, 15 minutes, nothing opened, reads what Firebase delivers, each message with its send
+    time. Write the expectation first, each branch whole. For the practice reminder of 12-27,
+    and of 12-28 if the read comes after 18:10 that day: (a) first sent at about 15:15: the
+    reminder keeps to the lesson's time of day, the user's time is not used for this push, and
+    the evening's contacts did not move it; (b) at about 18:00: the time is used from the second
+    day, and the first reminder was planned before the save; (c) at about 20:04, 21:44 or 22:19:
+    a contact of 12-26 moved it, which would also say which kind of contact counts; (d) none
+    with a send time after 22:45:52 on 12-26: that fits a server that acted on the receipts, and
+    equally a pause of another cause, and shows only that none was delivered, the lifetime
+    having been 28 days on every message so far (EV-0363, EV-0365). Any other kind (a streak
+    saver each evening, a notice of a used streak freeze, a push flagged churn prevention) is
+    read as it comes, and Firebase's notice of deleted messages would show a dropped queue
+    (EV-0133). ONE read only, since each read is itself a contact and moves what the next would
+    measure. From 05:00 EST on 2026-12-28, when the sends of 12-27 are whole, and by 2026-12-30:
+    at up to 18 messages a day, the yes install's rate (our count from EV-0134), a queue that
+    began after 22:45:52 on 12-26 passes Firebase's limit of 100 on 2027-01-01. It is a step 0
+    item of a kickoff in that window, on AC power, after the read of duo-root where both are due
+    and never with duo-root up at the same time; before the network comes on, list the write
+    times of the app's own files, and note what the app does at the boot about the follow-up
+    alarm that was pending at the power-off of 22:52 on 12-26 (EV-0365). If no session falls in
+    the window, it is parked as an unknown.
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: could
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-096
+  question: >-
+    What is the web push that the browser of the project's one web test account received at
+    21:43:51 EST on 2026-12-26, and what does it say about reminders that come back by
+    themselves? Registered on 2026-12-26, at the handoff of Q-090's slice, when the status of the
+    web watch (Q-084, answered in part; the watch belongs to no session) showed new events and a
+    frozen read was taken (workspace/web/q084/read-20261226-2323/; in no entry yet). What that
+    read shows, not yet checked by a second reader: on the test account's profile one push
+    received at 02:43:51.066Z on 12-27, a notification shown as "Duo" with words that ask for
+    Spanish practice, a request of the service worker to excess.duolingo.com, and the
+    notification closed at 03:11:33Z; nothing new on the two trial users' profiles. What is known
+    of that account: its first push was received at 02:43:50.496Z on 12-15, 23 hours after its
+    one lesson, with a reminder mail two seconds after the push's send time (EV-0295, EV-0296);
+    its week by mail ended with a stop mail on the seventh evening (EV-0312); the profiles went
+    online again at 23:05 EST on 12-24 and received nothing in ten minutes (EV-0316); and the
+    watch's first day logged no push, with the Mac awake at some hours of the evening of 12-25
+    (EV-0355). So this push comes twelve days after the first to within a second of the time of
+    day, six days after the stop mail, with nothing done in that browser by a user. To read:
+    its type, send time, template and words (scripts/webpush-events.py with --payload, ids
+    masked); whether the Mac was awake at that second on 12-25, when none was logged, and at
+    every evening since the watch began (pmset's log by its domain column); whether a mail came
+    with it (a pull of the test inbox, whose domain had left the mail service's list, EV-0356,
+    so an empty pull shows nothing); whether the profile's going online on 12-24 was a contact
+    that could have moved or restarted a count. Readings to part as far as one push allows: a
+    pause after the stop that ends by itself after some days; a weekly or seasonal campaign sent
+    to everyone; a count that runs from the browser's contact of 12-24. It bears on Q-089, whose
+    question is whether the Android install's practice pushes come back by themselves. One slice,
+    no device, at any hour: a checker registers, a section in the longitudinal notes, and the
+    simulator's web and email rules get the observation as data or as a named disagreement, a
+    rule only if the read gives one.
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0

@@ -47,8 +47,17 @@ def render(
     until_midnight = frozenset(rule.id for rule in ruleset.rules if rule.timeout == "midnight")
     frozen = frozen_days(scenario, ruleset, events)
     out += _timeline(scenario, events, names, frozen, until_midnight)
-    out += _totals(sent, names)
+    out += _totals(sent, names, _quiet_word(scenario.profile))
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+def _quiet_word(profile: Mapping[str, object]) -> str:
+    """'shown' for a profile with the permission off, 'sent' otherwise.
+
+    With the permission off the transcript lists what shows, not what the server sends: one
+    install that had denied it was sent pushes that Android did not show (Q-090).
+    """
+    return "shown" if profile.get("push_permission") is False else "sent"
 
 
 def _settings(profile: Mapping[str, object]) -> str:
@@ -292,7 +301,8 @@ def _quiet_days(scenario: Scenario, first: int, last: int, actions: Sequence[Eve
         if state != previous:
             changes.append(f"{state} from day {day}")
             previous = state
-    out = [f"### {span}: nothing is sent", "", f"State: {', '.join(changes)}."]
+    word = _quiet_word(scenario.profile)
+    out = [f"### {span}: nothing is {word}", "", f"State: {', '.join(changes)}."]
     for who, mine in (("User", False), ("Phone", True)):
         days: dict[tuple[str, str], list[int]] = defaultdict(list)
         for event in actions:
@@ -319,9 +329,9 @@ def day_ranges(days: Sequence[int]) -> str:
     return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in runs)
 
 
-def _totals(sent: Sequence[Event], names: Mapping[str, str]) -> list[str]:
+def _totals(sent: Sequence[Event], names: Mapping[str, str], word: str = "sent") -> list[str]:
     if not sent:
-        return ["## Totals", "", "Nothing is sent or asked in this scenario."]
+        return ["## Totals", "", f"Nothing is {word} or asked in this scenario."]
     days: dict[str, list[int]] = defaultdict(list)
     labels: dict[str, str] = {}
     for event in sent:

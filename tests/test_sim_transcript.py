@@ -154,6 +154,29 @@ def test_days_on_which_nothing_is_sent_collapse_even_when_the_user_practices() -
     assert "### Day 0 (" not in text
 
 
+def test_with_the_permission_off_a_quiet_block_says_shown_and_not_sent() -> None:
+    # An install that had denied the permission was sent a practice push and a streak saver all
+    # the same, and Android showed neither (Q-090). So for a profile with the permission off the
+    # transcript claims only what shows; "sent" stays the word where the permission is on.
+    scenario = Scenario.from_dict(
+        {
+            "id": "demo",
+            "title": "Two lessons, then silence",
+            "platform": "android",
+            "start": "2026-01-05",
+            "days": 12,
+            "install_at": "09:00",
+            "profile": {"push_permission": False},
+            "lessons": [{"days": [0, 1], "at": "09:10"}],
+        }
+    )
+    text = render(scenario, RULES, simulate(scenario, RULES), names=NAMES)
+    assert "### Days 0 to 11: nothing is shown" in text
+    assert "Nothing is shown or asked in this scenario." in text
+    assert "nothing is sent" not in text.lower()
+    assert "nothing is shown" not in transcript()
+
+
 def test_a_quiet_block_without_user_actions_has_no_user_line() -> None:
     quiet = transcript().split("### Days 3 to 11: nothing is sent")[1]
     assert "User:" not in quiet.split("##")[0]

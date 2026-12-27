@@ -591,7 +591,7 @@ asks:
     A-ANDROID-SESSION-END-TURN-ON, A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
   leads_to: [N-PRACTICE-REMINDER]
   confidence: confirmed
-  evidence: [EV-0072, EV-0081, EV-0090, EV-0109, EV-0112, EV-0116, EV-0117, EV-0158, EV-0210, EV-0212, EV-0214, EV-0115, EV-0327, EV-0328, EV-0329, EV-0330, EV-0332, EV-0335, EV-0336]
+  evidence: [EV-0072, EV-0081, EV-0090, EV-0109, EV-0112, EV-0116, EV-0117, EV-0158, EV-0210, EV-0212, EV-0214, EV-0115, EV-0327, EV-0328, EV-0329, EV-0330, EV-0332, EV-0335, EV-0336, EV-0363, EV-0365]
   questions: [Q-040, Q-090]
   notes: >-
     Seen three times in two walks: once in the yes walk of 2026-12-02 (one fresh install, one emulator,
@@ -613,8 +613,10 @@ asks:
     before the primer's screen resumed [observed: EV-0335]; that the path's last part is Firebase's
     token is read in the code, one step of it in jadx only [inferred from EV-0210]. No PUT or DELETE of /devices/ followed on the hosts
     the proxy read, to the capture's end at 15:30:45 [observed: EV-0335]; by the code the DELETE is
-    built only at a logout [confirmed: EV-0210]. Whether the server sends pushes to it is not known
-    (Q-090).
+    built only at a logout [confirmed: EV-0210]. The server sent pushes to it all the same: the
+    next evening it received a practice reminder and a streak saver, which the app posted and
+    Android blocked [observed: EV-0363, EV-0365] (Q-090, answered; changed on 2026-12-26: this said
+    that whether the server sends pushes to it is not known).
 - id: A-ANDROID-DAILY-GOAL
   platform: android
   asks_for: daily_goal

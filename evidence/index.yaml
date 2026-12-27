@@ -1811,3 +1811,368 @@ evidence:
   artifact: workspace/traffic/q094/check-20261226.md
   sha256: ee1fe018495f57920befa0ac580283a4a00efdcd319dce188c80939486107e52
   collected_by: traffic-analyst
+- id: EV-0363
+  kind: device-observation
+  title: 'No install''s reconnect of 12-26: one practice push delivered six times at 20:04:13, first sent
+    24 h 0 min 6 s after the lesson; notify blocked (Q-090)'
+  collected: '2026-12-26'
+  source: duo-root2 (Android 13), the no install of Q-040 walk 3; run folder q090-reconnect-20261226;
+    the hooks' events with payload (timeline-payload-first.txt, events 9 to 45; scripts/harvest-events.py
+    frida-events.jsonl --jobs), dumps 01-01-baseline-offline and 02-02-after-15min-online (alarm.txt,
+    package.txt, notif.txt counted, when.txt), writes-before-net.txt, appdata/before-net/saved-user.json
+    (xpGains, notification keys), masked/logcat.txt; EV-0127, EV-0327, EV-0337 for the offsets; checked
+    in workspace/audit/q090-checker-20261226.md
+  summary: 'ONE install (the no install of Q-040 walk 3: a trial user created 2026-12-25 15:08:39, one
+    lesson on 12-25 from 15:11 to 15:15, the notification permission denied twice and USER_FIXED, EV-0327,
+    EV-0328) of Duolingo 6.106.7 (2508) on an emulator (duo-root2, Android 13), on the real clock, times
+    US Eastern (EST); the network on from 20:04:09 to 22:45:52 on 2026-12-26 after 1 d 4 h 33 min offline
+    (since 15:30:54 on 12-25), nothing opened or tapped and no shade pull (by the run''s watch log, not
+    this entry''s artifact). The hooks, the dumps and the device log run on the device''s clock, which
+    was 1 s behind the Mac''s at each dump (the dumps'' when.txt); the proxy runs on the Mac''s.
+
+    BEFORE THE NETWORK (pulled 20:02:06, baseline dump 20:02:29): the app''s copy of the user (saved-user.json)
+    and user_streak_states.json last written 15:28:32 on 12-25; the saved user holds streak length 1 (start
+    12-25), universalPracticeNotifyTime 1080, useUniversalSmartReminderTime false, pushUniversalPractice
+    and pushStreakSaver true, zone America/New_York; one alarm of the app, UNEXTENDED_STREAK_APP_ICON_UPDATE
+    for 21:00:30.000 (window 43 min 52 s); the launcher alias PreStreakSaver9Launcher enabled; no notification
+    record. In the package.txt of all seven dumps (20:02:29 to 22:51:49): POST_NOTIFICATIONS granted=false,
+    flags USER_SET|USER_FIXED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED; in the notif.txt
+    of all seven: AppSettings com.duolingo importance=NONE userSet=true.
+
+    THE DELIVERIES: at 20:04:13 (the hooks'' whole-second stamp), 3 to 4 s after the switch, six data
+    messages, all of type practice, all with ONE notification id and each with its own google.message_id
+    (six distinct). Their google.sent_time: 15:15:14.608, 15:20:15.325, 15:31:15.664, 15:32:16.678, 15:47:16.333
+    and 16:35:17.317 EST on 12-26, that is 0, 5 min 0.7 s, 16 min 1.1 s, 17 min 2.1 s, 32 min 1.7 s and
+    80 min 2.7 s after the first; retry_count 0 to 5, read in each payload''s track object (retry_count
+    is not a top-level key). Words ''Your daily nudge'' / ''Time for Spanish''. Each holds the same 27
+    top-level keys: $target (present), body, from, google.c.sender.id, google.delivered_priority and google.original_priority
+    (normal), google.message_id, google.sent_time, google.ttl (2419200, 28 days), icon (wave-duo), in_custom_notif_sound_experiment_arm
+    true, is_churn_prevention_extra false, is_practice_reminder_extra false, notif_grouping_condition
+    type, notification_id, notification_template (one id), num_streak_freezes 2, resend_driver client,
+    should_track_v2 true, show_all_notifications true, stale_notif_condition after_two, streak_earnback_eligible
+    false, streak_frozen false, timezone (the install''s zone), title, track (objects for ''notification
+    received'' and ''notification click'' only), type. No other type, no second notification id, no delivery
+    without a type, and the word ''deleted'' on no line of the hooks'' payload timeline. No send time
+    at or near 18:00.
+
+    THE OFFSET: the first send is 24 h 0 min 6 s (to within a second) after the lesson''s XP event, 15:15:08
+    on 12-25 (29 XP, eventType LESSON, the saved user''s xpGains in this run''s copy pulled before the
+    network, the field EV-0127 used); 24 h 0 min 5.95 s after the session end screens'' log line of 15:15:08.655
+    (EV-0327); and 23 h 52 min 41.1 s after the settings PATCH that set 1080, started 15:22:33.547 on
+    12-25 (EV-0337), which came after the lesson. On the yes install the first practice push was sent
+    24 h 0 min 2 s after its lesson''s XP event (EV-0127).
+
+    WHAT THE APP DID: in the second of the first delivery it made the channel id_practice_reminders_v2
+    (importance 3), built pending intents (among them a REMIND_LATER action and a delete intent) and called
+    notify twice, tag practice id 0 with the words and id -1 with null title and text; for the five later
+    copies no notify call came (2 in all). At 20:04:15 it set the alarm SHOW_FOLLOW_UP_NOTIFICATION with
+    setAndAllowWhileIdle for 21:04:14 (dump of 20:19:10: 21:04:14.329, window 44 min 59 s); the app log
+    at 20:04:15.377: ''Scheduled ONE_HOUR follow-up notification at 2026-12-27T02:04:14.329869Z (exact=false)''.
+    The device log has six ''Worker result SUCCESS'' lines of TrackNotificationReceivedWorker, 20:04:13.412
+    to 20:04:13.713.
+
+    WHAT ANDROID KEPT: the notification dump of 20:19:10 holds no notification record of any app (the
+    only package lines are the system''s do-not-disturb rules); its usage stats for com.duolingo read
+    numEnqueuedByApp=2, numBlocked=2, numPostedByApp=0. The device log holds 0 lines ''Suppressing notification''
+    and 0 notification_enqueue events (for any app, so no comparison). Nothing more was delivered to 20:19:10.
+
+    NOT SHOWN: anything on the screen (no screenshot, no shade pull); what Duolingo''s server sent beyond
+    what Firebase delivered at 20:04:13; whether the server read anything; why the first send fell 24
+    h after the lesson; one install, one day.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q090-reconnect-20261226/timeline-payload-first.txt
+  sha256: 493c55ad2eab009b7fd1eba560806f356f02fa9d155b6561b0a18566b63a114d
+  excerpt: 'hooks'' payload timeline, first delivery (event 9, 20:04:13), masked:
+
+    body = Time for Spanish
+
+    google.delivered_priority = normal
+
+    google.original_priority = normal
+
+    google.sent_time = 1798316114608
+
+    google.ttl = 2419200
+
+    icon = https://d2h7jmc5kw17oy.cloudfront.net/images/notification-icons/wave-duo.png
+
+    in_custom_notif_sound_experiment_arm = true
+
+    is_churn_prevention_extra = false
+
+    is_practice_reminder_extra = false
+
+    notif_grouping_condition = type
+
+    notification_template = 6b688121-8ac4-4061-87de-330c3fe94c39
+
+    num_streak_freezes = 2
+
+    resend_driver = client
+
+    should_track_v2 = true
+
+    show_all_notifications = true
+
+    stale_notif_condition = after_two
+
+    streak_earnback_eligible = false
+
+    streak_frozen = false
+
+    title = Your daily nudge
+
+    type = practice
+
+    $target = <uid>; notification_id = <uid>_...; google.message_id = <one per copy>; track = {notification
+    received, notification click}
+
+    sent_time of the six: 1798316114608 1798316415325 1798317075664 1798317136678 1798318036333 1798320917317
+
+    '
+  collected_by: claim-auditor
+- id: EV-0364
+  kind: device-observation
+  title: 'No install, the hour after: no re-post delivered; both alarms ran at 21:44:22, follow-up skipped
+    as ''already dismissed'', no notify; icon alias changed (Q-090)'
+  collected: '2026-12-26'
+  source: duo-root2 (Android 13), the no install of Q-040 walk 3; run folder q090-reconnect-20261226;
+    masked/logcat.txt lines 50527 to 50578 (WorkManager and DuoLog at 21:44:22), the hooks' events 46
+    to 89 (scripts/harvest-events.py frida-events.jsonl --jobs), dumps 02-02-after-15min-online, 03-after-2104-alarm,
+    04-after-follow-up-window (alarm.txt, notif.txt usage stats counted), writes-end-offline.txt; EV-0126,
+    EV-0129, EV-0259 for the yes install; checked in workspace/audit/q090-checker-20261226.md
+  summary: 'ONE install (the no install of Q-040 walk 3: a trial user created 2026-12-25 15:08:39, one
+    lesson on 12-25 from 15:11 to 15:15, the notification permission denied twice and USER_FIXED, EV-0327,
+    EV-0328) of Duolingo 6.106.7 (2508) on an emulator (duo-root2, Android 13), on the real clock, times
+    US Eastern (EST); the network on from 20:04:09 to 22:45:52 on 2026-12-26 after 1 d 4 h 33 min offline
+    (since 15:30:54 on 12-25), nothing opened or tapped and no shade pull (by the run''s watch log, not
+    this entry''s artifact). The hooks, the dumps and the device log run on the device''s clock, which
+    was 1 s behind the Mac''s at each dump (the dumps'' when.txt); the proxy runs on the Mac''s.
+
+    THE HOUR AFTER: from 20:04:13 to 22:18:50 the hooks recorded no delivery and no notify call (only
+    jobs of the app, at 20:21:26, 20:40:41, 20:56:01, 21:02:01, 21:13:23, 21:28:59, 21:44:22 and 22:02:01,
+    and the icon change below); no data message of type remove_and_resend_silent, or of any type, came
+    about an hour after the six deliveries of 20:04:13. Android''s usage stats for com.duolingo stayed
+    numEnqueuedByApp=2, numBlocked=2, numPostedByApp=0 in the dumps of 20:19:10, 21:17:11 and 21:56:16.
+    The dump of 21:17:11 lists both alarms of the app still pending past their times: UNEXTENDED_STREAK_APP_ICON_UPDATE
+    for 21:00:30.000 (window 43 min 52.057 s, so latest 21:44:22.057) and SHOW_FOLLOW_UP_NOTIFICATION
+    for 21:04:14.329 (window 44 min 59.217 s, so latest 21:49:13.546).
+
+    BOTH RAN AT 21:44:22, the end of the icon alarm''s window. The device log: 21:44:22.079 WorkManager
+    schedules UnextendedStreakAppIconUpdateWorker; 21:44:22.104 it schedules com.duolingo.data.notifications.FollowUpNotificationWorker;
+    21:44:22.146 ''Starting work for com.duolingo.data.notifications.FollowUpNotificationWorker''; 21:44:22.147
+    ''I DuoLog : [Growth - Notifications]: Original notification already dismissed (tag=practice, id=0),
+    skipping follow-up''; 21:44:22.152 ''Worker result SUCCESS'' for FollowUpNotificationWorker; 21:44:22.222
+    ''Worker result SUCCESS'' for the icon worker. So the follow-up ran 40 min 7.8 s after its alarm time
+    and no notify call followed (hooks; Android''s count of enqueued notifications still 2 at 21:56:16).
+    In the whole log the tag ''[Growth - Notifications]'' is on 3 lines: the two ''Scheduled ONE_HOUR
+    follow-up'' lines (20:04:15.377, 22:18:52.180) and this one.
+
+    THE ICON: at 21:44:22 the hooks record the launcher alias com.duolingo.app.StreakSaverLauncherHourglass
+    enabled (206 others disabled) and the icon alarm set again for 00:42:30 on 12-27; the dump of 21:56:16
+    lists that alarm (window 1 h), StreakSaverLauncherHourglass as the enabled alias where PreStreakSaver9Launcher
+    was before, and no SHOW_FOLLOW_UP_NOTIFICATION alarm. user_<id>_app_icon.preferences_pb and xpSummaries.json
+    carry the write time 21:44:22 at the end. By the capture (workspace/traffic/q090-reconnect-20261226.sanitized.har,
+    not this entry''s artifact): a GET of xp_summaries at 21:44:23.154 on the Mac''s clock and a tracker
+    event app_icon_set, origin alarm_manager, stamped 21:44:22.
+
+    In the log between 20:04:16 and 22:18:49 the app''s process wrote no line other than those of 21:44:22
+    above that names a notification, an FCM message or an alarm; the log holds 0 lines ''Suppressing notification'',
+    0 notification_enqueue events and 0 lines naming remove_and_resend.
+
+    NOT SHOWN: what the app''s check reads to call the notification dismissed (that it looks for an active
+    notification and finds none, because Android blocked it, is a reading); why the server sent no re-post
+    (this push carried resend_driver client; the yes install''s re-posts of EV-0129 followed pushes with
+    resend_driver backend, EV-0126, and from its seventh day none came, EV-0259); one install, one evening.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q090-reconnect-20261226/masked/logcat.txt
+  sha256: a12e0b9e5361fb53762eadc39e2c5eb8d6625712b2a09e659aa73f8cfaf9524e
+  excerpt: "masked/logcat.txt, lines 50527 to 50578 (filtered), work ids replaced:\n12-26 21:44:22.104\
+    \  3900  4975 D WM-SystemJobScheduler: Scheduling work ID <work-id> (com.duolingo.data.notifications.FollowUpNotificationWorker),\
+    \ Job ID 66\n12-26 21:44:22.146  3900  3900 D WM-WorkerWrapper: Starting work for com.duolingo.data.notifications.FollowUpNotificationWorker\n\
+    12-26 21:44:22.147  3900  4975 I DuoLog  : [Growth - Notifications]: Original notification already\
+    \ dismissed (tag=practice, id=0), skipping follow-up\n12-26 21:44:22.152  3900  4032 I WM-WorkerWrapper:\
+    \ Worker result SUCCESS for Work [ id=<work-id>, class=com.duolingo.data.notifications.FollowUpNotificationWorker,\
+    \ tags={ com.duolingo.data.notifications.FollowUpNotificationWorker \n"
+  collected_by: claim-auditor
+- id: EV-0365
+  kind: device-observation
+  title: 'No install: a streak saver received live at 22:18:50 (sent 22:18:50.362), notify blocked by
+    Android, no second send to 22:45:52; two alarms left (Q-090)'
+  collected: '2026-12-26'
+  source: duo-root2 (Android 13), the no install of Q-040 walk 3; run folder q090-reconnect-20261226;
+    the hooks' events with payload (timeline-payload-second.txt, events 90 to 117; scripts/harvest-events.py
+    frida-events.jsonl --jobs), dumps 05-after-streak-saver, 06-end-offline, 07-at-power-off (alarm.txt,
+    notif.txt usage stats counted, when.txt), writes-end-offline.txt, fields-end-offline.txt, masked/logcat.txt
+    lines 54820 to 54856; EV-0131 for the yes install; checked in workspace/audit/q090-checker-20261226.md
+  summary: 'ONE install (the no install of Q-040 walk 3: a trial user created 2026-12-25 15:08:39, one
+    lesson on 12-25 from 15:11 to 15:15, the notification permission denied twice and USER_FIXED, EV-0327,
+    EV-0328) of Duolingo 6.106.7 (2508) on an emulator (duo-root2, Android 13), on the real clock, times
+    US Eastern (EST); the network on from 20:04:09 to 22:45:52 on 2026-12-26 after 1 d 4 h 33 min offline
+    (since 15:30:54 on 12-25), nothing opened or tapped and no shade pull (by the run''s watch log, not
+    this entry''s artifact). The hooks, the dumps and the device log run on the device''s clock, which
+    was 1 s behind the Mac''s at each dump (the dumps'' when.txt); the proxy runs on the Mac''s.
+
+    THE STREAK SAVER: at 22:18:50 (the hooks'' whole-second stamp), received live, one data message of
+    type streak_saver with its own notification id: google.sent_time 1798341530362, 22:18:50.362 EST;
+    retry_count 0 (in its track object); client_hint streak_saver_live; words ''Your streak is in danger!''
+    / ''Complete a lesson now to keep your 1 day streak alive'' (the 1 between two left-to-right marks).
+    Its 27 top-level keys: $target (present), body, client_hint, collapsed_payload_12plus and expanded_payload_12plus
+    (red text, an end image named duo_walking_on_fire with animation type terminator_duo), from, google.c.sender.id,
+    google.delivered_priority and google.original_priority (normal), google.message_id, google.sent_time,
+    google.ttl (2419200), icon, notif_grouping_condition type, notification_id, notification_template
+    (one id), num_streak_freezes 2, resend_driver client, should_track_v2 true, show_all_notifications
+    true, stale_notif_condition after_two, streak_earnback_eligible false, timer (text ''Do a lesson!'',
+    expiration hour 0 minute 0), timezone, title, track (''notification received'' and ''notification
+    click'' only), type; none of is_churn_prevention_extra, is_practice_reminder_extra, streak_frozen
+    and in_custom_notif_sound_experiment_arm, which the practice push carried. The app''s intents carry
+    notification_display_time 1798341530142 (22:18:50.142), 0.22 s before the send time, so the device''s
+    clock was behind the sender''s by at least that much.
+
+    WHAT THE APP DID: in that second it made the channel id_streak_saver_wobble_ding (importance 4), built
+    pending intents (among them a streak_saver_cta action and a delete intent), set the icon alarm UNEXTENDED_STREAK_APP_ICON_UPDATE
+    again, now for 00:04:30 on 12-27, and called notify twice, tag streak_saver id 0 with the words and
+    id -1 with null title and text; at 22:18:52 it set SHOW_FOLLOW_UP_NOTIFICATION for 23:18:51 (dump
+    of 22:19:35: 23:18:51.166, window 44 min 59 s); app log 22:18:52.180 ''Scheduled ONE_HOUR follow-up
+    notification at 2026-12-27T04:18:51.166661Z (exact=false)''. The log also has, at 22:18:50.158, ''[Growth
+    - Momentum]: [XiaomiSuperIsland] eligible: Info(isFeatureSupported=false, ...)'', and a ''Worker result
+    SUCCESS'' of TrackNotificationReceivedWorker at 22:18:50.752.
+
+    WHAT ANDROID KEPT: the dump of 22:19:35 holds no notification record of any app; its usage stats for
+    com.duolingo read numEnqueuedByApp=4, numBlocked=4, numPostedByApp=0 (2, 2, 0 before the streak saver),
+    and the same at 22:46:15 and 22:51:49.
+
+    TO THE NET-OFF: from 22:18:52 to 22:45:52 no delivery and no notify call, so no second send of the
+    streak saver while the phone was online (hooks: jobs only, at 22:21:16 and 22:38:48); offline to the
+    rig''s stop at 22:52:02, one job (22:45:53). On the yes install''s first evening the streak saver
+    was received live at 22:28:34 (EV-0131).
+
+    THE APP''S FILES (write times at 22:46:06 against 20:02:06): saved-user.json and user_streak_states.json
+    still 15:28:32 on 12-25, the saved user still streak length 1, 1080 and smart false; user_<id>_app_icon.preferences_pb
+    and xpSummaries.json 21:44:22; Notifications.preferences_pb 22:18:50 (121 bytes, no field the reader
+    knows), a file not among those pulled before the network.
+
+    AT THE POWER-OFF: the dump of 22:51:49, 21 s before the power-off was sent at 22:52:10 (watch log),
+    lists two alarms of the app pending: SHOW_FOLLOW_UP_NOTIFICATION for 23:18:51.166 and UNEXTENDED_STREAK_APP_ICON_UPDATE
+    for 00:04:30.000 on 12-27; the alias StreakSaverLauncherHourglass enabled.
+
+    NOT SHOWN: anything on the screen; what the streak saver''s follow-up would have done; any send after
+    22:45:52; whether Notifications.preferences_pb was also written at 20:04:13; one install, one evening.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q090-reconnect-20261226/timeline-payload-second.txt
+  sha256: 3261e93b4849d832083ea4ea351764704e8e7ebe55b9b9ebc23fe1526fb84d53
+  collected_by: claim-auditor
+- id: EV-0366
+  kind: traffic
+  title: 'No install on the wire: seven receipts, each stating notifications_enabled false, answered 200
+    empty; streak saver sent 2 h 14 min after the first (Q-090)'
+  collected: '2026-12-26'
+  source: duo-root2 (Android 13), the no install of Q-040 walk 3; run folder q090-reconnect-20261226;
+    the sanitized mitmproxy capture workspace/traffic/q090-reconnect-20261226.sanitized.har (190 entries;
+    receipts POST android-api-cf /users/{id}/notification-received/{type}, entries 7 to 12 and 159), read
+    with short JSON scripts; checked in workspace/audit/q090-checker-20261226.md
+  summary: 'ONE install (the no install of Q-040 walk 3: a trial user created 2026-12-25 15:08:39, one
+    lesson on 12-25 from 15:11 to 15:15, the notification permission denied twice and USER_FIXED, EV-0327,
+    EV-0328) of Duolingo 6.106.7 (2508) on an emulator (duo-root2, Android 13), on the real clock, times
+    US Eastern (EST), request starts on the Mac''s clock as the proxy recorded them (the device''s clock
+    was 1 s behind the Mac''s); the network on from 20:04:09 to 22:45:52 on 2026-12-26 after 1 d 4 h 33
+    min offline, nothing opened or tapped (by the run''s watch log, not this entry''s artifact). The sanitized
+    capture holds 190 entries, 20:04:12.446 to 22:45:13.260.
+
+    THE RECEIPTS: seven POST https://android-api-cf.duolingo.com/users/{id}/notification-received/{type},
+    content type application/json: six of type practice, entries 7 to 12, started 20:04:13.823, 20:04:13.913,
+    20:04:13.988, 20:04:14.027, 20:04:14.068 and 20:04:14.124, within 0.30 s, one for each delivery of
+    20:04:13 (EV-0363), all with that push''s one notification id and retry_count 0 to 5 in order; and
+    one of type streak_saver, entry 159, started 22:18:51.137, with the streak saver''s notification id
+    and retry_count 0. Every answer: 200, an empty body (size 0, type text/html). The bodies of the two
+    copies with retry_count 0 (entries 7 and 159) hold 25 keys, those of retry_count 1 to 5 hold 22 (no
+    notification_sound, has_custom_sound or has_custom_haptics). On all seven: notifications_enabled false
+    (a boolean), notificationsEnabled ''false'' (a string), notifications_type_enabled true, ''is push
+    notification'' ''true'', notification_messenger FCM, resend_driver client, locally_scheduled false,
+    was_locally_resent false, is_silent false, android_notification_priority default, ringer_mode normal,
+    streak_earnback_eligible false, $model sdk_gphone64_arm64, $app_version 6.106.7; notification_dropped
+    false on entries 7 and 159 and true on entries 8 to 12 (the copies with retry_count 1 to 5); notification_sound
+    right_answer on entry 7 and wobble_ding on entry 159, has_custom_sound true, has_custom_haptics false
+    on both; $wifi false at 20:04 and true at 22:18. No other path with notification in it (no notification-shown,
+    no click) is in the capture.
+
+    THE INTERVAL: from the first receipt''s start (20:04:13.823, the Mac''s clock) to the streak saver''s
+    google.sent_time (22:18:50.362 EST, the sender''s clock, EV-0365): 2 h 14 min 36.5 s. The six sends
+    of the practice push (15:15:14 to 16:35:17, EV-0363) came before any receipt of 12-26.
+
+    NOT SHOWN: what the server does with a receipt (the answer says nothing); whether the sender of the
+    streak saver read any receipt or the tracker; anything outside the proxy (Firebase''s own channel
+    is not in the capture); one install, one evening.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q090-reconnect-20261226.sanitized.har
+  sha256: 0f2efe731dc6e3e3f284dea77a28c04144f715985a9ccb536c2a610a6a67e4c1
+  collected_by: claim-auditor
+- id: EV-0367
+  kind: traffic
+  title: 'No install on the wire, the rest: 7 tracker batches, 25 events all notifications_enabled false;
+    no user GET, device PUT or features call (Q-090)'
+  collected: '2026-12-26'
+  source: duo-root2 (Android 13), the no install of Q-040 walk 3; run folder q090-reconnect-20261226;
+    the sanitized mitmproxy capture workspace/traffic/q090-reconnect-20261226.sanitized.har (190 entries;
+    tracker POST android-api /api/1/sync/batch entries 2, 3, 15, 124, 160, 164, 182; GET courses, section,
+    xp_summaries entries 4 to 6 and 123; zombie /86/android.json), the proxy's TLS log q090-reconnect-20261226.tls.jsonl,
+    read with short JSON scripts; checked in workspace/audit/q090-checker-20261226.md
+  summary: 'ONE install (the no install of Q-040 walk 3: a trial user created 2026-12-25 15:08:39, one
+    lesson on 12-25 from 15:11 to 15:15, the notification permission denied twice and USER_FIXED, EV-0327,
+    EV-0328) of Duolingo 6.106.7 (2508) on an emulator (duo-root2, Android 13), on the real clock, times
+    US Eastern (EST), request starts on the Mac''s clock as the proxy recorded them (the device''s clock
+    was 1 s behind the Mac''s); the network on from 20:04:09 to 22:45:52 on 2026-12-26 after 1 d 4 h 33
+    min offline, nothing opened or tapped (by the run''s watch log, not this entry''s artifact). The sanitized
+    capture holds 190 entries, 20:04:12.446 to 22:45:13.260.
+
+    THE HOSTS: zombie.duolingo.com 162 entries (GET /86/android.json, all 404, about once a minute), android-api-cf.duolingo.com
+    11, android-api.duolingo.com 7, and 10 plain-HTTP connectivity checks of the system (connectivitycheck.gstatic.com
+    /generate_204, 204). Methods: GET 176, POST 14; no PUT, PATCH or DELETE. The proxy''s TLS log (q090-reconnect-20261226.tls.jsonl,
+    not this entry''s artifact): 10 connections to the three Duolingo hosts (zombie 2, android-api-cf
+    4, android-api 4), all read, 10 client-ok events and no failure event; d2h7jmc5kw17oy.cloudfront.net
+    (the notification images'' host) and firebaselogging.googleapis.com among the hosts passed through
+    unread; mtalk.google.com, Firebase''s delivery host, is in neither file.
+
+    ANDROID-API-CF, besides the seven receipts (EV-0366): GET /2023-05-23/users/{id}/courses/DUOLINGO_ES_EN
+    (entry 5, 20:04:13.084) and its section (entry 4, 20:04:13.127), and GET /2017-06-30/users/{id}/xp_summaries
+    twice, at 20:04:13.598 (entry 6) and at 21:44:23.154 (entry 123), with the same query (startDate 2026-11-21,
+    endDate 2026-12-26, fields summaries{gainedXp,date,frozen,repaired,streakExtended,numSessions,totalSessionTime,partOfStreak,repairedOrFrozen}),
+    each answered 200 with 276 bytes. ABSENT: a GET of the user object itself, any /devices call (no device
+    PUT), any /v1/features or other features call, any PUT, PATCH or DELETE.
+
+    THE TRACKER: 7 POST https://android-api.duolingo.com/api/1/sync/batch, each body a JSON list of events
+    with event_type, event_timestamp (whole seconds, the device''s clock), client and attributes, each
+    answered 200 ''Successfully submitted N event(s)'': entry 2, 20:04:13.175, 10 events (datastore_copy_complete
+    6, app_icon_set 1, uid2_sdk_init, uid2_token_state_changed, block_store_saved_accounts_restore), answered
+    N=9; entry 3, 20:04:13.222, 4 (block_store_saved_accounts_clear, optimization_ai_variables_load, old_files_cleanup_enqueued,
+    datastore_copy_complete), N=4; entry 15, 20:05:00.764, 7 (notification_icon_load for practice, icon_loaded
+    True in 91 ms; ''notification received'' 6), N=7; entry 124, 21:45:01.422, app_icon_set origin alarm_manager
+    stamped 21:44:22, current_app_icon StreakSaverAppIcon; entry 160, 22:19:01.481, ''notification received''
+    for the streak saver, stamped 22:18:50; entry 164, 22:22:00.917, prefetch_sessions_start (22:21:20);
+    entry 182, 22:39:01.502, prefetch_sessions_end (22:38:48); N=1 for each of the last four. 25 events
+    in all: datastore_copy_complete 7, ''notification received'' 7, app_icon_set 2 and one each of eight
+    others. Two are stamped 20:02:00, before the network, both in entry 2: a datastore_copy_complete and
+    an app_icon_set with origin boot_completed (current_app_icon electrified); which event the answer
+    of 9 left out is not in it. On all 25 events: notifications_enabled false and notifications_enabled_compat
+    false; notificationsEnabled ''false'' on the 7 ''notification received'' and absent on the other 18;
+    streak 1 on the 23 stamped after the network. The seven ''notification received'': practice with retry_count
+    0 to 5, notification_dropped false on 0 and true on 1 to 5, and the streak saver with retry_count
+    0 and notification_dropped false, all with notification_messenger FCM and resend_driver client. No
+    event named notification shown, notification click or permission_result, no screen or app-open event,
+    and the string ''permission'' is in no request body of the capture.
+
+    AT 21:44: the GET of xp_summaries started 21:44:23.154 on the Mac''s clock; the app_icon_set event
+    is stamped 21:44:22 on the device''s clock (1 s behind the Mac''s), so the two fall within about a
+    second of each other; that event left only at 21:45:01.422.
+
+    NOT SHOWN: the server''s use of any of it; anything that did not pass through the proxy; one install,
+    one evening.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/traffic/q090-reconnect-20261226.sanitized.har
+  sha256: 0f2efe731dc6e3e3f284dea77a28c04144f715985a9ccb536c2a610a6a67e4c1
+  collected_by: claim-auditor

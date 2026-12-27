@@ -5,7 +5,10 @@ description: >-
   On Android 13 the user taps MAYBE LATER on the primer, so the system dialog never comes and
   notifications stay off. They are in the SPREAD_OUT arm of the re-asks and practice at 19:00 in
   four runs over two months. It tests the re-ask ladder at the end of lessons (H-22), and what the
-  phone still does without the permission: the home-screen icon changes all the same.
+  phone still does without the permission: the home-screen icon changes all the same. The
+  transcript lists what shows on the phone, not what the server sends: one install that had denied
+  the permission was sent a practice reminder and a streak saver all the same, and Android blocked
+  both posts (EV-0363, EV-0365).
 platform: android
 start: '2026-01-05'
 days: 61

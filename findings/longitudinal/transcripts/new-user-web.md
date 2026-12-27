@@ -21,7 +21,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | 20:33 | A-WEB-NOTIF-PRIMER | in_app | client | observed | EV-0040, EV-0041, EV-0039 |  | R-WEB-NOTIF-PRIMER |
 | 20:40 | user: lesson | | | | | | |
 
-### Days 1 to 8: nothing is sent
+### Days 1 to 8: nothing is shown
 
 State: current from day 1, at_risk_wau from day 4.
 User: lesson at 20:30 on days 1-3.
