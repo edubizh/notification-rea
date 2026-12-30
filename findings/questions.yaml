@@ -3913,15 +3913,75 @@ questions:
   phase: P5
   deliverable: findings/sim/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: >-
+    Answered on 2026-12-30 in its one slice, with no device: the section "What the twenty-first
+    to twenty-eighth day added" in findings/sim/README.md. THE RULE. One rule and one value were
+    built, tests first: R-REACTIVATION-PUSH sends the catalog's come-back entry once, at the
+    reminder's time of day, on the day on which the count that places the stop notice reads
+    reactivation_after_days, 13, for a profile with the permission and with smart scheduling on.
+    It is read from one push of the type reactivation to each of two accounts, in the same
+    words: on the Android install that allowed notifications, first sent 13 days to the second
+    after the app's last write of its user copy (EV-0372), and on the web test account's
+    browser, with a send-time field 12 days 23 hours and one second after the end of its one
+    lesson and a day offset of 13 (EV-0368). Both pushes were in hand when the rule was written,
+    so it fits them and tests neither; the rule and the value are labelled inferred, and what
+    the count runs from stays a reading. No rule for a fixed reminder time was built. THE DATA.
+    The scenario q055-install runs twenty-nine days, to the read of 2026-12-30, with eight
+    reconnects; its observed file lists 56 pushes and 230 messages, of which 38 have their
+    simulated event within the stated distance, ten are named disagreements and eight have no
+    rule (tests/test_sim_replay.py). The web account's two pushes are data beside the push rules
+    (tests/test_sim_reactivation.py). The seven pushes received by the third sign-up walk's
+    install, which had said no, are data in findings/sim/observed/no-install-sends.yaml: the
+    fixed-time rule disagrees with each of its three reminders, by 2 hours 45 minutes to 3 hours
+    30 minutes, the 24-hour rule gives the first to six seconds and not the two after it, and
+    by time of day the three lie a quarter of an hour apart for each day between them, a fit of
+    three sends that built nothing (EV-0363, EV-0378; tests/test_sim_no_install.py). WHAT MOVED.
+    49 rules; in the simulator a lapsed user gets one come-back push six days after the stop
+    notice and then email only; the matrix shows 0 to 67 notifications on the timeline lapsed
+    and 0 to 98 on returning, one more each; D3 places 8 notification entries and 13 asks. A
+    41st catalog type, N-CAMPAIGN-PUSH, holds the campaign push of the type notify_promo
+    (EV-0370, EV-0372, EV-0373); the third walk's install received none, and its promotions push
+    switch was off (EV-0337), one candidate that was not tested. The yes install has now
+    received eight type strings, five of them among the build's 65 kinds. THE CARRY. One rulings
+    file with four amendments (workspace/audit/s67/rulings.md); six appliers on ten files in
+    two rounds: the report, the decision logic, the psychology file, the playbook, the Android,
+    traffic and web notes (a fourth and a fifth capture section, EV-0375 and EV-0380), both
+    catalogs and the longitudinal notes. THE CHECK. Three checkers read about 900 statements of
+    the slice against the entries, by their own counts: about 805 held, 77 were corrected, 7
+    were unsupported and 15 refuted (the chief's own lines 290: 265 held; the synthesis files
+    323: 274; the record files 291: 266). All of it was applied or declined with a logged
+    reason. The slips that repeated: a span written in round words that its two stamps do not
+    give, "the one install" where there are two, "was sent" for what a queue shows as received,
+    and a ruling that named an install by a name another install already carries. NOT DONE: the
+    second round's corrections were read by no checker. NOT KNOWN: what follows the thirteenth
+    day beyond 1 day and 21 hours, the other four come-back kinds, how long the pause in
+    practice pushes lasts for a user who does nothing, and what a fixed-time user whose
+    notifications are on is sent (Q-098 reads both installs once more).
+  confidence: inferred
+  evidence:
+  - EV-0368
+  - EV-0372
+  - EV-0373
+  - EV-0374
+  - EV-0377
+  - EV-0363
+  - EV-0365
+  - EV-0378
+  - EV-0370
+  - EV-0375
+  - EV-0380
+  - EV-0337
 - id: Q-098
   question: >-
     What does Duolingo's server send to the yes install (duo-root) after the thirteenth day of its
     count, with the app left unopened? Registered on 2026-12-30, when Q-089's read showed one push
-    of type reactivation first sent 13 days to the second after the install's last open, and no
-    practice push in the eight days after the second notice (EV-0372). The install was left as it
+    of type reactivation first sent 13 days to the second after the app's last write of its user
+    copy, at its one open without a lesson, and no practice push with a send time in the 7 days
+    and 22 hours from the second notice's first send to the read (EV-0372; corrected on
+    2026-12-30, Q-097: this said after the install's last open, and in the eight days). The install was left as it
     was: not opened, not tapped, offline from 00:48:47 EST on 2026-12-30. By the reading that fits
     both pauses, the server counts days from the last contact; the twentieth day of that count is
     2027-01-04, the twenty-seventh 01-11 and the thirtieth 01-14, and the published growth model

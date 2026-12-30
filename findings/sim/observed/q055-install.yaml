@@ -320,8 +320,9 @@ sends:
     hour before the reminders' second, as on day 8. No message received has a send time after
     this notice's sixth send, at 03:31:45, up to the end of the read (EV-0321).
   evidence: [EV-0322, EV-0321]
-# The read of 2026-12-30: seven messages for two pushes, and no practice push, stop notice or
-# silent push with a send time in the eight days after the second notice (EV-0372).
+# The read of 2026-12-30, 7 days and 22 hours after the second notice's first send: seven
+# messages for two pushes, and among them no practice push, no further stop notice and no silent
+# push (EV-0372).
 # The come-back push, "Duo" with "I know you’re busy but pleaseeeeeee practice Spanish 🙏": first
 # sent 13 days to the second after the app's write of its user copy at the open (`open_write`)
 # and six days and an hour, to within a second, after the first send of the second notice;
@@ -407,13 +408,13 @@ phone:
   evidence: [EV-0323, EV-0325]
 - day: 28
   at: '00:33:52'
-  what: two follow-up alarms, for the tags reactivation and notify_promo, set for 01:33:51 and 01:33:52 with a window of 44 minutes
+  what: two follow-up alarms, set for 01:33:51 and 01:33:52 with a window of 44 minutes; the app's lines do not name which is for which tag
   rule: null
   gap: >-
     The come-back push said resend_driver=client and the campaign push carried no such key
     (EV-0373). The phone posted each once, dropped the five later copies of the first, and set a
     one-hour follow-up for each (EV-0374). Left on without a network, on the real clock, the app
-    posted both again at 02:15:28, 41 minutes and 36 seconds after the alarms' times, with the
+    posted both again at 02:15:28, 41 minutes and 37 seconds after the alarms' times, with the
     words unchanged and one alert, for the campaign push, and set no further alarm (EV-0377).
     The scenario keeps server_repost on, so its phone sets no copy, and the simulator has no
     rule for a copy of the come-back push or for a campaign push.

@@ -240,9 +240,9 @@ def test_the_eighth_reconnect_brings_the_come_back_push_and_a_campaign_push() ->
 def test_the_come_back_push_lies_thirteen_days_after_the_write_of_the_user_copy() -> None:
     # First sent at 03:11:40 on 2026-12-28: thirteen days to the second after the app's last
     # write of its user copy, at the one open without a lesson, and six days and an hour after
-    # the first send of the second stop notice (EV-0372, EV-0322). The six reminders of the
-    # second week had each come whole days and at most five seconds after the same write
-    # (EV-0321), so the push is in the reminder's slot.
+    # the first send of the second stop notice (EV-0372, EV-0322). The six reminders without the
+    # flag of the second week had each come whole days and at most five seconds after the same
+    # write (EV-0309, EV-0321), so the push is in the reminder's slot.
     [push] = [send for send in OBSERVED["sends"] if send["type"] == "reactivation"]
     write = moment(OBSERVED["open_write"])
     assert moment(push) - write == timedelta(days=13)

@@ -1,8 +1,10 @@
 """The reminders sent to the install that said no, beside the two reminder rules (Q-090, Q-095,
-Q-097).
+Q-097). The install is the third sign-up walk's, on the second emulator; the install of
+``clock-run-no-install`` is another one.
 
-``findings/sim/observed/no-install-sends.yaml`` lists the seven pushes that one install was sent
-in the four days after its one lesson, read at two reconnects (EV-0363, EV-0365, EV-0378): its
+``findings/sim/observed/no-install-sends.yaml`` lists the seven pushes that one install received,
+first sent in the four days after its one lesson and read at two reconnects (EV-0363, EV-0365,
+EV-0378); what was received is a lower bound on what was sent. Its
 notification permission was denied for good, and it had a reminder time of 18:00 with smart
 scheduling off (EV-0328, EV-0337). No scenario of the install is in ``scenarios/``: the rule set
 lists what a user is shown, and this user was shown nothing. So the tests build the user from the

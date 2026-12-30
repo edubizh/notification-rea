@@ -138,8 +138,9 @@ LEFT_OUT = (
     "`continuous_resurrection`, `comeback_boost` and `friends_resurrection` [confirmed: "
     "EV-0237]. Handed to the phone offline as payloads we wrote ourselves, each was shown as "
     "a notification [observed: EV-0253]; that shows what the phone does with them, not that "
-    "the server sends them. One of the six has been received, once by each of two accounts: "
-    "a push of the type `reactivation`, on the Android install first sent 13 days to the "
+    "the server sends them. One of the six has been received, one push by each of two "
+    "accounts, in six copies on Android, where it had waited for the phone, and once on the "
+    "web: a push of the type `reactivation`, on the Android install first sent 13 days to the "
     "second after the app last wrote its copy of the user, on its twenty-sixth day without a "
     "lesson, and on the web test account's browser on the thirteenth day after its one "
     "lesson, each six days after its stop notice [observed: EV-0372, EV-0368]. The rule set "
@@ -157,8 +158,8 @@ LEFT_OUT = (
     "thirteenth and its fourteenth day, after one open without a lesson [observed: EV-0304, "
     "EV-0309], nor among the 66 of the queue read on 2026-12-25, sent on its fifteenth to "
     "its twentieth day [observed: EV-0321]. By the rule's count none of those days was a "
-    "thirteenth: the open of 2026-12-15 came a day before the thirteenth day of the first "
-    "count [inferred from EV-0304, EV-0372].",
+    "thirteenth: the open of 2026-12-15 came a day before the thirteenth day of the count "
+    "from the write of 2026-12-03 [inferred from EV-0304, EV-0372].",
     "- **Two code paths at an open after a lapse.** The free streak freeze at an app open "
     "needs a streak of at least 1 and fewer than two freezes [confirmed: EV-0152], so its "
     "rules give nothing at an open with no streak, and they are among the rules that no "
@@ -329,11 +330,17 @@ LEFT_OUT = (
     "were received, both of type `practice`: one by one of those trial users, in two "
     "deliveries 30 minutes apart [observed: EV-0289, EV-0290], and one by the account made "
     "on 2026-12-13, whose payload names a send time 23 hours after its one lesson's end, in "
-    "whole seconds on two clocks [observed: EV-0295]. Which other "
-    "notification types are sent over Web Push, and what follows on later days, is not known "
+    "whole seconds on two clocks [observed: EV-0295]. On 2026-12-26, the thirteenth day "
+    "after that lesson and six days after the account's stop mail, its browser received one "
+    "push of the type `reactivation`, whose payload names a send time 12 days 23 hours and "
+    "one second after the lesson's end and a day offset of 13 [observed: EV-0368, EV-0312]; "
+    "and on 2026-12-29 the worker of one trial user's browser reported a campaign push of "
+    "the type `notify_promo` [observed: EV-0370]. Which other "
+    "notification types are sent over Web Push is not known "
     "(Q-084). No scenario is a web user with the permission: the reminder rules name no "
-    "platform, so such a scenario would be given the phone's pushes, and one evening of one "
-    "account gives the rules no platform yet. The browser's own "
+    "platform, so such a scenario would be given the phone's pushes, and two pushes to one "
+    "account give the rules no platform yet; the account's two are held against the push "
+    "rules as data (`findings/sim/observed/web-account-mails.yaml`). The browser's own "
     "dialog has a rule that no scenario exercises (A-WEB-OS-NOTIF-PERMISSION).",
     "- **After the first lesson.** In the one walk that finished a lesson, on 2026-12-13, "
     "seven tracked end screens followed it (`num_end_screens` 7, shown as eight views). "
@@ -372,7 +379,11 @@ LEFT_OUT = (
     "second and through the account's evening [observed: EV-0355]. That does not show that "
     "nothing was sent: the server may no longer hold the subscriptions, and a push with a "
     "short lifetime sent while the Mac slept would have expired unseen [inferred from "
-    "EV-0355].",
+    "EV-0355]. The watch went on, and the account's browser logged the one push of "
+    "2026-12-26 named above; it logged nothing at that second on the evenings of 12-25, "
+    "12-27 and 12-28, with the Mac in a full wake [observed: EV-0368, EV-0369]. That the "
+    "server still held that subscription on 12-26 is our reading of the delivery [inferred "
+    "from EV-0368].",
 )
 
 

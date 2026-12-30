@@ -591,7 +591,7 @@ asks:
     A-ANDROID-SESSION-END-TURN-ON, A-ANDROID-SESSION-END-CONTEXTUAL and A-ANDROID-HOME-NOTIF-REMINDER.
   leads_to: [N-PRACTICE-REMINDER]
   confidence: confirmed
-  evidence: [EV-0072, EV-0081, EV-0090, EV-0109, EV-0112, EV-0116, EV-0117, EV-0158, EV-0210, EV-0212, EV-0214, EV-0115, EV-0327, EV-0328, EV-0329, EV-0330, EV-0332, EV-0335, EV-0336, EV-0363, EV-0365]
+  evidence: [EV-0072, EV-0081, EV-0090, EV-0109, EV-0112, EV-0116, EV-0117, EV-0158, EV-0210, EV-0212, EV-0214, EV-0115, EV-0327, EV-0328, EV-0329, EV-0330, EV-0332, EV-0335, EV-0336, EV-0363, EV-0365, EV-0366, EV-0378, EV-0379]
   questions: [Q-040, Q-090]
   notes: >-
     Seen three times in two walks: once in the yes walk of 2026-12-02 (one fresh install, one emulator,
@@ -616,7 +616,13 @@ asks:
     built only at a logout [confirmed: EV-0210]. The server sent pushes to it all the same: the
     next evening it received a practice reminder and a streak saver, which the app posted and
     Android blocked [observed: EV-0363, EV-0365] (Q-090, answered; changed on 2026-12-26: this said
-    that whether the server sends pushes to it is not known).
+    that whether the server sends pushes to it is not known). It was sent on after its phone had
+    reported notifications off in seven receipts of 12-26: the read of 2026-12-30 received thirty
+    deliveries of five pushes first sent from 12-27 to 12-29, two streak savers and three practice
+    pushes, none at the user's reminder time of 18:00; the app called notify for the three practice
+    pushes, Android blocked all six posts, and for the streak savers it made no notify call; what
+    the server does with a receipt is not on the wire (added on 2026-12-30, Q-095 and Q-097)
+    [observed: EV-0366, EV-0378, EV-0379].
 - id: A-ANDROID-DAILY-GOAL
   platform: android
   asks_for: daily_goal

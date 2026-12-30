@@ -1,9 +1,11 @@
 """The come-back push of the thirteenth day (Q-097).
 
 Two accounts on two surfaces each received ONE push of the type ``reactivation``, with the same
-words, in the reminder's slot of the thirteenth day after their last contact and six days after
-their stop notice: the browser of the web test account (EV-0368) and the Android install whose
-real sends were read (EV-0372). ``R-REACTIVATION-PUSH`` is the rule read from those two pushes:
+words, six days after their stop notice: the browser of the web test account, on the thirteenth
+day after the day of its one lesson (EV-0368), and the Android install that allowed
+notifications, on the thirteenth day after the day the app last wrote its copy of the user
+(EV-0372), each at the time of day its reminders had. That those days are what the count runs
+from is our reading. ``R-REACTIVATION-PUSH`` is the rule read from those two pushes:
 the reminder's timing, on the one day on which the count of days that ends the practice pushes
 reads ``reactivation_after_days``. Both pushes were in hand when the rule was written, so each
 match here is a fit and not a test. The tests hold four things:
@@ -98,9 +100,10 @@ def test_a_lesson_before_the_thirteenth_day_starts_the_count_again() -> None:
 
 
 def test_a_contact_in_the_pause_starts_the_count_again() -> None:
-    # The Android install's case: a contact that was no lesson, in the pause after the first
-    # notice, two days before the thirteenth day of the first count (EV-0304, EV-0372). The
-    # count runs from it, as the count to the notice does (contact_moves_stop).
+    # The Android install's case in kind: a contact that was no lesson, in the pause after the
+    # first notice and before the thirteenth day of the first count; on the install it came one
+    # day before that day (EV-0304, EV-0372), here two. The count runs from the contact, as the
+    # count to the notice does (contact_moves_stop).
     events = simulate(user(ONE_LESSON, contacts=[{"day": 11, "at": "10:00"}]), RULES)
     assert fired(events, NOTICE) == [(7, "07:30"), (18, "09:30")]
     assert fired(events, RULE) == [(24, "09:30")]

@@ -1,11 +1,17 @@
-# What the install that said no was sent in the four days after its one lesson, each push with
-# Firebase's send time of its first copy, to the second (Q-090, Q-095; written in Q-097). This
-# file is observation apart from the mapping to rules (`rule`), the prose (`gap`, `why`) and the
-# fields the legend below names as the simulator's or as a fit (`simulated`, `not_received`,
-# `step`): every other value is read from a registered entry and cites it. All times are on the
-# phone's clock, in the install's zone (US Eastern).
+# The seven pushes that the install that said no received, first sent in the four days after its
+# one lesson, each with Firebase's send time of its first copy, to the second (Q-090, Q-095;
+# written in Q-097). What was received is a lower bound on what was sent. This file is
+# observation apart from the mapping to rules (`rule`), the prose (`gap`, `why`) and the fields
+# the legend below names as the simulator's or as a fit (`simulated`, `not_received`, `step`):
+# every other value is read from a registered entry and cites it. A send time is Firebase's, on
+# the sender's clock; the lesson's time is the phone's; the network's times are the Mac's, by
+# the runs' watch logs, with the phone's clock 0 to 1 s from it. All are US Eastern, the
+# install's zone (EV-0363, EV-0378).
 #
-# One install, on the project's second emulator: a trial user without a profile, one lesson on
+# One install, on the project's second emulator: the install of the third sign-up walk. It is
+# not the install of clock-run-no-install.yaml, which declined on the first emulator on
+# 2026-12-02 and has a scenario of its own from offline clock runs. A trial user without a
+# profile, one lesson on
 # 2026-12-25, the notification permission denied twice and fixed by Android (EV-0327, EV-0328),
 # a reminder time of 18:00 with smart scheduling off, set 7 minutes and 25 seconds after the
 # lesson (EV-0337). It was online from 20:04:09 to 22:45:52 on 12-26 and from 02:19:20 to
@@ -67,7 +73,8 @@ reminders:
   gap: >-
     First sent 3 hours 14 minutes and 46 seconds before the set time, and by time of day 30
     minutes before the first reminder, two days after it (EV-0378). The set time had been saved
-    for three days, so a reminder planned before the save no longer explains it.
+    for 2 days and 23 hours (EV-0337), so a reminder planned before the save no longer explains
+    it.
   evidence: [EV-0378]
 - day: 4
   at: '14:30:12'
@@ -79,7 +86,7 @@ reminders:
     First sent 3 hours 29 minutes and 48 seconds before the set time, and 23 hours 44 minutes
     and 58 seconds after the reminder of the day before, by the whole seconds (EV-0378).
   evidence: [EV-0378]
-# What else the install was sent. Listed so that the file holds every push received; no test
+# What else the install received. Listed so that the file holds every push received; no test
 # holds these against a rule. The three streak savers named 2, 1 and 0 streak freezes; the
 # flagged practice push came 1 hour 59 minutes and 59 seconds after that day's reminder
 # (EV-0365, EV-0378).
