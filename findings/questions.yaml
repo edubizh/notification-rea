@@ -3288,7 +3288,11 @@ questions:
     and this read wrote the first two and the notifications record, and not the user copy
     (EV-0374). On the wire the app again read the user once, for the streak data only, 2.8 seconds
     after the network came on and before the first delivery, wrote nothing, and sent a receipt for
-    each delivery, each stating that notifications are enabled (EV-0375). THE TWO READINGS. Reading
+    each delivery, each stating that notifications are enabled (EV-0375). THE FOLLOW-UPS. The phone
+    was kept up offline until its two one-hour follow-up alarms had run, at 02:15:28, 41 minutes
+    and 37 seconds after their times: the app posted both notifications again with the words
+    unchanged, the campaign push's too, Android logged one sound for them, and neither set
+    another alarm (EV-0377). THE TWO READINGS. Reading
     (a) holds for the reminders, which waited, and fails where it says that nothing with words is
     sent until a write or a fetch; a fetch of the streak data alone, with nothing opened, did not
     start the reminders again in this one case. Reading (b) holds in the second and fails in the
@@ -3310,6 +3314,7 @@ questions:
   - EV-0374
   - EV-0375
   - EV-0376
+  - EV-0377
   - EV-0368
   - EV-0322
   - EV-0321
@@ -3766,9 +3771,49 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: >-
+    Answered on 2026-12-30 by the one read: the network on from 02:19:20 to 02:34:21 EST, under the
+    hooks and the proxy, nothing opened or tapped; a traffic analyst and a checker that registered
+    (17 statements, 11 held, 6 corrected; EV-0378 to EV-0381); the section "The install that said
+    no, three days on" in findings/longitudinal/README.md. It is one read of one install. DO THE
+    SENDS GO ON. Yes, for the three days read: after the seven receipts of 12-26 that each stated
+    notifications off (EV-0366), the queue delivered thirty messages, five pushes each received
+    six times: a streak saver first sent at 20:08:49 on 12-27, a practice reminder at 14:45:14 on
+    12-28, a streak saver at 20:18:49 on 12-28, a practice reminder at 14:30:12 on 12-29 and a
+    practice push with the churn-prevention flag at 16:30:11 on 12-29; no campaign push, no stop
+    notice, no deleted-messages signal (EV-0378). In this read the phone again sent a receipt for
+    each delivery, each stating notifications off, and no read or write of the user (EV-0380).
+    THE TIME OF DAY. None of the four branches written before the read holds as written (EV-0381).
+    No reminder was first sent at the user's 18:00 on any day, and none within ten minutes of 24
+    hours after a contact of 12-26 (EV-0378). The three reminders this install has received were
+    first sent at 15:15:14 on 12-26 (EV-0363), 14:45:14 on 12-28 and 14:30:12 on 12-29: 1 day, 23
+    hours and 30 minutes apart, then 2 seconds short of 23 hours and 45 minutes, which fits a
+    reminder that moves a quarter of an hour earlier each day, with one at about 15:00 on 12-27
+    that was not received; that is inferred, and why it would move is not known. No practice push
+    with a send time on 12-27 was received; whether one was sent and expired or none was sent is
+    not shown. THE REST. The streak savers carried 2, 1 and 0 freezes on 12-26, 12-27 and 12-28
+    and none came for 12-29 (EV-0365, EV-0378). The phone, at its boot and offline, set its
+    launcher icon back to the default one and lost the two alarms that were pending on 12-26; at
+    the deliveries the app called notify for each of the three practice pushes and for neither
+    streak saver, Android blocked all six posts (6 enqueued, 6 blocked, 0 posted since the boot),
+    and the app sent no "shown" receipt (EV-0379, EV-0380). THE SIMULATOR'S FIXED-TIME RULE gives
+    this profile 18:00 and disagrees with each of the three reminders received; no rule was
+    changed in this slice (Q-097). NOT KNOWN: why the reminder's time moved; whether a reminder
+    was sent on 12-27; why the app built no notification for the streak savers; what the server
+    does with the receipts' statement; whether the stop notice and the come-back push go to this
+    install (its seventh day is 2027-01-01, its thirteenth 01-07: Q-098).
+  confidence: observed
+  evidence:
+  - EV-0378
+  - EV-0379
+  - EV-0380
+  - EV-0381
+  - EV-0363
+  - EV-0365
+  - EV-0366
 - id: Q-096
   question: >-
     What is the web push that the browser of the project's one web test account received at
@@ -3888,7 +3933,12 @@ questions:
     a push of another come-back kind (resurrection and the like); (c) only campaign pushes; (d)
     nothing with words after 12-28. ONE read. At its end, in the same boot and with its own
     branches written first: the one tap on a notification with the network on that Q-089's text
-    left for this install (the report's unknowns row 17). The same kickoff freezes one read of the
+    left for this install (the report's unknowns row 17). After it, and never with duo-root up, one
+    read of duo-root2 in the same way: the install that said no was still being sent reminders and
+    streak savers from 12-27 to 12-29 (Q-095), the seventh day after its lesson is 2027-01-01 and
+    the thirteenth 01-07, so its queue can show on a second Android install whether the stop notice
+    and the come-back push follow the same count, and whether they go to an install whose phone
+    reports notifications off. The same kickoff freezes one read of the
     web watch, if it still runs, for the web test account's later evenings (its twentieth day is
     2027-01-02 at about 21:43:51 EST). It blocks nothing and gets no command of its own: it is a
     step 0 item of a kickoff in that window, on AC power, and if no session falls in the window it
