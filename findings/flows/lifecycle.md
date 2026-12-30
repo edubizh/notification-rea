@@ -191,7 +191,7 @@ The notification catalog (D1) has 40 entries and the ask catalog (D2) has 28. Th
 | N-FRIEND-WINBACK-NUDGE A friend's "come back" nudge to a user who is away (by our reading of the Android code) | D1 | android_push | churned | confirmed | no rule |
 | N-STREAK-EARNBACK Streak earn-back push (Android kind streak_earnback) | D1 | android_push | not given | confirmed | no rule |
 | N-STREAK-GIFT-PUSHES Streak freeze and streak repair gifts between friends (four Android kinds) | D1 | android_push | not given | confirmed | no rule |
-| N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds) | D1 | android_push | lapsed, churned, resurrected | confirmed | no rule |
+| N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds) | D1 | android_push, web_push | lapsed, churned, resurrected | confirmed | no rule |
 | N-FOLLOW-PUSHES Follower and contact pushes (four Android kinds) | D1 | android_push | not given | confirmed | no rule |
 | N-FRIEND-ACTIVITY-PUSHES Feed, kudos, gift and chess-invite pushes (seven Android kinds) | D1 | android_push | not given | confirmed | no rule |
 | N-FRIEND-STREAK-PUSHES Friend Streak pushes (five Android kinds) | D1 | android_push | not given | confirmed | no rule |

@@ -2176,3 +2176,358 @@ evidence:
   artifact: workspace/traffic/q090-reconnect-20261226.sanitized.har
   sha256: 0f2efe731dc6e3e3f284dea77a28c04144f715985a9ccb536c2a610a6a67e4c1
   collected_by: claim-auditor
+- id: EV-0368
+  kind: web-runtime
+  title: Web test account's browser received a reactivation push 'Duo' at 02:43:51Z 12-27 (21:43:51 EST
+    12-26), 12 days after its first push
+  collected: '2026-12-30'
+  source: the project's web watch, workspace/web/q084/rig-20261224, read on 2026-12-30
+  summary: The Chrome profile of the project's one web test account (q084e, Chrome 159 headless, the watch
+    rig-20261224) logged one push, msg-9279, received 2026-12-27T02:43:51.066Z (21:43:51 EST on Sat 12-26),
+    displayed at .291Z with title 'Duo' and body 'I know you’re busy but pleaseeeeeee practice Spanish
+    🙏', and closed at 03:11:33.351Z (22:11:33 EST), 27 min 42.060 s later, with no click logged and no
+    rig action. Its payload has type reactivation, no icon key and num_streak_freezes 0; its track object
+    has notification_send_time 02:43:48Z (a field, 3.066 s before receipt), day_offset 13, streak 0, is_notification_managed_by_slot
+    false, header assets headphones and spotlight, retry_count 0. The service worker made OPTIONS and
+    POST requests to excess.duolingo.com (event_type 'notification received', the track fields as attributes)
+    and a GET of /images/notifications/duo_spread_owl.png, the fallback icon of the worker code read on
+    2026-11-30 (EV-0034). Beside the account's first push of 12-15 (EV-0295, type practice, 'Your daily
+    nudge', slot_index 1, day_offset 1, streak 1, two freezes, its own icon) it differs in type, words,
+    icon, slot and streak fields. Distances from stamps are 12 d 0 h 0 min 0.570 s from the first push's
+    receipt (send fields 12 d 0 h 0 min 1 s apart), 5 d 23 h 59 min 59 s from the stop mail's Date (EV-0312)
+    to the send field, 1 d 22 h 38 min 21.8 s from the profile's going online on 12-24 (EV-0316), and
+    12 d 23 h 0 min 1 s from the one lesson's end. It is one push to one account. Template uuids are masked
+    and were not compared, how the notification was closed is not known, the send time is a payload field,
+    and the worker code is that of 11-30.
+  platform: web
+  artifact: workspace/web/q096/checked-1-reactivation-push.md
+  sha256: 43872bae7ff4e63feeebd5ddf93f4e36b8cda76f683f5478ba1971f28208f6b4
+  excerpt: "webpush-events.py --payload, profile q084e (the web test account), ids masked by the tool:\n\
+    2026-12-27T02:43:51.066Z pushMessaging 'Push message received' msg-9279 https://www.duolingo.com/\
+    \ Success: \"Yes\", Was Encrypted: \"Yes\"\n  type = \"reactivation\" | title = \"Duo\" | body = \"\
+    I know you’re busy but pleaseeeeeee practice Spanish \U0001F64F\"\n  streak_earnback_eligible = false\
+    \ | num_streak_freezes = 0 | timezone = \"America/Indianapolis\" | (no icon key)\n  track.notification\
+    \ received: notification_type \"reactivation\", notification_send_time 2026-12-27T02:43:48Z, utc_offset\
+    \ -5.0, day_offset 13, streak 0, header_image_path_asset \"headphones\", header_image_widget_asset\
+    \ \"spotlight\", num_streak_freezes 0, is_notification_managed_by_slot false, is_silent false, retry_count\
+    \ 0\n2026-12-27T02:43:51.081Z attached service_worker https://www.duolingo.com/gcm-service-worker.js\n\
+    2026-12-27T02:43:51.113Z request by service_worker OPTIONS excess.duolingo.com/\n2026-12-27T02:43:51.115Z\
+    \ request by service_worker POST excess.duolingo.com/  (event_type \"notification received\", event_timestamp\
+    \ 2026-12-27T02:43:51Z, attributes = the track fields + distinct_id, Client \"web\")\n2026-12-27T02:43:51.116Z\
+    \ request by service_worker GET www.duolingo.com/images/notifications/duo_spread_owl.png\n2026-12-27T02:43:51.291Z\
+    \ notifications 'Notification displayed' Title: \"Duo\"\n2026-12-27T02:43:51.296Z pushMessaging 'Push\
+    \ event completed' msg-9279 Status: \"Success\"\n2026-12-27T03:11:33.351Z notifications 'Notification\
+    \ closed'\nFirst push, 12-15 (msg-8849): type \"practice\", \"Your daily nudge\" / \"Time for Spanish\"\
+    , icon cloudfront wave-duo.png, send field 02:43:47Z, day_offset 1, streak 1, freezes 2, slot_index\
+    \ 1, managed_by_slot true; displayed .601Z, closed 25.218 s later.\n"
+- id: EV-0369
+  kind: web-runtime
+  title: 'Web watch evenings 12-24 to 12-29 at 21:43:51 EST: Mac in full wake 12-24 to 12-28 (pmset to
+    23:39:43 EST 12-28 only), one push logged, recording limits'
+  collected: '2026-12-30'
+  source: the project's web watch, workspace/web/q084/rig-20261224, read on 2026-12-30
+  summary: On one Mac, the watch of three Chrome profiles (the web test account q084e and the trial users
+    onb1 and q024b) was read for the second 21:43:51 EST on each evening 12-24 to 12-29. The frozen pmset
+    log (read-20261230-0027, written 00:27:57 EST 12-30; Sleep, Wake and DarkWake lines) has no state
+    line inside 21:28-21:46 EST on any evening and shows the Mac in a full wake at that second on 12-24,
+    12-25, 12-26, 12-27 (one full wake 18:08:16 EST 12-26 to 02:34:34 EST 12-28, on AC) and 12-28 (on
+    battery). It shows the Mac's state only up to its last line, a Wake at 23:39:43 EST 12-28 (04:39:43Z
+    12-29); for 12-29 it holds no line to its writing, and that evening rests on the heartbeat, which
+    does not show an awake Mac (EV-0315). The q084e watcher was attached at that second on 12-25 to 12-29;
+    on 12-24 the profiles went online only at 23:05 EST (EV-0316). Only one push was logged on q084e in
+    the whole watch, received 02:43:51.066Z on 12-27 (21:43:51 EST 12-26); no Chrome-log event and no
+    worker request at that second on the other evenings, and no Chrome-log event on any profile after
+    03:11:33.351Z on 12-27. Every watch start printed recording true for both services on all three profiles,
+    the last at 04:19:43Z 12-29; only onb1 printed false, at 17:40:51.067Z on 12-29, at a push its log
+    did not hold. Recording was set at 23:03:42 to 23:04:45 EST on 12-24 and the project's script states
+    a three-day span, which is the project's statement, not a Chrome source. For q084e and q024b it is
+    not shown when Chrome's log stopped holding new events, so from about 23:04 EST on 12-27 only worker
+    requests while a watcher is attached stand for a push. Silence shows that nothing was received, not
+    that nothing was sent.
+  platform: web
+  artifact: workspace/web/q096/checked-2-evenings-and-log-limits.md
+  sha256: 2b4a35040c70ff2dddcc9833f2ff37a291c639cbe702ddacfe039b7ce27242bb
+  excerpt: 'pmset state lines (Sleep/Wake/DarkWake, Wake Requests left out), read-20261230-0027/pmset-sleep-wake.txt:
+
+    2026-12-24 20:38:36 -0500 Wake ... Using BATT (Charge:20%)      | next 2026-12-25 00:33:54 Sleep
+
+    2026-12-25 19:39:42 -0500 Wake DarkWake to FullWake ... Using AC | next 2026-12-26 04:16:42 Sleep
+    (Entering DarkWake)
+
+    2026-12-26 18:08:16 -0500 Wake DarkWake to FullWake ... Using AC | next 2026-12-28 02:34:34 Sleep
+    (Clamshell)
+
+    2026-12-28 16:05:38 -0500 Wake DarkWake to FullWake ... BATT 97%| next 2026-12-28 22:01:57 Sleep (Clamshell)
+
+    2026-12-28 23:39:43 -0500 Wake from Deep Idle ... lid ... BATT 76%  <- last line of the file (written
+    00:27:57 EST 12-30)
+
+    heartbeat.log 12-29: 12:40:07 EST power=battery 57% lid=open hold=none; 21:43:40 EST power=AC 100%
+    lid=open hold=ac
+
+    watch.out recording lines: 13 x ''recording pushMessaging true'' and 13 x ''recording notifications
+    true'' per profile, last 2026-12-29T04:19:43.13Z;
+
+    onb1 only: 2026-12-29T17:40:51.067Z recording pushMessaging false / 17:40:51.220Z recording notifications
+    false
+
+    held legs 12-24: pushMessaging set ok onb1 04:03:42.205Z, q024b 04:04:16.638Z, q084e 04:04:45.959Z
+    (12-25 UTC)
+
+    scripts/webpush-watch.mjs:197-198 "Chrome keeps logging for three days, with no debugging client attached
+    and across restarts."
+
+    '
+- id: EV-0370
+  kind: web-runtime
+  title: 'Trial web profile onb1: worker reported a notify_promo push of a New Years Resolution 2027 campaign
+    at 17:40:51Z 12-29 (12:40:51 EST); not in Chrome''s log'
+  collected: '2026-12-30'
+  source: the project's web watch, workspace/web/q084/rig-20261224, read on 2026-12-30
+  summary: On the trial-user profile onb1 (no account) of the project's web watch, the watcher logged
+    at 2026-12-29T17:40:51Z (12:40:51 EST Tue 12-29) the flag recording pushMessaging false (.067Z), the
+    attach of duolingo's gcm-service-worker.js (.080Z), OPTIONS and POST requests to excess.duolingo.com
+    (.110-.113Z) and a GET of /images/notifications/duo_spread_owl.png, three responses 200, and recording
+    notifications false (.220Z). The POST body is a 'notification received' event (event_timestamp 17:40:51Z)
+    with attributes notification_type notify_promo, campaign_id 5185 and campaign_name 'Dec 29 Planning
+    - NOT Personalized Template Description', project_id 341 and project_name 'New Years Resolution 2027
+    - Push and Emails', sample_id 9858, scheduled_send_time 2026-12-29T14:00:00Z (09:00 EST) and notification_send_time
+    17:39:41Z (12:39:41 EST), both fields, 3 h 39 min 41 s apart and 1 min 10 s before the event; it holds
+    no title, body, user_id or target. Chrome's own log holds no event of it, onb1's newest being of 12-15.
+    The watchers of the test account q084e and of q024b were attached then and logged no event and no
+    worker request at that time or later. pmset does not show the Mac's state then (its last line is 23:39:43
+    EST 12-28); the heartbeat read battery 57%, lid open. It is one push to one trial profile, seen only
+    through its worker's requests; whether a notification was shown and with what words, whether the campaign
+    reached the other profiles, and why Chrome did not log it are not shown.
+  platform: web
+  artifact: workspace/web/q096/checked-3-new-year-promo.md
+  sha256: 47c04f51adbcfecb90780f84e46fc8321a97f0f150e11df9a5ed030cc9bfbe24
+  excerpt: "onb1 watch.out:1353-1361 (trial profile, 2026-12-29):\n17:40:51.067Z recording pushMessaging\
+    \ false\n17:40:51.080Z attached service_worker https://www.duolingo.com/gcm-service-worker.js (held\
+    \ at start)\n17:40:51.111Z REQUEST by service_worker OPTIONS excess.duolingo.com/\n17:40:51.113Z REQUEST\
+    \ by service_worker POST excess.duolingo.com/ body 778 chars\n17:40:51.114Z REQUEST by service_worker\
+    \ GET www.duolingo.com/images/notifications/duo_spread_owl.png\n17:40:51.210Z RESPONSE 200 | 17:40:51.220Z\
+    \ recording notifications false | .256Z, .303Z RESPONSE 200\nPOST body (webpush-events.py --payload,\
+    \ masked):\n  attributes.notification_type = \"notify_promo\" | notification_subtype = null | sample_id\
+    \ = 9858 | campaign_id = 5185\n  campaign_name = sample_name = \"Dec 29 Planning - NOT Personalized\
+    \ Template Description\"\n  project_id = 341 | project_name = \"New Years Resolution 2027 - Push and\
+    \ Emails \"\n  scheduled_send_time = 2026-12-29T14:00:00Z | notification_send_time = 2026-12-29T17:39:41Z\n\
+    \  client = \"web\" | is_silent = false | retry_count = 0 | notification_id = \"<id>_<uuid>\"\n  event_type\
+    \ = \"notification received\" | event_timestamp = 2026-12-29T17:40:51Z\nNo Chrome-log event for it;\
+    \ onb1's newest is 2026-12-15T22:04:02.492Z.\n"
+- id: EV-0371
+  kind: email
+  title: 'Test inbox, pulls 12-26 to 05:27Z 12-30: held 2 then 0, none new, 7 saved; no pull between 20:03Z
+    12-26 and 12-30; no mail held from the 12-27 push'
+  collected: '2026-12-30'
+  source: the project's test inbox, workspace/mail/q084/pulls.log and scripts/inbox.py list, read on 2026-12-30
+  summary: The test inbox of the project's one web test account (a disposable-mail service, read through
+    scripts/inbox.py) was pulled at 04:03:00Z, 06:31:03Z, 07:03:05Z and 20:03:57Z on 2026-12-26 (23:03
+    EST 12-25 to 15:03 EST 12-26), each holding 2 messages, 0 new, and at 05:27:52Z on 2026-12-30 (00:27:52
+    EST), holding 0, 0 new; 7 mails saved in all at each, the last the stop mail 7 dated 2026-12-21T02:43:49Z
+    (EV-0312), and each pull noted that the inbox's domain is no longer on the service's list (pulls.log
+    lines 32-36). No pull fell between 20:03:57Z on 12-26 and 05:27:52Z on 12-30, a span of 3 d 9 h 23
+    min 55 s that holds the push of 02:43:51Z on 12-27. The service's retentionDates of mails 6 and 7
+    (2026-12-27T01:28:56Z and 2026-12-28T02:43:50Z, EV-0356) fall before the 12-30 pull. With the 7-day
+    retention read from the saved mails' fields (EV-0313), a message taken in at or after 2026-12-23T05:27:52Z
+    would still have been held at that pull, and none was, so no mail that came with the push is held.
+    It is one account's inbox and counts only. Because the domain is off the service's list, an empty
+    pull does not show that no mail was sent, and it does not part that from the service no longer taking
+    in mail for the address.
+  platform: web
+  artifact: workspace/web/q096/checked-4-inbox-pulls.md
+  sha256: 076a616a098c7d28dda2748a9713e6e35682f0ba89b18d7970ad44d4438e4813
+  excerpt: 'workspace/mail/q084/pulls.log lines 32-36:
+
+    2026-12-26T04:03:00Z pull: the service holds 2 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    2026-12-26T06:31:03Z pull: the service holds 2 message(s), 0 new; 7 saved in all; (same note)
+
+    2026-12-26T07:03:05Z pull: the service holds 2 message(s), 0 new; 7 saved in all; (same note)
+
+    2026-12-26T20:03:57Z pull: the service holds 2 message(s), 0 new; 7 saved in all; (same note)
+
+    2026-12-30T05:27:52Z pull: the service holds 0 message(s), 0 new; 7 saved in all; the domain is NO
+    LONGER on the service''s list
+
+    inbox.py list: 7 saved, the last  7  2026-12-21T02:43:49+00:00  <addr>  ''Your last reminder from
+    me''
+
+    '
+- id: EV-0372
+  kind: device-observation
+  title: 'Reconnect of 2026-12-30: 7 deliveries, a reactivation push first sent 03:11:40 on 12-28 (six
+    sends) and a notify_promo; no practice push, no notice (Q-089)'
+  collected: '2026-12-30'
+  source: the project's Android test install on the emulator duo-root, reconnect of 2026-12-30 00:33:47
+    to 00:48:47 EST
+  summary: 'ONE install (the yes install of Q-040 run A: a trial user, one lesson on 2026-12-02 at 03:07,
+    one open without a lesson at 03:11:36 on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on the emulator
+    duo-root (Android 13), on the real clock, times EST; offline since 12:16:53 on 12-25 (EV-0321); the
+    network on from 00:33:47 to 00:48:47 on 2026-12-30 (Mac clock, the run''s watch log; the phone''s
+    clock 0 to 1 s behind the Mac''s), nothing opened or tapped (Android''s log: no activity start and
+    no click of the app). By the masked hook timeline, Firebase delivered 7 messages, 6 at 00:33:50 and
+    1 at 00:33:51 (phone clock), and none later. Six are one push of type reactivation, retry_count 0
+    to 5, first sent (Firebase''s send time) at 03:11:40.691 on 2026-12-28 and again 5 min 0.510 s, 16
+    min 0.695 s, 17 min 1.513 s, 32 min 2.230 s and 1 h 20 min 3.059 s later, the ladder of the practice
+    pushes and the notice received on 12-25 (EV-0321, EV-0322); title ''Duo'', body ''I know you’re busy
+    but pleaseeeeeee practice Spanish 🙏'', the words of the web test account''s push received 02:43:51Z
+    on 12-27 (EV-0368). The seventh is a push of type notify_promo, first sent 16:56:28.513 on 12-29,
+    ''Plans for 2027?'' / ''Make this the year you commit to learning 🥳''. Received: practice 0, stop
+    notice 0, silent push 0, no deleted-messages signal. As the queue delivered, nothing was first sent
+    at about 12:02 on any day from 12-26, nor at 03:11:40 to :44 on 12-23 to 12-27 or 12-29. Distances
+    of the reactivation push''s first send, from epochs: 13 d 0 h 0 min 0.691 s after the last write time
+    of the app''s user copy (03:11:40 on 12-15, to the second), 6 d 0 h 59 min 59.721 s after the second
+    stop notice''s first send (EV-0322), 2 d 15 h 9 min 44.889 s after the streak-data GET of 12-25 (proxy
+    clock, EV-0320). Neither type is among the six received in the seven earlier reads (EV-0352); reactivation
+    is one of the build''s 65 kinds, notify_promo is not in their table (EV-0069). Checked by a second
+    reader against the files. Limits: one read of one install; a queue read after days offline shows only
+    what was still waiting: every message so far had a lifetime of 28 days, and one with a shorter lifetime
+    could have expired unseen; the sender and its reasons are not in a delivery.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q089-reconnect-20261230/checked-1-deliveries.md
+  sha256: 96f2cb9e877d8bbd50560c509477d5c68cb252fc2bc80db793e84b6b298b31aa
+  collected_by: checker
+- id: EV-0373
+  kind: device-observation
+  title: 'Reconnect of 2026-12-30: reactivation payload with no day offset, campaign or extra flag, beside
+    the notify_promo push of campaign 5185 (Q-089)'
+  collected: '2026-12-30'
+  source: the project's Android test install on the emulator duo-root, reconnect of 2026-12-30 00:33:47
+    to 00:48:47 EST
+  summary: 'ONE install (the yes install of Q-040 run A, a trial user, one lesson on 2026-12-02, one open
+    without a lesson on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on duo-root (Android 13), the
+    real clock, times EST; the network on from 00:33:47 to 00:48:47 on 2026-12-30 (Mac clock), nothing
+    opened or tapped. Every key at every level of the two pushes of EV-0372, from the run''s masked payload
+    listing. The reactivation push (53 leaf paths, the same key set in its six copies): google.ttl 2419200,
+    priority normal as sent and delivered, resend_driver client, stale_notif_condition after_two, num_streak_freezes
+    0, streak_earnback_eligible false, show_all_notifications true, should_track_v2 true, notif_grouping_condition
+    type, a timezone key, an icon and a communication object named Duo (image big_eyes), collapsed and
+    expanded payloads, a notification_template; its track object holds only ''notification click'' and
+    ''notification received'', each with priority, device id, is_silent false, notification id and retry_count.
+    No day offset, campaign, send-time field, is_churn_prevention_extra, is_practice_reminder_extra, is_high_priority
+    or is_final_retry at any level; the practice pushes of 12-25 had the first two in all 60 deliveries
+    and the notice is_high_priority (EV-0340, EV-0321, EV-0322). The notify_promo push (38 leaf paths)
+    has no timezone, resend_driver, icon, communication, collapsed or expanded payload, template, num_streak_freezes
+    or streak_earnback_eligible; its ''notification received'' track names campaign_id 5185, campaign_name
+    and sample_name ''Dec 29 Planning - NOT Personalized Template Description'', sample_id 9858, project_id
+    341, project_name ''New Years Resolution 2027 - Push and Emails '' (trailing space), client Duodroid,
+    ui_language en, notification_send_time 12:36:00.315 and scheduled_send_time 09:00:00.000 on 12-29
+    (fields, converted by code); Firebase''s send time 16:56:28.513 is 4 h 20 min 28.198 s after the first
+    and 7 h 56 min 28.513 s after the second. A trial web profile''s report of the same campaign (EV-0370)
+    has the same campaign, project, sample and scheduled time and a send-time field 3 min 40.685 s later.
+    In the capture the promo''s shown receipt carries an id whose 15-digit prefix is not this install''s
+    user id (compared by script, not printed) and its received receipt the install''s id, on one uuid.
+    Checked by a second reader. Limits: one read of one install, two pushes; keys of what was received;
+    what the time fields name is not shown; the masked listing cannot tell which payload field holds which
+    id prefix.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q089-reconnect-20261230/checked-2-payloads.md
+  sha256: e36d26fc5360d260d59aad3de9445b69326c265cb521b024b6a51750bcdfa09a
+  collected_by: checker
+- id: EV-0374
+  kind: device-observation
+  title: 'Reconnect of 2026-12-30, the phone: four notify calls on duolingo, copies 1-5 dropped, two follow-up
+    alarms; user copy not rewritten on 12-25 or now (Q-089)'
+  collected: '2026-12-30'
+  source: the project's Android test install on the emulator duo-root, reconnect of 2026-12-30 00:33:47
+    to 00:48:47 EST
+  summary: 'ONE install (the yes install of Q-040 run A, a trial user, one lesson on 2026-12-02, one open
+    without a lesson on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on duo-root (Android 13), the
+    real clock, times EST; the network on from 00:33:47 to 00:48:47 on 2026-12-30 (Mac clock), nothing
+    opened or tapped. From the masked hook timeline, Android''s log (ids masked), two dumps and two listings
+    of the app''s files. The app''s process started at boot at 00:30:29 (phone clock), before the network.
+    At 00:33:50 to 00:33:51 the app made the channel duolingo (importance 3) and called notify four times:
+    tag reactivation id 0 with the words and id -1 without, tag notify_promo id 0 and id -1, all on duolingo;
+    Android logged 4 enqueues, 0 cancels, 0 clicks and one alert (reactivation id 0). The reactivation
+    copies with retry_count 1 to 5 were not posted: no notify call, no enqueue; the app''s receipts and
+    tracker events say notification_dropped true for them (EV-0375). The app logged at 00:33:52.723 and
+    00:33:53.057 ''Scheduled ONE_HOUR follow-up notification ... (exact=false)'' for 01:33:51.676 and
+    01:33:52.054 (alarm times are fields until run; they had not run when this was frozen). The end dump
+    (device 00:49:07): the two SHOW_FOLLOW_UP_NOTIFICATION alarms (window +44 min), the shade with reactivation
+    ''Duo'' and notify_promo ''Plans for 2027?'' and their id -1 companions, the default icon; the baseline
+    dump (00:31:44) had no alarm and an empty shade. Write times (listings of 47 files, to the second):
+    before the network the app''s user copy saved-user.json was last written 03:11:40 on 12-15, so the
+    reconnect of 12-25 did not change its write time; that reconnect wrote three files at 12:01:56 on
+    12-25 and Notifications.preferences_pb at 13:20:55; after this read exactly three files had new times
+    (user_streak_states.json 00:33:49, xpSummaries.json 00:33:50, Notifications.preferences_pb 00:33:51),
+    saved-user.json and the response-rate record unchanged. Checked by a second reader. Limits: one read
+    of one install; file times show writes that changed a time, not reads; ''dropped'' is the app''s own
+    word; the follow-ups had not run.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q089-reconnect-20261230/checked-3-phone.md
+  sha256: 426281b6f12c53d34325d3656f6b3625c8937f29bdd8139bd62a17cf53caf2bb
+  collected_by: checker
+- id: EV-0375
+  kind: traffic
+  title: 'Reconnect of 2026-12-30 on the wire: one streak-only user GET before the first delivery, 7 received
+    and 2 shown receipts, no PATCH, no registration (Q-089)'
+  collected: '2026-12-30'
+  source: the project's Android test install on the emulator duo-root, reconnect of 2026-12-30 00:33:47
+    to 00:48:47 EST; mitmproxy capture workspace/traffic/q089-reconnect-20261230.sanitized.har and .tls.jsonl
+  summary: 'ONE install (the yes install of Q-040 run A, a trial user, one lesson on 2026-12-02, one open
+    without a lesson on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on duo-root (Android 13), the
+    real clock, times EST; the network on from 00:33:47 to 00:48:47 on 2026-12-30 (Mac clock), nothing
+    opened or tapped. The sanitized capture, recounted by a second reader (proxy clock, the Mac, to the
+    ms): 42 requests, GET 28, POST 14, PUT, PATCH and DELETE 0; zombie 15, android-api-cf 14, connectivity
+    checks 7, android-api 4, carrier 2; 80 tunnels and 4 opened (android-api-cf 1, android-api 1, zombie
+    2), no failed handshake, both CloudFront hosts and every Google host passed through unread, no mtalk
+    tunnel. One read of the user: GET /2017-06-30/users/{id} at 00:33:49.831, 2.831 s after the network
+    came on, fields streakData{longestStreak,currentStreak,previousStreak}, answered with streakData only,
+    before the first delivery second (00:33:50, phone clock, 0 to 1 s behind the Mac''s). Also GETs of
+    the course, a section and the XP summaries, and a widget timeline POST naming the zone America/Indiana/Indianapolis
+    and a last app open of 2026-12-15. No URL names a device, token, push, registration, installation
+    or preference (0 of 42); the only batch path is the tracker''s. Receipts: 7 notification-received
+    POSTs, one per delivery (reactivation retry_count 0 to 5 from 00:33:50.861 to 00:33:51.276, notify_promo
+    at 00:33:51.335) and 2 notification-shown (the reactivation copy 0 at 00:33:50.862, the promo at 00:33:51.150);
+    all 9 say notifications enabled, notification_dropped true on the reactivation copies 1 to 5 only,
+    each answered 200 with an empty body. The promo receipts carry campaign 5185 and the fields notification_send_time
+    12:36:00.315 and scheduled_send_time 09:00:00.000 on 12-29; the reactivation receipts carry no time
+    field. The tracker''s batch of 00:34:29.557 held 7 ''notification received'' events, one per delivery,
+    and one widget event; no click, shown, channel, permission or alarm event in its 4 batches. The user
+    id occurs 0 times in the file (plain, URL-encoded, base64); the promo''s shown receipt holds one other
+    15-digit number, not the user id, unquoted. Limits: one read of one install; the pushes came outside
+    the proxy; an empty 200 shows nothing of what the server stored; the two clocks were not reconciled
+    below the second.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q089-reconnect-20261230/checked-4-capture.md
+  sha256: 45e83fdb7d55db936cc71baca171cb8bddd146e61e6f0a5ec96e417043eebc07
+  collected_by: checker
+- id: EV-0376
+  kind: device-observation
+  title: 'Reconnect of 2026-12-30, the expectation of 00:32:39 before the network: B1 failed, B2 held
+    in second and day only, B3 failed, B4 held in kind (Q-089)'
+  collected: '2026-12-30'
+  source: the project's Android test install on the emulator duo-root, reconnect of 2026-12-30 00:33:47
+    to 00:48:47 EST; the run's frozen watch log
+  summary: 'ONE install (the yes install of Q-040 run A, a trial user, one lesson on 2026-12-02 at 03:07,
+    one open without a lesson at 03:11:36 on 2026-12-15, EV-0304) of Duolingo 6.106.7 (2508) on duo-root
+    (Android 13), the real clock, times EST; the network on from 00:33:47 to 00:48:47 on 2026-12-30 (Mac
+    clock), nothing opened or tapped. The expectation was written into the watch log at 00:32:39, 68 s
+    before the network came on, with four branches, held here against the outcome of EV-0372 to EV-0375
+    by a second reader. B1 (practice pushes first sent at about 12:01:56 on 12-26 to 12-29, 24 or 48 messages,
+    no stop notice) failed: no practice push, nothing first sent at about 12:02 on any day. B2 (practice
+    pushes at 03:11:40 to 03:11:44 beginning on 12-27 or 12-28, to 12-29, 12 to 36 messages, or at 20:01:34
+    to :35; no stop notice yet) held in the second (03:11:40.691) and in its start day 12-28, and failed
+    in kind (reactivation, not practice), in the days to 12-29 (nothing at that second on 12-29) and in
+    count (six deliveries of one push); no stop notice held. B3 (no message with words first sent after
+    02:11:40 on 12-22) failed: seven deliveries with words, first sent on 12-28 and 12-29. B4 (a deleted-messages
+    signal, or a push of a kind not received before: a campaign push, or a win-back kind after 27 days
+    without a lesson) held in kind: a campaign push (notify_promo, campaign 5185) and a reactivation push
+    came, neither received before (EV-0352); the reactivation push was first sent about 26 d 0 h 5 min
+    after the lesson, not after 27 days; no deleted-messages signal. The order written, B1 a little ahead
+    of B3, then B2, was not borne out. The note of 00:40:32, before the network went off, took the tap
+    out of this boot; its sentence that the server keeps a ladder by days since the last contact is a
+    reading from one push. Limits: one read of one install; an expectation tests only itself; the queue
+    shows only what was still waiting, every message so far had a lifetime of 28 days and a shorter-lived
+    one could have expired unseen; a read is itself a contact and may move what a later read measures.'
+  platform: android
+  app_version: 6.106.7 (2508)
+  artifact: workspace/android/6.106.7-2508/q089-reconnect-20261230/checked-5-expectation.md
+  sha256: b7886230f1f066e612218f8addccbaa8494e14d8eb3cb60c26b0771bb75f563b
+  collected_by: checker

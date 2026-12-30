@@ -1782,7 +1782,7 @@ notifications:
     N-STREAK-FREEZE-USED.
 - id: N-COMEBACK-PUSHES
   name: Come-back pushes for a user who is away (five Android kinds)
-  surfaces: [android_push]
+  surfaces: [android_push, web_push]
   delivery: server_push
   android_push_kinds: [reactivation, resurrection, resurrected_quest, continuous_resurrection, comeback_boost]
   lifecycle_stages: [lapsed, churned, resurrected]
@@ -1793,7 +1793,18 @@ notifications:
     EV-0019). By those words such a user has already come back, so whether these kinds go to
     users who are still away or to users who have just returned is not known; the stages listed
     here are read from the names [inferred from EV-0019, EV-0069].
-  timing: 'Not known: when the server sends them is not in the build, and none was among the 223 deliveries of the seven reads of our one install (EV-0352).'
+  timing: >-
+    For reactivation, one push on each of two accounts (changed on 2026-12-30, Q-089 and Q-096:
+    this said that none had been received). On the Android install it was first sent 13 days to
+    the second after the app's last write of its user copy, in the morning reminders' slot and 6
+    days and 1 hour after the second stop notice's first send, and was received six times at the
+    reconnect of 2026-12-30 [observed: EV-0372]. The web test account's browser received one at
+    its first reminder's second of the day, with a day offset of 13 among its tracking fields, 1
+    second short of 6 days after the date of its stop mail [observed: EV-0368]. That the server
+    counts thirteen days from the last contact is our reading of those two pushes [inferred from
+    EV-0368, EV-0372]. Not known for the other four kinds, and for what follows the thirteenth
+    day: when the server sends them is not in the build, and none was among the 223 deliveries
+    of the seven earlier reads of the Android install (EV-0352).
   conditions:
   - "Not known: whether these kinds go to users who are still away or to users who have just returned; the stages listed are read from the names [inferred from EV-0019, EV-0069]."
   suppression:
@@ -1804,12 +1815,12 @@ notifications:
     reactivation, continuous_resurrection and comeback_boost on General (duolingo) [observed:
     EV-0253; the code: EV-0237].
   copy_examples:
-  - "Not known: the words come in the payload, and no install of ours received one."
+  - "reactivation, on Android and on the web, the same words on both: \"Duo\", \"I know you’re busy but pleaseeeeeee practice Spanish 🙏\" [observed: EV-0372, EV-0368]. The words come in the payload; no install of ours received one of the other four kinds."
   user_controls: 'Not known: no setting or switch for these kinds was read.'
   psych_levers: [fresh_start, variable_reward]
   confidence: confirmed
-  evidence: [EV-0019, EV-0069, EV-0155, EV-0156, EV-0199, EV-0226, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0351, EV-0352, EV-0358]
-  questions: [Q-051, Q-091]
+  evidence: [EV-0019, EV-0069, EV-0155, EV-0156, EV-0199, EV-0226, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0351, EV-0352, EV-0358, EV-0368, EV-0372, EV-0373, EV-0374]
+  questions: [Q-051, Q-091, Q-089, Q-096, Q-098]
   notes: >-
     The label confirmed covers what the code holds, the five kinds, their handling and their
     channels; that the server sends them, and when, is our reading [inferred from EV-0348,

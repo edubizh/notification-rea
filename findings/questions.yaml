@@ -3261,9 +3261,58 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
-  status: open
+  status: answered
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
+  answer: >-
+    Answered on 2026-12-30 by the one read: the network on from 00:33:47 to 00:48:47 EST, under the
+    hooks and the proxy, nothing opened or tapped; a traffic analyst and a checker that registered
+    (27 statements, 18 held, 6 corrected, 2 downgraded in part, 1 refuted in part; EV-0372 to
+    EV-0376); the section "The twenty-first to twenty-eighth day" in
+    findings/longitudinal/README.md. It is one read of one install. THE ANSWER. The practice pushes
+    did not come back: between the second notice's first send and the end of the read, 7 days, 22
+    hours and 37 minutes, the queue delivered no practice push (EV-0372). One push with words did
+    come by itself: a push of type reactivation, first sent at 03:11:40.691 on 12-28 and received
+    six times, "Duo" with "I know you’re busy but pleaseeeeeee practice Spanish 🙏", 13 days, 0
+    hours, 0 minutes and 0.7 seconds after the app's last write of its user copy and 6 days and 1
+    hour after the notice's first send (EV-0372). With it came one campaign push of type
+    notify_promo, first sent at 16:56:28 on 12-29 (campaign 5185 of the project "New Years
+    Resolution 2027 - Push and Emails"), and nothing else: no stop notice, no silent push, no
+    deleted-messages signal (EV-0372, EV-0373). THE OUTCOMES WRITTEN BEFORE. Outcome 1 (reminders
+    24 hours after the fetch of 12-25) failed: nothing was first sent at about 12:02 on any day.
+    Outcome 2 (reminders by themselves at the old second) held in the second and in the day 12-28
+    and failed in the kind, the days and the count. Outcome 3 (none) holds for the practice kind
+    only (EV-0376). THE LISTING. Before the network came on the app's copy of the user still
+    carried the time 03:11:40 on 12-15, so the reconnect of 12-25 had not rewritten it; that
+    reconnect had written the streak-states file, the XP summaries and the response-rate record,
+    and this read wrote the first two and the notifications record, and not the user copy
+    (EV-0374). On the wire the app again read the user once, for the streak data only, 2.8 seconds
+    after the network came on and before the first delivery, wrote nothing, and sent a receipt for
+    each delivery, each stating that notifications are enabled (EV-0375). THE TWO READINGS. Reading
+    (a) holds for the reminders, which waited, and fails where it says that nothing with words is
+    sent until a write or a fetch; a fetch of the streak data alone, with nothing opened, did not
+    start the reminders again in this one case. Reading (b) holds in the second and fails in the
+    kind: what came by itself is one push of another type on one day, not the reminders. A third
+    reading fits every date of both pauses and the web test account's push of 12-26 (EV-0368, day
+    offset 13): a count of days from the last contact, with reminders on the first six, the notice
+    on the seventh and one reactivation push in the reminder's slot on the thirteenth. It is a fit
+    to one push on each of two accounts, made after both, and it is inferred. NOT DONE: the tap that
+    this question's text left for the install. An open is a contact and would start the count
+    again on the fourteenth day; left alone, the install can show what follows the thirteenth
+    (Q-098). NOT KNOWN: what follows the thirteenth day; whether a practice push was sent at
+    03:11:40 on 12-30, after the read; what the other 15-digit number in the campaign push's
+    notification id is; and anything with a lifetime shorter than its wait, which a queue read
+    cannot show. THE SIMULATOR: no rule changed in this slice (Q-097).
+  confidence: observed
+  evidence:
+  - EV-0372
+  - EV-0373
+  - EV-0374
+  - EV-0375
+  - EV-0376
+  - EV-0368
+  - EV-0322
+  - EV-0321
 - id: Q-090
   question: >-
     What does Duolingo's server send to an install that said no? The third walk's install on
@@ -3717,9 +3766,9 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: could
-  status: open
+  status: in_progress
   budget_slices: 1
-  spent_slices: 0
+  spent_slices: 1
 - id: Q-096
   question: >-
     What is the web push that the browser of the project's one web test account received at
@@ -3753,6 +3802,100 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
+  status: answered
+  budget_slices: 1
+  spent_slices: 1
+  answer: >-
+    Answered on 2026-12-30, from the watch's files, by a finder and a checker that registered (31
+    statements, 17 held, 14 corrected; EV-0368 to EV-0371); the section "The test account's
+    thirteenth day" in findings/longitudinal/README.md. It is one push to one account. WHAT IT IS.
+    A push of type reactivation, where the account's first push was of type practice (EV-0368,
+    EV-0295): received at 02:43:51.066Z on 12-27 (21:43:51 EST on Saturday 12-26), shown as "Duo"
+    with "I know you’re busy but pleaseeeeeee practice Spanish 🙏", with a day offset of 13, a
+    streak of 0 and a retry count of 0 among its tracking fields, no icon key, and one
+    "notification received" event sent by the worker (EV-0368). By the send-time fields it lies 12
+    days and 1 second after the account's first push, 1 second short of 6 days after the date of
+    its stop mail, and 12 days, 23 hours and 1 second after the end of its one lesson (EV-0368,
+    EV-0312). THE EVENINGS AROUND IT. By the power log the Mac was in a full wake at that second on
+    each evening from 12-24 to 12-28 and the account's watcher was attached from 12-25 to 12-29; no
+    push was received at that second on any evening but the one (EV-0369). The evening of 12-29
+    rests on the heartbeat alone, and from about 23:04 EST on 12-27 Chrome's own log held no new
+    event, so only a worker's requests stand for a push after that (EV-0369). No mail from that
+    evening is held, which does not show that none was sent, the inbox's domain being off the mail
+    service's list (EV-0371). A trial user's profile reported a campaign push of type notify_promo
+    on 12-29 ("New Years Resolution 2027"), and the test account's profile logged nothing then
+    (EV-0370). WHAT IT SAYS ABOUT REMINDERS THAT COME BACK. A push with words came with nothing done
+    in the browser, so something is sent after the stop without a contact; it is not the reminders
+    coming back, since nothing was received on the two evenings after it. At least four readings
+    stand for the one push (a come-back push on a fixed day after the last lesson; a pause of six
+    days after the stop; a campaign; a count from the browser's going online on 12-24), and the
+    section sets what speaks for and against each. The Android install's read of the same slice
+    (Q-089) bears on the first two: its queue held one push of the same type and the same words,
+    first sent 13 days to the second after its last open (EV-0372). NOT KNOWN: whether a second
+    come-back push follows and on which day; the push's template; how its notification was closed;
+    whether the campaign's push was shown on the trial profile. THE SIMULATOR: no rule was changed
+    in this slice; a rule for the thirteenth day and the two accounts as its data are Q-097.
+  confidence: observed
+  evidence:
+  - EV-0368
+  - EV-0369
+  - EV-0370
+  - EV-0371
+  - EV-0295
+  - EV-0312
+- id: Q-097
+  question: >-
+    What do the reads of 2026-12-30 change in the simulator and in the deliverables? Registered on
+    2026-12-30, at the end of the slice that answered Q-089 and Q-096, which wrote the sections of
+    the longitudinal notes, the answers and one catalog entry and changed no rule. Two accounts on
+    two surfaces each received one push of type reactivation in the reminder's slot of the
+    thirteenth day after their last contact, six days after their stop notice (EV-0368, EV-0372),
+    and the Android install received no practice push in the eight days after its second notice
+    (EV-0372); the simulator has no rule that sends anything after the stop but email. One slice,
+    no device, at any hour. Tests first. (1) A rule for the reactivation push on the thirteenth day
+    after the last contact, labelled inferred and noted as a fit made after both pushes; the
+    scenario q055-install extended to its twenty-eighth day with the seven deliveries of 12-30 as
+    observed data, and the web account's push as data for the web; the counts that move pinned in
+    tests; transcripts, matrix and the lifecycle model regenerated. (2) The carry, under one
+    rulings file: the notification catalog beyond N-COMEBACK-PUSHES (a place for the campaign
+    pushes of type notify_promo and year_in_review, which are outside the code's 65 kinds; the
+    count of kinds received), D4's rows for the stop and for what follows it, the report (its
+    "Read this first" list, which still speaks of ONE install's real pushes, its unknowns rows 1
+    and 17, its section 11 and its version line), the psychology file and the playbook where they
+    say that nothing is known after the stop, the Android notes and a fourth-capture section in
+    the traffic notes (EV-0375). (3) A checker on the carried lines. This is the closing slice the
+    board names, with the rule added.
+  phase: P5
+  deliverable: findings/sim/README.md
+  priority: should
+  status: open
+  budget_slices: 1
+  spent_slices: 0
+- id: Q-098
+  question: >-
+    What does Duolingo's server send to the yes install (duo-root) after the thirteenth day of its
+    count, with the app left unopened? Registered on 2026-12-30, when Q-089's read showed one push
+    of type reactivation first sent 13 days to the second after the install's last open, and no
+    practice push in the eight days after the second notice (EV-0372). The install was left as it
+    was: not opened, not tapped, offline from 00:48:47 EST on 2026-12-30. By the reading that fits
+    both pauses, the server counts days from the last contact; the twentieth day of that count is
+    2027-01-04, the twenty-seventh 01-11 and the thirtieth 01-14, and the published growth model
+    calls a user away for more than 30 days resurrected (EV-0019). One short reconnect, as
+    Q-089's was run (its run folder holds the order), from 05:00 EST on 2027-01-15, when the
+    thirtieth day is whole, and by 2027-01-26: every message so far had a lifetime of 28 days, so
+    one first sent on 12-30 is gone after 01-27 (EV-0373). Write the expectation first, each
+    branch whole: (a) a second reactivation push on a later day of the count, and which day; (b)
+    a push of another come-back kind (resurrection and the like); (c) only campaign pushes; (d)
+    nothing with words after 12-28. ONE read. At its end, in the same boot and with its own
+    branches written first: the one tap on a notification with the network on that Q-089's text
+    left for this install (the report's unknowns row 17). The same kickoff freezes one read of the
+    web watch, if it still runs, for the web test account's later evenings (its twentieth day is
+    2027-01-02 at about 21:43:51 EST). It blocks nothing and gets no command of its own: it is a
+    step 0 item of a kickoff in that window, on AC power, and if no session falls in the window it
+    is parked as an unknown.
+  phase: P5
+  deliverable: findings/longitudinal/README.md
+  priority: could
   status: open
   budget_slices: 1
   spent_slices: 0

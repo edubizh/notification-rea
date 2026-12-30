@@ -17,7 +17,7 @@ case "$run" in workspace/*) ;; *) echo "the run folder must be under workspace/ 
 out="$run/appdata/$label"; mkdir -p "$out"
 root=/data/data/com.duolingo
 dev() { adb -s "$serial" shell "su 0 sh -c '$1'" | tr -d '\r'; }
-list="$(dev "ls -d $root/files/res/v2/users/*/user_streak_states.json $root/files/res/v2/users/past_month/*/xpSummaries.json $root/files/res/v2/rest/2017-06-30/users/*.json $root/files/datastore/*.preferences_pb $root/shared_prefs/user_*_active_state.xml 2>/dev/null")"
+list="$(dev "ls -d $root/files/res/v2/users/*/user_streak_states.json $root/files/res/v2/users/past_month/*/xpSummaries.json $root/files/res/v2/rest/2017-06-30/users/*.json $root/files/datastore/*.preferences_pb $root/shared_prefs/user_*_active_state.xml 2>/dev/null; true")"
 for f in $list; do
   base="$(basename "$f")"
   case "$f" in
