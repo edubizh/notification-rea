@@ -67,6 +67,19 @@
 # stop; its note says where they can part. Still not modeled: a pause that ends by itself, the notice's hour, and what moves the
 # flagged push. The second flagged push fires in the second week, where the install received
 # none: observed/q055-install.yaml lists the six as not seen.
+# State after Q-089, Q-095 and Q-096 (2026-12-30, built in Q-097): two accounts on two surfaces
+# each received ONE push of the type reactivation, in the same words: the web test account's
+# browser on its thirteenth day after its one lesson, and the same Android install 13 days to the
+# second after the app last wrote its copy of the user, each six days after its stop notice and
+# in the slot of its reminders. From them comes one rule, R-REACTIVATION-PUSH, with one value,
+# reactivation_after_days: the count that places the stop notice, read on its thirteenth day.
+# Both pushes were in hand when the rule was built: it fits them and tests neither. The Android
+# install received no practice push in the eight days after its second notice, which is what
+# the rules give; no pause ends by itself here. A second install, which had said no to
+# notifications and has a fixed reminder time, was sent reminders at an hour that neither
+# reminder rule gives; that is data in observed/no-install-sends.yaml, and no rule changed for
+# it. Still not modeled: what follows the thirteenth day, a campaign push, and what the server
+# sends to an install whose phone reports notifications off.
 version: 1
 params:
   reminder_delay_hours:
@@ -116,6 +129,11 @@ params:
     evidence: [EV-0004, EV-0050, EV-0020, EV-0033, EV-0127, EV-0134, EV-0135, EV-0243, EV-0254, EV-0259, EV-0304, EV-0309, EV-0321, EV-0322]
     setting: true
     note: 'The CEO said 5 days in 2022 and 7 days in 2023, and the retention lead said 7 in 2025: seven notifications, one for each day without practice. In Duolingo''s 2020 data a run of daily reminders ends after six, which fits a stop notice on day 7. The one install whose sends we read received two stop notices. By the send times of what it received, it was sent a reminder for each of the seven days after its lesson and the first notice on the eighth, 2026-12-10 (EV-0127, EV-0134, EV-0243, EV-0259), and after one open without a lesson on 12-15 a reminder for each of the next six days and the second notice on 12-22, its twentieth day without a lesson (EV-0304, EV-0309, EV-0321, EV-0322). For the first notice alone, at least three readings gave the day and could not be told apart: seven reminders and then the notice, counted in days without a lesson (by the blog post''s seven days of at-risk WAU that is the first at-risk MAU day, EV-0019; the lifecycle model takes six days, our choice between two published accounts, so there it is the second); the seventh day after 20:01:34 on 2026-12-03, when the app last wrote its copy of the user, 24, 48 and 72 hours before the reminders of 12-04 to 12-06, to within a second (EV-0134, EV-0135; that the write set their hour is our reading); or five days that no streak freeze covered, since the install''s two freezes covered 12-03 and 12-04 by the phone''s own count and the CEO''s number is five, if the notice comes the day after the fifth such day (EV-0020, EV-0134, EV-0254); in his retellings of 2025 the notice was the fifth day''s own push (EV-0160, EV-0161), which counted this way would be 12-09. The second holds for the day and misses the hour by one: seven 24-hour days from that minute end at 20:01:34 on 2026-12-10, and the notice was first sent at 19:01:35. Under the second, a user with no such contact would get the notice on the seventh day, as the value here has it; under the first, every user would get it on the eighth; under the third, a user with no freeze on the sixth. The second notice parts them in part. If one rule places both notices, the first reading does not give the second: the install did no second lesson, and the notice was first sent 19 days and 23 hours after the one it did (EV-0322). The second reading gives it as it gave the first: 6 days and 23 hours after the write of 03:11:40 on 12-15, at the open, which is again an hour short of seven 24-hour days (EV-0304, EV-0322). The third was not worked through by that read. By our arithmetic, and if the open starts that count again, five days after 12-15 that no freeze covered end on 12-20 and would put the notice on 12-21, a day before it was first sent (counted with the open''s own day, two days before; counted from the day after the stretch''s first reminder, on 12-22, the day it was first sent, which is the second reading in another form); every payload received for 12-16 to 12-22 says no freeze was held (EV-0309, EV-0321). So since 2026-12-25 this rule set counts the 7 from the last lesson or from a later contact that a scenario lists (contact_moves_stop). That gives the day of both notices of that install, with their hour a named disagreement, and its three scenarios (q055-install, clock-run-pilot, clock-run-tap), which stated 8 until then, state no stop day of their own. A user with no such contact gets the notice on the seventh day without a lesson, as before: the sources give the number, and counting it from the last lesson and placing the notice on that day are this rule set''s reading. The count from a write is itself one of at least two readings that fit both notices (contact_moves_stop). The value stays a setting, so that a scenario of an install whose stop was measured otherwise can state it; it is no choice of the user''s, and a value a scenario states carries no label in its transcript.'
+  reactivation_after_days:
+    value: 13
+    confidence: inferred
+    evidence: [EV-0368, EV-0372, EV-0373, EV-0312, EV-0322, EV-0304, EV-0302, EV-0309, EV-0369]
+    note: 'The day of the one come-back push, on the count that places the stop notice. Two accounts each received ONE push of the type reactivation, in the same words. The web test account''s browser received its push with a send-time field of 21:43:48 on 2026-12-26, 12 days 23 hours and one second after the end of the account''s one lesson and six days less a second after the Date of its stop mail; the payload names a day offset of 13 (EV-0368, EV-0312). The Android install''s was first sent at 03:11:40 on 2026-12-28, 13 days to the second after the app last wrote its copy of the user, at one open without a lesson, and six days and an hour, to within a second, after the first send of its second stop notice; its payload names no day offset (EV-0372, EV-0373, EV-0322, EV-0304). In calendar days each lies on the thirteenth day after the day its account''s count runs from in this rule set, the lesson on the web and the write on Android, at the time of day its reminders had. So 13 is the number both give. Both pushes were in hand when the value was set: it fits them and tests neither, and no source gives the number. What the count runs from is a reading, as it is for the notice (contact_moves_stop): on Android a count of thirteen days from the write and one of six days from the notice give the same day, and on the web a count from the lesson, one from the sign-up of the same evening and one from the stop mail do. In the Android install''s first pause the thirteenth day of the count from the first write was 2026-12-16; the app was opened on 12-15, and no push of this type was received with a send time in that pause (EV-0302, EV-0309). Whether a second push of the type follows on a later day is not known. The Android install''s queue was read at 00:33 on 2026-12-30 and held nothing first sent after the push but one campaign push (EV-0372); on the web the account''s browser logged nothing on the evenings of 12-27 and 12-28, with the Mac in a full wake at the push''s second, which shows that nothing was received and not that nothing was sent (EV-0369). Q-098 reads the install again.'
   streak_saver_time:
     value: '22:00'
     confidence: published
@@ -354,6 +372,45 @@ rules:
     to end the fixed-time reminders as well, at the time those reminders come. The one notice that
     was received went to an install with smart scheduling on (EV-0118), as a push from the server
     (EV-0259); that a user with the switch off gets it the same way is assumed.
+- id: R-REACTIVATION-PUSH
+  emits: N-COMEBACK-PUSHES
+  surface: push
+  decided_by: server
+  at: {after_last_session_hours: {hours: $reminder_delay_hours, contacts: $contact_moves_reminder}}
+  when:
+    push_permission: true
+    inactive_days_min: {days: $reactivation_after_days, contacts: $contact_moves_stop}
+    inactive_days_max: {days: $reactivation_after_days, contacts: $contact_moves_stop}
+    profile: {smart_scheduling: true}
+  confidence: inferred
+  evidence: [EV-0368, EV-0372, EV-0373, EV-0374, EV-0322, EV-0312, EV-0295, EV-0118, EV-0282]
+  reasoning: >-
+    One push of the type reactivation on the thirteenth day of the count that places the stop
+    notice, at the reminder's time of day: six days after the notice, once. Read from two pushes,
+    one each to two accounts on two surfaces, in the same words ("Duo", "I know you're busy but
+    pleaseeeeeee practice Spanish", with a folded-hands emoji). The web test account's browser
+    received one whose payload names a send time 12 days 23 hours and one second after the end
+    of the account's one lesson, twelve days and one second after the send time of its first
+    practice push, and a day offset of 13 (EV-0368, EV-0295). The Android install whose sends
+    were read received one first sent at 03:11:40 on 2026-12-28, 13 days to the second after the
+    app last wrote its copy of the user, the write from which its six reminders of the second
+    week had each come whole days later, and six days and an hour after the first send of its
+    second stop notice (EV-0372, EV-0322). It was sent six times on the practice push's ladder to
+    the phone that was off, with a lifetime of 28 days, and the phone posted it once (EV-0372,
+    EV-0373, EV-0374). So decided_by says server, the timing is the reminder's, and the day is
+    the value reactivation_after_days on the count that the stop notice uses, from the last
+    lesson or from a later contact that a scenario lists (contact_moves_stop). Both pushes were
+    in hand when the rule was written, so each match is a fit and not a test, and the rule is
+    labelled inferred: one push for each of two accounts, and what the count runs from is a
+    reading (the value's note names the others that give the same day). The catalog files the
+    push under its come-back entry, whose four other kinds were not received. The rule is for a
+    user with smart scheduling on, the state both accounts started in (EV-0118, EV-0282); no
+    account with a fixed reminder time has reached its thirteenth day, so no rule is built for
+    that path, and a profile with the switch off gets nothing after its stop notice. Not
+    modeled: a second push of the type on a later day, which was not seen and is not excluded
+    (Q-098); the copy the phone makes of it an hour after it arrives, which one install posted
+    (EV-0377); and what the type's own name says, since in Duolingo's growth model a reactivated
+    user is one who has already come back (EV-0019).
 - id: R-STREAK-SAVER
   emits: N-STREAK-SAVER
   surface: push

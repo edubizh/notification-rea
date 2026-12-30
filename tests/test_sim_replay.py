@@ -1,11 +1,12 @@
 """The simulator beside the real sends to our own install (Q-054, Q-055, Q-058, Q-070, Q-082,
-Q-085, Q-088).
+Q-085, Q-088, Q-097).
 
 ``findings/sim/observed/q055-install.yaml`` lists what one install received from the server over
-twenty-four days, read from Firebase's send times (EV-0126, EV-0129, EV-0131, EV-0132, EV-0134,
-EV-0243, EV-0259, EV-0302, EV-0309, EV-0321, EV-0322), and what the phone posted (EV-0135,
-EV-0244, EV-0260, EV-0303, EV-0309, EV-0323). ``findings/sim/scenarios/q055-install.yaml`` is the
-same install as a scenario. The tests hold five things:
+twenty-nine days, read from Firebase's send times (EV-0126, EV-0129, EV-0131, EV-0132, EV-0134,
+EV-0243, EV-0259, EV-0302, EV-0309, EV-0321, EV-0322, EV-0372), and what the phone posted
+(EV-0135, EV-0244, EV-0260, EV-0303, EV-0309, EV-0323, EV-0374).
+``findings/sim/scenarios/q055-install.yaml`` is the same install as a scenario. The tests hold
+six things:
 
 * fed the observed send times, the delivery rules give the messages and the posts the phone saw;
 * fed the observed sends of the churn-prevention pushes, the distance rule gives the minute of
@@ -17,7 +18,10 @@ same install as a scenario. The tests hold five things:
   Q-088). With it the published seven days give the days of both of the install's stop notices
   (their hour stays a named disagreement) and the practice pushes of its second week, a day
   after one open without a lesson. The switch is one
-  of at least two readings of that install (EV-0322), which give the same sends on these days.
+  of at least two readings of that install (EV-0322), which give the same sends on these days;
+* the one come-back push, of the type ``reactivation``, lies thirteen days to the second after
+  the app's last write of its user copy, and ``R-REACTIVATION-PUSH`` gives its day and its
+  minute (Q-097). The rule was read from this push and from the web account's, so that is a fit.
 
 A disagreement is written into the file, so a rule change that removes one fails here until the
 file is brought along.
@@ -55,9 +59,10 @@ def _minute(stated: dict[str, Any]) -> datetime:
 READ_UNTIL = _minute(OBSERVED["read_until"])
 PHONE_UNTIL = _minute(OBSERVED["phone_until"])
 # The kinds the server sent again and again to a phone that was off: the practice pushes, the
-# streak savers and the stop notices (EV-0259, EV-0322). A silent push and each of the two
-# campaign pushes were received once (EV-0243, EV-0259, EV-0302).
-REPEATED = ("practice", "streak_saver", "passive_aggressive")
+# streak savers, the stop notices (EV-0259, EV-0322) and the come-back push (EV-0372). A silent
+# push and each of the three campaign pushes were received once (EV-0243, EV-0259, EV-0302,
+# EV-0372).
+REPEATED = ("practice", "streak_saver", "passive_aggressive", "reactivation")
 RE_POST = "remove_and_resend_silent"
 # The kinds that are no notification of their own: the phone posted nothing for one that waited.
 SILENT = (RE_POST, "silent_tracking_push")
@@ -124,13 +129,13 @@ def waiting_at(reconnect: dict[str, Any], silent: bool) -> list[tuple[datetime, 
 
 
 def test_the_ladder_gives_each_observed_push_the_number_of_sends_it_had() -> None:
-    assert len(WAITED) == 50
-    assert sum(send["type"] in REPEATED for send in WAITED) == 34
+    assert len(WAITED) == 52
+    assert sum(send["type"] in REPEATED for send in WAITED) == 35
     for send in WAITED:
         assert len(queue(send)) == send["sent"], f"{send['at']} on day {send['day']}"
-    # Of the 34 of a repeated kind, 33 were received six times and one, the reminder of
-    # 2026-12-06, five times.
-    assert sorted(s["sent"] for s in WAITED if s["type"] in REPEATED) == [5, *[6] * 33]
+    # Of the 35 of a repeated kind, 34 were received six times, the come-back push among them
+    # (EV-0372), and one, the reminder of 2026-12-06, five times.
+    assert sorted(s["sent"] for s in WAITED if s["type"] in REPEATED) == [5, *[6] * 34]
 
 
 def test_each_stop_notice_was_repeated_like_a_practice_push() -> None:
@@ -218,19 +223,64 @@ def test_the_seventh_reconnect_brings_ten_practice_pushes_and_the_second_notice(
     assert min(b - a for a, b in pairwise(firsts)) > timedelta(hours=9)
 
 
+def test_the_eighth_reconnect_brings_the_come_back_push_and_a_campaign_push() -> None:
+    # Seven messages for two pushes: one push of the type reactivation on the ladder, six sends,
+    # and a campaign push of the type notify_promo, received once; no practice push, no stop
+    # notice and no silent push (EV-0372). The phone posted each of the two once and dropped the
+    # five later copies of the first (EV-0374), which is what the posting rule gives.
+    eighth = OBSERVED["reconnects"][7]
+    assert (eighth["day"], eighth["messages"], eighth["posts"]) == (28, 7, 2)
+    assert [len(sent) for sent in waiting_at(eighth, silent=False)] == [6, 1]
+    assert posts(waiting_at(eighth, silent=False)) == [1, 1]
+    assert waiting_at(eighth, silent=True) == []
+    waited = [send["type"] for send in WAITED if reconnect_after(moment(send)) == moment(eighth)]
+    assert waited == ["reactivation", "notify_promo"]
+
+
+def test_the_come_back_push_lies_thirteen_days_after_the_write_of_the_user_copy() -> None:
+    # First sent at 03:11:40 on 2026-12-28: thirteen days to the second after the app's last
+    # write of its user copy, at the one open without a lesson, and six days and an hour after
+    # the first send of the second stop notice (EV-0372, EV-0322). The six reminders of the
+    # second week had each come whole days and at most five seconds after the same write
+    # (EV-0321), so the push is in the reminder's slot.
+    [push] = [send for send in OBSERVED["sends"] if send["type"] == "reactivation"]
+    write = moment(OBSERVED["open_write"])
+    assert moment(push) - write == timedelta(days=13)
+    assert push["rule"] == "R-REACTIVATION-PUSH" and "simulated" not in push
+    notices = [send for send in OBSERVED["sends"] if send["type"] == "passive_aggressive"]
+    assert moment(push) - moment(notices[1]) == timedelta(days=6, hours=1)
+    # The rule fires once in the scenario, on that day, at the minute of the contact.
+    fired = [e for e in EVENTS if e.rule == "R-REACTIVATION-PUSH"]
+    assert [(e.day, f"{e.at:%H:%M}") for e in fired] == [(26, "03:11")]
+    assert fired[0].delivery is not None and fired[0].delivery.sends == 6
+    # Between the second notice and the push the install received no practice push, and the
+    # scenario sends none: its count of days runs from the contact of the thirteenth day, and
+    # the read of the twenty-third day was no contact in it (EV-0372, EV-0374).
+    between = range(notices[1]["day"] + 1, push["day"])
+    assert [s for s in OBSERVED["sends"] if s["day"] in between] == []
+    assert [e for e in EVENTS if e.rule in PRACTICE and e.day > notices[1]["day"]] == []
+    # In the first pause the thirteenth day of the count from the first write was 2026-12-16;
+    # the open of 12-15 came before it, and no come-back push was received then (EV-0302,
+    # EV-0309).
+    first_count = moment(OBSERVED["first_write"]) + timedelta(days=13)
+    assert first_count > write and f"{first_count:%m-%d}" == "12-16"
+
+
 def test_the_observed_file_counts_what_the_findings_count() -> None:
-    # 223 messages over twenty-four days: 69 by 2026-12-06, 64 at the reconnect of 2026-12-09, 7
-    # at that of 2026-12-12, 3 at that of 2026-12-15, 14 at that of 2026-12-16 and 66 at that of
-    # 2026-12-25 (findings/longitudinal/README.md).
+    # 230 messages over twenty-nine days: 69 by 2026-12-06, 64 at the reconnect of 2026-12-09, 7
+    # at that of 2026-12-12, 3 at that of 2026-12-15, 14 at that of 2026-12-16, 66 at that of
+    # 2026-12-25 and 7 at that of 2026-12-30 (findings/longitudinal/README.md).
     sends = OBSERVED["sends"]
-    assert sum(send["sent"] for send in sends) == 223
-    assert [r["messages"] for r in OBSERVED["reconnects"]] == [12, 53, 64, 7, 3, 14, 66]
+    assert sum(send["sent"] for send in sends) == 230
+    assert [r["messages"] for r in OBSERVED["reconnects"]] == [12, 53, 64, 7, 3, 14, 66, 7]
     assert sum(send["type"] == "practice" for send in sends) == 30
     assert sum(send.get("churn_prevention", False) for send in sends) == 17
     assert sum(send["type"] == "streak_saver" for send in sends) == 3
     assert sum(send["type"] == RE_POST for send in sends) == 12
     assert sum(send["type"] == "year_in_review" for send in sends) == 2
     assert sum(send["type"] == "passive_aggressive" for send in sends) == 2
+    assert sum(send["type"] == "reactivation" for send in sends) == 1
+    assert sum(send["type"] == "notify_promo" for send in sends) == 1
     # One silent push of the kind the build does not name on each of 2026-12-12 to 12-16, and
     # none received with a later send time (EV-0321).
     silent = [send["day"] for send in sends if send["type"] == "silent_tracking_push"]
@@ -238,29 +288,28 @@ def test_the_observed_file_counts_what_the_findings_count() -> None:
 
 
 def test_the_file_sorts_its_sends_into_matched_disagreeing_and_unruled() -> None:
-    # The counts that findings/sim/README.md gives: 37 of 54 within the stated distance, ten
-    # named disagreements, seven sends without a rule. Of the eighteen sends from the eleventh
+    # The counts that findings/sim/README.md gives: 38 of 56 within the stated distance, ten
+    # named disagreements, eight sends without a rule. Of the twenty sends from the eleventh
     # day on, twelve practice pushes and the second notice have a rule since the count that ends
-    # them runs from the contact; four silent pushes and the second campaign push have none (the
-    # fifth silent push is on the tenth day).
+    # them runs from the contact, and the come-back push has one since Q-097; four silent pushes
+    # and the second and third campaign push have none (the fifth silent push is on the tenth
+    # day).
     sends = OBSERVED["sends"]
     unruled = [send for send in sends if send["rule"] is None]
     disagreeing = [send for send in sends if "simulated" in send]
     matched = [send for send in sends if send["rule"] is not None and "simulated" not in send]
-    assert (len(sends), len(matched), len(disagreeing), len(unruled)) == (54, 37, 10, 7)
+    assert (len(sends), len(matched), len(disagreeing), len(unruled)) == (56, 38, 10, 8)
     late = [send for send in sends if send["day"] > 10]
-    assert len(late) == 18
+    assert len(late) == 20
     assert [send["type"] for send in late if send["rule"] is not None].count("practice") == 12
-    assert sorted(send["type"] for send in late if send["rule"] is None) == [
-        *["silent_tracking_push"] * 4,
-        "year_in_review",
-    ]
+    assert [send["type"] for send in late if send["rule"] is not None].count("reactivation") == 1
     assert [send["type"] for send in late if send["rule"] is None] == [
         "silent_tracking_push",
         "silent_tracking_push",
         "year_in_review",
         "silent_tracking_push",
         "silent_tracking_push",
+        "notify_promo",
     ]
     by_rule = {rule: sum(send["rule"] == rule for send in matched) for rule in RULES_MATCHED}
     assert by_rule == RULES_MATCHED
@@ -269,13 +318,15 @@ def test_the_file_sorts_its_sends_into_matched_disagreeing_and_unruled() -> None
 
 
 # How many observed sends each rule matches within the stated distance. Six of the eleven
-# reminders and four of the eleven first flagged pushes are those of the second week.
+# reminders and four of the eleven first flagged pushes are those of the second week; the one
+# come-back push is the rule's own source.
 RULES_MATCHED = {
     "R-PRACTICE-REMINDER": 11,
     "R-CHURN-PREVENTION-PUSH": 11,
     "R-CHURN-PREVENTION-SECOND": 4,
     "R-SERVER-REPOST-PRACTICE": 9,
     "R-SERVER-REPOST-STREAK-SAVER": 2,
+    "R-REACTIVATION-PUSH": 1,
 }
 # The named disagreements, by rule: the streak saver's hour on three evenings and its re-post,
 # two evenings on which the stand-in minute of the second churn-prevention push holds the
@@ -338,10 +389,13 @@ def test_each_stop_notice_is_on_its_day_and_an_hour_from_the_simulated_minute() 
     assert (later[0]["day"], later[0]["at"]) == (14, "03:11:41")
     assert moment(later[0]) - moment(seen[0]) == timedelta(days=5, hours=8, minutes=10, seconds=6)
     # After the second notice the simulator sends no push of the three practice rules to the end
-    # of the scenario (its silent re-posts of the twenty-third day are another rule's), and no
-    # push received was first sent after that notice's first send (EV-0321).
+    # of the scenario (its silent re-posts of the twenty-third day are another rule's). Of what
+    # the install received, two pushes were first sent after that notice's first send, neither
+    # of the type practice: the come-back push, six days on, and a campaign push (EV-0321,
+    # EV-0372).
     assert not [e for e in EVENTS if e.rule in PRACTICE and e.day >= 20]
-    assert max(moment(send) for send in OBSERVED["sends"]) == moment(seen[1])
+    after = [s["type"] for s in OBSERVED["sends"] if moment(s) > moment(seen[1])]
+    assert after == ["reactivation", "notify_promo"]
 
 
 # The rules that send a push of the type practice.
@@ -349,10 +403,11 @@ PRACTICE = ("R-PRACTICE-REMINDER", "R-CHURN-PREVENTION-PUSH", "R-CHURN-PREVENTIO
 
 
 def test_the_payloads_left_the_one_hour_copy_to_the_phone_from_the_seventh_day_on() -> None:
-    # Every push with words from the seventh day on said `client`: the three practice pushes of
-    # that day, the stop notice, the second campaign push, the twelve practice pushes after the
-    # open and the second notice (EV-0243, EV-0259, EV-0302, EV-0309, EV-0321). The silent pushes
-    # carry no such key (EV-0302).
+    # Every push with words from the seventh day on but one said `client`: the three practice
+    # pushes of that day, the stop notice, the second campaign push, the twelve practice pushes
+    # after the open, the second notice and the come-back push (EV-0243, EV-0259, EV-0302,
+    # EV-0309, EV-0321, EV-0373). The silent pushes carry no such key (EV-0302), and neither does
+    # the third campaign push, of the type notify_promo (EV-0373).
     by_client = [send for send in OBSERVED["sends"] if send.get("resend_driver") == "client"]
     assert [(send["day"], send["type"]) for send in by_client] == [
         *[(7, "practice")] * 3,
@@ -360,10 +415,13 @@ def test_the_payloads_left_the_one_hour_copy_to_the_phone_from_the_seventh_day_o
         (12, "year_in_review"),
         *[(day, "practice") for day in range(14, 20) for _ in range(2)],
         (20, "passive_aggressive"),
+        (26, "reactivation"),
     ]
     assert all("resend_driver" not in send for send in OBSERVED["sends"] if send["day"] < 7)
     with_words = [s for s in OBSERVED["sends"] if s["day"] >= 7 and s["type"] not in SILENT]
-    assert with_words == by_client
+    assert [(s["day"], s["type"]) for s in with_words if s not in by_client] == [
+        (27, "notify_promo")
+    ]
 
 
 # --- the distance rule, fed the observed sends --------------------------------------------------
@@ -429,11 +487,13 @@ def test_an_observed_entry_without_a_rule_says_why() -> None:
         (12, "18:02:26"),  # the second campaign push, in the pause
         (13, "06:41:34"),
         (14, "07:35:16"),
+        (27, "16:56:28"),  # the third campaign push, of a New Year campaign
     ]
     # The phone's own one-hour follow-up, for the practice pushes of the seventh day, the stop
-    # notice, the second campaign push, the flagged push of the fourteenth day, and the last
-    # practice push and the second notice at the seventh reconnect: the scenario keeps the
-    # server's re-post on, so its phone sets none.
+    # notice, the second campaign push, the flagged push of the fourteenth day, the last
+    # practice push and the second notice at the seventh reconnect, and the come-back push and
+    # the third campaign push at the eighth: the scenario keeps the server's re-post on, so its
+    # phone sets none.
     by_itself = [entry for entry in OBSERVED["phone"] if entry["rule"] is None]
     assert [(entry["day"], entry["at"]) for entry in by_itself] == [
         (7, "22:55:14"),
@@ -441,6 +501,7 @@ def test_an_observed_entry_without_a_rule_says_why() -> None:
         (13, "02:54:31"),
         (14, "18:34:47"),
         (23, "12:02:01"),
+        (28, "00:33:52"),
     ]
     assert all(entry["gap"] for entry in [*unruled, *by_itself])
 
@@ -458,23 +519,24 @@ def test_the_simulator_sends_nothing_else_in_the_hours_that_were_read() -> None:
     assert all(n["why"] for n in OBSERVED["not_seen"])
 
 
-def test_the_server_re_posts_after_two_returns_are_listed_as_not_seen() -> None:
+def test_the_server_re_posts_after_three_returns_are_listed_as_not_seen() -> None:
     # The scenario's one switch keeps the server's re-post on, so an hour after the return of
     # 2026-12-09 the simulator sends a silent re-post for each of the nine practice pushes that
-    # arrived, and an hour after that of 12-16 one for each of three. The install's queues held
-    # none (EV-0259, EV-0321).
+    # arrived, an hour after that of 12-16 one for each of three, and an hour after that of
+    # 12-25 one for each of fifteen. The install's queues held none (EV-0259, EV-0321, EV-0372).
     late = [n for n in OBSERVED["not_seen"] if n["rule"] == "R-SERVER-REPOST-PRACTICE"]
-    assert [(n["day"], n["at"], n["count"]) for n in late] == [(7, "23:55", 9), (14, "19:34", 3)]
-    for day, count in ((7, 9), (14, 3)):
+    assert [(n["day"], n["at"], n["count"]) for n in late] == [
+        (7, "23:55", 9),
+        (14, "19:34", 3),
+        (23, "13:01", 15),
+    ]
+    for day, count in ((7, 9), (14, 3), (23, 15)):
         sent = [e for e in EVENTS if e.rule == "R-SERVER-REPOST-PRACTICE" and e.day == day]
         assert len(sent) == count
         assert all(e.delivery and e.delivery.sends == 1 and e.delivery.posts == 0 for e in sent)
-    # An hour after the return of 12-25 it sends fifteen more. The server's sends were not read
-    # after 12:16 on that day, so they are neither seen nor not seen, and no test holds them.
+    # After the last read the simulator sends nothing: no rule follows the come-back push.
     unread = [e for e in EVENTS if e.kind == "notification" and e.at > READ_UNTIL]
-    assert [(e.day, f"{e.at:%H:%M}", e.rule) for e in unread] == [
-        (23, "13:01", "R-SERVER-REPOST-PRACTICE")
-    ] * 15
+    assert unread == []
 
 
 def test_the_second_flagged_push_did_not_come_back_with_the_first() -> None:
@@ -510,7 +572,7 @@ def test_the_reconnects_bring_what_the_file_says_the_simulator_brings() -> None:
 def test_the_scenario_is_the_install_as_it_was_read() -> None:
     assert SCENARIO.platform == "android"
     assert f"{SCENARIO.start:%Y-%m-%d}" == OBSERVED["start"]
-    assert SCENARIO.days == 24
+    assert SCENARIO.days == 29
     assert [f"{at:%d %H:%M}" for at in SCENARIO.lessons] == ["02 03:07"]
     # Two contacts that were no lesson, each a minute in which the app wrote its copy of the
     # user: woken at the first return (EV-0126, EV-0134), and at the one open (EV-0304).
@@ -518,21 +580,23 @@ def test_the_scenario_is_the_install_as_it_was_read() -> None:
     assert [f"{at:%d %H:%M}" for at in SCENARIO.opens] == ["15 03:11"]
     writes = [moment(OBSERVED["first_write"]), moment(OBSERVED["open_write"])]
     assert [write.replace(second=0) for write in writes] == list(SCENARIO.contacts)
-    # The phone is back at the minutes of the seven reconnects, and off again at the minute it
-    # was powered off after the last read.
+    # The phone is back at the minutes of the eight reconnects, and off again at the minute it
+    # was powered off after the last read. Neither the read of 2026-12-25 nor that of 12-30 is a
+    # contact: the app's user copy kept its write time of 12-15 through both (EV-0374).
     backs = [moment(r).replace(second=0) for r in OBSERVED["reconnects"]]
-    assert len(backs) == 7
+    assert len(backs) == 8
     assert [back for _, back in SCENARIO.off if back < SCENARIO.end] == backs
     assert SCENARIO.off[-1][0] == PHONE_UNTIL
-    # After the fourth, the fifth, the sixth and the seventh read the phone stayed on without a
-    # network, on the real clock, for its own follow-up alarms: four spans of that kind, each
-    # from the minute the network went off to the minute the phone was last read or powered off.
+    # After the fourth to the eighth read the phone stayed on without a network, on the real
+    # clock, for its own follow-up alarms: five spans of that kind, each from the minute the
+    # network went off to the minute the phone was last read or powered off.
     unplugged = [f"{first:%d %H:%M} to {back:%d %H:%M}" for first, back in SCENARIO.offline]
     assert unplugged == [
         "12 21:26 to 12 23:00",
         "15 03:13 to 15 05:16",
         "16 18:49 to 16 20:18",
         "25 12:16 to 25 13:22",
+        "30 00:48 to 30 02:16",
     ]
     # The server's sends were read to the minute the network went off for the last time.
     assert SCENARIO.offline[-1] == (READ_UNTIL, PHONE_UNTIL)

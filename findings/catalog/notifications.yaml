@@ -1261,6 +1261,64 @@ notifications:
     https://www.duolingo.com/year-in-review/2026?via=push (EV-0302); the build's manifest claims that
     path prefix as a verified app link for its launch activity (EV-0307). Nothing was tapped, so
     where a tap leads is not observed (EV-0243, EV-0302, EV-0307).
+- id: N-CAMPAIGN-PUSH
+  name: Scheduled campaign push (type notify_promo; one New Year campaign received)
+  surfaces: [android_push, web_push]
+  delivery: server_push
+  android_push_kinds: [notify_promo]
+  lifecycle_stages: [lapsed]
+  trigger: >-
+    Not known beyond what two deliveries name. On 2026-12-29 our one Android install that allows
+    notifications, a trial user 27 days after its one lesson, was sent a push of the type
+    notify_promo, received once at the read of 12-30 (EV-0372), and the worker of one trial web
+    profile reported a push of the same type on the same day (EV-0370). The tracking fields of
+    both name one campaign, id 5185, "Dec 29 Planning - NOT Personalized Template Description",
+    of a project called "New Years Resolution 2027 - Push and Emails" (EV-0373, EV-0370). So the
+    trigger reads as a campaign set for a calendar date; that is our reading of the names
+    [inferred from EV-0370, EV-0373].
+  timing: >-
+    Both deliveries name a scheduled send time of 09:00 US Eastern on 2026-12-29 (14:00 UTC). The
+    Android payload names a send time of 12:36:00 and Firebase's send time is 16:56:28, 7 hours
+    56 minutes after the scheduled time (EV-0373); the web profile's report names a send time of
+    12:39:41, 3 minutes and 41 seconds after the Android field, and the worker reported the push
+    at 12:40:51 (EV-0370, EV-0373). What the two time fields name is not shown. On Android it was
+    received once, with a lifetime of 28 days (EV-0372, EV-0373).
+  conditions:
+  - 'Received by an install that had done one lesson 27 days before and had not been opened for 14 days, and whose second stop notice had been first sent seven days before (one install, EV-0372, EV-0322).'
+  - 'Reported by the worker of one trial web profile with no account; the watchers of the web test account''s profile and of a second trial profile were attached at that time and logged no event and no worker request (EV-0370). Whether the campaign reached those profiles is not shown.'
+  - 'Not among the thirty deliveries that our second Android install, whose phone reports notifications off, received at its read of 2026-12-30 (one install, one queue read, EV-0378). Why is not known: the audience, the denial and a difference between the two users all fit.'
+  - 'The campaign''s name says "NOT Personalized"; what that names is not known (EV-0373).'
+  suppression:
+  - "Not known: no source read says what stops or caps it. The payload carries no resend_driver key, and the push was received once, with none of the repeats a practice push gets (EV-0372, EV-0373)."
+  payload_fields: [type, title, body, notification_id, notif_grouping_condition, stale_notif_condition, should_track_v2, show_all_notifications]
+  android_channel: duolingo
+  copy_examples:
+  - 'Plans for 2027? / Make this the year you commit to learning 🥳 (Android, first sent 2026-12-29; EV-0372)'
+  deep_link: 'None in the payload: the Android delivery holds no deeplink key (EV-0373). Nothing was tapped, so where a tap leads is not observed.'
+  user_controls: 'Not known: no setting or switch for it was named by a source read, and the type is not among the 65 kinds of the build (EV-0069).'
+  psych_levers: [fresh_start]
+  confidence: observed
+  evidence: [EV-0370, EV-0372, EV-0373, EV-0374, EV-0375, EV-0377, EV-0378, EV-0069, EV-0322]
+  questions: [Q-089, Q-096, Q-097]
+  notes: >-
+    The label observed covers one push to one Android install (EV-0372, EV-0373), what that
+    phone did with it (EV-0374, EV-0377), its receipts on the wire (EV-0375) and one report by a
+    web profile's worker (EV-0370). The type string is not among the 65 kinds the build names
+    (EV-0069); whether the build holds the string elsewhere was not searched, since the code
+    trees had been removed before the push came. The phone posted it on the General channel
+    (duolingo, importance 3) under the tag notify_promo (EV-0374), set its own one-hour
+    follow-up and, left offline, posted the notification again at 02:15:28 on 12-30 with the
+    words unchanged and a sound (EV-0377); that the copy came from the branch for a payload with
+    no resend_driver is inferred from EV-0373 and EV-0377. The app sent a received and a shown
+    receipt for it, each with the campaign's id and both time fields (EV-0375). On the web only
+    the worker's request to the tracking host was seen: it holds the campaign fields and no
+    title or body, and Chrome's own log holds no event of the push, so whether a notification
+    was shown there, and with what words, is not shown (EV-0370). The lever is our reading of
+    the words and of the project's name: a new year as a fresh start, with "commit" in the body
+    (inferred from EV-0372, EV-0373). The two Year in Review pushes of the same install were
+    campaign pushes too, with campaign and project fields of their own (N-YEAR-IN-REVIEW,
+    EV-0302); this entry is for the type notify_promo. One campaign, one day: whether the type
+    carries other campaigns, how often one is sent and who is chosen are not known.
 - id: N-WELCOME-EMAIL
   name: Welcome email
   surfaces: [email]

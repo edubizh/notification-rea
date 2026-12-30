@@ -79,15 +79,22 @@ def pushed_at(scenario_id: str, emits: str) -> list[tuple[int, str]]:
     return [(e.day, f"{e.at:%H:%M}") for e in events if e.emits == emits and e.surface != "email"]
 
 
-def test_a_lapsed_user_gets_daily_reminders_then_the_stop_notice_then_no_push() -> None:
-    # The scenario's last lesson is on day 6, so day 7 is the first inactive day.
-    stop = files.load_ruleset(PATHS).params["stop_after_days"].value
+def test_a_lapsed_user_gets_reminders_the_stop_notice_and_one_come_back_push() -> None:
+    # The scenario's last lesson is on day 6, so day 7 is the first inactive day. After the stop
+    # notice the rules send one more push, the come-back push six days later (Q-097), and after
+    # it nothing but email to the end of the forty days.
+    params = files.load_ruleset(PATHS).params
+    stop = params["stop_after_days"].value
+    back = params["reactivation_after_days"].value
     _, _, events = files.simulate_scenario(PATHS, "lapsed")
     reminders = [day for day, _ in pushed_at("lapsed", "N-PRACTICE-REMINDER") if day > 6]
     notices = [day for day, _ in pushed_at("lapsed", "N-REMINDER-STOP-NOTICE")]
     assert reminders == list(range(7, 6 + stop))
     assert notices == [6 + stop]
-    assert max(e.day for e in events if e.kind != "user" and e.surface != "email") == 6 + stop
+    assert [day for day, _ in pushed_at("lapsed", "N-COMEBACK-PUSHES")] == [6 + back]
+    assert (stop, back) == (7, 13)
+    later = [e for e in events if e.kind != "user" and e.surface != "email" and e.day > 6 + stop]
+    assert [(e.day, e.rule) for e in later] == [(6 + back, "R-REACTIVATION-PUSH")]
 
 
 def test_with_smart_scheduling_on_the_reminder_comes_half_an_hour_before_the_last_lesson() -> None:
@@ -311,7 +318,12 @@ def test_email_outlasts_the_push_reminders_after_a_stop() -> None:
     (stop,) = [e.day for e in events if e.emits == "N-REMINDER-STOP-NOTICE" and e.surface == "push"]
     last_push = max(e.day for e in events if e.surface in ("push", "local"))
     last_email = max(e.day for e in events if e.surface == "email")
-    assert (stop, last_push, last_email) == (13, 13, 26)
+    # The last push is the come-back push, six days after the stop notice (Q-097); the weekly
+    # email runs a week longer.
+    assert (stop, last_push, last_email) == (13, 19, 26)
+    assert [e.rule for e in events if e.surface == "push" and e.day > stop] == [
+        "R-REACTIVATION-PUSH"
+    ]
 
 
 def test_a_user_without_an_email_address_gets_no_email() -> None:
@@ -324,7 +336,8 @@ def test_a_return_after_35_days_brings_only_the_weekly_email_and_the_chain_the_n
     _, _, events = files.simulate_scenario(PATHS, "resurrected")
     sent = [e for e in events if e.kind != "user"]
     # The stop notice on the seventh day without a lesson, by push and by mail. That day is a
-    # Saturday, so the weekly email comes on it too, and on the two Saturdays after; then nothing.
+    # Saturday, so the weekly email comes on it too, and on the two Saturdays after. Between
+    # them the one come-back push, on the thirteenth day without a lesson (Q-097); then nothing.
     stop = [e.day for e in sent if e.emits == "N-REMINDER-STOP-NOTICE"]
     assert stop == [12, 12]
     assert [e.rule for e in sent if e.day == 12 and e.surface == "email"] == [
@@ -332,6 +345,7 @@ def test_a_return_after_35_days_brings_only_the_weekly_email_and_the_chain_the_n
         "R-EMAIL-WEEKLY-PROGRESS",
     ]
     assert [(e.day, e.rule) for e in sent if 12 < e.day < 40] == [
+        (18, "R-REACTIVATION-PUSH"),
         (19, "R-EMAIL-WEEKLY-PROGRESS"),
         (26, "R-EMAIL-WEEKLY-PROGRESS"),
     ]

@@ -1,11 +1,11 @@
 # Scenario: see schemas/sim-scenario.schema.json. Times are the user's local time and must be quoted.
 id: q055-install
-title: Our own Android install, as it was for twenty-four days
+title: Our own Android install, as it was for twenty-nine days
 description: >-
-  The one install whose real sends were read (Q-055, Q-058, Q-059, Q-083, Q-087): a trial user who
+  The one install whose real sends were read (Q-055, Q-058, Q-059, Q-083, Q-087, Q-089): a trial user who
   allowed notifications, did one lesson at 03:07 on 2026-12-02 and did not open the app again
   until the thirteenth day after it. The phone
-  was off eight times; each of the first seven times it came back, Firebase handed over what the
+  was off nine times; each of the first eight times it came back, Firebase handed over what the
   server had sent meanwhile and was still queued. At the first return the app reached the server without a lesson, and the scenario takes that
   minute as the reminder's base (contact_moves_reminder, inferred) until the contact of the
   thirteenth day. The settings are the install's own, as read from it:
@@ -34,13 +34,22 @@ description: >-
   for each of those six days (the second flagged one is the rule's and was not received) and a
   second notice first sent on the twentieth, about an hour before the scenario's minute
   (EV-0309, EV-0321, EV-0322).
+  It stayed off from the twenty-third day to the twenty-eighth (2026-12-30), was back from
+  00:33 to 00:48 with nothing opened (EV-0372), then on without a network until it was powered
+  off at 02:16 (EV-0377). Neither that read nor the one of the twenty-third day is a contact
+  here: the app's copy of the user kept its write time of the thirteenth day through both
+  (EV-0374). So after the second notice the scenario sends no practice push, and the install
+  received none; on the twenty-sixth day, the thirteenth after the contact, the scenario sends
+  one come-back push at the reminders' minute (R-REACTIVATION-PUSH, inferred), and the install
+  received one push of the type reactivation first sent in that minute (EV-0372). The rule was
+  read from that push and from one web push, so the match is a fit.
   That the contact is what the count runs from is one of at least two readings of this install,
   which give the same sends here (EV-0322).
   What the server really sent is in findings/sim/observed/q055-install.yaml, and
   tests/test_sim_replay.py sets the two side by side.
 platform: android
 start: '2026-12-02'
-days: 24
+days: 29
 install_at: '02:57'
 profile:
   push_permission: true
@@ -72,7 +81,8 @@ phone_off:
 - {from: {day: 10, at: '23:00'}, to: {day: 13, at: '02:54'}}
 - {from: {day: 13, at: '05:16'}, to: {day: 14, at: '18:34'}}
 - {from: {day: 14, at: '20:18'}, to: {day: 23, at: '12:01'}}
-- {from: {day: 23, at: '13:22'}}
+- {from: {day: 23, at: '13:22'}, to: {day: 28, at: '00:33'}}
+- {from: {day: 28, at: '02:16'}}
 contacts:
 - {day: 1, at: '20:01'}
 - {day: 13, at: '03:11'}
@@ -83,3 +93,4 @@ no_network:
 - {from: {day: 13, at: '03:13'}, to: {day: 13, at: '05:16'}}
 - {from: {day: 14, at: '18:49'}, to: {day: 14, at: '20:18'}}
 - {from: {day: 23, at: '12:16'}, to: {day: 23, at: '13:22'}}
+- {from: {day: 28, at: '00:48'}, to: {day: 28, at: '02:16'}}

@@ -48,8 +48,8 @@ Notifications shown counts the events on the push and local surfaces that one us
 | [active](#active) | 14 | 3,000 | 20 of 21 | 0 to 17 |
 | [at-risk](#at-risk) | 12 | 11,760 | 20 of 21 | 0 to 68 |
 | [android-everything-on](#android-everything-on) | 16 | 11,760 | 20 of 21 | 0 to 66 |
-| [lapsed](#lapsed) | 40 | 7,056 | 20 of 21 | 0 to 66 |
-| [returning](#returning) | 30 | 11,760 | 20 of 21 | 0 to 97 |
+| [lapsed](#lapsed) | 40 | 7,056 | 20 of 21 | 0 to 67 |
+| [returning](#returning) | 30 | 11,760 | 20 of 21 | 0 to 98 |
 | [android-notifications-off](#android-notifications-off) | 61 | 11,760 | 20 of 21 | 0 to 316 |
 
 ## active
@@ -89,7 +89,7 @@ Nothing on this timeline changes with streak_saver_window_resend.
 
 Each row is one list of events that a rule gives, and the combinations that get it. A rule gives nothing to the combinations its rows leave out.
 
-No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-STREAK-SAVER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-LATE-STREAK-SAVER, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN or R-ANDROID-ICON-LOST-STREAK.
+No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-REACTIVATION-PUSH, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-STREAK-SAVER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-LATE-STREAK-SAVER, R-ANDROID-ICON-NIGHT, R-ANDROID-ICON-FROZEN or R-ANDROID-ICON-LOST-STREAK.
 
 | Rule | Surface | Events | Times and days | When |
 |---|---|---|---|---|
@@ -168,7 +168,7 @@ Nothing on this timeline changes with streak_saver_window_resend.
 
 Each row is one list of events that a rule gives, and the combinations that get it. A rule gives nothing to the combinations its rows leave out.
 
-No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER-TARGETED or R-ANDROID-LATE-STREAK-SAVER.
+No combination gets anything from R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-REACTIVATION-PUSH, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-EMAIL-WEEKLY-PROGRESS, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER-TARGETED or R-ANDROID-LATE-STREAK-SAVER.
 
 | Rule | Surface | Events | Times and days | When |
 |---|---|---|---|---|
@@ -275,7 +275,7 @@ Nothing on this timeline changes with streak_saver_window_resend.
 
 Each row is one list of events that a rule gives, and the combinations that get it. A rule gives nothing to the combinations its rows leave out.
 
-No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER-TARGETED or R-ANDROID-LATE-STREAK-SAVER.
+No combination gets anything from R-REACTIVATION-PUSH, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER-TARGETED or R-ANDROID-LATE-STREAK-SAVER.
 
 | Rule | Surface | Events | Times and days | When |
 |---|---|---|---|---|
@@ -384,14 +384,14 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 
 An evening learner who stops after day 6 and does not come back. Install on day 0 at 18:00, 40 days. Lessons: 18:10 on day 0; 18:00 on days 1-6.
 
-The combinations that can exist get 7,056 different transcripts. Depending on the combination, a user is shown from 0 to 66 notifications over the 40 days.
+The combinations that can exist get 7,056 different transcripts. Depending on the combination, a user is shown from 0 to 67 notifications over the 40 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
-| push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE |
+| push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-REACTIVATION-PUSH, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-REACTIVATION-PUSH, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -429,6 +429,7 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 | R-PRACTICE-REMINDER-FIXED | push | 12 | 17:00 on days 1-9<br>haptic (R-ANDROID-HAPTIC-AR-WAU): 17:00 on days 10-12 | push_permission on; smart_scheduling off; response_rate_2h 0.8; streak_freezes 2<br>or push_permission on; smart_scheduling off; response_rate_2h 0.8; free_freeze_arm COOLDOWN; return_probability 0.3 |
 | R-REMINDER-STOP-NOTICE | push | 1 | 17:30 on day 13 | push_permission on; smart_scheduling on |
 | R-REMINDER-STOP-NOTICE-FIXED | push | 1 | 17:00 on day 13 | push_permission on; smart_scheduling off |
+| R-REACTIVATION-PUSH | push | 1 | 17:30 on day 19 | push_permission on; smart_scheduling on |
 | R-STREAK-SAVER | push | 1 | 22:00 on day 7 | push_permission on; streak_freezes 0; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-SAVER | push | 3 | 22:00 on days 7-9 | push_permission on; streak_freezes 2<br>or push_permission on; free_freeze_arm COOLDOWN; return_probability 0.3 |
 | R-STREAK-SAVER | push | 2 | 22:00 on days 7-8 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL; return_probability 0.3<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
@@ -509,21 +510,21 @@ No combination gets anything from R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-
 
 | | Notifications shown | When |
 |---|---|---|
-| Most | 66 | push_permission on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; server_repost on; churn_prevention on<br>or push_permission on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; free_freeze_arm COOLDOWN; return_probability 0.3; server_repost on; churn_prevention on |
+| Most | 67 | push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; server_repost on; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; free_freeze_arm COOLDOWN; return_probability 0.3; server_repost on; churn_prevention on |
 | Fewest | 0 | push_permission off |
 
 ## returning
 
 A midday learner who stops after day 3 and comes back in the mornings of days 20 to 22. Install on day 0 at 12:00, 30 days. Lessons: 12:10 on day 0; 12:30 on days 1-3; 09:00 on day 20; 09:15 on days 21-22.
 
-The combinations that can exist get 11,760 different transcripts. Depending on the combination, a user is shown from 0 to 97 notifications over the 30 days.
+The combinations that can exist get 11,760 different transcripts. Depending on the combination, a user is shown from 0 to 98 notifications over the 30 days.
 
 ### What changes it
 
 | Dimension | The rules it changes |
 |---|---|
-| push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
-| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
+| push_permission | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-REACTIVATION-PUSH, R-STREAK-SAVER, R-STREAK-FREEZE-USED, R-CHURN-PREVENTION-PUSH, R-CHURN-PREVENTION-SECOND, R-SERVER-REPOST-PRACTICE, R-SERVER-REPOST-STREAK-SAVER, R-ANDROID-LOCAL-PRACTICE-REMINDER, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED, R-ANDROID-RESEND-STREAK-SAVER, R-ANDROID-RESEND-STREAK-SAVER-TARGETED, R-ANDROID-STREAK-ALARM-PROMO, R-ANDROID-STREAK-ALARM, R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
+| smart_scheduling | R-PRACTICE-REMINDER, R-PRACTICE-REMINDER-FIXED, R-REMINDER-STOP-NOTICE, R-REMINDER-STOP-NOTICE-FIXED, R-REACTIVATION-PUSH, R-SERVER-REPOST-PRACTICE, R-EMAIL-PRACTICE-REMINDER, R-EMAIL-PRACTICE-REMINDER-FIXED, R-EMAIL-LAST-REMINDER, R-EMAIL-LAST-REMINDER-FIXED, R-ANDROID-RESEND-PRACTICE, R-ANDROID-RESEND-PRACTICE-TARGETED |
 | primer_answer | R-ANDROID-OS-NOTIF-PERMISSION |
 | android_13_plus | R-ANDROID-OS-NOTIF-PERMISSION |
 | reask_arm | R-ANDROID-REASK-CONTROL, R-ANDROID-REASK-PARITY, R-ANDROID-REASK-SPREAD-OUT, R-ANDROID-REASK-SHOW-MORE |
@@ -561,6 +562,7 @@ No combination gets anything from R-ANDROID-LATE-STREAK-SAVER.
 | R-PRACTICE-REMINDER-FIXED | push | 12 | 17:00 on days 4-6, 23-24<br>haptic (R-ANDROID-HAPTIC-AR-WAU): 17:00 on days 7-9, 25-28 | push_permission on; smart_scheduling off; response_rate_2h 0.8; streak_freezes 2 |
 | R-REMINDER-STOP-NOTICE | push | 2 | 12:00 on day 10; 08:45 on day 29 | push_permission on; smart_scheduling on |
 | R-REMINDER-STOP-NOTICE-FIXED | push | 2 | 17:00 on days 10, 29 | push_permission on; smart_scheduling off |
+| R-REACTIVATION-PUSH | push | 1 | 12:00 on day 16 | push_permission on; smart_scheduling on |
 | R-STREAK-SAVER | push | 2 | 22:00 on days 4, 23 | push_permission on; streak_freezes 0; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-SAVER | push | 4 | 22:00 on days 4-6, 23 | push_permission on; streak_freezes 2; free_freeze_arm CONTROL<br>or push_permission on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.7<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift -0.01<br>or push_permission on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.005 |
 | R-STREAK-SAVER | push | 4 | 22:00 on days 4-5, 23-24 | push_permission on; streak_freezes 0; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005<br>or push_permission on; streak_freezes 0; free_freeze_arm MODEL_0_THRESHOLD or MODEL_1_THRESHOLD; freeze_lift 0.02 |
@@ -670,7 +672,7 @@ No combination gets anything from R-ANDROID-LATE-STREAK-SAVER.
 
 | | Notifications shown | When |
 |---|---|---|
-| Most | 97 | push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; targeted_local_resend off; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005 or 0.02; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005 or 0.02; server_repost on; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; targeted_local_resend off; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.02; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; targeted_local_resend off; local_practice_reminder on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; server_repost on; churn_prevention on |
+| Most | 98 | push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; targeted_local_resend off; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005 or 0.02; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_0_THRESHOLD; freeze_lift 0.005 or 0.02; server_repost on; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; targeted_local_resend off; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.02; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; free_freeze_arm MODEL_1_THRESHOLD; freeze_lift 0.02; server_repost on; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; targeted_local_resend off; local_practice_reminder on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; churn_prevention on<br>or push_permission on; smart_scheduling on; maker samsung, google or motorola; streak_alarm_arm EXPERIMENT; streak_alarm_answer accept; exact_alarm on; local_practice_reminder on; streak_freezes 2; free_freeze_arm OLD_CONTROL or COOLDOWN; return_probability 0.3; server_repost on; churn_prevention on |
 | Fewest | 0 | push_permission off |
 
 ## android-notifications-off
@@ -710,7 +712,7 @@ Nothing on this timeline changes with streak_saver_window_resend.
 
 Each row is one list of events that a rule gives, and the combinations that get it. A rule gives nothing to the combinations its rows leave out.
 
-No combination gets anything from R-ANDROID-LATE-STREAK-SAVER.
+No combination gets anything from R-REACTIVATION-PUSH or R-ANDROID-LATE-STREAK-SAVER.
 
 | Rule | Surface | Events | Times and days | When |
 |---|---|---|---|---|

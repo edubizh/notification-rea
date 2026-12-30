@@ -67,6 +67,23 @@ mails:
 # taken from this mail, so the match is a fit by construction.
 - {day: 6, at: '20:28:55', campaign: WeeklyUpdate, rule: R-EMAIL-WEEKLY-PROGRESS, evidence: [EV-0312, EV-0313]}
 - {day: 7, at: '21:43:49', campaign: passive_aggressive, rule: R-EMAIL-LAST-REMINDER, evidence: [EV-0312]}
+# The two web pushes that the account's browser is on record with (Q-084, Q-096; added in Q-097),
+# each with the send time its payload names, which is a field of the payload, on the sender's
+# clock. tests/test_sim_reactivation.py sets the simulator's two push rules beside them, on the
+# user built from the lines above; `within_seconds` is how far the simulated send may lie from
+# the field (1 if left out). The first, of the type practice, names a send time 23 hours after
+# the end of the one lesson, which is where the profile's delay comes from, so its match is that
+# reading again (EV-0295). The second, of the type reactivation, names one 12 days 23 hours and
+# one second after the lesson's end, and a day offset of 13 (EV-0368): the rule
+# R-REACTIVATION-PUSH was read from it and from one Android push, so its match is a fit. The
+# list is no record of every evening: the browser was not online on each, and the watch that
+# logged the second push shows nothing received at that second on the evenings of 12-25, 12-27
+# and 12-28, with the Mac in a full wake (EV-0369). The simulator also sends this user a
+# reminder push on each of days 2 to 6 and a stop notice as a push on day 7; whether the browser
+# was sent those is not recorded here, and the tests hold only the two pushes below.
+pushes:
+- {day: 1, at: '21:43:47', type: practice, rule: R-PRACTICE-REMINDER, evidence: [EV-0295]}
+- {day: 13, at: '21:43:48', type: reactivation, rule: R-REACTIVATION-PUSH, evidence: [EV-0368]}
 # The simulator sends a reminder mail on each of these two evenings. Both lie in the span the
 # inbox did not see, so the mails are neither seen nor not seen.
 not_known:

@@ -19,6 +19,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | freeze_used_time | 00:00 | inferred | EV-0015, EV-0022, EV-0069, EV-0111 | A placeholder: the moment the missed day ends and its freeze is used (EV-0015). The push type streak_freeze_used exists in the app and in its settings (EV-0069, EV-0111), and as an iOS settings row (EV-0022), but no source gives the time it is sent. Our own install used both of its freezes on 2026-12-04 and 2026-12-05 and no push of that type reached it; every push that did arrive had a lifetime of 28 days, so one with a short lifetime could have expired unseen (EV-0134). The server's own count of freezes took its second step between 16:21 and 20:01 on the day after the missed one, not at midnight (EV-0134). |
 | streak_freezes | 2 | observed | EV-0123, EV-0042, EV-0015 | The streak freezes a user holds at install. The one new trial user we watched held two on the day of its first lesson: the app said so in the body of a widget request, about 20 hours after the sign-up and with no app open in between (EV-0123). That fits what Duolingo's retention PM says, that giving two free freezes at the start of a streak was a big win and that three were no better than two (EV-0042); learners may equip up to two (EV-0015). One user on one build, and whether the two are there from the install or come with the first lesson was not seen. Freezes bought with gems, and freezes given when a later streak starts, are not modeled. |
 | icon_midnight_check_time | 00:30 | inferred | EV-0102, EV-0144, EV-0109, EV-0141, EV-0137, EV-0145, EV-0149, EV-0151 | A stand-in for a minute the phone draws. The icon's check after midnight is set for 00:00 plus a random minute under 60, plus 30 seconds (EV-0102, EV-0144), and the release build sets it inexactly, so Android may run it up to an hour later (EV-0109); in a control Android ran it at the end of that hour (EV-0141). In the offline clock runs the checks after midnight were set for 00:01:30 to 00:59:30 and ran at the end of their windows, from 01:00 to 02:00 (EV-0137, EV-0145, EV-0149, EV-0151). 00:30 is the middle of the hour the code draws from, so an observed check lies within 90 minutes of it. |
+| reactivation_after_days | 13 | inferred | EV-0368, EV-0372, EV-0373, EV-0312, EV-0322, EV-0304, EV-0302, EV-0309, EV-0369 | The day of the one come-back push, on the count that places the stop notice. Two accounts each received ONE push of the type reactivation, in the same words. The web test account's browser received its push with a send-time field of 21:43:48 on 2026-12-26, 12 days 23 hours and one second after the end of the account's one lesson and six days less a second after the Date of its stop mail; the payload names a day offset of 13 (EV-0368, EV-0312). The Android install's was first sent at 03:11:40 on 2026-12-28, 13 days to the second after the app last wrote its copy of the user, at one open without a lesson, and six days and an hour, to within a second, after the first send of its second stop notice; its payload names no day offset (EV-0372, EV-0373, EV-0322, EV-0304). In calendar days each lies on the thirteenth day after the day its account's count runs from in this rule set, the lesson on the web and the write on Android, at the time of day its reminders had. So 13 is the number both give. Both pushes were in hand when the value was set: it fits them and tests neither, and no source gives the number. What the count runs from is a reading, as it is for the notice (contact_moves_stop): on Android a count of thirteen days from the write and one of six days from the notice give the same day, and on the web a count from the lesson, one from the sign-up of the same evening and one from the stop mail do. In the Android install's first pause the thirteenth day of the count from the first write was 2026-12-16; the app was opened on 12-15, and no push of this type was received with a send time in that pause (EV-0302, EV-0309). Whether a second push of the type follows on a later day is not known. The Android install's queue was read at 00:33 on 2026-12-30 and held nothing first sent after the push but one campaign push (EV-0372); on the web the account's browser logged nothing on the evenings of 12-27 and 12-28, with the Mac in a full wake at the push's second, which shows that nothing was received and not that nothing was sent (EV-0369). Q-098 reads the install again. |
 
 ## Channels
 
@@ -155,9 +156,19 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 07:30 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | push | server | inferred | EV-0004, EV-0020, EV-0259, EV-0243, EV-0127, EV-0134, EV-0304, EV-0309, EV-0322 | reminder_delay_hours (published), stop_after_days (published) | R-REMINDER-STOP-NOTICE |
 
-### Days 16 to 30: nothing is sent
+### Days 16 to 20: nothing is sent
 
 State: at_risk_mau from day 16.
+
+### Day 21 (Mon 2026-01-26): at_risk_mau, inactive 13 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 07:30 | N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds) | push | server | inferred | EV-0368, EV-0372, EV-0373, EV-0374, EV-0322, EV-0312, EV-0295, EV-0118, EV-0282 | reminder_delay_hours (published), reactivation_after_days (inferred) | R-REACTIVATION-PUSH |
+
+### Days 22 to 30: nothing is sent
+
+State: at_risk_mau from day 22.
 
 ## Totals
 
@@ -170,3 +181,4 @@ State: at_risk_mau from day 16.
 | N-STREAK-SAVER Streak saver | 3 | 6, 9-10 |
 | N-STREAK-FREEZE-USED Streak freeze used | 2 | 7, 10 |
 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | 1 | 15 |
+| N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds) | 1 | 21 |

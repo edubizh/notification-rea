@@ -24,6 +24,7 @@ Every line is a simulated event, not an observation. Its label and evidence ids 
 | churn_prevention_second_time | 18:32 | inferred | EV-0134, EV-0243 | A stand-in for an hour that moved on a grid. The second push flagged churn prevention was first sent at 18:02:03, 19:32:32, 19:02:16 and 18:32:26 on four days in a row (EV-0134, EV-0243): each within 32 seconds after the second or the thirty-second minute of an hour, which reads like a job that runs every half hour. 18:32 is one of the four, and each of them lies within an hour of it. What picks the slot is not known. No send of this push came less than 31 minutes after another send to the phone (EV-0134, EV-0243), so it may keep the same distance as the reminder; that is not modeled. |
 | reminder_spacing_minutes | 30 | published | EV-0174, EV-0134, EV-0243 | The distance the reminder keeps from other sends. A former lead of Duolingo's Notifications team describes, in her own account, an experiment that was launched: "non-urgent notifications didn't send within 30 minutes of each other" (EV-0174). She does not say which kinds count as non-urgent, nor what happens to a notification that is too close. On the one install whose sends we read, the evening reminder went out at its usual second on the three evenings on which the last other send was 70, 140 and 39 minutes old, and 20 or 40 minutes late on the three on which that send was 12, 14 and 9 minutes old (EV-0134, EV-0243). The 14 minutes are a campaign push's; the youngest churn-prevention send of that evening was 27 minutes old, so either holds the reminder. |
 | reminder_spacing_step_minutes | 20 | inferred | EV-0134, EV-0243 | How long a held reminder waits before it is checked again. Ours alone, from three evenings of one install: the reminder due at 20:01:35 went out at 20:41:45, 20:21:35 and 20:41:52, and with a step of 20 minutes the distance rule gives those three and the three unheld evenings to within 17 seconds, a fit (EV-0134, EV-0243). No source names a step. A fixed delay of 20 or 40 minutes drawn some other way would fit the three evenings as well. |
+| reactivation_after_days | 13 | inferred | EV-0368, EV-0372, EV-0373, EV-0312, EV-0322, EV-0304, EV-0302, EV-0309, EV-0369 | The day of the one come-back push, on the count that places the stop notice. Two accounts each received ONE push of the type reactivation, in the same words. The web test account's browser received its push with a send-time field of 21:43:48 on 2026-12-26, 12 days 23 hours and one second after the end of the account's one lesson and six days less a second after the Date of its stop mail; the payload names a day offset of 13 (EV-0368, EV-0312). The Android install's was first sent at 03:11:40 on 2026-12-28, 13 days to the second after the app last wrote its copy of the user, at one open without a lesson, and six days and an hour, to within a second, after the first send of its second stop notice; its payload names no day offset (EV-0372, EV-0373, EV-0322, EV-0304). In calendar days each lies on the thirteenth day after the day its account's count runs from in this rule set, the lesson on the web and the write on Android, at the time of day its reminders had. So 13 is the number both give. Both pushes were in hand when the value was set: it fits them and tests neither, and no source gives the number. What the count runs from is a reading, as it is for the notice (contact_moves_stop): on Android a count of thirteen days from the write and one of six days from the notice give the same day, and on the web a count from the lesson, one from the sign-up of the same evening and one from the stop mail do. In the Android install's first pause the thirteenth day of the count from the first write was 2026-12-16; the app was opened on 12-15, and no push of this type was received with a send time in that pause (EV-0302, EV-0309). Whether a second push of the type follows on a later day is not known. The Android install's queue was read at 00:33 on 2026-12-30 and held nothing first sent after the push but one campaign push (EV-0372); on the web the account's browser logged nothing on the evenings of 12-27 and 12-28, with the Mac in a full wake at the push's second, which shows that nothing was received and not that nothing was sent (EV-0369). Q-098 reads the install again. |
 
 ## Stated by the scenario
 
@@ -132,9 +133,19 @@ Some events below are on another channel, named after a plus sign in their Rule 
 |---|---|---|---|---|---|---|---|
 | 20:01 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice, sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0004, EV-0020, EV-0259, EV-0243, EV-0127, EV-0134, EV-0304, EV-0309, EV-0322 | contact_moves_reminder (inferred), stop_after_days (published), contact_moves_stop (inferred), resend_minutes (observed) | R-REMINDER-STOP-NOTICE |
 
-### Days 9 to 30: nothing is sent
+### Days 9 to 13: nothing is sent
 
-State: at_risk_mau from day 9, dormant from day 30.
+State: at_risk_mau from day 9.
+
+### Day 14 (Wed 2026-12-16): at_risk_mau, inactive 14 days, streak 0
+
+| Time | Event | Surface | Decided by | Label | Evidence | Assumes | Rule |
+|---|---|---|---|---|---|---|---|
+| 20:01 | N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds), sent 6 times while the phone has no network, not delivered by the end of the scenario | push | server | inferred | EV-0368, EV-0372, EV-0373, EV-0374, EV-0322, EV-0312, EV-0295, EV-0118, EV-0282 | contact_moves_reminder (inferred), reactivation_after_days (inferred), contact_moves_stop (inferred), resend_minutes (observed) | R-REACTIVATION-PUSH |
+
+### Days 15 to 30: nothing is sent
+
+State: at_risk_mau from day 15, dormant from day 30.
 
 ### Day 31 (Sat 2027-01-02): dormant, inactive 31 days, streak 0
 
@@ -194,3 +205,4 @@ State: dormant from day 38.
 | N-STREAK-SAVER Streak saver | 4 | 1-3 |
 | N-STREAK-FREEZE-USED Streak freeze used | 2 | 2-3 |
 | N-REMINDER-STOP-NOTICE The "we'll stop sending these" notice | 1 | 8 |
+| N-COMEBACK-PUSHES Come-back pushes for a user who is away (five Android kinds) | 1 | 14 |
