@@ -2702,3 +2702,150 @@ evidence:
   artifact: workspace/android/6.106.7-2508/q095-reconnect-20261230/checked-4-expectation.md
   sha256: 9bd15a656c5fcb3c2683487a06d8427fb5c2fecdb8bcfab0c3a24a1b91172d9a
   collected_by: checker
+- id: EV-0382
+  kind: web-runtime
+  title: Web push of type continuous_resurrection, day_offset 21, received 2026-12-30 by trial profiles
+    onb1 and q024b (worker requests only, retry_count 0 and 2)
+  collected: '2026-12-31'
+  source: the project's web watch, workspace/web/q084/rig-20261224, frozen read of 2026-12-31 17:01 EST
+  summary: Two trial web users of the project's watch (no account), each in its own headless Chrome profile,
+    each logged on 2026-12-30 one group of a service worker's requests that no earlier read held (the
+    frozen read of 17:01 EST on 12-31 against that of 14:38 EST on 12-30; the old listing is a prefix
+    of the new on all three profiles, by the chief's tool; the test account's profile q084e added only
+    browser-gone lines). (1) onb1 (the walk of 12-09, French) - the watcher attached to gcm-service-worker.js
+    at 22:03:36.606Z (17:03:36 EST), then OPTIONS (.631) and POST (.635) to excess.duolingo.com and a
+    GET of /images/notifications/duo_spread_owl.png (.635), and three 'response 200' lines that name no
+    request. The POST is a 'notification received' event (event_timestamp 22:03:36Z, client web) with
+    25 attribute names - notification_type continuous_resurrection, notification_subtype product_marketing,
+    day_offset 21, notification_send_time 2026-12-30T22:03:35Z, retry_count 0, streak 0, num_streak_freezes
+    0, streak_earnback_eligible false, is_silent false, is_notification_managed_by_slot false, learning_language
+    fr, direction fr<-en, ui_language en, utc_offset -5, last_known_country_code US, course_subject language,
+    header_image_path_asset whistling, header_image_widget_asset are-you-there, Client web, and user_id,
+    distinct_id, device_id, notification_id, push_template_id and notification_template, masked. No title,
+    body, icon, slot index, campaign, project or scheduled send time is among them. (2) q024b (the walk
+    of 12-09, Spanish) - attached 23:34:41.206Z (18:34:41 EST), OPTIONS .229, POST .232, the same GET
+    .232, three responses 200; the same 28 keys in the same order, the visible values equal but notification_send_time
+    22:34:39Z, retry_count 2, learning_language es, direction es<-en, header assets books and fed-up,
+    event_timestamp 23:34:41Z; masked values not compared. Durations (python datetime, each from its two
+    stamps) - each send field is 21 d 0 h 0 min 1 s after the History visit that began the walk of 12-09
+    (onb1 / at 22:03:34Z, EV-0298; q024b /welcome at 22:34:38Z, EV-0314), the same second of the day as
+    the profiles' practice pushes (onb1 22:03:35Z on 12-14 and 12-15 with day_offset 5 and 6, 16 d and
+    15 d 0 h 0 min 0 s before; q024b 22:34:40Z on 12-15 with day_offset 6, 14 d 23 h 59 min 59 s before;
+    EV-0289, EV-0314); the two send fields are 31 min 4 s apart. onb1's event_timestamp (the worker's
+    clock, the Mac's) is 1 s after its send field (the server's), q024b's 1 h 0 min 2 s after, with retry_count
+    2; on 12-14 onb1's retry_count 1 came 30 min 2.65 s after a send field (EV-0290). onb1's send field
+    is 1 d 4 h 23 min 54 s after that of its notify_promo push of 12-29 (EV-0370). The Mac (pmset, EST)
+    - at 17:03:35 in a full wake begun 49 s before (Wake 17:02:46, on battery; a dark wake on AC from
+    16:46:22 before it), to a Clamshell Sleep at 17:13:06; onb1's watcher attached from 16:47:22 to 17:13:01.961.
+    At q024b's send second 17:34:39 asleep (Sleep 17:29:43 to DarkWake 17:37:10) with no watcher running
+    (17:13:01.961 to 17:51:42.074, 38 min 40 s); at +30 min, 18:04:39, asleep (18:04:07 to 18:04:55) with
+    a watcher attached (17:51:42 to 18:28:30) that recorded nothing through the dark wakes of 17:51:41
+    to 18:28:42; at the event, 18:34:41, in a dark wake on AC begun at 18:28:42 (5 min 59 s before) and
+    lasting to a Wake at 19:58:52, the watcher attached since 18:29:20, the heartbeat writing AC each
+    minute. Chrome's own log holds no pushMessaging or notifications line after 2026-12-27T03:11:33.351Z
+    on any profile (onb1's newest 12-15, q024b's newest 12-15). Limits - no words and no display line
+    exist for either push, so the words, the icon (the GET of the worker's fallback icon makes 'no icon
+    in the payload' a reading, EV-0034, EV-0368) and whether a notification was shown are not known; two
+    trial users whose walks fell on the same evening, one day, one observation, so no rule; neither profile
+    was watched on its thirteenth day (12-22) and no push was logged when the profiles went online at
+    23:05 EST on 12-24 (EV-0355), so whether a trial user gets a reactivation push on day 13 is not shown;
+    that the server resends each push about every 30 min is a reading of three deliveries of three different
+    pushes (against it, onb1's practice push of 12-15 came once with the Mac awake 30 min later, EV-0314);
+    whether earlier copies of q024b's push reached Chrome unseen is not shown; the send time is a payload
+    field on the server's clock at whole seconds, and every other stamp is the Mac's clock; the heartbeat's
+    lid field read open after the clamshell sleep and closed from 18:57:28 with no power-log line, so
+    it does not show the lid.
+  platform: web
+  artifact: workspace/web/q099/q099-artifact-20261231.txt
+  sha256: bade535c76751c1a6af7346f867f366fd5e233f9bcdd8f9474487a5d4b99baec
+  excerpt: "## 1. onb1\n2026-12-30T22:03:36.606Z  attached service_worker https://www.duolingo.com/gcm-service-worker.js\n\
+    2026-12-30T22:03:36.631Z  request by service_worker  OPTIONS excess.duolingo.com/\n2026-12-30T22:03:36.635Z\
+    \  request by service_worker  POST excess.duolingo.com/\n      attributes.notification_type = \"continuous_resurrection\"\
+    \n      attributes.notification_send_time = 2026-12-30T22:03:35Z\n      attributes.notification_subtype\
+    \ = \"product_marketing\"\n      attributes.day_offset = 21\n      attributes.retry_count = 0\n  \
+    \    event_timestamp = 2026-12-30T22:03:36Z\n      event_type = \"notification received\"\n2026-12-30T22:03:36.635Z\
+    \  request by service_worker  GET www.duolingo.com/images/notifications/duo_spread_owl.png\n## 2.\
+    \ q024b\n2026-12-30T23:34:41.206Z  attached service_worker https://www.duolingo.com/gcm-service-worker.js\n\
+    2026-12-30T23:34:41.229Z  request by service_worker  OPTIONS excess.duolingo.com/\n2026-12-30T23:34:41.232Z\
+    \  request by service_worker  POST excess.duolingo.com/\n      attributes.notification_type = \"continuous_resurrection\"\
+    \n      attributes.notification_send_time = 2026-12-30T22:34:39Z\n      attributes.notification_subtype\
+    \ = \"product_marketing\"\n      attributes.day_offset = 21\n      attributes.retry_count = 2\n  \
+    \    event_timestamp = 2026-12-30T23:34:41Z\n      event_type = \"notification received\"\n2026-12-30T23:34:41.232Z\
+    \  request by service_worker  GET www.duolingo.com/images/notifications/duo_spread_owl.png\n"
+  collected_by: checker
+- id: EV-0383
+  kind: web-runtime
+  title: Four worker POSTs of the web watch compared - notify_promo, two continuous_resurrection (subtype
+    product_marketing, day 21), reactivation (day 13)
+  collected: '2026-12-31'
+  source: the project's web watch, workspace/web/q084/rig-20261224, payload listings frozen on 2026-12-31
+  summary: In the web watch rig-20261224 (three headless Chrome profiles - the trial users onb1 and q024b,
+    the test account q084e) the payload listings frozen on 2026-12-31 hold exactly four POSTs by a service
+    worker to excess.duolingo.com, each a 'notification received' event - onb1 2026-12-29T17:40:51.113Z
+    (watcher stamp; event_timestamp 17:40:51Z), notification_type notify_promo, notification_subtype null,
+    retry_count 0, notification_send_time 17:39:41Z, scheduled_send_time 2026-12-29T14:00:00Z, campaign_id
+    5185, project_id 341, no day_offset (EV-0370); onb1 2026-12-30T22:03:36.635Z and q024b 23:34:41.232Z,
+    continuous_resurrection, subtype product_marketing, day_offset 21, retry_count 0 and 2, send fields
+    22:03:35Z and 22:34:39Z (EV-0382); q084e 2026-12-27T02:43:51.115Z, reactivation, no subtype key, day_offset
+    13, retry_count 0, send field 02:43:48Z (EV-0368). By the comparison file's name table the two continuous_resurrection
+    events (28 keys each, counting client.client_id, event_timestamp and event_type) and the reactivation
+    event (27) differ in one name only, attributes.notification_subtype; all three hold streak 0, num_streak_freezes
+    0 and is_notification_managed_by_slot false, and a masked user_id. The notify_promo event (21 keys)
+    holds campaign_id, campaign_name, project_id, project_name, sample_id, sample_name, scheduled_send_time
+    and a lower-case attributes.client beside attributes.Client, and lacks day_offset, streak, num_streak_freezes,
+    is_notification_managed_by_slot, user_id, push_template_id, notification_template, utc_offset, learning_language,
+    direction, course_subject, last_known_country_code, streak_earnback_eligible and the two header-image
+    assets. None of the four holds a slot_index. Checked by anchored searches of the listings for each
+    value line, never by a bare field name. Limits - four events of four pushes on three profiles; the
+    worker's POST carries the payload's track fields only, so titles, bodies, icons and any payload key
+    outside the track are not shown; what a subtype (product_marketing, or null) means to the sender is
+    not shown; send times are payload fields on the server's clock, watcher stamps the Mac's.
+  platform: web
+  artifact: workspace/web/q099/posts-compare-20261231.txt
+  sha256: 3c76fb8b2aefdf27fa0f25ad0894c4ad54965e7aeb2d02978d66f038b5f8bc41
+  collected_by: checker
+- id: EV-0384
+  kind: web-runtime
+  title: Written before the dates on 2026-12-31 (watch.log 17:08:41 EST) - expectation E21, day-21 branches
+    W1-W5 (01-03), A1-A5 (01-05), B1-B3 (01-15), corrected
+  collected: '2026-12-31'
+  source: the project's web watch log workspace/web/q084/watch.log, lines of 2026-12-31, frozen
+  summary: Three lines of the project's web watch log, stamped 17:08:21, 17:08:41 and 17:09:11 EST on
+    2026-12-31 (the log's own stamps; the frozen file is byte-identical to section 9 of EV-0382's artifact).
+    Line of 17:08:21 - step 0 of the session, the frozen read of 17:01 and the two continuous_resurrection
+    events of 12-30 (EV-0382). Line of 17:08:41 - expectation E21, which leans on (i) the two trial web
+    users' pushes of type continuous_resurrection, day_offset 21, on 12-30, each send field 21 d 0 h 0
+    min 1 s after the History visit that began its walk of 12-09, (ii) the web test account's reactivation
+    push with day_offset 13 and send field 2026-12-27T02:43:48Z (EV-0368), (iii) the Android yes install's
+    reactivation push first sent at 03:11:40 EST on 12-28 by Firebase's time, with no day offset (EV-0372,
+    EV-0373), (iv) the web deliveries with retry_count 1 at about 30 min (EV-0290) and 2 at 1 h 0 min
+    2 s; and it states that one count giving a rung on day 13 and one on day 21 for every kind of user
+    on both platforms is a reading, not shown. Branches, with dates recomputed with python datetime (EST,
+    UTC-5) - W, the web test account, day 21 = 2026-12-27T02:43:48Z plus 8 days = send field 2027-01-04T02:43:48Z,
+    21:43:48 EST on Sunday 2027-01-03; W1 a continuous_resurrection event with day_offset 21 and a send
+    field of 02:43:46Z to 02:43:50Z, recorded at that second, or at about 22:13:48 with retry_count 1,
+    or at about 22:43:48 with retry_count 2; W2 another type in that slot; W3 continuous_resurrection
+    at another day offset or time; W4 nothing recorded while the Mac is awake or in a dark wake and the
+    watcher attached 21:43 to 22:45 EST, which speaks against an account getting the day-21 push on the
+    web and cannot part 'not sent' from an untargeted subscription; W5 nothing with the Mac asleep or
+    no watcher, which says nothing. A, the Android yes install, day 21 = 03:11:40 EST on 12-28 plus 8
+    days = 03:11:40 EST on Tuesday 2027-01-05; A1 continuous_resurrection with a first google.sent_time
+    of 03:11:38 to 03:11:42, up to six copies at about +5, +16, +17, +32 and +80 min, 28-day lifetime;
+    A2 another come-back kind in that slot; A3 a come-back push on another day of the count; A4 no push
+    with words first sent on 01-05; A5 a deleted-messages signal or an emptied queue, which says nothing.
+    B, the third walk's install (permission denied), day 21 = 15:15:08 EST on 12-25 (the lesson's XP event,
+    EV-0363) plus 21 days = Friday 2027-01-15, its read after 17:00 EST that day; B1 continuous_resurrection
+    first sent on 01-15 between 13:00 and 15:20 EST; B2 another kind or day; B3 none on 01-15. Not predicted
+    - what the two trial profiles are sent after day 21, and campaign pushes of type notify_promo. Line
+    of 17:09:11, 30 s later and still before every named date - a correction to (i) - the send fields
+    do not share one second of the day (onb1 22:03:35Z on 12-14, 12-15 and 12-30; q024b 22:34:40Z on 12-15
+    and 22:34:39Z on 12-30). E21's stamp lies 3 d 4 h 35 min 7 s before W's second. Checked by a second
+    reader - (i) names practice pushes of 12-14 and 12-15 for both users, but only q024b's of 12-15 is
+    recorded (EV-0314); the step-0 line's 'asleep in between' is not borne out by the power log of 12-30,
+    which has full wakes on AC from 19:58:52. Limits - an expectation is no observation; it is dated only
+    by the log's own stamps and by the artifact's hash at this registration; nothing it names has been
+    read; A's anchor and its copy pattern rest on EV-0372, not re-read here.
+  platform: web
+  artifact: workspace/web/q099/watch-log-lines-20261231.txt
+  sha256: 3faeca3d37861256663dcc478c648ca2f79eb5575d46d5ff4b0fc6e893b8f684
+  collected_by: checker

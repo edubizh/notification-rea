@@ -1,0 +1,94 @@
+# What the two trial web users are on record with, by push (Q-099; added on 2026-12-31).
+#
+# Two users without an account, each in its own Chrome profile of the project's web watch: the
+# trial user of 2026-11-30, who was walked a second time on 2026-12-09 and learns French, and
+# the trial user of 2026-12-09, who learns Spanish (EV-0298, EV-0314). Each push stands with the
+# send time its payload or its worker's event names, which is a field on the sender's clock, in
+# UTC, and with the day offset the same fields name, where they name one. `walk_began` is the
+# browser-history visit that began the profile's last recorded walk, on the Mac's clock: the load
+# of `/` for the first profile (EV-0298), the visit of `/welcome` for the second, whose first
+# visit of the site was 54 seconds before it (EV-0314). `received` lists each delivery on
+# record, with its retry count and the stamp of Chrome's log line or of the worker's event.
+#
+# This is data and no scenario. No scenario follows a trial web user, and the rules for pushes
+# are not scoped to a platform (`LEFT_OUT` in `src/nrea/sim/lifecycle.py`), so the rule set says
+# nothing about these two users. tests/test_sim_trial_pushes.py holds three things: that the
+# file lists these six pushes; that every day offset is the count of whole days from
+# `walk_began` to the send field, which lies one or two seconds later in the day, so that the
+# field counts from that visit is our reading of the seven stamps below, two visits and five
+# send fields [inferred from EV-0289, EV-0298, EV-0314, EV-0382]; and that the rule set has no
+# push for a twenty-first day.
+#
+# The list is no record of every day. No watch ran from 23:20:45 EST on 2026-12-16 to 23:05:21
+# EST on 2026-12-24 (EV-0315, EV-0355), so the days 8 to 14 of both users, their thirteenth
+# among them, had no watch at all; from 12-24 on a silence shows that nothing was received while a
+# watcher was attached, and not that nothing was sent (EV-0355, EV-0369). The second profile's
+# pushes before 12-15 were not recorded (EV-0314).
+profiles:
+- id: onb1
+  course: fr
+  walk_began: '2026-12-09T22:03:34Z'
+  pushes:
+  # One push received twice, half an hour apart, the second time with a retry count of 1.
+  - type: practice
+    day_offset: 5
+    sent: '2026-12-14T22:03:35Z'
+    received:
+    - {at: '2026-12-14T22:03:36.961Z', retry_count: 0}
+    - {at: '2026-12-14T22:33:37.651Z', retry_count: 1}
+    evidence: [EV-0289, EV-0290]
+  - type: practice
+    day_offset: 6
+    sent: '2026-12-15T22:03:35Z'
+    received:
+    - {at: '2026-12-15T22:03:37.107Z', retry_count: 0}
+    evidence: [EV-0314]
+  # A push of a New Year campaign, seen through the worker's event alone. The fields that the
+  # entry lists hold a campaign, a project and a scheduled time, and no day offset.
+  - type: notify_promo
+    sent: '2026-12-29T17:39:41Z'
+    received:
+    - {at: '2026-12-29T17:40:51Z', retry_count: 0}
+    evidence: [EV-0370]
+  # The come-back push of this file's question, seen through the worker's event alone: no words
+  # are on record. Its subtype field reads product_marketing.
+  - type: continuous_resurrection
+    day_offset: 21
+    sent: '2026-12-30T22:03:35Z'
+    received:
+    - {at: '2026-12-30T22:03:36Z', retry_count: 0}
+    evidence: [EV-0382]
+- id: q024b
+  course: es
+  walk_began: '2026-12-09T22:34:38Z'
+  pushes:
+  - type: practice
+    day_offset: 6
+    sent: '2026-12-15T22:34:40Z'
+    received:
+    - {at: '2026-12-15T22:34:42.419Z', retry_count: 0}
+    evidence: [EV-0314]
+  # Received once, an hour and two seconds after its send field, with a retry count of 2. At
+  # the send field's second the Mac was asleep, and it was in a dark wake at the receipt.
+  - type: continuous_resurrection
+    day_offset: 21
+    sent: '2026-12-30T22:34:39Z'
+    received:
+    - {at: '2026-12-30T23:34:41Z', retry_count: 2}
+    evidence: [EV-0382]
+# What the rule set does not have. A user who stays away gets its one come-back push on the
+# thirteenth day (R-REACTIVATION-PUSH, inferred) and no push after it. These two pushes are of
+# another kind and lie on the twenty-first day of the count their own field names.
+no_rule:
+  type: continuous_resurrection
+  day_offset: 21
+  why: >-
+    Two pushes to two trial users on the web, on one day. No trial user was watched on its
+    thirteenth day, and no account of ours has reached its twenty-first, so that one count gives
+    every user a push on the thirteenth day and another on the twenty-first is one of at least
+    two readings; that trial users and accounts are sent different kinds fits the four come-back
+    pushes on record as well [inferred from EV-0368, EV-0372, EV-0382]. What each reading expects
+    was written into the watch log at 17:08:41 EST on 2026-12-31, before the days that can test
+    it: the web test account's twenty-first day is 2027-01-03, the Android install's 2027-01-05,
+    and Q-098 reads the install (EV-0382). A rule is built, or not, after that read.
+  evidence: [EV-0368, EV-0372, EV-0382]
