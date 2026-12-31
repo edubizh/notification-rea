@@ -90,8 +90,12 @@ notifications:
     walk began with a load of the site at 22:03:34 UTC on 2026-12-09, five days and one second
     before the send, in whole seconds on two clocks, so a match within about two seconds (EV-0298,
     EV-0233, EV-0234; corrected on 2026-12-15, Q-084: this gave the walk as 22:08 to 22:23 UTC,
-    the span of its capture, and the send as 4 days 23 hours and 40 to 56 minutes after it); what
-    day_offset counts is not shown (EV-0289). The payload's notification_send_time
+    the span of its capture, and the send as 4 days 23 hours and 40 to 56 minutes after it);
+    that day_offset counts whole days from a visit of a trial profile's walk of 2026-12-09, its
+    load of / or of /welcome, is our reading of seven stamps, two visits and five send fields with day offsets 5, 6,
+    6, 21 and 21, each send field that many days and one or two seconds after its profile's
+    visit (changed on 2026-12-31, Q-099: this said what day_offset counts is not shown;
+    EV-0289, EV-0298, EV-0314, EV-0382; inferred). The payload's notification_send_time
     is 17:03:35 in the user's zone (EV-0289). On 2026-11-30, 14 days before, the object of a trial
     user made that day held a reminder time of 17:00 for its Spanish course, with smart scheduling
     on (EV-0047); the entry names no browser profile, so that it was this user's is not shown by
@@ -118,7 +122,11 @@ notifications:
     and 24 hours published (EV-0042, EV-0004), 24 hours and 2 seconds on our one Android install
     (EV-0127), and 23 hours on our one web account (EV-0295). Its track has day_offset 1,
     slot_index 1, is_notification_managed_by_slot true, streak 1, num_streak_freezes 2, both
-    _extra flags false and retry_count 0; what day_offset and a slot count is not shown (EV-0295).
+    _extra flags false and retry_count 0; what a slot counts is not shown, nor what day_offset
+    counts for this account; for the trial users' pushes it is read as whole days from a visit
+    of the profile's walk of 2026-12-09, above (changed on 2026-12-31, Q-099: this said
+    what day_offset and a slot count is not shown; EV-0295; the reading: EV-0289, EV-0298,
+    EV-0314, EV-0382, inferred).
     No second delivery and no other push reached any of the three watched browsers in the 1 hour
     47 minutes after it, with the Mac fully awake from 21:07:34 EST to the stop at 23:31; why the
     trial user's push had a second delivery and this one not is not shown (EV-0297, EV-0290). No
@@ -174,7 +182,7 @@ notifications:
   - "Ready to practice? / Dive into your Spanish lesson now! (Android push received by our install, flagged churn prevention, with the button Remind me later, 2026-12-03; EV-0126)"
   - "READY? / It's Spanish time! · Brain break time 💡 / Take a moment to refresh with Spanish! (the two practice pushes sent to our install on the second day without a lesson, 2026-12-04; EV-0134)"
   - "I miss you! / Think you have a few minutes for Spanish? (both practice pushes of the third day, 2026-12-05; EV-0134)"
-  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser on 2026-12-14, sent five days and one second after its last recorded walk began, in whole seconds on two clocks; corrected on 2026-12-15, Q-084: this gave about five days, 4 days 23 hours and 40 to 56 minutes, from the walk as 22:08 to 22:23 UTC, the span of its capture; what day_offset counts is not shown; EV-0289, EV-0298)"
+  - "Lily / Ahem.  Aren’t you supposed to do your Duolingo every day? (web push received by a trial user's browser on 2026-12-14, sent five days and one second after its last recorded walk began, in whole seconds on two clocks; corrected on 2026-12-15, Q-084: this gave about five days, 4 days 23 hours and 40 to 56 minutes, from the walk as 22:08 to 22:23 UTC, the span of its capture; that day_offset counts whole days from a visit of a trial profile's walk of 2026-12-09, for this user the visit that began it, is our reading of this push and four later ones of the two trial users, with day offsets 6, 6, 21 and 21, inferred (changed on 2026-12-31, Q-099: this said what day_offset counts is not shown); EV-0289, EV-0298, EV-0314, EV-0382)"
   - "Your daily nudge / Time for Spanish (web push received by the test account's browser on 2026-12-14, the first reminder after its one lesson; EV-0295)"
   - "Your Spanish lesson is waiting ⏰ (email subject; in the text START A LESSON, Come back and keep learning, Each lesson improves your Spanish! and a strip of seven days; received by the test account's inbox on 2026-12-14, dated with its web push; EV-0296)"
   - "🥹 I’m not that upset! It’s allergies… (email subject; in it Practice your Spanish! and When you skip your lesson, I spiral.; received by the project's one web test account's inbox, dated 21:28:50 EST on 2026-12-15, the second day after its lesson; EV-0312)"
@@ -195,8 +203,8 @@ notifications:
   - 'Copy test won by the most personalized version, the "Hi, it''s Duo" message, against funny, imperative, example-word and quiz versions (2017 or earlier): DAU +5%'
   psych_levers: [habit_cue_timing, personalization, novelty_rotation]
   confidence: observed
-  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314, EV-0319, EV-0321, EV-0322, EV-0259, EV-0302, EV-0326, EV-0351, EV-0282, EV-0357, EV-0224, EV-0334, EV-0337, EV-0363, EV-0372, EV-0378]
-  questions: [Q-050, Q-054, Q-059, Q-084, Q-086, Q-088, Q-089, Q-097]
+  evidence: [EV-0003, EV-0004, EV-0006, EV-0020, EV-0022, EV-0001, EV-0026, EV-0042, EV-0043, EV-0047, EV-0048, EV-0049, EV-0050, EV-0052, EV-0053, EV-0054, EV-0055, EV-0069, EV-0073, EV-0078, EV-0080, EV-0123, EV-0124, EV-0126, EV-0127, EV-0129, EV-0132, EV-0134, EV-0135, EV-0148, EV-0155, EV-0156, EV-0226, EV-0239, EV-0243, EV-0244, EV-0245, EV-0252, EV-0266, EV-0174, EV-0233, EV-0234, EV-0287, EV-0289, EV-0290, EV-0294, EV-0295, EV-0296, EV-0297, EV-0298, EV-0304, EV-0309, EV-0312, EV-0313, EV-0314, EV-0319, EV-0321, EV-0322, EV-0259, EV-0302, EV-0326, EV-0351, EV-0282, EV-0357, EV-0224, EV-0334, EV-0337, EV-0363, EV-0372, EV-0378, EV-0382]
+  questions: [Q-050, Q-054, Q-059, Q-084, Q-086, Q-088, Q-089, Q-097, Q-099]
   notes: >-
     In 2020 the copy was chosen by a bandit (Recovering Difference Softmax, EV-0003) from the templates
     the notification service marks eligible. Delivery is server_push because that paper describes a
@@ -1016,7 +1024,12 @@ notifications:
     wake at 17:34:40, the other trial user's. That does not show that nothing was sent: whether
     Duolingo's server still holds the three subscriptions was not read, and a push with a short
     lifetime sent while the Mac slept would have expired unseen (EV-0355, EV-0314; added on
-    2026-12-25, Q-086). The test account's browser, kept online by the watch from 12-24, with no
+    2026-12-25, Q-086). On 2026-12-30 one push, that of the trial user of 12-09, whose send field fell
+    in a sleep of the Mac with no watcher running, was recorded once by the watch, with a retry
+    count of 2, 1 hour 0 minutes 2 seconds after its send field, on two clocks; earlier copies
+    that reached Chrome unseen are not excluded; it was received, and its worker ran, while
+    the power log shows a dark wake on AC power and no full wake, one case; that it was a third
+    send is read from the field's name (added on 2026-12-31, Q-099; EV-0382). The test account's browser, kept online by the watch from 12-24, with no
     lesson since the account's one lesson, logged one push in that watch, received at 21:43:51 EST
     on 2026-12-26: type reactivation, title "Duo", body "I know you’re busy but pleaseeeeeee
     practice Spanish 🙏", a send-time field 12 days, 23 hours and 1 second after the lesson's
@@ -1026,10 +1039,18 @@ notifications:
     notify_promo at 12:40:51 EST on 2026-12-29, of a campaign of the project "New Years
     Resolution 2027 - Push and Emails"; Chrome's own log holds no event of it, so whether a
     notification was shown there, and with what words, is not shown (N-CAMPAIGN-PUSH; added on
-    2026-12-30, Q-097; EV-0370). Which types beyond practice, reactivation and notify_promo are
+    2026-12-30, Q-097; EV-0370). On 2026-12-30 the worker of each of the two trial web profiles
+    reported one push of the type continuous_resurrection, with the subtype product_marketing
+    and a day_offset of 21 among its tracking fields; Chrome's own log holds neither: it holds
+    no line of a push on any profile after 22:11 EST on 2026-12-26, and for these two profiles
+    none after 12-15, and that it was no longer recording is one reading of that; the words,
+    and whether a notification was shown, are not known (N-COMEBACK-PUSHES; added on
+    2026-12-31, Q-099; EV-0382, EV-0369). Which types beyond practice, reactivation, notify_promo and
+    continuous_resurrection are
     sent this way, and to whom, is not known; Q-084 and Q-086, both answered, did not settle it
     (corrected on 2026-12-25 at the P8 gate: this named the two as if they were open; changed on
-    2026-12-30, Q-097: this asked which types beside practice).
+    2026-12-30, Q-097: this asked which types beside practice; changed on 2026-12-31, Q-099:
+    this named three).
   timing: >-
     When the server sends it; the payload's track object names a send time
     (notification_send_time). Of the pushes received: the one web test account's first had a send
@@ -1037,7 +1058,10 @@ notifications:
     and the trial user of 11-30 received a second with a send time exactly 24 hours after the first
     one's (EV-0314). The test account's reactivation push had a send-time field 12 days, 23
     hours and 1 second after the lesson's end and 1 second short of 6 days after the date of its
-    stop mail (EV-0368, EV-0312); when other types are sent is not known (changed on 2026-12-30,
+    stop mail (EV-0368, EV-0312). The two continuous_resurrection pushes received on 2026-12-30
+    had send fields that each lie 21 days and 1 second after a History visit of its trial
+    profile's walk of 2026-12-09 (added on 2026-12-31, Q-099; EV-0382); when other types
+    are sent is not known (changed on 2026-12-30,
     Q-097: this named the practice pushes alone).
   conditions:
   - The browser has granted the Notification permission.
@@ -1061,8 +1085,8 @@ notifications:
     reminder, on for the one new trial user read (EV-0047); what it does for web push is not known.
   psych_levers: [fatigue_management]
   confidence: confirmed
-  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297, EV-0314, EV-0315, EV-0316, EV-0355, EV-0368, EV-0369, EV-0370, EV-0312, EV-0372]
-  questions: [Q-084, Q-086]
+  evidence: [EV-0034, EV-0035, EV-0047, EV-0272, EV-0277, EV-0273, EV-0276, EV-0287, EV-0289, EV-0290, EV-0291, EV-0295, EV-0297, EV-0314, EV-0315, EV-0316, EV-0355, EV-0368, EV-0369, EV-0370, EV-0312, EV-0372, EV-0382]
+  questions: [Q-084, Q-086, Q-099]
   notes: >-
     Every notification is created with one tag and with renotify on. In a browser that implements
     both, a new push replaces the previous one and alerts again; that consequence is inferred, and
@@ -1912,7 +1936,12 @@ notifications:
     while the two reactivation pushes received went to accounts still away, with no lesson for
     26 days on Android, where nothing had been opened for 13 days, and for 12 days and 23 hours
     on the web (changed on 2026-12-30, Q-097: this said it was not known for all five)
-    [observed: EV-0372, EV-0368]; the stages listed
+    [observed: EV-0372, EV-0368]. The two continuous_resurrection pushes received went to
+    the two trial web users with a day offset of 21, each send field 21 days and 1 second
+    after a History visit of its profile's walk of 2026-12-09; whether either user's browser
+    loaded a page of the site after that walk is not on record past 2026-12-14, so this kind
+    stays among the four (added on 2026-12-31, Q-099) [observed: EV-0382; the walks: EV-0298,
+    EV-0314]. The stages listed
     here are read from the names [inferred from EV-0019, EV-0069].
   timing: >-
     For reactivation, one push on each of two accounts (changed on 2026-12-30, Q-089 and Q-096:
@@ -1926,14 +1955,27 @@ notifications:
     reminder's second of the day) [observed: EV-0368, EV-0295], with a day offset of 13 among its tracking fields, 1
     second short of 6 days after the date of its stop mail [observed: EV-0368]. That the server
     counts thirteen days from the last contact is our reading of those two pushes, a fit made
-    after both were in hand that tests neither [inferred from EV-0368, EV-0372]. Not known for
-    the other four kinds, and for what follows the thirteenth day, such as whether a second push
-    of the type comes on a later day (Q-098): when the server sends them is not in the build,
-    and none of the four was among the 223 deliveries of the seven earlier reads of the Android
-    install (EV-0352), nor among the seven of its read of 2026-12-30 (EV-0372), nor among the 37
+    after both were in hand that tests neither [inferred from EV-0368, EV-0372]. For
+    continuous_resurrection, one push was received by each of the two trial web users on
+    2026-12-30, whose walks fell on the same evening, seen through its worker's requests only,
+    with a day offset of 21; each send field lies 21 days and 1 second after a History visit of
+    its profile's walk of 2026-12-09, the load of / for the trial user of 11-30 and of /welcome
+    for the trial user of 12-09, and no watch ran on 2026-12-22, thirteen days after those
+    walks (added on 2026-12-31, Q-099) [observed: EV-0382]. That one count of days gives every
+    user a come-back push on the thirteenth day and another on the twenty-first is one of at
+    least three readings, not shown, since neither the web test account nor the Android install
+    has reached its twenty-first day and no web trial user was watched on its thirteenth (added
+    on 2026-12-31, Q-099) [inferred from EV-0368, EV-0372, EV-0382]. Not known for
+    the other three kinds (changed on 2026-12-31, Q-099: this said the other four), and for what
+    follows the thirteenth day for a user who received the reactivation push, or the
+    twenty-first for one who received continuous_resurrection, such as whether a second push
+    of the type comes on a later day (Q-098, Q-099): when the server sends them is not in the
+    build, and on Android none of the four kinds beside reactivation, continuous_resurrection
+    among them, was among the 223 deliveries of the seven earlier reads of the Android
+    install (changed on 2026-12-31, Q-099: this said none of the four) (EV-0352), nor among the seven of its read of 2026-12-30 (EV-0372), nor among the 37
     deliveries of the third sign-up walk's install, of 2026-12-25 (EV-0363, EV-0365, EV-0378).
   conditions:
-  - "Not known: whether these kinds go to users who are still away or to users who have just returned; the stages listed are read from the names [inferred from EV-0019, EV-0069]. For reactivation, the two pushes received went to accounts still away (changed on 2026-12-30, Q-097: this said it was not known for any kind) [observed: EV-0372, EV-0368]."
+  - "Not known: whether these kinds go to users who are still away or to users who have just returned; the stages listed are read from the names [inferred from EV-0019, EV-0069]. For reactivation, the two pushes received went to accounts still away (changed on 2026-12-30, Q-097: this said it was not known for any kind) [observed: EV-0372, EV-0368]. For continuous_resurrection, the two pushes received went to the two trial web users with a day offset of 21, each send field 21 days and 1 second after a History visit of its profile's walk of 2026-12-09 (added on 2026-12-31, Q-099) [observed: EV-0382; the walks: EV-0298, EV-0314]."
   suppression:
   - "By the code all five are dropped while the app is in the foreground, and continuous_resurrection returns when notifications are off [confirmed: EV-0237]."
   android_channel: >-
@@ -1944,16 +1986,21 @@ notifications:
     once on General too, for its six deliveries, and posted again by the phone's own one-hour
     follow-up, offline, at 02:15:28 with its words unchanged [observed: EV-0374, EV-0377].
   copy_examples:
-  - "reactivation, on Android and on the web, the same words on both: \"Duo\", \"I know you’re busy but pleaseeeeeee practice Spanish 🙏\" [observed: EV-0372, EV-0368]. The words come in the payload; no install of ours received one of the other four kinds [observed: EV-0352, EV-0372, EV-0363, EV-0365, EV-0378]."
+  - "reactivation, on Android and on the web, the same words on both: \"Duo\", \"I know you’re busy but pleaseeeeeee practice Spanish 🙏\" [observed: EV-0372, EV-0368]. The words come in the payload; no Android install of ours received one of the other four kinds [observed: EV-0352, EV-0372, EV-0363, EV-0365, EV-0378], and on the web each of the two trial users received one push of the type continuous_resurrection whose words were not seen: its worker's event holds no title or body, and Chrome's log holds no line of it (added on 2026-12-31, Q-099, as was the word Android) [observed: EV-0382]."
   user_controls: 'Not known: no setting or switch for these kinds was read.'
   psych_levers: [fresh_start, variable_reward, persona_humor_guilt]
   confidence: confirmed
-  evidence: [EV-0019, EV-0069, EV-0155, EV-0156, EV-0199, EV-0226, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0351, EV-0352, EV-0358, EV-0368, EV-0372, EV-0373, EV-0374, EV-0377, EV-0363, EV-0365, EV-0378, EV-0295]
-  questions: [Q-051, Q-091, Q-089, Q-096, Q-098, Q-097]
+  evidence: [EV-0019, EV-0069, EV-0155, EV-0156, EV-0199, EV-0226, EV-0237, EV-0253, EV-0348, EV-0349, EV-0350, EV-0351, EV-0352, EV-0358, EV-0368, EV-0372, EV-0373, EV-0374, EV-0377, EV-0363, EV-0365, EV-0378, EV-0295, EV-0382, EV-0298, EV-0314]
+  questions: [Q-051, Q-091, Q-089, Q-096, Q-098, Q-097, Q-099]
   notes: >-
     The label confirmed covers what the code holds, the five kinds, their handling and their
-    channels; that the server sends them, and when, is our reading [inferred from EV-0348,
-    EV-0349, EV-0350], and none was among the 223 deliveries of the seven reads of our one
+    channels; that the server sends them, and when, is our reading for the three kinds not
+    received [inferred from EV-0348, EV-0349, EV-0350]; two pushes each of reactivation and
+    continuous_resurrection have been received [observed: EV-0368, EV-0372, EV-0382], and when
+    the server sends those two kinds is a reading of their send times, a payload field on the
+    web and Firebase's send time on Android (timing) (changed on 2026-12-31, Q-099: this called
+    it our reading for all five) [inferred from EV-0368, EV-0372, EV-0382]; and none of the five was among
+    the 223 deliveries of the seven reads of our one
     install in the 23 days after its one lesson, six types in all, most of them practice pushes
     (179 of 223), with streak savers, two stop notices, silent re-posts, silent tracking pushes
     and two year-in-review pushes [observed: EV-0352]; a message with a short lifetime can have

@@ -405,12 +405,17 @@ rules:
     in hand when the rule was written, so each match is a fit and not a test, and the rule is
     labelled inferred: one push for each of two accounts, and what the count runs from is a
     reading (the value's note names the others that give the same day). The catalog files the
-    push under its come-back entry, whose four other kinds were not received. The rule is for a
+    push under its come-back entry. Of that entry's four other kinds one, continuous_resurrection,
+    was received on 2026-12-30 by two trial web users, with a day offset of 21, and no rule
+    sends it (EV-0382; findings/sim/observed/web-trial-pushes.yaml); the other three were not
+    received (changed on 2026-12-31, Q-099; this said that the four other kinds were not
+    received). The rule is for a
     user with smart scheduling on, the state both accounts started in (EV-0118, EV-0282); no
     account with a fixed reminder time has reached its thirteenth day, so no rule is built for
     that path, and a profile with the switch off gets nothing after its stop notice. Not
     modeled: a second push of the type on a later day, which was not seen and is not excluded
-    (Q-098); the copy the phone posts from the follow-up it sets for an hour after the push
+    (Q-098); the push of the type continuous_resurrection that two trial web users received
+    with a day offset of 21 (EV-0382, Q-099); the copy the phone posts from the follow-up it sets for an hour after the push
     arrives, which one install posted offline, 1 hour and 42 minutes after the arrival
     (EV-0374, EV-0377); and what the type's own name says, since in Duolingo's growth model a reactivated
     user is one who has already come back (EV-0019).

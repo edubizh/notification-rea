@@ -9,8 +9,8 @@ names. No scenario follows a trial web user, and the rule set has no rule for a 
 day, so the file is data and the tests hold three things:
 
 * the file lists those six pushes and no other;
-* every day offset a payload names is the count of whole days from the browser-history visit
-  that began the profile's last walk to the push's send field, which lies one or two seconds
+* every day offset a payload names is the count of whole days from one browser-history visit
+  of the profile's walk of 2026-12-09 to the push's send field, which lies one or two seconds
   later in the day: that the field counts from that visit is our reading of seven stamps;
 * the rule set gives a user who stays away one come-back push, on the thirteenth day, and
   nothing of that entry on the twenty-first: a disagreement with these two pushes that the file
@@ -63,10 +63,10 @@ def test_the_file_holds_the_six_pushes_the_two_profiles_are_on_record_with() -> 
     assert cited == {"EV-0289", "EV-0290", "EV-0314", "EV-0370", "EV-0382"}
 
 
-def test_each_day_offset_counts_whole_days_from_the_visit_that_began_the_walk() -> None:
+def test_each_day_offset_counts_whole_days_from_one_visit_of_the_walk() -> None:
     counted = 0
     for profile in PROFILES.values():
-        began = stamp(profile["walk_began"])
+        began = stamp(profile["visit"])
         for push in profile["pushes"]:
             if push.get("day_offset") is None:
                 continue
@@ -77,11 +77,11 @@ def test_each_day_offset_counts_whole_days_from_the_visit_that_began_the_walk() 
     assert counted == 5
 
 
-def test_the_two_come_back_pushes_lie_21_days_and_a_second_after_each_walk_began() -> None:
+def test_the_two_come_back_pushes_lie_21_days_and_a_second_after_that_visit() -> None:
     received_after = {}
     for name, profile in PROFILES.items():
         [push] = [p for p in profile["pushes"] if p["type"] == KIND]
-        assert stamp(push["sent"]) - stamp(profile["walk_began"]) == timedelta(days=21, seconds=1)
+        assert stamp(push["sent"]) - stamp(profile["visit"]) == timedelta(days=21, seconds=1)
         assert push["evidence"] == ["EV-0382"]
         [delivery] = push["received"]
         received_after[name] = (

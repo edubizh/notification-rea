@@ -3959,7 +3959,9 @@ questions:
     second round's corrections were read by no checker. NOT KNOWN: what follows the thirteenth
     day beyond 1 day and 21 hours, the other four come-back kinds, how long the pause in
     practice pushes lasts for a user who does nothing, and what a fixed-time user whose
-    notifications are on is sent (Q-098 reads both installs once more).
+    notifications are on is sent (Q-098 reads both installs once more). Added on 2026-12-31,
+    Q-099: one of those four kinds, continuous_resurrection, has since been received, by two
+    trial web users on 2026-12-30, with a day offset of 21 (EV-0382).
   confidence: inferred
   evidence:
   - EV-0368
@@ -3974,6 +3976,7 @@ questions:
   - EV-0375
   - EV-0380
   - EV-0337
+  - EV-0382
 - id: Q-098
   question: >-
     What does Duolingo's server send to the yes install (duo-root) after the thirteenth day of its
@@ -3990,7 +3993,11 @@ questions:
     thirtieth day is whole, and by 2027-01-26: every message so far had a lifetime of 28 days, so
     one first sent on 12-30 is gone after 01-27 (EV-0373). Write the expectation first, each
     branch whole: (a) a second reactivation push on a later day of the count, and which day; (b)
-    a push of another come-back kind (resurrection and the like); (c) only campaign pushes; (d)
+    a push of another come-back kind (resurrection and the like; added on 2026-12-31, Q-099: the
+    kind to look for first is continuous_resurrection, which two trial web users received on
+    2026-12-30 with a day offset of 21, EV-0382; if one count of days holds for this install it
+    is a push first sent at 03:11:40 EST on 2027-01-05, and the expectation E21, written on
+    2026-12-31, names what each outcome would show, EV-0384); (c) only campaign pushes; (d)
     nothing with words after 12-28. ONE read. At its end, in the same boot and with its own
     branches written first: the one tap on a notification with the network on that Q-089's text
     left for this install (the report's unknowns row 17). After it, and never with duo-root up, one
@@ -3998,9 +4005,13 @@ questions:
     streak savers from 12-27 to 12-29 (Q-095), the seventh day after its lesson is 2027-01-01 and
     the thirteenth 01-07, so its queue can show on a second Android install whether the stop notice
     and the come-back push follow the same count, and whether they go to an install whose phone
-    reports notifications off. The same kickoff freezes one read of the
+    reports notifications off (added on 2026-12-31, Q-099: its twenty-first day, counted from its
+    lesson's XP event at 15:15:08 EST on 12-25, is Friday 2027-01-15, so its read comes after
+    17:00 EST on that day or it cannot hold that day, EV-0384). The same kickoff freezes one read of the
     web watch, if it still runs, for the web test account's later evenings (its twentieth day is
-    2027-01-02 at about 21:43:51 EST). It blocks nothing and gets no command of its own: it is a
+    2027-01-02 at about 21:43:51 EST; added on 2026-12-31, Q-099: its twenty-first, the day
+    offset at which the trial profiles' push came, is 2027-01-03, with a send field expected at
+    21:43:48 EST, EV-0384). It blocks nothing and gets no command of its own: it is a
     step 0 item of a kickoff in that window, on AC power, and if no session falls in the window it
     is parked as an unknown.
   phase: P5
@@ -4028,6 +4039,76 @@ questions:
   phase: P5
   deliverable: findings/longitudinal/README.md
   priority: should
-  status: in_progress
+  status: answered
   budget_slices: 1
   spent_slices: 1
+  answer: >-
+    Two pushes of the type continuous_resurrection, one to each of the two trial web users, on
+    2026-12-30: the second come-back kind on record, after reactivation, that an account, a
+    profile or an install of ours has received. WHAT WAS RECEIVED (EV-0382): the service worker of each trial
+    profile sent one 'notification received' event and fetched the worker's fallback image, at
+    17:03:36 EST for the trial user of 11-30 and at 18:34:41 EST for the trial user of 12-09.
+    Each event names the type continuous_resurrection, the subtype product_marketing, a day
+    offset of 21, a streak of 0 and no freezes, and no campaign, project, slot index or
+    scheduled time. Neither is in Chrome's own log, where no listing holds a line of a push or
+    of a notification stamped after 03:11:33Z on 12-27, so no words were seen and whether a
+    notification was shown is not known. WHERE EACH LIES: by its send-time field, the sender's
+    stamp at whole seconds, each lies 21 days and 1 second after a History visit of its
+    profile's walk of 2026-12-09, the walk's first load for the trial user of 11-30 and the
+    load of /welcome, 54 seconds into the walk, for the trial user of 12-09 (EV-0298,
+    EV-0314), at the time of day, to within a second, of the first profile's practice pushes
+    of 12-14 and 12-15 and of the second's of 12-15, whose day offsets were 5, 6 and 6
+    (EV-0289, EV-0314); that the day offset counts whole days from that visit is a reading of
+    seven stamps. Both walks fell on one evening, and the two send fields lie 31 minutes 4
+    seconds apart, so this is one day and one observation. THE SECOND DELIVERY: the trial user
+    of 12-09's push was recorded once by the watch, 1 hour 0 minutes 2 seconds after its send
+    field, with a
+    retry count of 2; the Mac was asleep at the send second with no watcher running, asleep
+    thirty minutes later, and in a dark wake on AC power at the receipt, so in this one case a
+    push was received and its worker ran in a dark wake. That the server sends a web push
+    again every half hour is a reading of three deliveries of three pushes, with one case
+    against it (EV-0290, EV-0314). THE FOUR WORKER EVENTS OF THE WATCH (EV-0383): the two
+    events and the test account's reactivation event (EV-0368) differ in one field name, the
+    subtype; the campaign push's event (EV-0370) has a null subtype, a campaign and a
+    scheduled time, and no day offset. WHAT IT ADDS, in at least three readings that two
+    pushes on one day cannot part: one count of days with a come-back push on the thirteenth
+    day and one of another kind on the twenty-first, for every user; another kind for the
+    web's trial users than for the two users who received reactivation, the web test account
+    and the Android install, itself a trial user (EV-0372), since no web trial user was
+    watched on its thirteenth day (EV-0355) and neither of those two has reached its
+    twenty-first (EV-0384); and a marketing send on a calendar
+    day, against which each event carries its own user's second of the day and a day offset
+    and no campaign. WRITTEN BEFORE THE DATES (EV-0384): the watch log holds, stamped 17:08:41
+    EST on 2026-12-31, what each outcome would show on the web test account's twenty-first
+    day (a send field expected at 21:43:48 EST on 2027-01-03), on the Android yes install's
+    (03:11:40 EST on 2027-01-05, which Q-098 reads) and on the third walk's install's
+    (2027-01-15, so its read comes after 17:00 EST that day). THE SIMULATOR: data and no rule;
+    findings/sim/observed/web-trial-pushes.yaml lists the six pushes of the two trial
+    profiles, a test holds that the rule set has no push for a twenty-first day, and a rule is
+    built, or not, after Q-098's read. THE CARRY: a section of the longitudinal notes, the
+    come-back and web-push entries of the catalog, the report, D4, the psychology file, the
+    playbook, the web and Android notes and D3's generator, from a sweep of 78 places and
+    under one rulings file (workspace/web/q099/rulings.md). THE CHECK: three checkers read the
+    day's added lines, 130 rows by their own counts, of which 84 held, 40 were corrected, 1 was
+    unsupported and 5 were refuted; the chief applied all of them. Two slips were the chief's
+    own rulings, found by an applier and a checker and amended the same hour: the History
+    visit that the second trial user's pushes follow did not begin that walk (EV-0314), and
+    the Android install that received reactivation is a trial user and no account (EV-0372),
+    which took the reading 'trial users against accounts' away. The corrections made after the
+    checkers are not audited. NOT KNOWN: the words; whether
+    either push was shown; whether a web trial user is sent a reactivation push on its
+    thirteenth day; whether the web test account or an Android install is sent this kind on
+    its twenty-first; what the subtype means to the sender; what follows the twenty-first day.
+  confidence: observed
+  evidence:
+  - EV-0382
+  - EV-0383
+  - EV-0384
+  - EV-0289
+  - EV-0290
+  - EV-0298
+  - EV-0314
+  - EV-0355
+  - EV-0368
+  - EV-0370
+  - EV-0372

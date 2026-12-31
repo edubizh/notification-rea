@@ -2754,7 +2754,12 @@ evidence:
     whether earlier copies of q024b's push reached Chrome unseen is not shown; the send time is a payload
     field on the server's clock at whole seconds, and every other stamp is the Mac's clock; the heartbeat's
     lid field read open after the clamshell sleep and closed from 18:57:28 with no power-log line, so
-    it does not show the lid.
+    it does not show the lid. Amended on 2026-12-31 (Q-099, found by an applier of the carry) - the
+    words 'the History visit that began the walk' hold for onb1 only. For q024b the visit of /welcome
+    at 22:34:38Z did not begin the walk, since that profile's first visit of the site was at 22:33:44Z,
+    54 s before it (EV-0314), and the send field lies 21 d 0 h 0 min 55 s after that first visit. The
+    31 min 4 s between the two send fields is not the distance between the two walks' first visits,
+    which is 30 min 10 s.
   platform: web
   artifact: workspace/web/q099/q099-artifact-20261231.txt
   sha256: bade535c76751c1a6af7346f867f366fd5e233f9bcdd8f9474487a5d4b99baec
