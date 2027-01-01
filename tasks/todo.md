@@ -29,7 +29,7 @@ Next, by `STATUS.md` (Now / Next):
 - **Q-098**, one read of `duo-root` from 05:00 EST on 2027-01-15 and of `duo-root2` after 17:00
   EST that day, to 2027-01-26, on AC power: a step 0 item of a kickoff in that window; parked if
   none falls in it.
-- **Optional slices**, each with its question registered first (Next slices, item 2): a second
-  archive file for the board, which is due before the next move of lines; an audit of this
-  slice's corrections after its checkers and of the closing slice's second round; a mask for
-  ids that are not ours in `nrea sanitize-har`; a search of the build for `notify_promo`.
+- **No optional slice.** Eli said on 2026-12-31 that he wants none of them and will wait for the
+  dated reads; they stay listed in `STATUS.md` (Next slices, item 2) and are taken only if he
+  asks. The one that can become necessary by itself is a second archive file for the board, at
+  a handoff that has to move lines.
